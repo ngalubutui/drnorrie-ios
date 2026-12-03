@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Land Capability – Soil Water &amp; Erosion | Dr. Norrie's Geology App</title>
+<meta name="description" content="How much water a soil can hold for a crop, how much of it is being lost to erosion, what limits the land, and what it can be used for without ruining it.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+ display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:20px}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:9px 14px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+main{flex:1;overflow-y:auto;padding:6px 14px 96px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:14px;display:flex;flex-direction:column;gap:11px}
+.card.warn{border-color:rgba(229,139,78,.55);background:rgba(229,139,78,.06)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:11px;background:var(--green);color:#08120D;font-family:var(--disp);
+ font-size:14.5px;width:100%;text-align:center;display:block}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:9px;font-size:12.5px}
+.seg{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;flex:none}
+.seg button{background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:8px 13px;
+ font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.seg button.on{background:var(--lift);border-color:var(--gold);color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--gold)}.row .v.big{font-size:20px;color:var(--ink)}
+.hint{font-size:12px;color:var(--ink3);line-height:1.55}.hint b{color:var(--ink2)}
+.teach{font-size:14.5px;line-height:1.6;color:var(--ink2)}.teach b{color:var(--ink)}
+input,select,textarea{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+ font-family:var(--mono);font-size:14px;padding:9px 10px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+ text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.tag.o{background:rgba(229,139,78,.16);color:var(--oxide)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--ink3);font-weight:400;font-size:9px;letter-spacing:.09em;text-transform:uppercase;padding:5px 4px;border-bottom:1px solid var(--line)}
+td{padding:5px 4px;border-bottom:1px solid var(--line);color:var(--ink2)}
+td.n{font-family:var(--mono);text-align:right;color:var(--ink)}
+.pane{display:none;flex-direction:column;gap:11px}.pane.on{display:flex}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/land/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Land Capability – Soil Water &amp; Erosion | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="How much water a soil can hold for a crop, how much of it is being lost to erosion, what limits the land, and what it can be used for without ruining it.">
+<meta property="og:url" content="https://drnorrie.org/land/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>Land capability</h1><span class="k">soil and land</span></div>
+<main>
+
+<div class="seg" id="tabs">
+  <button class="on" data-p="water">Water it can hold</button>
+  <button data-p="ero">Erosion</button>
+  <button data-p="phys">Compaction</button>
+  <button data-p="cap">Capability class</button>
+</div>
+
+<!-- ============ WATER ============ -->
+<div class="pane on" id="p-water">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>the number that decides the crop</span>
+    <p class="teach">Not all the water in a soil is available. Above <b>field capacity</b> it drains
+    away; below the <b>wilting point</b> the plant cannot pull it out. What is left between them,
+    over the depth the roots reach, is the whole of a soil's drought resistance.</p>
+    <label class="f"><span>horizon: depth cm, field capacity %, wilting point %, stones % — one per line</span>
+      <textarea id="wIn" rows="5">0-25, 28, 13, 5
+25-60, 31, 16, 10
+60-90, 24, 14, 25
+90-120, 18, 11, 45</textarea></label>
+    <div class="g2">
+      <label class="f"><span>rooting depth, cm</span><input id="wR" inputmode="decimal" value="90"></label>
+      <button class="btn sm" id="wGo" style="align-self:end">Available water</button>
+    </div>
+    <div id="wOut"></div>
+  </div>
+  <div class="card">
+    <div class="k">When to irrigate</div>
+    <div class="g3">
+      <label class="f"><span>allowable depletion, %</span><input id="wD" inputmode="decimal" value="50"></label>
+      <label class="f"><span>crop use, mm/day</span><input id="wE" inputmode="decimal" value="5.5"></label>
+      <button class="btn ghost sm" id="wiGo" style="align-self:end">Interval</button>
+    </div>
+    <div id="wiOut"></div>
+  </div>
+</div>
+
+<!-- ============ EROSION ============ -->
+<div class="pane" id="p-ero">
+  <div class="card">
+    <span class="tag o"><span class="dot"></span>a product of five terms, and any of them can be zero</span>
+    <p class="teach">Soil loss is estimated as <b>A = R·K·LS·C·P</b>. The rainfall and the soil you
+    cannot change; the slope you rarely can. <b>Cover and practice you can</b> — and because it is a
+    product, halving either halves the loss.</p>
+    <div class="g3">
+      <label class="f"><span>R — rainfall erosivity</span><input id="eR" inputmode="decimal" value="1200"></label>
+      <label class="f"><span>K — soil erodibility</span><input id="eK" inputmode="decimal" value="0.32"></label>
+      <label class="f"><span>slope %</span><input id="eS" inputmode="decimal" value="9"></label>
+    </div>
+    <div class="g3">
+      <label class="f"><span>slope length, m</span><input id="eL" inputmode="decimal" value="60"></label>
+      <label class="f"><span>C — cover</span><input id="eC" inputmode="decimal" value="0.25"></label>
+      <label class="f"><span>P — practice</span><input id="eP" inputmode="decimal" value="1.0"></label>
+    </div>
+    <button class="btn sm" id="eGo">Soil loss</button>
+    <div id="eOut"></div>
+  </div>
+</div>
+
+<!-- ============ PHYSICAL ============ -->
+<div class="pane" id="p-phys">
+  <div class="card">
+    <p class="teach">Compaction is the damage that does not show. Bulk density rises, porosity
+    falls, and roots stop at a layer that looks like ordinary soil. <b>Porosity is one minus the bulk
+    density over the particle density</b> — arithmetic anyone can do with a ring and a balance.</p>
+    <div class="g3">
+      <label class="f"><span>bulk density, g/cm³</span><input id="pB" inputmode="decimal" value="1.62"></label>
+      <label class="f"><span>particle density, g/cm³</span><input id="pP" inputmode="decimal" value="2.65"></label>
+      <label class="f"><span>texture</span>
+        <select id="pT">
+          <option value="sand">sand</option>
+          <option value="loam" selected>loam</option>
+          <option value="clayloam">clay loam</option>
+          <option value="clay">clay</option>
+        </select></label>
+    </div>
+    <button class="btn sm" id="pGo">Is it compacted?</button>
+    <div id="pOut"></div>
+  </div>
+</div>
+
+<!-- ============ CAPABILITY ============ -->
+<div class="pane" id="p-cap">
+  <div class="card">
+    <p class="teach">Capability classes say <b>what land can carry indefinitely</b>, not what can be
+    forced from it for a season. The class is set by the <b>worst</b> limitation — one severe factor
+    is enough, and no amount of good in the others makes up for it.</p>
+    <div class="g3">
+      <label class="f"><span>slope %</span><input id="cS" inputmode="decimal" value="9"></label>
+      <label class="f"><span>rooting depth cm</span><input id="cD" inputmode="decimal" value="90"></label>
+      <label class="f"><span>stones %</span><input id="cR" inputmode="decimal" value="10"></label>
+    </div>
+    <div class="g3">
+      <label class="f"><span>drainage</span>
+        <select id="cW">
+          <option value="0">well drained</option>
+          <option value="1">moderately well</option>
+          <option value="2">imperfect</option>
+          <option value="3">poor</option>
+          <option value="4">very poor</option>
+        </select></label>
+      <label class="f"><span>salinity dS/m</span><input id="cE" inputmode="decimal" value="1.2"></label>
+      <button class="btn sm" id="cGo" style="align-self:end">Class</button>
+    </div>
+    <div id="cOut"></div>
+    <table style="margin-top:4px">
+      <tr><th>class</th><th>what it will carry</th></tr>
+      <tbody id="capT"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="k">Next door</div>
+  <p class="hint">Texture, Atterberg limits and the engineering classification of the same soil are
+  in <a href="/soil/">Soil</a>; whether the irrigation water will sodify it is
+  <a href="/water/">Water chemistry</a> and its sodium adsorption ratio. This instrument is about
+  what the land can carry, year after year.</p>
+</div>
+
+<p class="hint" style="text-align:center"><a href="/">← all the instruments</a></p>
+</main>
+
+<script src="/share.js"></script>
+<script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/switcher.js"></script>
+<script src="/comment.js"></script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var num=function(id){var v=parseFloat($(id).value);return isFinite(v)?v:NaN;};
+function row(l,v,cls){return '<div class="row"><span class="l">'+l+'</span><span class="v'+
+  (cls?' '+cls:'')+'">'+v+'</span></div>';}
+function nums(l){var m=String(l||'').match(/-?\d+(?:\.\d+)?/g);return m?m.map(Number):[];}
+
+document.querySelectorAll('#tabs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
+    document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.p);});
+  };
+});
+
+/* ---------- available water ----------
+   For each horizon the water a plant can use is (field capacity − wilting
+   point) as a fraction, times the thickness, times the fraction that is not
+   stones. Adding those over the rooting depth gives the whole store, in
+   millimetres — the same unit as rainfall, which is what makes it useful. */
+function parseHorizons(text){
+  var out=[];
+  String(text||'').split(/\n+/).forEach(function(l){
+    /* "0-25" is how anybody writes a horizon, and a bare number scan reads
+       that hyphen as a MINUS: the base came out as -25, the thickness as
+       negative, and the horizon silently held no water. Separate a range
+       between two digits before counting. */
+    var v=nums(String(l).replace(/(\d)\s*[-\u2013]\s*(\d)/g,'$1,$2'));
+    if(v.length>=4)out.push({top:v[0], base:v[1], fc:v[2], pwp:v[3], stones:v.length>4?v[4]:0});
+  });
+  return out;
+}
+function horizonWater(h,rootDepth){
+  var base=Math.min(h.base,rootDepth);
+  var thick=base-h.top;
+  if(!(thick>0))return 0;
+  var awc=(h.fc-h.pwp)/100;                       /* fraction by volume */
+  var stone=1-(h.stones||0)/100;
+  return awc*thick*10*stone;                      /* cm -> mm */
+}
+function profileWater(hs,rootDepth){
+  if(!hs.length)return null;
+  var total=0, rows=hs.map(function(h){
+    var mm=horizonWater(h,rootDepth);
+    total+=mm;
+    return {h:h, mm:mm};
+  });
+  return {total:total, rows:rows};
+}
+$('#wGo').onclick=function(){
+  var hs=parseHorizons($('#wIn').value);
+  var r=profileWater(hs,num('#wR'));
+  if(!r){$('#wOut').innerHTML='<p class="hint">Horizons, as depth range, field capacity, wilting point, stones.</p>';return;}
+  var word=r.total>150?'a deep store — this land carries a dry spell':
+           r.total>100?'reasonable':
+           r.total>50?'limited — a crop here depends on regular rain':
+           'droughty — only shallow-rooted or irrigated crops';
+  $('#wOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    r.rows.map(function(x){
+      return row(x.h.top+'–'+x.h.base+' cm'+(x.h.stones?' ('+x.h.stones+'% stones)':''),
+                 x.mm.toFixed(1)+' mm');}).join('')+
+    row('<b>total available water</b>',r.total.toFixed(0)+' mm to '+num('#wR')+' cm','hl big')+
+    row('which is',word)+
+    '</div><p class="hint" style="margin-top:7px">Stones are not soil, and they hold no water for a '+
+    'plant. <b>A profile with 45 per cent stones has lost nearly half its store</b> — which is why '+
+    'stoniness is recorded in the field and not estimated afterwards.</p>';
+  if(window.NMARK&&NMARK.set)try{NMARK.set(null,{availableWater_mm:+r.total.toFixed(0)});}catch(e){}
+};
+function irrigationInterval(totalMM,depletionPct,useMMday){
+  if(!(totalMM>0)||!(useMMday>0))return null;
+  var allow=totalMM*depletionPct/100;
+  return {allowable:allow, days:allow/useMMday};
+}
+$('#wiGo').onclick=function(){
+  var hs=parseHorizons($('#wIn').value);
+  var p=profileWater(hs,num('#wR'));
+  if(!p){$('#wiOut').innerHTML='<p class="hint">Work out the available water first.</p>';return;}
+  var i=irrigationInterval(p.total,num('#wD'),num('#wE'));
+  if(!i){$('#wiOut').innerHTML='<p class="hint">A depletion and a daily use.</p>';return;}
+  $('#wiOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('store',p.total.toFixed(0)+' mm')+
+    row('allowed to be used before stress',i.allowable.toFixed(0)+' mm')+
+    row('<b>irrigate every</b>',i.days.toFixed(1)+' days','hl big')+
+    row('and apply',i.allowable.toFixed(0)+' mm to refill it','hl')+
+    '</div><p class="hint" style="margin-top:7px">Applying more than the deficit does not store it — '+
+    '<b>it drains past the roots and takes the nitrogen with it</b>. That is the whole argument for '+
+    'irrigating to the deficit rather than to the calendar.</p>';
+};
+
+/* ---------- erosion ----------
+   A = R K LS C P. The slope-length factor is the only part with any shape to
+   it: LS = (L/22.13)^m (65.41 sin²θ + 4.56 sinθ + 0.065), with m rising with
+   the slope. Everything else is a multiplication, which is the point — no
+   single factor saves a field, and any single factor can ruin it. */
+function slopeFactorLS(lengthM,slopePct){
+  if(!(lengthM>0)||!(slopePct>=0))return null;
+  var theta=Math.atan(slopePct/100);
+  var m=slopePct<1?0.2:slopePct<3?0.3:slopePct<5?0.4:0.5;
+  var S=65.41*Math.pow(Math.sin(theta),2)+4.56*Math.sin(theta)+0.065;
+  var L=Math.pow(lengthM/22.13,m);
+  return {LS:L*S, L:L, S:S, m:m};
+}
+function soilLoss(R,K,LS,C,P){
+  if(!(R>=0)||!(K>=0))return null;
+  return R*K*LS*C*P;                              /* tonnes per hectare per year */
+}
+$('#eGo').onclick=function(){
+  var ls=slopeFactorLS(num('#eL'),num('#eS'));
+  if(!ls){$('#eOut').innerHTML='<p class="hint">A slope and a length.</p>';return;}
+  var A=soilLoss(num('#eR'),num('#eK'),ls.LS,num('#eC'),num('#eP'));
+  var halved=soilLoss(num('#eR'),num('#eK'),ls.LS,num('#eC')/2,num('#eP'));
+  /* soil forms at roughly 1 tonne per hectare per year, so that is the yardstick */
+  var years=A>0?(2000/A):Infinity;                /* to lose 2000 t/ha ~ 15 cm of topsoil */
+  $('#eOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('slope steepness factor S',ls.S.toFixed(3))+
+    row('slope length factor L',ls.L.toFixed(3)+' (m = '+ls.m+')')+
+    row('LS combined',ls.LS.toFixed(3))+
+    row('<b>soil loss A = R·K·LS·C·P</b>',A.toFixed(1)+' t/ha/yr','hl big')+
+    row('soil forms at roughly','1 t/ha/yr')+
+    row('so this is',(A/1).toFixed(0)+'× faster than it is made','hl')+
+    row('to strip 15 cm of topsoil',isFinite(years)?Math.round(years)+' years':'never')+
+    row('halving the cover factor gives',halved.toFixed(1)+' t/ha/yr')+
+    '</div><p class="hint" style="margin-top:7px">The factors are calibrated to regions and are not '+
+    'universal — <b>use local values or treat the answer as a comparison, not a measurement</b>. '+
+    'What the equation is genuinely good for is showing which single change does most.</p>';
+};
+
+/* ---------- compaction ----------
+   Porosity = 1 − bulk density / particle density. The threshold at which roots
+   stop depends on texture: a clay restricts at a lower density than a sand,
+   because its pores are smaller to begin with. */
+var ROOT_LIMIT={sand:1.80,loam:1.65,clayloam:1.55,clay:1.47};
+function porosity(bulk,particle){
+  if(!(particle>0)||!(bulk>=0))return null;
+  return 1-bulk/particle;
+}
+function compaction(bulk,particle,texture){
+  var n=porosity(bulk,particle);
+  if(n==null)return null;
+  var limit=ROOT_LIMIT[texture]||1.65;
+  return {porosity:n, limit:limit, restricted:bulk>=limit,
+          margin:limit-bulk,
+          voidRatio:(n<1)?n/(1-n):null};
+}
+$('#pGo').onclick=function(){
+  var c=compaction(num('#pB'),num('#pP'),$('#pT').value);
+  if(!c){$('#pOut').innerHTML='<p class="hint">Two densities.</p>';return;}
+  $('#pOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('<b>porosity = 1 − ρb/ρs</b>',(c.porosity*100).toFixed(1)+' %','hl big')+
+    row('void ratio',c.voidRatio!=null?c.voidRatio.toFixed(3):'—')+
+    row('root-restricting density for this texture',c.limit.toFixed(2)+' g/cm³')+
+    row('this soil is',c.restricted?'AT OR OVER IT — roots will turn':'below it','hl')+
+    row('margin',(c.margin>=0?'+':'')+c.margin.toFixed(2)+' g/cm³')+
+    '</div><p class="hint" style="margin-top:7px">A clay restricts roots at a lower density than a '+
+    'sand does, because its pores are already smaller. <b>One threshold for all soils is the '+
+    'commonest mistake in a compaction assessment</b>, and it always flatters the heavy soils.</p>';
+};
+
+/* ---------- capability ----------
+   The class is the WORST limitation, never an average. That is the whole logic
+   of the system: a field with excellent soil on a 30 per cent slope is a
+   30 per cent slope. */
+var CAPT=[
+ ['I','Cultivated freely, few limitations, no special practice needed.'],
+ ['II','Cultivated with moderate care — contouring, rotations, drainage.'],
+ ['III','Cultivated with severe restrictions; conservation practice is not optional.'],
+ ['IV','Occasional cultivation only; better under pasture or perennials.'],
+ ['V','Not cultivable for physical reasons other than erosion — wet, stony, flooded. Pasture or forest.'],
+ ['VI','Grazing or forestry, with care.'],
+ ['VII','Severe limitations; forestry or rough grazing only.'],
+ ['VIII','No commercial production. Watershed, wildlife, recreation.']
+];
+$('#capT').innerHTML=CAPT.map(function(r){
+  return '<tr><td class="n">'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('');
+function classFromSlope(s){
+  if(s<2)return 1; if(s<5)return 2; if(s<9)return 3; if(s<15)return 4;
+  if(s<25)return 6; if(s<45)return 7; return 8;
+}
+function classFromDepth(d){
+  if(d>=100)return 1; if(d>=75)return 2; if(d>=50)return 3; if(d>=25)return 4; return 6;
+}
+function classFromStones(p){
+  if(p<3)return 1; if(p<15)return 2; if(p<35)return 3; if(p<60)return 4; return 6;
+}
+function classFromDrainage(d){
+  return [1,2,3,4,5][Math.max(0,Math.min(4,Math.round(d)))];
+}
+function classFromSalinity(ec){
+  if(ec<2)return 1; if(ec<4)return 2; if(ec<8)return 3; if(ec<16)return 4; return 6;
+}
+function capability(slope,depth,stones,drainage,ec){
+  var parts=[
+    {name:'slope', c:classFromSlope(slope)},
+    {name:'rooting depth', c:classFromDepth(depth)},
+    {name:'stoniness', c:classFromStones(stones)},
+    {name:'drainage', c:classFromDrainage(drainage)},
+    {name:'salinity', c:classFromSalinity(ec)}
+  ];
+  var worst=parts.reduce(function(a,b){return b.c>a.c?b:a;});
+  return {parts:parts, cls:worst.c, limiting:worst.name};
+}
+$('#cGo').onclick=function(){
+  var r=capability(num('#cS'),num('#cD'),num('#cR'),parseFloat($('#cW').value),num('#cE'));
+  var roman=['','I','II','III','IV','V','VI','VII','VIII'][r.cls];
+  $('#cOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    r.parts.map(function(p){
+      return row(p.name+(p.c===r.cls?' — the limiting factor':''),
+                 'class '+['','I','II','III','IV','V','VI','VII','VIII'][p.c]);}).join('')+
+    row('<b>capability class</b>',roman,'hl big')+
+    row('limited by',r.limiting,'hl')+
+    row('which means',CAPT[r.cls-1][1])+
+    '</div><p class="hint" style="margin-top:7px">Fix the limiting factor and the class moves to '+
+    'whatever is next worst — <b>which is why drainage schemes so often disappoint</b>. Look at the '+
+    'second-worst line above before spending anything on the first.</p>';
+};
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>

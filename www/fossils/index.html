@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Biostratigraphy – Range Zones &amp; Graphic Correlation | Dr. Norrie's Geology App</title>
+<meta name="description" content="Ranges into zones, two sections correlated by graphic correlation, how good an index fossil really is, and why the lowest fossil you find is never the first one that lived.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+ display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:20px}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:9px 14px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+main{flex:1;overflow-y:auto;padding:6px 14px 96px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:14px;display:flex;flex-direction:column;gap:11px}
+.card.warn{border-color:rgba(229,139,78,.55);background:rgba(229,139,78,.06)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:11px;background:var(--green);color:#08120D;font-family:var(--disp);
+ font-size:14.5px;width:100%;text-align:center;display:block}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:9px;font-size:12.5px}
+.seg{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;flex:none}
+.seg button{background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:8px 13px;
+ font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.seg button.on{background:var(--lift);border-color:var(--gold);color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--gold)}.row .v.big{font-size:20px;color:var(--ink)}
+.hint{font-size:12px;color:var(--ink3);line-height:1.55}.hint b{color:var(--ink2)}
+.teach{font-size:14.5px;line-height:1.6;color:var(--ink2)}.teach b{color:var(--ink)}
+input,select,textarea{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+ font-family:var(--mono);font-size:14px;padding:9px 10px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+ text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.tag.o{background:rgba(229,139,78,.16);color:var(--oxide)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--ink3);font-weight:400;font-size:9px;letter-spacing:.09em;text-transform:uppercase;padding:5px 4px;border-bottom:1px solid var(--line)}
+td{padding:5px 4px;border-bottom:1px solid var(--line);color:var(--ink2)}
+td.n{font-family:var(--mono);text-align:right;color:var(--ink)}
+.pane{display:none;flex-direction:column;gap:11px}.pane.on{display:flex}
+canvas{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:9px}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/fossils/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Biostratigraphy – Range Zones &amp; Graphic Correlation | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Ranges into zones, two sections correlated by graphic correlation, how good an index fossil really is, and why the lowest fossil you find is never the first one that lived.">
+<meta property="og:url" content="https://drnorrie.org/fossils/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>Fossils and time</h1><span class="k">biostratigraphy</span></div>
+<main>
+
+<div class="seg" id="tabs">
+  <button class="on" data-p="zone">Ranges and zones</button>
+  <button data-p="graph">Correlate two sections</button>
+  <button data-p="index">How good an index</button>
+  <button data-p="sig">The lowest is not the first</button>
+</div>
+
+<!-- ============ ZONES ============ -->
+<div class="pane on" id="p-zone">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>overlap is the whole method</span>
+    <p class="teach">One species gives you its range. <b>Two overlapping give you the interval where
+    both lived</b>, which is shorter than either — and with enough species the intersection narrows
+    to a slice of time far finer than any single fossil can offer.</p>
+    <label class="f"><span>taxon, first appearance Ma, last appearance Ma — one per line</span>
+      <textarea id="zIn" rows="6">Species A, 94.5, 89.2
+Species B, 92.0, 86.5
+Species C, 96.0, 91.0
+Species D, 90.5, 84.0</textarea></label>
+    <label class="f"><span>which of them are present in your sample</span>
+      <input id="zHave" value="A, B, C"></label>
+    <button class="btn sm" id="zGo">Concurrent range</button>
+    <div id="zOut"></div>
+    <canvas id="zcv" width="720" height="260" style="margin-top:9px;display:none"></canvas>
+  </div>
+</div>
+
+<!-- ============ GRAPHIC ============ -->
+<div class="pane" id="p-graph">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>Shaw's graphic correlation</span>
+    <p class="teach">Plot the level of each event in one section against its level in another. If both
+    accumulated steadily the points fall on a line — and <b>where they leave it, something happened</b>:
+    a flatter stretch is a slower or condensed interval, a vertical jump is a hiatus.</p>
+    <label class="f"><span>event, level in section 1 m, level in section 2 m — one per line</span>
+      <textarea id="gIn" rows="6">FAD A, 12, 20
+FAD B, 28, 45
+LAD C, 41, 66
+FAD D, 55, 88
+LAD A, 70, 112
+LAD B, 88, 141</textarea></label>
+    <button class="btn sm" id="gGo">Line of correlation</button>
+    <div id="gOut"></div>
+    <canvas id="gcv" width="720" height="360" style="margin-top:9px;display:none"></canvas>
+  </div>
+</div>
+
+<!-- ============ INDEX ============ -->
+<div class="pane" id="p-index">
+  <div class="card">
+    <p class="teach">A good index fossil is not the prettiest or the commonest. It has to have lived
+    <b>briefly, widely, abundantly and independently of its surroundings</b> — and be recognisable
+    from a fragment, because a fragment is what you will get.</p>
+    <div class="g3">
+      <label class="f"><span>range, Ma</span><input id="iR" inputmode="decimal" value="1.5"></label>
+      <label class="f"><span>geographic spread</span>
+        <select id="iG"><option value="3">global</option><option value="2">across a basin</option>
+        <option value="1">one region</option><option value="0">local only</option></select></label>
+      <label class="f"><span>abundance</span>
+        <select id="iA"><option value="3">abundant</option><option value="2">common</option>
+        <option value="1">uncommon</option><option value="0">rare</option></select></label>
+    </div>
+    <div class="g3">
+      <label class="f"><span>facies dependence</span>
+        <select id="iF"><option value="3">indifferent to facies</option><option value="2">broad</option>
+        <option value="1">restricted</option><option value="0">one facies only</option></select></label>
+      <label class="f"><span>identifiable from a fragment</span>
+        <select id="iD"><option value="3">easily</option><option value="2">usually</option>
+        <option value="1">with difficulty</option><option value="0">needs a whole specimen</option></select></label>
+      <button class="btn sm" id="iGo" style="align-self:end">Score it</button>
+    </div>
+    <div id="iOut"></div>
+  </div>
+</div>
+
+<!-- ============ SIGNOR-LIPPS ============ -->
+<div class="pane" id="p-sig">
+  <div class="card warn">
+    <span class="tag o"><span class="dot"></span>the effect that makes extinctions look gradual</span>
+    <p class="teach">The highest fossil you find is not the last one that lived. Sampling is
+    incomplete, so <b>every observed range is shorter than the true one at both ends</b> — and
+    because rarer species are truncated more, a sudden extinction looks staggered and gradual.
+    That is the <b>Signor–Lipps effect</b>, and it is why an extinction cannot be read off a range
+    chart without accounting for it.</p>
+    <div class="g3">
+      <label class="f"><span>specimens found</span><input id="gN" inputmode="decimal" value="8"></label>
+      <label class="f"><span>observed range, m</span><input id="gR" inputmode="decimal" value="14"></label>
+      <label class="f"><span>confidence, %</span><input id="gC" inputmode="decimal" value="95"></label>
+    </div>
+    <button class="btn sm" id="sGo">How much is missing</button>
+    <div id="sOut"></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="k">Next door</div>
+  <p class="hint">Pollen counting, with its own statistics and zonation, is
+  <a href="/palynology/">Palynology</a>. Hanging the sections themselves side by side is
+  <a href="/correlate/">Correlation</a>, and an absolute age to pin a zone to comes from
+  <a href="/dating/">Dating a rock</a>.</p>
+</div>
+
+<p class="hint" style="text-align:center"><a href="/">← all the instruments</a></p>
+</main>
+
+<script src="/share.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/switcher.js"></script>
+<script src="/comment.js"></script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var num=function(id){var v=parseFloat($(id).value);return isFinite(v)?v:NaN;};
+function row(l,v,cls){return '<div class="row"><span class="l">'+l+'</span><span class="v'+
+  (cls?' '+cls:'')+'">'+v+'</span></div>';}
+function nums(l){var m=String(l||'').match(/-?\d+(?:\.\d+)?/g);return m?m.map(Number):[];}
+
+document.querySelectorAll('#tabs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
+    document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.p);});
+  };
+});
+
+/* ---------- ranges ----------
+   Ages run backwards: a first appearance is OLDER (larger Ma) than a last
+   appearance. The concurrent range of several taxa is the intersection of
+   their ranges — youngest first appearance to oldest last appearance — and it
+   is empty if any pair does not overlap at all. */
+function parseRanges(text){
+  var out=[];
+  String(text||'').split(/\n+/).forEach(function(l){
+    if(!l.trim())return;
+    var p=l.split(',');
+    if(p.length<3)return;
+    var v=nums(p.slice(1).join(','));
+    if(v.length<2)return;
+    var fad=Math.max(v[0],v[1]), lad=Math.min(v[0],v[1]);
+    out.push({name:p[0].trim(), fad:fad, lad:lad, duration:fad-lad});
+  });
+  return out;
+}
+function concurrentRange(ranges){
+  if(!ranges.length)return null;
+  var top=Math.min.apply(null,ranges.map(function(r){return r.fad;}));   /* youngest FAD */
+  var base=Math.max.apply(null,ranges.map(function(r){return r.lad;}));  /* oldest LAD */
+  if(base>=top)return {empty:true, top:top, base:base};
+  return {empty:false, from:top, to:base, span:top-base,
+          shortest:Math.min.apply(null,ranges.map(function(r){return r.duration;}))};
+}
+$('#zGo').onclick=function(){
+  var all=parseRanges($('#zIn').value);
+  var want=$('#zHave').value.split(',').map(function(s){return s.trim().toLowerCase();})
+    .filter(Boolean);
+  /* WHOLE WORDS. Substring matching let the letter C find the C in
+     "species" and select every taxon in the list. */
+  var have=all.filter(function(r){
+    var words=r.name.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+    return want.some(function(w){
+      return r.name.toLowerCase()===w||words.indexOf(w)>=0;});});
+  if(have.length<2){$('#zOut').innerHTML='<p class="hint">Two taxa at least, present in the sample.</p>';return;}
+  var c=concurrentRange(have);
+  if(c.empty){
+    $('#zOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+      row('<b>no overlap at all</b>','','hl big')+
+      row('youngest first appearance',c.top.toFixed(2)+' Ma')+
+      row('oldest last appearance',c.base.toFixed(2)+' Ma')+
+      '</div><p class="hint" style="margin-top:7px">These taxa never lived at the same time, so a '+
+      'sample containing all of them is <b>reworked, contaminated, or the ranges are wrong</b>. That '+
+      'is a real result and worth more than a zone would have been.</p>';
+    return;
+  }
+  $('#zOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('taxa in the sample',have.length)+
+    row('shortest single range',c.shortest.toFixed(2)+' Ma')+
+    row('<b>concurrent range</b>',c.from.toFixed(2)+' – '+c.to.toFixed(2)+' Ma','hl big')+
+    row('which is',c.span.toFixed(2)+' Ma long','hl')+
+    row('sharper than the best single fossil by',(c.shortest/c.span).toFixed(2)+'×')+
+    '</div><p class="hint" style="margin-top:7px">Adding a taxon can only narrow the answer or '+
+    'destroy it — <b>it can never widen it</b>. If one new species opens the range up, its identity '+
+    'or its published range is wrong.</p>';
+  drawRanges(all,have,c);
+};
+function drawRanges(all,have,c){
+  var cv=$('#zcv');cv.style.display='block';
+  var g=cv.getContext('2d'),W=cv.width,H=cv.height,m=96;
+  g.clearRect(0,0,W,H);
+  var lo=Math.min.apply(null,all.map(function(r){return r.lad;}))-1;
+  var hi=Math.max.apply(null,all.map(function(r){return r.fad;}))+1;
+  var X=function(a){return W-14-(a-lo)/(hi-lo)*(W-m-20);};   /* older to the left */
+  var rowH=(H-40)/all.length;
+  g.font='11px ui-monospace,monospace';
+  all.forEach(function(r,i){
+    var y=20+i*rowH+rowH/2;
+    var inSample=have.indexOf(r)>=0;
+    g.strokeStyle=inSample?'#5CAA86':'#2A3438';g.lineWidth=inSample?7:4;
+    g.beginPath();g.moveTo(X(r.fad),y);g.lineTo(X(r.lad),y);g.stroke();
+    g.fillStyle=inSample?'#ECE9DE':'#69736E';
+    g.fillText(r.name.slice(0,13),6,y+4);
+  });
+  if(c&&!c.empty){
+    g.fillStyle='rgba(217,182,90,.18)';
+    g.fillRect(X(c.from),14,X(c.to)-X(c.from),H-30);
+    g.strokeStyle='#D9B65A';g.lineWidth=1.5;
+    g.strokeRect(X(c.from),14,X(c.to)-X(c.from),H-30);
+    g.fillStyle='#D9B65A';
+    g.fillText('concurrent range',X(c.from)+4,H-8);
+  }
+  g.fillStyle='#69736E';g.fillText('older →',W-70,12);
+}
+
+/* ---------- graphic correlation ----------
+   Levels of the same events in two sections, plotted against each other. A
+   straight line means the ratio of accumulation rates was constant; the SLOPE
+   is that ratio. Least squares gives the line, and the residuals say where the
+   assumption fails. */
+function parseEvents(text){
+  var out=[];
+  String(text||'').split(/\n+/).forEach(function(l){
+    if(!l.trim())return;
+    var p=l.split(',');
+    if(p.length<3)return;
+    var v=nums(p.slice(1).join(','));
+    if(v.length<2)return;
+    out.push({name:p[0].trim(), x:v[0], y:v[1]});
+  });
+  return out;
+}
+function lineOfCorrelation(events){
+  if(events.length<3)return null;
+  var n=events.length,sx=0,sy=0,sxx=0,sxy=0,syy=0;
+  events.forEach(function(e){sx+=e.x;sy+=e.y;sxx+=e.x*e.x;sxy+=e.x*e.y;syy+=e.y*e.y;});
+  var d=n*sxx-sx*sx;
+  if(Math.abs(d)<1e-12)return null;
+  var m=(n*sxy-sx*sy)/d, c=(sy-m*sx)/n;
+  var ybar=sy/n, ssTot=syy-n*ybar*ybar, ssRes=0;
+  var resid=events.map(function(e){
+    var r=e.y-(m*e.x+c);ssRes+=r*r;return {name:e.name, r:r};});
+  return {slope:m, intercept:c, r2:ssTot>0?1-ssRes/ssTot:1, n:n,
+          residuals:resid, worst:resid.reduce(function(a,b){
+            return Math.abs(b.r)>Math.abs(a.r)?b:a;})};
+}
+$('#gGo').onclick=function(){
+  var ev=parseEvents($('#gIn').value);
+  var f=lineOfCorrelation(ev);
+  if(!f){$('#gOut').innerHTML='<p class="hint">Three events at least, with a level in each section.</p>';return;}
+  $('#gOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('events',f.n)+
+    row('<b>slope — section 2 per metre of section 1</b>',f.slope.toFixed(3),'hl big')+
+    row('meaning',f.slope>1.05?'section 2 accumulated faster, or section 1 is condensed':
+        f.slope<0.95?'section 1 accumulated faster':'both about the same')+
+    row('intercept',f.intercept.toFixed(2)+' m')+
+    row('r² of the line',f.r2.toFixed(4)+(f.r2<0.98?' — the rate was not constant':''))+
+    row('largest departure',f.worst.name+' by '+f.worst.r.toFixed(2)+' m','hl')+
+    '</div><p class="hint" style="margin-top:7px">The departures are the interesting part. A group '+
+    'of events sitting off the line together is <b>a hiatus or a condensed interval in one of the '+
+    'two sections</b> — and which one it is follows from the sign.</p>';
+  drawGraphic(ev,f);
+};
+function drawGraphic(ev,f){
+  var cv=$('#gcv');cv.style.display='block';
+  var g=cv.getContext('2d'),W=cv.width,H=cv.height,m=52;
+  g.clearRect(0,0,W,H);
+  var xs=ev.map(function(e){return e.x;}), ys=ev.map(function(e){return e.y;});
+  var x1=Math.max.apply(null,xs)*1.1, y1=Math.max.apply(null,ys)*1.1;
+  var X=function(v){return m+v/x1*(W-m-16);};
+  var Y=function(v){return H-m+14-v/y1*(H-m);};
+  g.strokeStyle='#2A3438';g.beginPath();g.moveTo(m,10);g.lineTo(m,H-m+14);g.lineTo(W-16,H-m+14);g.stroke();
+  g.strokeStyle='#D9B65A';g.lineWidth=2;
+  g.beginPath();g.moveTo(X(0),Y(f.intercept));g.lineTo(X(x1),Y(f.slope*x1+f.intercept));g.stroke();
+  g.fillStyle='#5CAA86';g.font='10px ui-monospace,monospace';
+  ev.forEach(function(e){
+    g.beginPath();g.arc(X(e.x),Y(e.y),5,0,Math.PI*2);g.fill();
+    g.fillStyle='#69736E';g.fillText(e.name.slice(0,8),X(e.x)+8,Y(e.y)-6);
+    g.fillStyle='#5CAA86';
+  });
+  g.fillStyle='#69736E';
+  g.fillText('section 1, m',W-100,H-8);
+  g.save();g.translate(14,90);g.rotate(-Math.PI/2);g.fillText('section 2, m',0,0);g.restore();
+}
+
+/* ---------- index fossil quality ----------
+   Short range is the thing that matters most, because the resolution is the
+   range. Everything else decides whether you will actually find it. */
+function indexScore(rangeMa,spread,abundance,facies,fragment){
+  if(!(rangeMa>0))return null;
+  /* a range of 0.5 Ma or less scores full marks; 10 Ma scores nothing */
+  var rangeScore=Math.max(0,Math.min(3,3*(1-Math.log10(Math.max(rangeMa,0.1)/0.5)/Math.log10(20))));
+  var total=rangeScore+spread+abundance+facies+fragment;
+  var verdict=total>=13?'an excellent index fossil':
+              total>=10?'useful':
+              total>=6?'of local value only':
+              'not an index fossil — use it as a facies indicator instead';
+  return {rangeScore:rangeScore, total:total, max:15, verdict:verdict,
+          resolution:rangeMa};
+}
+$('#iGo').onclick=function(){
+  var s=indexScore(num('#iR'),parseFloat($('#iG').value),parseFloat($('#iA').value),
+                   parseFloat($('#iF').value),parseFloat($('#iD').value));
+  if(!s){$('#iOut').innerHTML='<p class="hint">A range greater than zero.</p>';return;}
+  $('#iOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('range score',s.rangeScore.toFixed(1)+' of 3')+
+    row('<b>total</b>',s.total.toFixed(1)+' of '+s.max,'hl big')+
+    row('verdict',s.verdict,'hl')+
+    row('best resolution it can give','± '+(s.resolution/2).toFixed(2)+' Ma')+
+    '</div><p class="hint" style="margin-top:7px">No fossil can date a rock more finely than its own '+
+    'range, whatever else is true of it. <b>A beautiful, abundant, global species with a ten-million-'+
+    'year range is a poor index fossil</b>, and a scrappy one that lived for half a million years is '+
+    'a good one.</p>';
+};
+
+/* ---------- Signor-Lipps ----------
+   With n finds spread randomly through a true range, the gap above the highest
+   is estimated by the classic confidence interval on an endpoint:
+   the range must be extended by a fraction alpha = (1-C)^(-1/(n-1)) - 1
+   of the observed range. It falls fast with n, which is why a well sampled
+   section gives a sharp extinction and a poor one never can. */
+function rangeExtension(n,observedRange,confidencePct){
+  if(!(n>1)||!(observedRange>0))return null;
+  var C=confidencePct/100;
+  if(!(C>0&&C<1))return null;
+  var alpha=Math.pow(1-C,-1/(n-1))-1;
+  return {alpha:alpha, extension:alpha*observedRange,
+          trueAtLeast:observedRange*(1+alpha)};
+}
+$('#sGo').onclick=function(){
+  var r=rangeExtension(num('#gN'),num('#gR'),num('#gC'));
+  if(!r){$('#sOut').innerHTML='<p class="hint">More than one specimen, and a confidence between 0 and 100.</p>';return;}
+  var more=rangeExtension(num('#gN')*4,num('#gR'),num('#gC'));
+  $('#sOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('specimens',num('#gN'))+
+    row('observed range',num('#gR').toFixed(1)+' m')+
+    row('extension factor α',r.alpha.toFixed(3))+
+    row('<b>the true range extends at least</b>',r.extension.toFixed(2)+' m further','hl big')+
+    row('so it is really no less than',r.trueAtLeast.toFixed(1)+' m','hl')+
+    row('with four times the specimens',more.extension.toFixed(2)+' m')+
+    '</div><p class="hint" style="margin-top:7px">Four times the collecting cuts the uncertainty to '+
+    (100*more.extension/r.extension).toFixed(0)+' per cent of what it was. <b>A rare species always '+
+    'appears to die out before a common one</b>, even when they died together — and that artefact '+
+    'has been mistaken for a gradual extinction more than once.</p>';
+};
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+<script>/*count*/(function(){try{if(localStorage.getItem("norrie.count")==="off")return;var k="norrie.iid",v=localStorage.getItem(k);if(!v){v=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+String(Math.random()).slice(2));localStorage.setItem(k,v);}setTimeout(function(){fetch("/api/ping",{method:"POST",headers:{"Content-Type":"application/json"},keepalive:true,body:JSON.stringify({id:v,p:location.pathname.slice(0,40),lang:navigator.language||"",tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||""),sa:(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)?1:0,wd:navigator.webdriver?1:0})}).catch(function(){});},1200);}catch(e){}})();</script>
+</body>
+</html>

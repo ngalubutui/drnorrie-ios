@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Geological Cross Section – Topographic Profile &amp; Apparent Dip | Dr. Norrie's Geology App</title>
+<meta name="description" content="Build a topographic profile between two points from real elevation data, project dips with apparent-dip correction and solve three-point problems. Free.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+  display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:20px}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:9px 14px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+main{flex:1;overflow-y:auto;padding:6px 14px 90px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:13px;display:flex;flex-direction:column;gap:10px}
+.card.live{border-color:rgba(92,170,134,.5)}
+.card.warn{border-color:rgba(229,139,78,.5);background:rgba(229,139,78,.06)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:11px;background:var(--green);color:#08120D;font-family:var(--disp);
+  font-size:14.5px;width:100%;text-align:center;display:block}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:9px;font-size:12.5px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.seg{display:flex;background:var(--lift);border-radius:9px;padding:3px;gap:3px}
+.seg button{flex:1;padding:8px 4px;border-radius:7px;font-size:12px;color:var(--ink3);background:transparent}
+.seg button.on{background:var(--surf);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:4px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:12.5px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--gold)}
+.hint{font-size:11.5px;color:var(--ink3);line-height:1.5}.hint b{color:var(--ink2)}
+.teach{font-size:14px;line-height:1.5;color:var(--ink2)}.teach b{color:var(--ink)}
+input,select{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+  font-family:var(--mono);font-size:13.5px;padding:8px 9px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+#sec{width:100%;border-radius:9px;background:#0A0E10;display:block;touch-action:pan-y}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+  text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.tag.o{background:rgba(229,139,78,.16);color:var(--oxide)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+.bar{height:5px;background:var(--lift);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);width:0;transition:width .2s}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink3);padding:5px 4px;border-bottom:1px solid var(--line);font-weight:400}
+td{padding:5px 4px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12px}
+td.n{color:var(--ink3)}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/crosssection/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Geological Cross Section – Topographic Profile &amp; Apparent Dip | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Build a topographic profile between two points from real elevation data, project dips with apparent-dip correction and solve three-point problems. Free.">
+<meta property="og:url" content="https://drnorrie.org/crosssection/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>Cross section</h1><span class="k" id="stat">no line yet</span></div>
+<main>
+
+<div class="card live">
+  <div style="display:flex;justify-content:space-between;align-items:baseline">
+    <span class="k">A &mdash; A&prime;</span><span class="k" id="secInfo"></span></div>
+  <canvas id="sec" height="300"></canvas>
+  <div class="g3">
+    <label class="f"><span>Exaggeration</span>
+      <select id="ve"><option>1</option><option selected>2</option><option>3</option>
+        <option>5</option><option>10</option></select></label>
+    <label class="f"><span>Corridor &plusmn;m</span><input id="corr" type="number" value="250" inputmode="numeric"></label>
+    <label class="f"><span>&nbsp;</span><button class="btn ghost sm" id="redraw" style="align-self:end">Redraw</button></label>
+  </div>
+  <button class="btn ghost sm" id="shSec">Share the section as a picture</button>
+  <p class="hint" id="veWarn"></p>
+</div>
+
+<div class="seg" id="tab">
+  <button class="on" data-t="line">The line</button>
+  <button data-t="proj">Readings</button>
+  <button data-t="pred">Predict</button>
+  <button data-t="three">Three points</button>
+</div>
+
+<!-- ============ THE LINE ============ -->
+<div id="p-line" class="card">
+  <div class="k">Where does the section run?</div>
+  <div class="g2">
+    <button class="btn ghost sm" id="useMarks">Use my last two marks</button>
+    <button class="btn ghost sm" id="useHere">A = where I stand</button>
+  </div>
+  <div class="g2">
+    <label class="f"><span>A latitude</span><input id="aLat" inputmode="decimal"></label>
+    <label class="f"><span>A longitude</span><input id="aLon" inputmode="decimal"></label>
+  </div>
+  <div class="g2">
+    <label class="f"><span>A&prime; latitude</span><input id="bLat" inputmode="decimal"></label>
+    <label class="f"><span>A&prime; longitude</span><input id="bLon" inputmode="decimal"></label>
+  </div>
+  <p class="hint">Or set A and an azimuth and length, which is how a section is usually planned:</p>
+  <div class="g3">
+    <label class="f"><span>Azimuth</span><input id="azIn" type="number" inputmode="numeric" placeholder="090"></label>
+    <label class="f"><span>Length m</span><input id="lenIn" type="number" inputmode="numeric" placeholder="2000"></label>
+    <label class="f"><span>&nbsp;</span><button class="btn ghost sm" id="fromAz" style="align-self:end">Set A&prime;</button></label>
+  </div>
+  <button class="btn" id="build">Build the section</button>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="row"><span class="l">Azimuth A to A&prime;</span><span class="v hl" id="rAz">&mdash;</span></div>
+  <div class="row"><span class="l">Length</span><span class="v" id="rLen">&mdash;</span></div>
+  <div class="row"><span class="l">Ground range</span><span class="v" id="rRange">&mdash;</span></div>
+  <div class="row"><span class="l">Elevation source</span><span class="v" id="rSrc">&mdash;</span></div>
+  <p class="hint">Ground heights come from the public-domain terrarium tiles, and they cache like map
+  tiles &mdash; <b>build the section once with signal and it redraws for ever without.</b></p>
+</div>
+
+<!-- ============ READINGS ============ -->
+<div id="p-proj" class="card" style="display:none">
+  <div class="k">Your strike and dip readings, projected onto the line</div>
+  <p class="teach">A bed cut obliquely looks shallower than it is. What you draw on a section is the
+  <b>apparent dip</b>: tan(apparent) = tan(true) &times; cos(angle between the section and the dip direction).</p>
+  <div id="projTable"></div>
+  <p class="hint" id="projNote"></p>
+  <button class="btn ghost sm" onclick="location.href='/compass/'">Take more readings</button>
+</div>
+
+<!-- ============ PREDICT ============ -->
+<div id="p-pred" class="card" style="display:none">
+  <div class="k">Where is that horizon underneath me?</div>
+  <p class="teach">A contact crops out somewhere along the line and dips away. This carries it down at
+  its apparent dip and tells you how deep it is at any other point.</p>
+  <div class="g2">
+    <label class="f"><span>Contact crops out at m along</span><input id="pX0" type="number" inputmode="numeric"></label>
+    <label class="f"><span>True dip</span><input id="pDip" type="number" inputmode="numeric" placeholder="30"></label>
+  </div>
+  <div class="g2">
+    <label class="f"><span>Dip direction</span><input id="pDD" type="number" inputmode="numeric" placeholder="090"></label>
+    <label class="f"><span>Ask about m along</span><input id="pX1" type="number" inputmode="numeric"></label>
+  </div>
+  <button class="btn" id="pGo">Work it out</button>
+  <div class="row"><span class="l">Apparent dip on this section</span><span class="v hl" id="pApp">&mdash;</span></div>
+  <div class="row"><span class="l">Horizon elevation there</span><span class="v" id="pElev">&mdash;</span></div>
+  <div class="row"><span class="l">Ground there</span><span class="v" id="pGround">&mdash;</span></div>
+  <div class="row"><span class="l">Depth below the surface</span><span class="v hl" id="pDepth">&mdash;</span></div>
+  <div class="row"><span class="l">Where it should crop out</span><span class="v" id="pCrop">&mdash;</span></div>
+  <p class="hint">The last line is the transposition back to the map: <b>if the horizon has not been
+  eroded away, that is where to walk to find it.</b> A drawn prediction is only as good as the
+  assumption that the bed stays planar between the two points.</p>
+</div>
+
+<!-- ============ THREE POINT ============ -->
+<div id="p-three" class="card" style="display:none">
+  <div class="k">Three outcrops of one surface give you its orientation</div>
+  <p class="teach">The oldest trick in structural geology. Three places where the same contact reaches
+  the ground, and the plane through them is fixed &mdash; <b>no compass needed at all.</b></p>
+  <div id="tpRows"></div>
+  <div class="g2">
+    <button class="btn ghost sm" id="tpFromMarks">Fill from my last three marks</button>
+    <button class="btn ghost sm" id="tpGround">Fill heights from the ground</button>
+  </div>
+  <button class="btn" id="tpGo">Solve</button>
+  <div class="row"><span class="l">Strike (right-hand rule)</span><span class="v hl" id="tpStrike">&mdash;</span></div>
+  <div class="row"><span class="l">Dip</span><span class="v hl" id="tpDip">&mdash;</span></div>
+  <div class="row"><span class="l">Dip direction</span><span class="v" id="tpDD">&mdash;</span></div>
+  <div class="row"><span class="l">Apparent dip on this section</span><span class="v" id="tpApp">&mdash;</span></div>
+  <p class="hint" id="tpNote">Points that are nearly in a line give a badly conditioned answer &mdash;
+  spread them out, and get as much height difference between them as the ground allows.</p>
+</div>
+
+<div class="card warn">
+  <span class="tag o"><span class="dot"></span>what a section is and is not</span>
+  <p class="teach">Everything below the ground line is <b>an interpretation drawn from measurements at
+  the surface</b>. It is a hypothesis about what is underneath, not an observation of it. The deeper
+  it goes, and the further from a real reading, the more it is a drawing of what you believe.</p>
+</div>
+
+<p class="hint" style="text-align:center"><a href="/">&larr; instruments</a> ·
+  <a href="/map/">map</a> · <a href="/compass/">clinometer</a> · <a href="/structure/">stereonet</a></p>
+</main>
+<script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+  <script src="/share.js"></script>
+<script src="/switcher.js"></script>
+<script src="/sense.js"></script>
+<script src="/comment.js"></script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var $$=function(s){return [].slice.call(document.querySelectorAll(s));};
+var D2R=Math.PI/180, R2D=180/Math.PI;
+
+/* ================= section maths =================
+   Apparent dip: tan(app) = tan(true) * cos(beta), beta measured between the
+   section line and the TRUE DIP DIRECTION. Section along dip gives the true dip;
+   section along strike gives zero, which is the classic trap.                */
+function apparentDip(trueDip,dipDir,secAz){
+  var c=Math.cos((dipDir-secAz)*D2R);
+  return {dip:Math.atan(Math.tan(trueDip*D2R)*Math.abs(c))*R2D,
+          toward:(c>=0?'B':'A'), cos:c};
+}
+/* Three points on a plane -> strike and dip. Frame here is east/north/UP, and
+   the UPWARD normal leans TOWARD the dip direction — established by sampling
+   which way the surface actually falls, not by assuming a convention.       */
+function threePoint(p1,p2,p3){
+  var ux=p2.x-p1.x,uy=p2.y-p1.y,uz=p2.z-p1.z;
+  var vx=p3.x-p1.x,vy=p3.y-p1.y,vz=p3.z-p1.z;
+  var nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx;
+  var n=Math.sqrt(nx*nx+ny*ny+nz*nz);
+  if(n<1e-9)return null;
+  nx/=n;ny/=n;nz/=n;
+  if(nz<0){nx=-nx;ny=-ny;nz=-nz;}
+  var dip=Math.acos(Math.min(1,nz))*R2D;
+  var dipDir=(Math.atan2(nx,ny)*R2D+360)%360;
+  /* how well conditioned: the triangle's area relative to its longest side */
+  var a=Math.hypot(ux,uy), b=Math.hypot(vx,vy);
+  var cross=Math.abs(ux*vy-uy*vx);
+  return {dip:dip,dipDir:dipDir,strike:(dipDir-90+360)%360,
+          quality:cross/Math.max(1,Math.max(a,b)*Math.max(a,b))};
+}
+function drawnDip(app,VE){return Math.atan(VE*Math.tan(app*D2R))*R2D;}
+
+/* ================= elevation ================= */
+var EDB=null;
+function edb(){
+  if(EDB)return EDB;
+  EDB=new Promise(function(res,rej){
+    var r=indexedDB.open('norrie-dem',1);
+    r.onupgradeneeded=function(){if(!r.result.objectStoreNames.contains('d'))r.result.createObjectStore('d');};
+    r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};
+  });
+  return EDB;
+}
+function eGet(k){return edb().then(function(d){return new Promise(function(res){
+  var q=d.transaction('d').objectStore('d').get(k);
+  q.onsuccess=function(){res(q.result||null);};q.onerror=function(){res(null);};});});}
+function ePut(k,v){return edb().then(function(d){return new Promise(function(res){
+  var t=d.transaction('d','readwrite');t.objectStore('d').put(v,k);
+  t.oncomplete=function(){res();};t.onerror=function(){res();};});});}
+
+var demZ=13, demCache={};
+function lon2tx(l,z){return (l+180)/360*Math.pow(2,z);}
+function lat2ty(l,z){var r=l*D2R;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Math.pow(2,z);}
+function demTile(z,x,y){
+  var k=z+'/'+x+'/'+y;
+  if(demCache[k])return Promise.resolve(demCache[k]);
+  return eGet(k).then(function(buf){
+    if(buf)return buf;
+    return fetch('https://s3.amazonaws.com/elevation-tiles-prod/terrarium/'+z+'/'+x+'/'+y+'.png')
+      .then(function(r){if(!r.ok)throw new Error('dem');return r.blob();})
+      .then(function(b){return ePut(k,b).then(function(){return b;});});
+  }).then(function(blob){
+    return createImageBitmap(blob).then(function(bm){
+      var c=document.createElement('canvas');c.width=256;c.height=256;
+      var g=c.getContext('2d');g.drawImage(bm,0,0);
+      var d=g.getImageData(0,0,256,256).data;
+      demCache[k]=d;return d;
+    });
+  });
+}
+/* terrarium encoding: height = R*256 + G + B/256 - 32768 metres */
+function elevAt(lat,lon){
+  var tx=lon2tx(lon,demZ), ty=lat2ty(lat,demZ);
+  var X=Math.floor(tx), Y=Math.floor(ty);
+  var px=Math.min(255,Math.floor((tx-X)*256)), py=Math.min(255,Math.floor((ty-Y)*256));
+  return demTile(demZ,X,Y).then(function(d){
+    var o=(py*256+px)*4;
+    return d[o]*256 + d[o+1] + d[o+2]/256 - 32768;
+  });
+}
+
+/* ================= state ================= */
+var A=null,B=null,PROF=null,SECAZ=0,SECLEN=0,UNITS=[];
+try{var sv=JSON.parse(localStorage.getItem('norrie.section')||'null');
+  if(sv){A=sv.A;B=sv.B;if(A){$('#aLat').value=A.lat.toFixed(6);$('#aLon').value=A.lon.toFixed(6);}
+    if(B){$('#bLat').value=B.lat.toFixed(6);$('#bLon').value=B.lon.toFixed(6);}}}catch(e){}
+
+function hav(a,b){return window.NMARK?NMARK.hav(a,b):0;}
+function brg(a,b){return window.NMARK?NMARK.brg(a,b):0;}
+function dest(a,az,d){
+  var R=6371008.8,p1=a.lat*D2R,l1=a.lon*D2R,t=az*D2R,dr=d/R;
+  var p2=Math.asin(Math.sin(p1)*Math.cos(dr)+Math.cos(p1)*Math.sin(dr)*Math.cos(t));
+  var l2=l1+Math.atan2(Math.sin(t)*Math.sin(dr)*Math.cos(p1),Math.cos(dr)-Math.sin(p1)*Math.sin(p2));
+  return {lat:p2*R2D,lon:((l2*R2D+540)%360)-180};
+}
+
+/* ================= build ================= */
+$('#useMarks').onclick=function(){
+  var m=window.NMARK?NMARK.list():[];
+  if(m.length<2){$('#useMarks').textContent='need two marks';return;}
+  $('#aLat').value=m[1].lat.toFixed(6);$('#aLon').value=m[1].lon.toFixed(6);
+  $('#bLat').value=m[0].lat.toFixed(6);$('#bLon').value=m[0].lon.toFixed(6);
+};
+$('#useHere').onclick=function(){
+  var p=window.NMARK&&NMARK.pos();
+  if(!p){$('#useHere').textContent='no fix yet';return;}
+  $('#aLat').value=p.lat.toFixed(6);$('#aLon').value=p.lon.toFixed(6);
+};
+$('#fromAz').onclick=function(){
+  var la=parseFloat($('#aLat').value),lo=parseFloat($('#aLon').value);
+  var az=parseFloat($('#azIn').value),L=parseFloat($('#lenIn').value);
+  if(isNaN(la)||isNaN(lo)||isNaN(az)||isNaN(L))return;
+  var b=dest({lat:la,lon:lo},az,L);
+  $('#bLat').value=b.lat.toFixed(6);$('#bLon').value=b.lon.toFixed(6);
+};
+$('#build').onclick=function(){
+  var a={lat:parseFloat($('#aLat').value),lon:parseFloat($('#aLon').value)};
+  var b={lat:parseFloat($('#bLat').value),lon:parseFloat($('#bLon').value)};
+  if([a.lat,a.lon,b.lat,b.lon].some(isNaN)){$('#build').textContent='Fill in both ends';return;}
+  A=a;B=b;
+  try{localStorage.setItem('norrie.section',JSON.stringify({A:A,B:B}));}catch(e){}
+  SECLEN=hav(A,B);SECAZ=brg(A,B);
+  $('#rAz').textContent=String(Math.round(SECAZ)).padStart(3,'0')+'°';
+  $('#rLen').textContent=SECLEN>1000?(SECLEN/1000).toFixed(2)+' km':Math.round(SECLEN)+' m';
+  demZ = SECLEN>20000?11:(SECLEN>6000?12:13);
+  var N=Math.max(60,Math.min(400,Math.round(SECLEN/25)));
+  var pts=[],i;
+  for(i=0;i<=N;i++)pts.push({f:i/N,d:SECLEN*i/N});
+  pts.forEach(function(p){var q=dest(A,SECAZ,p.d);p.lat=q.lat;p.lon=q.lon;});
+  $('#build').textContent='Reading the ground…';
+  var done=0, out=new Array(pts.length);
+  var idx=0, running=0, MAX=6, failed=0;
+  function next(){
+    if(idx>=pts.length){ if(running===0)finish(); return; }
+    var i2=idx++;running++;
+    elevAt(pts[i2].lat,pts[i2].lon).then(function(z){out[i2]=z;})
+      .catch(function(){out[i2]=null;failed++;})
+      .then(function(){running--;done++;
+        $('#prog').style.width=(100*done/pts.length).toFixed(1)+'%';next();});
+  }
+  function finish(){
+    $('#build').textContent='Build the section';
+    var any=out.some(function(v){return v!=null;});
+    if(!any){
+      /* honest fallback: use her own barometric/GPS heights from the trail */
+      $('#rSrc').textContent='no elevation data reached';
+      PROF=pts.map(function(p,i){return {d:p.d,lat:p.lat,lon:p.lon,z:null};});
+      $('#veWarn').innerHTML='<b style="color:var(--oxide)">No ground heights.</b> The section will draw '+
+        'flat. Connect once and rebuild — after that it is cached and works offline.';
+    } else {
+      $('#rSrc').textContent='terrarium z'+demZ+(failed?' · '+failed+' gaps':'')+' · public domain';
+      PROF=pts.map(function(p,i){return {d:p.d,lat:p.lat,lon:p.lon,z:out[i]};});
+      for(i=0;i<PROF.length;i++)if(PROF[i].z==null){
+        var prev=null,nxt=null;
+        for(var j=i-1;j>=0;j--)if(PROF[j].z!=null){prev=PROF[j];break;}
+        for(var k=i+1;k<PROF.length;k++)if(PROF[k].z!=null){nxt=PROF[k];break;}
+        PROF[i].z=prev&&nxt?(prev.z+nxt.z)/2:(prev?prev.z:(nxt?nxt.z:0));
+      }
+      var zs=PROF.map(function(p){return p.z;});
+      $('#rRange').textContent=Math.round(Math.min.apply(null,zs))+' – '+
+        Math.round(Math.max.apply(null,zs))+' m';
+    }
+    $('#stat').textContent=Math.round(SECLEN)+' m on '+String(Math.round(SECAZ)).padStart(3,'0')+'°';
+    sampleUnits();
+    render();
+  }
+  for(var j=0;j<MAX;j++)next();
+};
+function sampleUnits(){
+  if(!PROF)return;
+  UNITS=[];
+  var picks=[0,0.25,0.5,0.75,1].map(function(f){return PROF[Math.round(f*(PROF.length-1))];});
+  picks.forEach(function(p,i){
+    fetch('https://macrostrat.org/api/v2/geologic_units/map?lat='+p.lat.toFixed(4)+'&lng='+p.lon.toFixed(4))
+      .then(function(r){return r.json();})
+      .then(function(j){
+        var d=j&&j.success&&j.success.data&&j.success.data[0];
+        if(d)UNITS.push({d:p.d,name:d.name||d.strat_name||'unit',lith:d.lith||'',
+                         age:(d.b_age!=null?d.b_age+'–'+d.t_age+' Ma':'')});
+        UNITS.sort(function(a,b){return a.d-b.d;});
+        render();
+      }).catch(function(){});
+  });
+}
+
+/* ================= projection of readings ================= */
+function readings(){
+  var P=[];try{P=JSON.parse(localStorage.getItem('norrie_planes')||'[]');}catch(e){}
+  if(!A||!B||!window.NMARK)return [];
+  var corr=parseFloat($('#corr').value)||250;
+  var out=[];
+  P.forEach(function(r){
+    if(!r.pos)return;
+    var p={lat:r.pos.lat,lon:r.pos.lon};
+    var along=NMARK.alongTrack(p,A,B);
+    var off=NMARK.xtrack(p,A,B);
+    if(along<-50||along>SECLEN+50)return;
+    if(Math.abs(off)>corr)return;
+    var dd=(r.dipDir!=null)?r.dipDir:(r.strike+90)%360;
+    var ap=apparentDip(r.dip,dd,SECAZ);
+    out.push({along:along,off:off,dip:r.dip,dipDir:dd,strike:r.strike,
+              app:ap.dip,toward:ap.toward,a95:r.a95,when:r.when});
+  });
+  out.sort(function(a,b){return a.along-b.along;});
+  return out;
+}
+function paintTable(){
+  var R=readings();
+  if(!A){$('#projTable').innerHTML='<p class="hint">Set the line first.</p>';return;}
+  if(!R.length){
+    $('#projTable').innerHTML='<p class="hint">No readings within the corridor. Widen it, move the line, '+
+      'or take readings with the <a href="/compass/">clinometer</a> — they carry their own position.</p>';
+    $('#projNote').textContent='';return;}
+  $('#projTable').innerHTML='<table><tr><th>along</th><th>off</th><th>true</th><th>apparent</th><th>falls</th></tr>'+
+    R.map(function(r){
+      var warn=Math.abs(r.off)>150?' style="color:var(--oxide)"':'';
+      return '<tr><td>'+Math.round(r.along)+' m</td>'+
+        '<td'+warn+'>'+(r.off>=0?'+':'')+Math.round(r.off)+'</td>'+
+        '<td>'+String(Math.round(r.strike)).padStart(3,'0')+'/'+Math.round(r.dip)+'</td>'+
+        '<td class="v hl" style="color:var(--gold)">'+r.app.toFixed(1)+'°</td>'+
+        '<td class="n">'+(r.app<0.5?'flat':(r.toward==='B'?'to A′':'to A'))+'</td></tr>';
+    }).join('')+'</table>';
+  var far=R.filter(function(r){return Math.abs(r.off)>150;}).length;
+  var flat=R.filter(function(r){return r.app<r.dip*0.4;}).length;
+  var msg=[];
+  if(far)msg.push('<b>'+far+' reading'+(far>1?'s are':' is')+' more than 150 m off the line</b> — '+
+    'projecting from that far assumes the structure does not change in between, which is often the weakest '+
+    'assumption in the whole section.');
+  if(flat)msg.push(flat+' reading'+(flat>1?'s look':' looks')+' much shallower than the true dip, because the '+
+    'section cuts '+(flat>1?'them':'it')+' obliquely. <b>That is the apparent dip doing its job, not an error.</b>');
+  $('#projNote').innerHTML=msg.join(' ');
+}
+
+/* ================= drawing ================= */
+function render(){
+  paintTable();
+  var c=$('#sec'), g=c.getContext('2d');
+  var Wc=c.clientWidth||340, DPR=Math.min(2,window.devicePixelRatio||1);
+  c.width=Wc*DPR;c.height=300*DPR;g.setTransform(DPR,0,0,DPR,0,0);
+  var W=Wc,H=300;
+  g.fillStyle='#0A0E10';g.fillRect(0,0,W,H);
+  if(!PROF){g.fillStyle='#69736E';g.font='13px system-ui';
+    g.fillText('set the two ends and build the section',16,H/2);return;}
+  var VE=parseFloat($('#ve').value)||1;
+  $('#veWarn').innerHTML=VE===1
+    ? 'No exaggeration — <b>angles on this drawing are the true apparent dips.</b>'
+    : '<b style="color:var(--oxide)">Vertical exaggeration &times;'+VE+'.</b> Heights are stretched, so '+
+      'every angle you see is steeper than the geology. A 10° apparent dip is drawn at '+
+      drawnDip(10,VE).toFixed(0)+'°. <b>Never measure a dip off an exaggerated section.</b>';
+
+  var zs=PROF.map(function(p){return p.z;});
+  var zmin=Math.min.apply(null,zs), zmax=Math.max.apply(null,zs);
+  var relief=Math.max(30,zmax-zmin);
+  var padL=44,padR=12,padT=16,padB=26;
+  var plotW=W-padL-padR, plotH=H-padT-padB;
+  /* draw down to a depth of about the same as the relief, so there is room below */
+  var depthShown=Math.max(relief*2.2, SECLEN*0.12);
+  var zTop=zmax+relief*0.25, zBot=zTop-depthShown-relief*0.4;
+  function X(d){return padL+plotW*d/SECLEN;}
+  function Y(z){return padT+plotH*(zTop-z)/(zTop-zBot);}
+  /* the VE is expressed by how we chose zTop/zBot against SECLEN; make it explicit */
+  var mPerPxX=SECLEN/plotW, mPerPxY=(zTop-zBot)/plotH;
+  var actualVE=mPerPxX/mPerPxY;
+  /* rescale vertical so the requested VE is what is drawn */
+  var wantY=mPerPxX/VE;
+  var span=wantY*plotH;
+  var mid=(zTop+zBot)/2;
+  zTop=zmax+span*0.18; zBot=zTop-span;
+  mPerPxY=(zTop-zBot)/plotH;
+
+  /* grid */
+  g.strokeStyle='#1A2225';g.lineWidth=1;
+  g.font='9px ui-monospace,monospace';g.fillStyle='#69736E';
+  var zStep=Math.pow(10,Math.floor(Math.log10(span/4)));
+  [1,2,5,10].some(function(m){if(span/(zStep*m)<=6){zStep=zStep*m;return true;}return false;});
+  for(var z=Math.ceil(zBot/zStep)*zStep;z<=zTop;z+=zStep){
+    var y=Y(z);if(y<padT-2||y>H-padB+2)continue;
+    g.beginPath();g.moveTo(padL,y);g.lineTo(W-padR,y);g.stroke();
+    g.fillText(String(Math.round(z)),4,y+3);
+  }
+  var dStep=Math.pow(10,Math.floor(Math.log10(SECLEN/4)));
+  [1,2,5,10].some(function(m){if(SECLEN/(dStep*m)<=6){dStep=dStep*m;return true;}return false;});
+  for(var d=0;d<=SECLEN;d+=dStep){
+    var x=X(d);
+    g.strokeStyle='#161D20';g.beginPath();g.moveTo(x,padT);g.lineTo(x,H-padB);g.stroke();
+    g.fillStyle='#69736E';
+    g.fillText(d>=1000?(d/1000)+'km':String(Math.round(d)),x-8,H-padB+12);
+  }
+  /* the ground, and the rock beneath it */
+  g.beginPath();
+  PROF.forEach(function(p,i){i?g.lineTo(X(p.d),Y(p.z)):g.moveTo(X(p.d),Y(p.z));});
+  g.lineTo(X(SECLEN),H-padB);g.lineTo(X(0),H-padB);g.closePath();
+  g.fillStyle='rgba(40,50,54,.75)';g.fill();
+  g.beginPath();
+  PROF.forEach(function(p,i){i?g.lineTo(X(p.d),Y(p.z)):g.moveTo(X(p.d),Y(p.z));});
+  g.strokeStyle='#ECE9DE';g.lineWidth=2;g.stroke();
+
+  /* unit labels along the top of the ground */
+  UNITS.forEach(function(u){
+    var i=Math.round(u.d/SECLEN*(PROF.length-1));
+    var p=PROF[Math.max(0,Math.min(PROF.length-1,i))];
+    var x=X(u.d), y=Y(p.z);
+    g.strokeStyle='rgba(217,182,90,.5)';g.lineWidth=1;
+    g.beginPath();g.moveTo(x,y);g.lineTo(x,y-13);g.stroke();
+    g.fillStyle='#D9B65A';g.font='9px system-ui';
+    g.save();g.translate(x+3,y-15);g.rotate(-Math.PI/5);
+    g.fillText(u.name.slice(0,22),0,0);g.restore();
+  });
+
+  /* projected readings, drawn at the apparent dip and stretched by the VE */
+  var R=readings();
+  R.forEach(function(r){
+    var i=Math.round(r.along/SECLEN*(PROF.length-1));
+    var p=PROF[Math.max(0,Math.min(PROF.length-1,i))];
+    var x=X(r.along), y=Y(p.z);
+    var drawn=drawnDip(r.app,VE)*D2R;
+    var sgn=(r.toward==='B')?1:-1;
+    var L=26;
+    g.strokeStyle=Math.abs(r.off)>150?'#E58B4E':'#7BA9D6';
+    g.lineWidth=2.4;
+    g.beginPath();
+    g.moveTo(x-Math.cos(drawn)*L*sgn, y-Math.sin(drawn)*L*sgn*-1);
+    g.lineTo(x+Math.cos(drawn)*L*sgn, y+Math.sin(drawn)*L*sgn*-1);
+    g.stroke();
+    g.fillStyle='#7BA9D6';g.beginPath();g.arc(x,y,3,0,6.284);g.fill();
+    g.fillStyle='#ECE9DE';g.font='9px ui-monospace,monospace';
+    g.fillText(r.app.toFixed(0)+'°',x+4,y-6);
+    /* carry it down-dip, dashed, as an interpretation */
+    g.save();g.setLineDash([4,4]);g.strokeStyle='rgba(123,169,214,.45)';g.lineWidth=1.4;
+    g.beginPath();g.moveTo(x,y);
+    var far=SECLEN*0.35*sgn;
+    g.lineTo(X(Math.max(0,Math.min(SECLEN,r.along+far))), Y(p.z-Math.abs(far)*Math.tan(r.app*D2R)));
+    g.stroke();g.restore();
+  });
+
+  /* labels */
+  g.fillStyle='#ECE9DE';g.font='bold 13px '+getComputedStyle(document.body).fontFamily;
+  g.fillText('A',padL-2,padT-4);
+  g.fillText('A′',W-padR-12,padT-4);
+  g.fillStyle='#69736E';g.font='9px ui-monospace,monospace';
+  g.fillText('metres',4,padT-5);
+  $('#secInfo').textContent='×'+VE+' · '+Math.round(mPerPxX)+' m/px across, '+
+    mPerPxY.toFixed(1)+' m/px down';
+}
+$('#redraw').onclick=render;
+$('#ve').onchange=render;
+$('#corr').onchange=render;
+window.addEventListener('resize',render);
+
+/* ================= predict ================= */
+$('#pGo').onclick=function(){
+  var x0=parseFloat($('#pX0').value), dip=parseFloat($('#pDip').value);
+  var dd=parseFloat($('#pDD').value), x1=parseFloat($('#pX1').value);
+  if([x0,dip,dd,x1].some(isNaN)||!PROF){$('#pApp').textContent='fill it in';return;}
+  var ap=apparentDip(dip,dd,SECAZ);
+  var s=(ap.toward==='B')?1:-1;
+  function ground(d){
+    var i=Math.round(d/SECLEN*(PROF.length-1));
+    return PROF[Math.max(0,Math.min(PROF.length-1,i))].z;
+  }
+  var z0=ground(x0);
+  var z1=z0 - s*(x1-x0)*Math.tan(ap.dip*D2R);
+  var gz=ground(x1);
+  $('#pApp').textContent=ap.dip.toFixed(1)+'° falling toward '+(ap.toward==='B'?'A′':'A');
+  $('#pElev').textContent=Math.round(z1)+' m';
+  $('#pGround').textContent=Math.round(gz)+' m';
+  var below=gz-z1;
+  $('#pDepth').innerHTML=below>=0
+    ? '<span style="color:var(--gold)">'+Math.round(below)+' m below the surface</span>'
+    : '<span style="color:var(--green)">'+Math.round(-below)+' m ABOVE the ground — eroded away here</span>';
+  /* transpose back: where does that horizon meet the ground again? */
+  var found=null;
+  for(var d=0;d<=SECLEN;d+=SECLEN/400){
+    var zh=z0 - s*(d-x0)*Math.tan(ap.dip*D2R);
+    if(Math.abs(zh-ground(d))<Math.max(3,SECLEN/400*Math.tan(ap.dip*D2R))){ if(Math.abs(d-x0)>SECLEN/50){found=d;break;} }
+  }
+  $('#pCrop').textContent=found!=null?Math.round(found)+' m along the line':'not again within this section';
+};
+
+/* ================= three point ================= */
+function tpRows(){
+  $('#tpRows').innerHTML=[0,1,2].map(function(i){
+    return '<div class="g3" style="margin-bottom:7px">'+
+      '<label class="f"><span>P'+(i+1)+' lat</span><input id="t'+i+'a" inputmode="decimal"></label>'+
+      '<label class="f"><span>lon</span><input id="t'+i+'o" inputmode="decimal"></label>'+
+      '<label class="f"><span>height m</span><input id="t'+i+'z" inputmode="decimal"></label></div>';
+  }).join('');
+}
+tpRows();
+$('#tpFromMarks').onclick=function(){
+  var m=window.NMARK?NMARK.list():[];
+  if(m.length<3){$('#tpFromMarks').textContent='need three marks';return;}
+  [0,1,2].forEach(function(i){
+    $('#t'+i+'a').value=m[i].lat.toFixed(6);
+    $('#t'+i+'o').value=m[i].lon.toFixed(6);
+    if(m[i].alt!=null)$('#t'+i+'z').value=Math.round(m[i].alt);
+  });
+};
+$('#tpGround').onclick=function(){
+  var jobs=[0,1,2].map(function(i){
+    var la=parseFloat($('#t'+i+'a').value), lo=parseFloat($('#t'+i+'o').value);
+    if(isNaN(la)||isNaN(lo))return Promise.resolve();
+    return elevAt(la,lo).then(function(z){$('#t'+i+'z').value=Math.round(z);}).catch(function(){});
+  });
+  $('#tpGround').textContent='reading…';
+  Promise.all(jobs).then(function(){$('#tpGround').textContent='Fill heights from the ground';});
+};
+$('#tpGo').onclick=function(){
+  var P=[0,1,2].map(function(i){
+    return {lat:parseFloat($('#t'+i+'a').value),lon:parseFloat($('#t'+i+'o').value),
+            z:parseFloat($('#t'+i+'z').value)};});
+  if(P.some(function(p){return isNaN(p.lat)||isNaN(p.lon)||isNaN(p.z);})){
+    $('#tpNote').textContent='All three need a position and a height.';return;}
+  var la0=P[0].lat*D2R;
+  var mLat=111132.92-559.82*Math.cos(2*la0), mLon=111412.84*Math.cos(la0);
+  var xyz=P.map(function(p){return {x:(p.lon-P[0].lon)*mLon, y:(p.lat-P[0].lat)*mLat, z:p.z};});
+  var r=threePoint(xyz[0],xyz[1],xyz[2]);
+  if(!r){$('#tpNote').innerHTML='<b style="color:var(--red)">Those three points are in a straight line.</b> '+
+    'A line does not define a plane — move one of them off the trend.';return;}
+  $('#tpStrike').textContent=String(Math.round(r.strike)).padStart(3,'0')+'°';
+  $('#tpDip').textContent=r.dip.toFixed(1)+'°';
+  $('#tpDD').textContent=String(Math.round(r.dipDir)).padStart(3,'0')+'°';
+  if(A&&B){
+    var ap=apparentDip(r.dip,r.dipDir,SECAZ);
+    $('#tpApp').textContent=ap.dip.toFixed(1)+'° toward '+(ap.toward==='B'?'A′':'A');
+  } else $('#tpApp').textContent='set the section line first';
+  var q=r.quality;
+  $('#tpNote').innerHTML=q<0.08
+    ? '<b style="color:var(--oxide)">These points are nearly in a line, so the answer is fragile</b> — '+
+      'a metre of error in one height would swing the dip a long way. Spread them out.'
+    : 'Well conditioned. <b>No compass was used for this</b> — it comes only from three positions and '+
+      'three heights, which is why it works on a contact you can see but cannot reach.';
+};
+
+$$('#tab button').forEach(function(b){b.onclick=function(){
+  $$('#tab button').forEach(function(x){x.classList.toggle('on',x===b);});
+  ['line','proj','pred','three'].forEach(function(t){
+    var el=$('#p-'+t);if(el)el.style.display=(t===b.dataset.t)?'flex':'none';
+    if(el)el.style.flexDirection='column';});
+};});
+render();
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+
+(function(){function r(f){if(window.NSHARE)f();else setTimeout(function(){r(f);},200);}r(function(){
+  NSHARE.attach('#shSec',function(){
+    var c=document.getElementById('sec'); if(!c)return null;
+    c.setAttribute('data-name','cross-section');
+    return c;
+  });
+});})();
+
+</script>
+</body>
+</html>

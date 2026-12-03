@@ -1,0 +1,21 @@
+{
+  "name": "Dr. Norrie's Geologist App",
+  "short_name": "Dr. Norrie's",
+  "description": "Fifteen field geology instruments in one place. Free, offline, forever.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0C1012",
+  "theme_color": "#0C1012",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Safety check-in", "url": "/safety/" },
+    { "name": "The way home", "url": "/navigate/" },
+    { "name": "Field notebook", "url": "/field/" },
+    { "name": "Compass", "url": "/compass/" }
+  ]
+}

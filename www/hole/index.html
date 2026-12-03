@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Drillhole Desurvey – Minimum Curvature | Dr. Norrie's Geology App</title>
+<meta name="description" content="Desurvey a hole by minimum curvature: true vertical depth, coordinates at any depth, dogleg severity, and the true thickness of an intercept.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+ display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:20px}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:9px 14px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+main{flex:1;overflow-y:auto;padding:6px 14px 96px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:14px;display:flex;flex-direction:column;gap:11px}
+.card.warn{border-color:rgba(229,139,78,.55);background:rgba(229,139,78,.06)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:11px;background:var(--green);color:#08120D;font-family:var(--disp);
+ font-size:14.5px;width:100%;text-align:center;display:block}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:9px;font-size:12.5px}
+.seg{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;flex:none}
+.seg button{background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:8px 13px;
+ font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.seg button.on{background:var(--lift);border-color:var(--gold);color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--gold)}.row .v.big{font-size:20px;color:var(--ink)}
+.hint{font-size:12px;color:var(--ink3);line-height:1.55}.hint b{color:var(--ink2)}
+.teach{font-size:14.5px;line-height:1.6;color:var(--ink2)}.teach b{color:var(--ink)}
+input,select,textarea{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+ font-family:var(--mono);font-size:14px;padding:9px 10px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+ text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:right;color:var(--ink3);font-weight:400;font-size:9px;letter-spacing:.09em;text-transform:uppercase;padding:5px 4px;border-bottom:1px solid var(--line)}
+th:first-child{text-align:left}
+td{padding:5px 4px;border-bottom:1px solid var(--line);color:var(--ink2);font-family:var(--mono);text-align:right}
+td:first-child{text-align:left}
+.pane{display:none;flex-direction:column;gap:11px}.pane.on{display:flex}
+.bad{color:var(--red)}
+canvas{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:9px}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/hole/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Drillhole Desurvey – Minimum Curvature | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Desurvey a hole by minimum curvature: true vertical depth, coordinates at any depth, dogleg severity, and the true thickness of an intercept.">
+<meta property="og:url" content="https://drnorrie.org/hole/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>Drillhole</h1><span class="k">desurvey</span></div>
+<main>
+
+<div class="seg" id="tabs">
+  <button class="on" data-p="ds">Desurvey</button>
+  <button data-p="at">At a depth</button>
+  <button data-p="tt">True thickness</button>
+  <button data-p="how">How it works</button>
+</div>
+
+<!-- ============ DESURVEY ============ -->
+<div class="pane on" id="p-ds">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>minimum curvature</span>
+    <p class="teach">A hole is never where the collar says it is. Give it its survey and this walks it
+    down by <b>minimum curvature</b> — the arc between two stations rather than a straight line, which
+    is what every mine and well planning package uses.</p>
+    <div class="g3">
+      <label class="f"><span>collar east</span><input id="cE" inputmode="decimal" value="0"></label>
+      <label class="f"><span>collar north</span><input id="cN" inputmode="decimal" value="0"></label>
+      <label class="f"><span>collar RL</span><input id="cRL" inputmode="decimal" value="0"></label>
+    </div>
+    <label class="f"><span>survey — depth, azimuth, dip — one station per line</span>
+      <textarea id="svy" rows="6">0, 45, -60
+50, 45, -60
+100, 52, -55
+150, 60, -48
+200, 66, -44</textarea></label>
+    <p class="hint"><b>Dip is measured from horizontal and is negative downward</b>, as a mining survey
+    is written: −90 is straight down, 0 is horizontal. Azimuth is degrees from north, clockwise.</p>
+    <div class="g2">
+      <button class="btn sm" id="dsGo">Desurvey</button>
+      <button class="btn ghost sm" id="dsCsv">Export CSV</button>
+    </div>
+    <div id="dsOut"></div>
+  </div>
+  <div class="card" id="plotCard" style="display:none">
+    <div class="k">Section along the hole and plan</div>
+    <canvas id="cv" width="700" height="420"></canvas>
+    <p class="hint">Left: vertical section, depth against horizontal distance from the collar.
+    Right: plan view. Both to the same scale, so a curve that looks gentle is gentle.</p>
+  </div>
+</div>
+
+<!-- ============ AT A DEPTH ============ -->
+<div class="pane" id="p-at">
+  <div class="card">
+    <p class="teach">Where is the hole at 137 m? Interpolating between survey stations along the same
+    arc — not along the straight line between them — is the whole point of a desurvey.</p>
+    <label class="f"><span>down-hole depth, m</span><input id="atD" inputmode="decimal" value="137"></label>
+    <button class="btn sm" id="atGo">Position</button>
+    <div id="atOut"></div>
+  </div>
+</div>
+
+<!-- ============ TRUE THICKNESS ============ -->
+<div class="pane" id="p-tt">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>the number that decides a resource</span>
+    <p class="teach">A hole almost never crosses a structure square, so the intercept is longer than
+    the thing itself. True thickness is the intercept times the cosine of the angle between the hole
+    and the pole to the plane — <b>an intercept quoted as a width is the commonest overstatement in
+    exploration</b>.</p>
+    <div class="g2">
+      <label class="f"><span>intercept length down-hole, m</span><input id="ttL" inputmode="decimal" value="12"></label>
+      <label class="f"><span>at depth, m (for the hole attitude)</span><input id="ttAt" inputmode="decimal" value="120"></label>
+    </div>
+    <div class="g2">
+      <label class="f"><span>structure strike, RHR</span><input id="ttS" inputmode="decimal" value="315"></label>
+      <label class="f"><span>structure dip</span><input id="ttDip" inputmode="decimal" value="70"></label>
+    </div>
+    <button class="btn sm" id="ttGo">True thickness</button>
+    <div id="ttOut"></div>
+  </div>
+</div>
+
+<!-- ============ HOW ============ -->
+<div class="pane" id="p-how">
+  <div class="card">
+    <p class="teach">Between two stations the hole is assumed to follow a <b>circular arc</b> in the
+    plane containing both directions. The angle between those directions is the <b>dogleg</b> β:</p>
+    <p class="hint" style="font-family:var(--mono);font-size:12px;line-height:1.7">
+      cos β = cos(I₂−I₁) − sin I₁ · sin I₂ · (1 − cos(A₂−A₁))<br>
+      RF = (2/β) · tan(β/2)&nbsp;&nbsp;→ 1 as β → 0<br>
+      ΔN = (ΔMD/2)(sin I₁ cos A₁ + sin I₂ cos A₂) · RF<br>
+      ΔE = (ΔMD/2)(sin I₁ sin A₁ + sin I₂ sin A₂) · RF<br>
+      ΔTVD = (ΔMD/2)(cos I₁ + cos I₂) · RF</p>
+    <p class="teach">I is the inclination <b>from vertical</b>, so a dip of −60 from horizontal is an
+    inclination of 30. The ratio factor RF is what makes it an arc: with no change in direction it is
+    exactly 1 and the method collapses to the straight balanced-tangential answer, which is the check
+    to run first on any implementation.</p>
+    <p class="teach"><b>Dogleg severity</b> is β over a standard length — 30 m here, as metric mining
+    quotes it. Above about 3° per 30 m a hole is deviating enough to matter for a wedge, a survey
+    tool, or the geometry of an intercept.</p>
+    <p class="hint">Survey stations are not the truth either: they are measurements with their own
+    error, typically ±0.2–0.5° in dip and worse in azimuth near vertical, where azimuth becomes
+    ill-defined. A hole surveyed only at the collar has not been surveyed.</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="k">Next door</div>
+  <p class="hint">Structures logged in the core as alpha and beta need this hole's attitude to become
+  real orientations — that conversion is in <a href="/core/">Core logging</a>, and the desurveyed
+  attitude at the logged depth is what it needs.</p>
+</div>
+
+<p class="hint" style="text-align:center"><a href="/">← all the instruments</a></p>
+</main>
+
+<script src="/share.js"></script>
+<script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/switcher.js"></script>
+<script src="/comment.js"></script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var D2R=Math.PI/180, R2D=180/Math.PI;
+var num=function(id){var v=parseFloat($(id).value);return isFinite(v)?v:NaN;};
+var STATIONS=[], PATH=[];
+
+document.querySelectorAll('#tabs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
+    document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.p);});
+  };
+});
+
+/* ---------- the survey as written by a driller ---------- */
+function parseSurvey(text){
+  var out=[];
+  String(text||'').split(/\n+/).forEach(function(line){
+    var v=line.match(/-?\d+(?:\.\d+)?/g);
+    if(!v||v.length<3)return;
+    out.push({md:+v[0], az:+v[1], dip:+v[2]});
+  });
+  out.sort(function(a,b){return a.md-b.md;});
+  return out;
+}
+/* A mining survey writes dip from horizontal, negative down. Minimum curvature
+   wants inclination from vertical, so a dip of -90 is an inclination of 0. */
+function incFromDip(dip){return 90+dip;}
+
+/* ---------- minimum curvature ----------
+   The hole between two stations is a circular arc in the plane containing both
+   directions. beta is the angle between them; the ratio factor is what bends
+   the straight-line answer onto that arc, and is exactly 1 when beta is 0. */
+function dogleg(I1,A1,I2,A2){
+  var c=Math.cos(I2-I1)-Math.sin(I1)*Math.sin(I2)*(1-Math.cos(A2-A1));
+  return Math.acos(Math.max(-1,Math.min(1,c)));
+}
+function ratioFactor(b){
+  if(!(b>1e-9))return 1;              /* the limit, not a special case */
+  return (2/b)*Math.tan(b/2);
+}
+function step(s1,s2){
+  var I1=incFromDip(s1.dip)*D2R, I2=incFromDip(s2.dip)*D2R,
+      A1=s1.az*D2R, A2=s2.az*D2R, dMD=s2.md-s1.md;
+  var b=dogleg(I1,A1,I2,A2), rf=ratioFactor(b);
+  return {
+    dN:(dMD/2)*(Math.sin(I1)*Math.cos(A1)+Math.sin(I2)*Math.cos(A2))*rf,
+    dE:(dMD/2)*(Math.sin(I1)*Math.sin(A1)+Math.sin(I2)*Math.sin(A2))*rf,
+    dV:(dMD/2)*(Math.cos(I1)+Math.cos(I2))*rf,
+    beta:b*R2D, rf:rf, dMD:dMD,
+    dls:dMD>0?(b*R2D)*30/dMD:0        /* degrees per 30 m */
+  };
+}
+function desurvey(stations,collar){
+  if(!stations.length)return [];
+  var p=[{md:stations[0].md, e:collar.e, n:collar.n, rl:collar.rl, tvd:0,
+          az:stations[0].az, dip:stations[0].dip, dls:0}];
+  for(var i=1;i<stations.length;i++){
+    var d=step(stations[i-1],stations[i]), last=p[p.length-1];
+    p.push({md:stations[i].md, e:last.e+d.dE, n:last.n+d.dN,
+            rl:last.rl-d.dV, tvd:last.tvd+d.dV,
+            az:stations[i].az, dip:stations[i].dip, dls:d.dls});
+  }
+  return p;
+}
+/* a position between two stations, along the same arc */
+function atDepth(stations,collar,md){
+  if(stations.length<2)return null;
+  if(md<stations[0].md||md>stations[stations.length-1].md)return null;
+  var i=1;
+  while(i<stations.length&&stations[i].md<md)i++;
+  var a=stations[i-1], b=stations[i];
+  var f=(b.md===a.md)?0:(md-a.md)/(b.md-a.md);
+  /* interpolate the direction, then desurvey to the interpolated station: the
+     directions are what the arc is defined by */
+  var mid={md:md, az:a.az+shortWay(a.az,b.az)*f, dip:a.dip+(b.dip-a.dip)*f};
+  var upto=stations.filter(function(s){return s.md<a.md;}).concat([a,mid]);
+  var path=desurvey(upto,collar);
+  return path[path.length-1];
+}
+/* 350 to 010 is twenty degrees, not three hundred and forty */
+function shortWay(a,b){var d=(b-a+540)%360-180;return d;}
+
+function row(l,v,cls){return '<div class="row"><span class="l">'+l+'</span><span class="v'+
+  (cls?' '+cls:'')+'">'+v+'</span></div>';}
+function fmt(x,d){return (Math.round(x*Math.pow(10,d||1))/Math.pow(10,d||1)).toFixed(d||1);}
+
+function run(){
+  STATIONS=parseSurvey($('#svy').value);
+  var collar={e:num('#cE')||0,n:num('#cN')||0,rl:num('#cRL')||0};
+  PATH=desurvey(STATIONS,collar);
+  return PATH;
+}
+
+$('#dsGo').onclick=function(){
+  var p=run();
+  if(p.length<2){$('#dsOut').innerHTML='<p class="hint">At least two survey stations, as depth, azimuth, dip.</p>';return;}
+  var end=p[p.length-1];
+  var maxDls=Math.max.apply(null,p.map(function(x){return x.dls;}));
+  var html='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('stations',p.length)+
+    row('hole length',fmt(end.md,1)+' m')+
+    row('<b>true vertical depth at the toe</b>',fmt(end.tvd,1)+' m','hl big')+
+    row('toe east / north',fmt(end.e,1)+' / '+fmt(end.n,1))+
+    row('toe RL',fmt(end.rl,1))+
+    row('straight-line depth if it had not deviated',
+        fmt(end.md*Math.sin(-STATIONS[0].dip*D2R),1)+' m')+
+    row('worst dogleg severity',fmt(maxDls,2)+'° / 30 m'+(maxDls>3?' — significant':''))+
+    '</div>';
+  html+='<table style="margin-top:10px"><tr><th>depth</th><th>east</th><th>north</th><th>RL</th>'+
+    '<th>TVD</th><th>DLS</th></tr>'+
+    p.map(function(x){return '<tr><td>'+fmt(x.md,0)+'</td><td>'+fmt(x.e,1)+'</td><td>'+fmt(x.n,1)+
+      '</td><td>'+fmt(x.rl,1)+'</td><td>'+fmt(x.tvd,1)+'</td><td>'+fmt(x.dls,2)+'</td></tr>';}).join('')+
+    '</table>';
+  $('#dsOut').innerHTML=html;
+  $('#plotCard').style.display='flex';
+  draw(p);
+};
+
+$('#dsCsv').onclick=function(){
+  var p=run();
+  if(p.length<2)return;
+  var csv='depth_m,east,north,rl,tvd_m,azimuth,dip,dls_deg_per_30m\n'+
+    p.map(function(x){return [fmt(x.md,2),fmt(x.e,3),fmt(x.n,3),fmt(x.rl,3),
+      fmt(x.tvd,3),x.az,x.dip,fmt(x.dls,3)].join(',');}).join('\n');
+  if(window.NSHARE&&NSHARE.file)NSHARE.file('drillhole.csv',csv,'text/csv');
+  else {
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+    a.download='drillhole.csv';a.click();
+  }
+};
+
+$('#atGo').onclick=function(){
+  run();
+  var collar={e:num('#cE')||0,n:num('#cN')||0,rl:num('#cRL')||0};
+  var r=atDepth(STATIONS,collar,num('#atD'));
+  if(!r){$('#atOut').innerHTML='<p class="hint">That depth is outside the surveyed hole.</p>';return;}
+  $('#atOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('down-hole depth',fmt(r.md,1)+' m')+
+    row('<b>true vertical depth</b>',fmt(r.tvd,1)+' m','hl big')+
+    row('east / north',fmt(r.e,1)+' / '+fmt(r.n,1))+
+    row('RL',fmt(r.rl,1))+
+    row('hole attitude here',fmt(r.az,1)+'° / '+fmt(r.dip,1)+'°')+
+    '</div>';
+};
+
+/* ---------- true thickness ----------
+   The hole direction and the pole to the plane; the intercept times the cosine
+   of the angle between them. Square to the plane the two coincide and the
+   intercept IS the thickness; along the plane it collapses to nothing. */
+function holeVector(az,dip){
+  var i=incFromDip(dip)*D2R, a=az*D2R;
+  return [Math.sin(i)*Math.sin(a), Math.sin(i)*Math.cos(a), -Math.cos(i)];  /* E,N,up */
+}
+function poleVector(strike,dip){
+  var dd=(strike+90)*D2R, d=dip*D2R;
+  return [Math.sin(dd)*Math.sin(d), Math.cos(dd)*Math.sin(d), Math.cos(d)];  /* upward pole */
+}
+function trueThickness(L,az,holeDip,strike,dip){
+  var u=holeVector(az,holeDip), n=poleVector(strike,dip);
+  var c=Math.abs(u[0]*n[0]+u[1]*n[1]+u[2]*n[2]);
+  return {t:L*c, cos:c, angle:Math.acos(Math.max(-1,Math.min(1,c)))*R2D};
+}
+$('#ttGo').onclick=function(){
+  run();
+  var collar={e:num('#cE')||0,n:num('#cN')||0,rl:num('#cRL')||0};
+  var at=atDepth(STATIONS,collar,num('#ttAt'))||PATH[PATH.length-1];
+  if(!at){$('#ttOut').innerHTML='<p class="hint">Desurvey the hole first.</p>';return;}
+  var r=trueThickness(num('#ttL'),at.az,at.dip,num('#ttS'),num('#ttDip'));
+  var ratio=r.cos>0?(1/r.cos):Infinity;
+  $('#ttOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('hole here',fmt(at.az,1)+'° / '+fmt(at.dip,1)+'°')+
+    row('angle between hole and the pole',fmt(r.angle,1)+'°')+
+    row('intercept',fmt(num('#ttL'),1)+' m')+
+    row('<b>true thickness</b>',fmt(r.t,2)+' m','hl big')+
+    row('the intercept overstates it by',(isFinite(ratio)?fmt(ratio,2)+'×':'everything'))+
+    '</div>'+(r.cos<0.35?'<p class="hint bad" style="margin-top:7px">The hole is running close to '+
+      'parallel with the structure. An intercept at this angle says very little about thickness, '+
+      'and a hole drilled square to the structure would say a great deal.</p>':'');
+};
+
+/* ---------- the picture ---------- */
+function draw(p){
+  var cv=$('#cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  g.clearRect(0,0,W,H);
+  var half=W/2-10;
+  var hor=p.map(function(x){return Math.hypot(x.e-p[0].e,x.n-p[0].n);});
+  var maxH=Math.max.apply(null,hor)||1, maxV=Math.max.apply(null,p.map(function(x){return x.tvd;}))||1;
+  var sc=Math.min((half-40)/Math.max(maxH,1),(H-50)/Math.max(maxV,1));
+  g.strokeStyle='#2A3438';g.lineWidth=1;
+  g.beginPath();g.moveTo(W/2,10);g.lineTo(W/2,H-10);g.stroke();
+  /* section */
+  g.beginPath();
+  p.forEach(function(x,i){var X=25+hor[i]*sc, Y=25+x.tvd*sc; i?g.lineTo(X,Y):g.moveTo(X,Y);});
+  g.strokeStyle='#D9B65A';g.lineWidth=2.5;g.stroke();
+  /* plan */
+  var maxE=Math.max.apply(null,p.map(function(x){return Math.abs(x.e-p[0].e);}))||1;
+  var maxN=Math.max.apply(null,p.map(function(x){return Math.abs(x.n-p[0].n);}))||1;
+  var psc=Math.min((half-40)/Math.max(maxE,1),(H-60)/Math.max(maxN,1));
+  var cx=W/2+half/2, cy=H/2;
+  g.beginPath();
+  p.forEach(function(x,i){var X=cx+(x.e-p[0].e)*psc, Y=cy-(x.n-p[0].n)*psc; i?g.lineTo(X,Y):g.moveTo(X,Y);});
+  g.strokeStyle='#5CAA86';g.stroke();
+  g.fillStyle='#69736E';g.font='11px ui-monospace,monospace';
+  g.fillText('section',25,16);g.fillText('plan · N up',W/2+14,16);
+  g.fillStyle='#ECE9DE';
+  g.beginPath();g.arc(25,25,4,0,Math.PI*2);g.fill();
+  g.beginPath();g.arc(cx,cy,4,0,Math.PI*2);g.fill();
+}
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>

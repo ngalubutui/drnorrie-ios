@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Geochemical Exploration – Anomaly Thresholds | Dr. Norrie's Geology App</title>
+<meta name="description" content="Where background stops and an anomaly begins, by four methods that disagree on purpose; precision from field duplicates; enrichment against crustal abundance; and whether your grid can find the target at all.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+ display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:20px}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:9px 14px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+main{flex:1;overflow-y:auto;padding:6px 14px 96px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:14px;display:flex;flex-direction:column;gap:11px}
+.card.warn{border-color:rgba(229,139,78,.55);background:rgba(229,139,78,.06)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:11px;background:var(--green);color:#08120D;font-family:var(--disp);
+ font-size:14.5px;width:100%;text-align:center;display:block}
+.btn.sm{padding:9px;font-size:12.5px}
+.seg{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;flex:none}
+.seg button{background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:8px 13px;
+ font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.seg button.on{background:var(--lift);border-color:var(--gold);color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--gold)}.row .v.big{font-size:20px;color:var(--ink)}
+.hint{font-size:12px;color:var(--ink3);line-height:1.55}.hint b{color:var(--ink2)}
+.teach{font-size:14.5px;line-height:1.6;color:var(--ink2)}.teach b{color:var(--ink)}
+input,select,textarea{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+ font-family:var(--mono);font-size:14px;padding:9px 10px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+ text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.tag.o{background:rgba(229,139,78,.16);color:var(--oxide)}
+.tag.r{background:rgba(228,85,58,.2);color:var(--red)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--ink3);font-weight:400;font-size:9px;letter-spacing:.09em;text-transform:uppercase;padding:5px 4px;border-bottom:1px solid var(--line)}
+td{padding:5px 4px;border-bottom:1px solid var(--line);color:var(--ink2)}
+td.n{font-family:var(--mono);text-align:right;color:var(--ink)}
+.pane{display:none;flex-direction:column;gap:11px}.pane.on{display:flex}
+canvas{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:9px}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/exploration/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Geochemical Exploration – Anomaly Thresholds | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Where background stops and an anomaly begins, by four methods that disagree on purpose; precision from field duplicates; enrichment against crustal abundance; and whether your grid can find the target at all.">
+<meta property="og:url" content="https://drnorrie.org/exploration/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>Geochemical exploration</h1><span class="k">background and anomaly</span></div>
+<main>
+
+<div class="seg" id="tabs">
+  <button class="on" data-p="thr">Where background ends</button>
+  <button data-p="dup">Are the assays any good?</button>
+  <button data-p="enr">Enrichment</button>
+  <button data-p="path">Pathfinders</button>
+  <button data-p="grid">Will the grid find it?</button>
+</div>
+
+<!-- ============ THRESHOLD ============ -->
+<div class="pane on" id="p-thr">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>four methods, on purpose</span>
+    <p class="teach">Every anomaly is an anomaly <b>relative to something</b>, and choosing that
+    something is the whole job. Four thresholds are computed here and <b>they will not agree</b> —
+    the spread between them is the honest measure of how well separated your populations are. When
+    they agree closely, the anomaly is real. When they scatter, the data are telling you the
+    background is not one population.</p>
+    <label class="f"><span>your assays — one value per line, or comma separated</span>
+      <textarea id="tIn" rows="7">12 14 11 16 13 15 12 18 14 11 13 17 12 15 14
+16 13 12 19 15 14 11 13 16 12 18 14 15 13
+21 12 14 16 13 15 11 17 14 12 16 13 15 14
+148 96 212 74 63</textarea></label>
+    <div class="g2">
+      <label class="f"><span>units</span>
+        <select id="tU"><option value="ppm" selected>ppm</option><option value="ppb">ppb</option>
+        <option value="%">per cent</option></select></label>
+      <label class="f"><span>detection limit — 0 if none</span><input id="tD" inputmode="decimal" value="0"></label>
+    </div>
+    <button class="btn sm" id="tGo">Find the threshold</button>
+    <div id="tOut"></div>
+    <canvas id="tcv" width="720" height="300" style="margin-top:9px;display:none"></canvas>
+  </div>
+  <div class="card warn">
+    <span class="tag o"><span class="dot"></span>the mistake everyone makes once</span>
+    <p class="teach">Mean plus two standard deviations is the threshold everybody was taught, and on
+    geochemical data it is usually <b>wrong in a particular direction</b>: the anomalous samples are
+    in the dataset, so they inflate the mean and the standard deviation, and the threshold rises to
+    exclude the very thing you were looking for. <b>The robust estimators do not have that
+    problem</b> — a median and a median absolute deviation barely move when you add outliers, which
+    is exactly why they are here.</p>
+  </div>
+</div>
+
+<!-- ============ DUPLICATES ============ -->
+<div class="pane" id="p-dup">
+  <div class="card">
+    <p class="teach">Before believing any anomaly, find out what the same sample gives twice.
+    <b>Field duplicates measure everything at once</b> — the sampling, the splitting, the
+    preparation, the instrument — which is why they are worth more than any certified standard for
+    deciding whether a two-fold difference between two sites means anything.</p>
+    <label class="f"><span>pairs — original, duplicate — one pair per line</span>
+      <textarea id="dIn" rows="7">14, 15
+22, 20
+8, 9
+145, 132
+61, 66
+33, 30
+97, 104
+12, 11</textarea></label>
+    <button class="btn sm" id="dGo">Precision</button>
+    <div id="dOut"></div>
+  </div>
+</div>
+
+<!-- ============ ENRICHMENT ============ -->
+<div class="pane" id="p-enr">
+  <div class="card">
+    <p class="teach">How much of an element is a lot depends entirely on which element. Twenty ppm of
+    copper is nothing; twenty ppm of gold is a mine. <b>Comparing against average crustal
+    abundance</b> puts every element on the same footing and turns a number into a judgement.</p>
+    <div class="g3">
+      <label class="f"><span>element</span><select id="eEl"></select></label>
+      <label class="f"><span>your value</span><input id="eV" inputmode="decimal" value="450"></label>
+      <label class="f"><span>units</span>
+        <select id="eU"><option value="1" selected>ppm</option><option value="0.001">ppb</option>
+        <option value="10000">per cent</option></select></label>
+    </div>
+    <button class="btn sm" id="eGo">Enrichment factor</button>
+    <div id="eOut"></div>
+  </div>
+  <div class="card">
+    <div class="k">Crustal abundance, and what an ore grade looks like</div>
+    <table><tr><th>element</th><th>crust</th><th>ore grade</th><th>×</th></tr><tbody id="crT"></tbody></table>
+    <p class="hint">The last column is the <b>concentration factor an ore body represents</b> — how
+    many times over nature had to concentrate the element before it became worth mining. It is why
+    aluminium ore is a four-fold enrichment and gold ore is a thousand-fold, and why the two are
+    found by completely different means.</p>
+  </div>
+</div>
+
+<!-- ============ PATHFINDERS ============ -->
+<div class="pane" id="p-path">
+  <div class="card">
+    <p class="teach">The element you want is often the hardest to see — too rare, too erratic, too
+    expensive to assay everywhere. <b>A pathfinder travels further, disperses more evenly, or costs
+    less</b>, and points at the thing itself.</p>
+    <label class="f"><span>what are you looking for?</span><select id="pTgt"></select></label>
+    <div id="pOut"></div>
+  </div>
+</div>
+
+<!-- ============ GRID ============ -->
+<div class="pane" id="p-grid">
+  <div class="card">
+    <p class="teach">A survey that cannot hit the target is expensive in the worst way — it produces
+    a clean result and a false conclusion. <b>The rule is geometric, not statistical</b>: to be
+    certain of crossing a target, the line spacing must be smaller than the target's width across the
+    lines, and the sample interval smaller than its length along them.</p>
+    <div class="g3">
+      <label class="f"><span>line spacing, m</span><input id="gL" inputmode="decimal" value="200"></label>
+      <label class="f"><span>sample interval, m</span><input id="gS" inputmode="decimal" value="50"></label>
+      <label class="f"><span>samples you can afford</span><input id="gN" inputmode="decimal" value="500"></label>
+    </div>
+    <div class="g3">
+      <label class="f"><span>target long axis, m</span><input id="gA" inputmode="decimal" value="400"></label>
+      <label class="f"><span>target short axis, m</span><input id="gB" inputmode="decimal" value="120"></label>
+      <label class="f"><span>samples needed to call it</span><input id="gK" inputmode="decimal" value="2"></label>
+    </div>
+    <button class="btn sm" id="gGo">Will it find it?</button>
+    <div id="gOut"></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="k">Next door</div>
+  <p class="hint">Whether a rock's whole chemistry says what it is belongs to
+  <a href="/rockchem/">Rock chemistry</a>, and what the assay laboratory can and cannot actually
+  measure is in <a href="/assay/">Assays and detection</a>. Once there is an anomaly worth drilling,
+  the metallurgy is <a href="/processing/">Ore processing</a>.</p>
+</div>
+
+<p class="hint" style="text-align:center"><a href="/">← all the instruments</a></p>
+</main>
+
+<script src="/share.js"></script>
+<script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/switcher.js"></script>
+<script src="/comment.js"></script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var num=function(id){var v=parseFloat($(id).value);return isFinite(v)?v:NaN;};
+function row(l,v,cls){return '<div class="row"><span class="l">'+l+'</span><span class="v'+
+  (cls?' '+cls:'')+'">'+v+'</span></div>';}
+document.querySelectorAll('#tabs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
+    document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.p);});
+  };
+});
+function parseValues(txt){
+  var m=String(txt||'').match(/-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?/g);
+  return m?m.map(Number).filter(function(v){return isFinite(v);}):[];
+}
+
+/* ---------- the statistics ----------
+   Nothing here is exotic. What matters is that the ROBUST estimators are
+   computed alongside the classical ones, because on exploration data the
+   classical ones are contaminated by the very samples being looked for. */
+function mean(a){return a.length?a.reduce(function(x,y){return x+y;},0)/a.length:NaN;}
+function stdev(a){
+  var n=a.length;
+  if(n<2)return NaN;
+  var m=mean(a), s=0;
+  a.forEach(function(v){s+=(v-m)*(v-m);});
+  return Math.sqrt(s/(n-1));
+}
+function quantile(sorted,q){
+  var n=sorted.length;
+  if(!n)return NaN;
+  if(n===1)return sorted[0];
+  var pos=(n-1)*q, lo=Math.floor(pos), frac=pos-lo;
+  return (lo+1<n)?sorted[lo]+frac*(sorted[lo+1]-sorted[lo]):sorted[lo];
+}
+function median(a){return quantile(a.slice().sort(function(x,y){return x-y;}),0.5);}
+/* MAD x 1.4826 estimates the standard deviation of a normal sample, and does
+   it without letting outliers anywhere near the estimate */
+var MAD_TO_SD=1.4826;
+function mad(a){
+  var m=median(a);
+  return median(a.map(function(v){return Math.abs(v-m);}));
+}
+function skewness(a){
+  var n=a.length;
+  if(n<3)return NaN;
+  var m=mean(a), s=stdev(a);
+  if(!(s>0))return 0;
+  var acc=0;
+  a.forEach(function(v){acc+=Math.pow((v-m)/s,3);});
+  return acc*n/((n-1)*(n-2));
+}
+/* the four thresholds. They are meant to disagree; the spread is the message. */
+function thresholds(values){
+  var v=values.filter(function(x){return isFinite(x)&&x>0;});
+  if(v.length<8)return null;
+  var sorted=v.slice().sort(function(a,b){return a-b;});
+  var logs=v.map(Math.log);
+  var lm=mean(logs), ls=stdev(logs);
+  var m=median(v), md=mad(v);
+  var q1=quantile(sorted,0.25), q3=quantile(sorted,0.75), iqr=q3-q1;
+  /* Tukey on the LOGS, because the fence assumes a symmetric distribution and
+     geochemical data are not symmetric until they are logged */
+  var lq1=quantile(logs.slice().sort(function(a,b){return a-b;}),0.25);
+  var lq3=quantile(logs.slice().sort(function(a,b){return a-b;}),0.75);
+  return {
+    n:v.length,
+    mean:mean(v), sd:stdev(v), median:m,
+    skewRaw:skewness(v), skewLog:skewness(logs),
+    classical:mean(v)+2*stdev(v),
+    logNormal:Math.exp(lm+2*ls),
+    robust:m+2*md*MAD_TO_SD,
+    tukey:Math.exp(lq3+1.5*(lq3-lq1)),
+    percentile95:quantile(sorted,0.95),
+    percentile975:quantile(sorted,0.975),
+    q1:q1, q3:q3, iqr:iqr, sorted:sorted,
+    sdFromMad:md*MAD_TO_SD
+  };
+}
+function anomalousAbove(values,threshold){
+  return values.filter(function(v){return v>threshold;});
+}
+function censoredFraction(values,dl){
+  if(!(dl>0))return 0;
+  var n=values.filter(function(v){return v<=dl;}).length;
+  return values.length?n/values.length:0;
+}
+$('#tGo').onclick=function(){
+  var v=parseValues($('#tIn').value), u=$('#tU').value, dl=num('#tD');
+  var t=thresholds(v);
+  if(!t){$('#tOut').innerHTML='<p class="hint">Eight values at least, all positive.</p>';return;}
+  var all=[t.classical,t.logNormal,t.robust,t.tukey];
+  var lo=Math.min.apply(null,all), hi=Math.max.apply(null,all);
+  var spread=hi/lo;
+  var pick=t.robust;                       /* the one to trust by default */
+  var flagged=anomalousAbove(v,pick);
+  var cens=censoredFraction(v,dl);
+  $('#tOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('samples',t.n)+
+    row('median',t.median.toPrecision(4)+' '+u)+
+    row('mean',t.mean.toPrecision(4)+' '+u)+
+    row('skewness, raw',t.skewRaw.toFixed(2),Math.abs(t.skewRaw)>1?'hl':'')+
+    row('skewness, logged',t.skewLog.toFixed(2),Math.abs(t.skewLog)<Math.abs(t.skewRaw)?'good':'')+
+    '</div>'+
+    '<div class="card" style="gap:0;background:var(--lift);margin-top:9px">'+
+    row('mean + 2 s.d.',t.classical.toPrecision(4)+' '+u)+
+    row('log-normal, exp(μ + 2σ)',t.logNormal.toPrecision(4)+' '+u)+
+    row('<b>median + 2 MAD — robust</b>',t.robust.toPrecision(4)+' '+u,'hl big')+
+    row('Tukey fence on logs',t.tukey.toPrecision(4)+' '+u)+
+    row('95th percentile',t.percentile95.toPrecision(4)+' '+u)+
+    row('<b>they spread by</b>',spread.toFixed(1)+'×',spread<2?'good':'hl')+
+    '</div>'+
+    '<div class="card" style="gap:0;background:var(--lift);margin-top:9px">'+
+    row('<b>above the robust threshold</b>',flagged.length+' of '+t.n,'hl big')+
+    row('which is',(flagged.length/t.n*100).toFixed(1)+' % of the survey','hl')+
+    row('highest value',Math.max.apply(null,v).toPrecision(4)+' '+u)+
+    row('as a multiple of the median',(Math.max.apply(null,v)/t.median).toFixed(1)+'×','hl')+
+    (dl>0?row('at or below the detection limit',(cens*100).toFixed(0)+' %',cens>0.3?'hl':''):'')+
+    '</div>'+
+    '<p class="hint" style="margin-top:7px">'+
+    (spread<2?'<b>The four methods agree closely.</b> That means the anomalous population is well '+
+    'separated from the background, and the threshold is not a matter of opinion.':
+    '<b>The four methods disagree by '+spread.toFixed(1)+' times.</b> That is not a defect in the '+
+    'methods — it means there is no clean break between background and anomaly here. Either the '+
+    'background is more than one population (different rock types, different soil horizons), or the '+
+    'anomaly is weak. Split the data by rock unit and try again before choosing a number.')+'</p>'+
+    (Math.abs(t.skewLog)<Math.abs(t.skewRaw)?'<p class="hint" style="margin-top:7px">Logging '+
+    'reduced the skew from '+t.skewRaw.toFixed(2)+' to '+t.skewLog.toFixed(2)+
+    '. <b>That is the usual result and it is why geochemists work in logs</b> — the underlying '+
+    'process is multiplicative, so the distribution is log-normal rather than normal.</p>':'')+
+    (cens>0.3?'<p class="hint" style="margin-top:7px"><b>More than a third of the data is at the '+
+    'detection limit.</b> No threshold computed from it means much. Get a lower detection limit or a '+
+    'different element — substituting half the detection limit for the censored values, which is what '+
+    'most software does silently, invents a peak that is not there.</p>':'');
+  drawHist(v,t,pick);
+};
+function drawHist(v,t,pick){
+  var cv=$('#tcv');cv.style.display='block';
+  var g=cv.getContext('2d'),W=cv.width,H=cv.height,m=44;
+  g.clearRect(0,0,W,H);
+  var logs=v.map(Math.log);
+  var lo=Math.min.apply(null,logs), hi=Math.max.apply(null,logs);
+  if(!(hi>lo))return;
+  var nb=Math.max(8,Math.min(28,Math.round(Math.sqrt(v.length)*1.6)));
+  var bins=new Array(nb).fill(0);
+  logs.forEach(function(l){
+    var i=Math.min(nb-1,Math.floor((l-lo)/(hi-lo)*nb));bins[i]++;});
+  var mx=Math.max.apply(null,bins);
+  var X=function(l){return m+(l-lo)/(hi-lo)*(W-m-16);};
+  g.strokeStyle='#2A3438';g.beginPath();g.moveTo(m,10);g.lineTo(m,H-m+16);g.lineTo(W-16,H-m+16);g.stroke();
+  var bw=(W-m-16)/nb;
+  bins.forEach(function(c,i){
+    var h=c/mx*(H-m-4);
+    g.fillStyle='rgba(92,170,134,.55)';
+    g.fillRect(m+i*bw+1,H-m+16-h,bw-2,h);
+  });
+  [['#D9B65A',pick,'robust'],['#E58B4E',t.classical,'mean+2sd'],['#7BA9D6',t.tukey,'Tukey']]
+   .forEach(function(mk,i){
+    var l=Math.log(mk[1]);
+    if(!(l>=lo&&l<=hi))return;
+    g.strokeStyle=mk[0];g.setLineDash([4,4]);g.lineWidth=1.8;
+    g.beginPath();g.moveTo(X(l),10);g.lineTo(X(l),H-m+16);g.stroke();g.setLineDash([]);
+    g.fillStyle=mk[0];g.font='10px ui-monospace,monospace';
+    g.fillText(mk[2],X(l)+3,22+i*13);
+  });
+  g.fillStyle='#69736E';g.font='11px ui-monospace,monospace';
+  g.fillText('count',6,20);g.fillText('log concentration',W-140,H-8);
+}
+
+/* ---------- duplicates ----------
+   For each pair, the relative difference |a-b|/mean. The standard deviation of
+   a SINGLE measurement follows from the differences: since var(a-b) = 2 var(a)
+   for two independent measurements of the same thing, the one-sigma relative
+   precision is sqrt( sum((d/m)^2) / (2n) ). */
+function duplicatePrecision(pairs){
+  var ok=pairs.filter(function(p){return p[0]>0&&p[1]>0;});
+  if(ok.length<3)return null;
+  var acc=0, rel=[];
+  ok.forEach(function(p){
+    var m=(p[0]+p[1])/2, d=Math.abs(p[0]-p[1]);
+    var r=d/m; rel.push(r); acc+=r*r;
+  });
+  var precision=Math.sqrt(acc/(2*ok.length));           /* 1 sigma, relative */
+  rel.sort(function(a,b){return a-b;});
+  /* a bias test: do the originals sit systematically above the duplicates? */
+  var bias=0;
+  ok.forEach(function(p){bias+=(p[0]-p[1])/((p[0]+p[1])/2);});
+  bias/=ok.length;
+  return {n:ok.length, precision:precision, precisionPct:precision*100,
+          median:rel[Math.floor(rel.length/2)], worst:rel[rel.length-1],
+          bias:bias,
+          /* the smallest ratio between two samples that is real at 95 % */
+          resolvable:Math.exp(1.96*Math.SQRT2*precision)};
+}
+$('#dGo').onclick=function(){
+  var pairs=String($('#dIn').value).split(/\n+/).map(function(l){
+    var m=l.match(/-?\d+(?:\.\d+)?/g);
+    return (m&&m.length>=2)?[parseFloat(m[0]),parseFloat(m[1])]:null;}).filter(Boolean);
+  var r=duplicatePrecision(pairs);
+  if(!r){$('#dOut').innerHTML='<p class="hint">Three pairs at least, all positive.</p>';return;}
+  var grade=r.precisionPct<5?'excellent — better than most commercial laboratories':
+            r.precisionPct<10?'good — normal for a well-run soil survey':
+            r.precisionPct<20?'usable, but do not argue about small differences':
+            'poor — the sampling, not the laboratory, is almost certainly the cause';
+  $('#dOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('pairs',r.n)+
+    row('<b>precision, one sigma</b>','± '+r.precisionPct.toFixed(1)+' %','hl big')+
+    row('which is',grade,'hl')+
+    row('median relative difference',(r.median*100).toFixed(1)+' %')+
+    row('worst pair',(r.worst*100).toFixed(1)+' %',r.worst>0.5?'hl':'')+
+    row('systematic bias, original vs duplicate',(r.bias*100).toFixed(1)+' %',
+        Math.abs(r.bias)>0.05?'hl':'good')+
+    '</div>'+
+    '<div class="card" style="gap:0;background:var(--lift);margin-top:9px">'+
+    row('<b>smallest REAL difference between two samples</b>',
+        r.resolvable.toFixed(2)+'×','hl big')+
+    row('so a sample at 100 differs genuinely from one above',
+        (100*r.resolvable).toFixed(0),'hl')+
+    row('and anything closer than that',
+        'is noise, not geology')+
+    '</div><p class="hint" style="margin-top:7px"><b>That last number is the one to carry into the '+
+    'field.</b> Two sites whose assays differ by less than it are not different, however tempting the '+
+    'map looks — and chasing such a difference is the commonest way a season is wasted.</p>'+
+    (Math.abs(r.bias)>0.05?'<p class="hint" style="margin-top:7px"><b>There is a systematic bias of '+
+    (r.bias*100).toFixed(1)+' per cent</b> between originals and duplicates. That is not random '+
+    'error — something differs between how the two are taken, split, or submitted. Find it before '+
+    'trusting anything.</p>':'');
+};
+
+/* ---------- enrichment ----------
+   Crustal abundances after the standard compilations. The ore-grade column is
+   what an economic deposit typically runs, so the ratio is how many times over
+   nature had to concentrate the element. */
+var CRUST=[
+ ['Aluminium','Al',82300,'250000 (bauxite)'],
+ ['Iron','Fe',56300,'500000'],
+ ['Titanium','Ti',5650,'100000'],
+ ['Manganese','Mn',950,'350000'],
+ ['Phosphorus','P',1050,'130000'],
+ ['Barium','Ba',425,'450000'],
+ ['Chromium','Cr',102,'250000'],
+ ['Zinc','Zn',70,'50000'],
+ ['Nickel','Ni',84,'15000'],
+ ['Copper','Cu',60,'6000'],
+ ['Cobalt','Co',25,'2000'],
+ ['Lithium','Li',20,'10000'],
+ ['Lead','Pb',14,'40000'],
+ ['Uranium','U',2.7,'1000'],
+ ['Tin','Sn',2.3,'5000'],
+ ['Arsenic','As',1.8,'—'],
+ ['Molybdenum','Mo',1.1,'500'],
+ ['Tungsten','W',1.25,'4000'],
+ ['Antimony','Sb',0.2,'25000'],
+ ['Bismuth','Bi',0.085,'—'],
+ ['Silver','Ag',0.075,'100'],
+ ['Mercury','Hg',0.05,'1000'],
+ ['Gold','Au',0.0025,'2'],
+ ['Platinum','Pt',0.0015,'5']
+];
+$('#eEl').innerHTML=CRUST.map(function(c,i){
+  return '<option value="'+i+'"'+(c[1]==='Cu'?' selected':'')+'>'+c[0]+' ('+c[1]+')</option>';}).join('');
+$('#crT').innerHTML=CRUST.map(function(c){
+  var f=(c[3]==='—')?null:parseFloat(c[3])/c[2];
+  return '<tr><td>'+c[0]+'</td><td class="n">'+c[2]+'</td><td class="n">'+c[3]+
+    '</td><td class="n">'+(f?Math.round(f).toLocaleString():'—')+'</td></tr>';}).join('');
+function enrichment(valuePpm,crustPpm){
+  if(!(crustPpm>0)||!(valuePpm>=0))return null;
+  return valuePpm/crustPpm;
+}
+function enrichmentVerdict(factor){
+  if(factor==null)return null;
+  if(factor<0.5)return 'depleted relative to ordinary crust';
+  if(factor<2)return 'ordinary crustal abundance — nothing to explain';
+  if(factor<10)return 'mildly enriched — common in altered or mineralised rock';
+  if(factor<100)return 'strongly enriched — worth following up';
+  if(factor<1000)return 'very strongly enriched — this is a mineralised rock';
+  return 'ore-grade enrichment';
+}
+$('#eGo').onclick=function(){
+  var c=CRUST[parseInt($('#eEl').value,10)];
+  var ppm=num('#eV')*parseFloat($('#eU').value);
+  var f=enrichment(ppm,c[2]);
+  if(f==null){$('#eOut').innerHTML='<p class="hint">A positive value.</p>';return;}
+  var oreF=(c[3]==='—')?null:parseFloat(c[3])/c[2];
+  $('#eOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('element',c[0]+' ('+c[1]+')')+
+    row('your value',ppm.toPrecision(4)+' ppm')+
+    row('average crust',c[2]+' ppm')+
+    row('<b>enrichment factor</b>',
+        (f>=10?f.toFixed(0):f.toFixed(2))+'×','hl big')+
+    row('which is',enrichmentVerdict(f),'hl')+
+    (oreF?row('an ore body would be about',Math.round(oreF).toLocaleString()+'× crust'):'')+
+    (oreF?row('so you are at',(f/oreF*100).toFixed(1)+' % of ore grade','hl'):'')+
+    '</div><p class="hint" style="margin-top:7px"><b>Enrichment is not economics.</b> A thousand-fold '+
+    'gold anomaly in a soil is a reason to look; the same factor in a lead soil is background in a '+
+    'mining district. What matters is enrichment relative to <b>the local unmineralised rock</b>, '+
+    'which is why a proper survey collects background samples on the same unit before anything else.</p>';
+};
+
+/* ---------- pathfinders ---------- */
+var PATH={
+ 'Gold — orogenic':{p:'As, Sb, W, Bi, Te, Hg',
+   why:'Arsenic is the classic. It travels much further than gold, is far more evenly distributed in the rock, and is cheap to assay — so an arsenic halo can be tens of metres wide where the gold is a hair-line.',
+   watch:'Gold is famously erratic in assay because of the nugget effect. A single high value is a sample-size problem until repeated.'},
+ 'Gold — epithermal':{p:'As, Sb, Hg, Tl, Se, Ag',
+   why:'The low-temperature suite. Mercury and thallium sit at the top of the system where the gold may be blind beneath.',
+   watch:'Thallium and mercury zone ABOVE the ore, so finding them means the target may be deeper, not absent.'},
+ 'Porphyry copper':{p:'Cu, Mo, Au, Re; then Zn, Pb, Mn outward',
+   why:'The metals zone outward from the centre. Zinc, lead and manganese in the outer halo point inward towards copper and molybdenum.',
+   watch:'A zinc-lead anomaly in the wrong place has drilled many barren holes. Read the zoning as a direction, not as a target.'},
+ 'Volcanogenic massive sulphide':{p:'Zn, Cu, Pb, Ba, Hg, Tl; Mg and Na depletion',
+   why:'The alteration pipe is DEPLETED in sodium and calcium and enriched in magnesium — so what is missing maps the feeder as well as what is present.',
+   watch:'Barite haloes extend well beyond the sulphide and are cheap to see.'},
+ 'Nickel sulphide':{p:'Ni, Cu, Co, PGE, S, Se',
+   why:'Nickel in silicate rock is not nickel in sulphide. The ratio to copper and to sulphur separates the two, and a high Ni with no Cu or S is olivine, not ore.',
+   watch:'Never chase nickel alone in ultramafic terrain — most of it is locked in olivine and worthless.'},
+ 'Uranium — unconformity':{p:'U, Pb isotopes, Ni, Co, As, B, Rn',
+   why:'Boron in the clay alteration and radon in groundwater both travel far beyond the deposit.',
+   watch:'Radiometrics see only the top 30 cm. A blind deposit is invisible to them and geochemistry is the only route.'},
+ 'Tin and tungsten — granite':{p:'Sn, W, F, Li, Rb, B, Cs; Rb/Sr ratio',
+   why:'Fractionated granites carry lithium, rubidium and caesium. A high Rb/Sr ratio marks the evolved cupola where the tin is.',
+   watch:'Cassiterite is heavy and durable, so stream sediments and pan concentrates beat soils here.'},
+ 'Diamonds — kimberlite':{p:'Cr-pyrope garnet, Mg-ilmenite, Cr-diopside, chromite',
+   why:'You do not look for diamonds, you look for the indicator minerals that travelled with them — they are thousands of times more abundant and identifiable by eye and by microprobe.',
+   watch:'Garnet chemistry tells you whether the pipe sampled the diamond stability field at all. G10 garnets are the ones that matter.'},
+ 'Rare earths':{p:'La, Ce, Nd, Y, Th, Nb, P',
+   why:'Thorium travels with light rare earths and is detectable by radiometrics, which makes an expensive search cheap.',
+   watch:'Thorium is also the permitting problem. Finding it and reporting it are different decisions.'},
+ 'Lithium — pegmatite':{p:'Li, Rb, Cs, Ta, Nb, Be, F',
+   why:'Caesium and rubidium map the fractionation gradient across a pegmatite field and point at the most evolved bodies.',
+   watch:'Lithium in soil is mobile and can be leached away entirely in tropical weathering.'},
+ 'Lithium — brine':{p:'Li, B, K, Mg; the Mg/Li ratio',
+   why:'The magnesium to lithium ratio decides whether a brine is processable at all, and it matters more than the lithium grade.',
+   watch:'A high-grade brine with a high Mg/Li ratio has sunk more projects than a low-grade one with a clean chemistry.'}
+};
+$('#pTgt').innerHTML=Object.keys(PATH).map(function(k){
+  return '<option value="'+k+'">'+k+'</option>';}).join('');
+function showPath(){
+  var k=$('#pTgt').value, d=PATH[k];
+  $('#pOut').innerHTML='<div class="card" style="gap:9px;background:var(--lift)">'+
+    '<div><div class="k">Pathfinders</div><p class="teach" style="color:var(--gold);font-family:var(--mono);font-size:14px">'+d.p+'</p></div>'+
+    '<div><div class="k">Why they work</div><p class="teach">'+d.why+'</p></div>'+
+    '<div><div class="k">What catches people out</div><p class="teach">'+d.watch+'</p></div>'+
+    '</div>';
+}
+$('#pTgt').onchange=showPath;showPath();
+
+/* ---------- grid design ----------
+   The geometry is the whole answer. A target is CERTAIN to be crossed by a line
+   if the line spacing is less than the target's dimension across the lines; and
+   certain to be sampled on that line if the interval is less than its dimension
+   along them. Anything larger is a probability, and the probability that a
+   randomly placed target of dimension a is caught by spacing d is a/d. */
+function gridDetection(lineSpacing,sampleInterval,longAxis,shortAxis,needed){
+  if(!(lineSpacing>0)||!(sampleInterval>0)||!(longAxis>0)||!(shortAxis>0))return null;
+  /* the worst case: the long axis lies ALONG the lines, so the short axis is
+     what must be caught across them */
+  var pLine=Math.min(1,shortAxis/lineSpacing);
+  var pSample=Math.min(1,longAxis/sampleInterval);
+  /* expected number of samples landing on the target */
+  var expected=longAxis*shortAxis/(lineSpacing*sampleInterval);
+  /* the best case, target rotated so its long axis crosses the lines */
+  var pLineBest=Math.min(1,longAxis/lineSpacing);
+  var k=Math.max(1,Math.round(needed||1));
+  /* Poisson: probability of at least k hits when the mean is `expected` */
+  var pAtLeastK=1, term=Math.exp(-expected);
+  var cum=term;
+  for(var i=1;i<k;i++){term*=expected/i;cum+=term;}
+  pAtLeastK=Math.max(0,Math.min(1,1-cum));
+  return {pLine:pLine, pSample:pSample, pLineBest:pLineBest,
+          certain:shortAxis>=lineSpacing&&longAxis>=sampleInterval,
+          expected:expected, pAtLeastK:pAtLeastK, needed:k,
+          samplesPerKm2:1e6/(lineSpacing*sampleInterval)};
+}
+$('#gGo').onclick=function(){
+  var L=num('#gL'), S=num('#gS'), A=num('#gA'), B=num('#gB'), K=num('#gK'), N=num('#gN');
+  var r=gridDetection(L,S,A,B,K);
+  if(!r){$('#gOut').innerHTML='<p class="hint">Positive spacings and a target with two dimensions.</p>';return;}
+  var area=N/r.samplesPerKm2;
+  /* what spacing WOULD be certain */
+  var needL=B, needS=A;
+  $('#gOut').innerHTML=
+    (r.certain?'<span class="tag g"><span class="dot"></span>cannot be missed</span>':
+     r.pAtLeastK>0.8?'<span class="tag o"><span class="dot"></span>likely, not certain</span>':
+     '<span class="tag r"><span class="dot"></span>this grid will probably miss it</span>')+
+    '<div class="card" style="gap:0;background:var(--lift);margin-top:9px">'+
+    row('samples expected on the target',r.expected.toFixed(2),'hl')+
+    row('<b>chance of getting '+r.needed+' or more</b>',(r.pAtLeastK*100).toFixed(1)+' %',
+        r.pAtLeastK>0.9?'good big':(r.pAtLeastK>0.6?'hl big':'bad big'))+
+    row('chance a line crosses it — worst orientation',(r.pLine*100).toFixed(0)+' %')+
+    row('and in its best orientation',(r.pLineBest*100).toFixed(0)+' %')+
+    '</div>'+
+    '<div class="card" style="gap:0;background:var(--lift);margin-top:9px">'+
+    row('sample density',Math.round(r.samplesPerKm2)+' per km²')+
+    row('<b>'+N+' samples covers</b>',area.toFixed(2)+' km²','hl big')+
+    (!r.certain?row('line spacing for certainty',needL.toFixed(0)+' m','hl')+
+                row('sample interval for certainty',needS.toFixed(0)+' m','hl')+
+                row('which would cost',
+                    Math.round(1e6/(needL*needS)*area)+' samples for the same ground','hl'):'')+
+    '</div><p class="hint" style="margin-top:7px">'+
+    (r.certain?'<b>The grid is tighter than the target in both directions</b>, so the target cannot '+
+    'slip between the samples whichever way it is oriented. That is the only kind of certainty '+
+    'available in survey design.':
+    '<b>This grid can miss the target entirely.</b> Widening the ground you cover while thinning the '+
+    'grid feels efficient and is the classic false economy — a clean result from a grid that could '+
+    'not have found anything is worse than no survey, because it closes the ground.')+'</p>'+
+    '<p class="hint" style="margin-top:7px">All of this assumes you know how big the target is. '+
+    '<b>Design for the smallest deposit worth finding</b>, not the average one — the average was '+
+    'found by somebody else already.</p>';
+};
+$('#tGo').click();
+$('#eGo').click();
+$('#gGo').click();
+$('#dGo').click();
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>

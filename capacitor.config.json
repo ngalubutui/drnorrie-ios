@@ -1,0 +1,25 @@
+{
+  "appId": "org.drnorrie.geologist",
+  "appName": "Dr. Norrie's",
+  "webDir": "www",
+  "backgroundColor": "#0C1012",
+  "appendUserAgent": "DrNorrieApp-iOS/1.0",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0C1012",
+    "preferredContentMode": "mobile",
+    "limitsNavigationsToAppBoundDomains": false,
+    "allowsLinkPreview": false,
+    "scrollEnabled": true
+  },
+  "plugins": {
+    "CapacitorHttp": { "enabled": false },
+    "SystemBars": { "style": "DARK" },
+    "SplashScreen": {
+      "launchShowDuration": 400,
+      "launchAutoHide": true,
+      "backgroundColor": "#0C1012",
+      "showSpinner": false
+    }
+  }
+}

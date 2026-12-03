@@ -1,0 +1,968 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Radiation Safety for Geologists | Dr. Norrie's Geology App</title>
+<meta name="description" content="Radiation exposure guidance for field geologists, with a plain account of what a phone camera can and cannot detect. Free.">
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.5}
+.w{max-width:940px;margin:0 auto;padding:22px 16px 90px}
+h1,h3{font-family:var(--disp);font-weight:600;margin:0;line-height:1.12}
+h1{font-size:clamp(24px,4vw,38px)}h3{font-size:16px}
+p{margin:0}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+.bar{width:44px;height:3px;background:var(--green);margin:9px 0 16px}
+.hint{font-size:12px;color:var(--ink3);line-height:1.5}.hint b{color:var(--ink2)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:9px;padding:12px 13px;background:var(--green);color:#08120D;font-family:var(--disp);font-size:15px;letter-spacing:.04em;width:100%}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.red{background:var(--red);color:#160805}
+.btn.sm{padding:9px 10px;font-size:13px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:14px;display:flex;flex-direction:column;gap:11px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums;text-align:right}
+input,select{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:7px;color:var(--ink);
+  font-family:var(--mono);font-size:13px;padding:8px 9px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+  text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.tag.o{background:rgba(229,139,78,.16);color:var(--oxide)}
+.tag.r{background:rgba(228,85,58,.18);color:var(--red)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+.big{font-family:var(--disp);font-size:38px;line-height:1;font-variant-numeric:tabular-nums}
+.warnbox{border:1px solid var(--red);background:rgba(228,85,58,.09);border-radius:9px;padding:13px;font-size:13px;line-height:1.5;color:var(--ink2)}
+.warnbox b{color:var(--red)}
+.risk{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--line)}
+.ru{display:grid;grid-template-columns:1fr auto;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);align-items:center}
+.ru .n{font-size:14px}
+.ru .s{font-size:11.5px;color:var(--ink3);margin-top:2px}
+#cam{display:none}
+#det{width:100%;max-width:260px;margin:0 auto;display:block;border-radius:9px;background:#000;border:1px solid var(--line)}
+.mtr{height:6px;background:var(--lift);border-radius:3px;overflow:hidden}
+.mtr i{display:block;height:100%;background:var(--green);transition:width .3s}
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11.5px}
+th{text-align:left;color:var(--ink3);font-weight:400;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;padding:6px 5px;border-bottom:1px solid var(--line)}
+td{padding:5px;border-bottom:1px solid var(--line);color:var(--ink2)}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/radiation/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Radiation Safety for Geologists | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Radiation exposure guidance for field geologists, with a plain account of what a phone camera can and cannot detect. Free.">
+<meta property="og:url" content="https://drnorrie.org/radiation/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div class="w">
+  <div class="k">Dr. Norrie's Geologist App · safety module</div>
+  <h1>Radiation &amp; Exposure</h1>
+  <div class="bar"></div>
+
+  <div class="warnbox" style="margin-bottom:16px">
+    <b>Read this before anything else.</b> A phone is not a dosimeter. The camera method below is uncalibrated,
+    under-reads badly, varies between handsets, and in a web browser it is weaker still because the camera
+    software removes exactly the single-pixel events it needs to see. <b>It must never be used where a regulated
+    dose measurement is required, and it must never be used to decide that somewhere is safe.</b> It exists to
+    give a warning to the geologist who is carrying nothing at all — which is most of them.
+  </div>
+
+  <!-- ============ 1. GEOLOGICAL WARNING ============ -->
+  <div class="card" style="margin-bottom:14px">
+    <div class="row"><span class="k">0 · What is actually likely to hurt you</span><span class="tag g"><span class="dot"></span>read once, then forget the gadget</span></div>
+    <p style="font-size:14.5px;line-height:1.6;color:var(--ink2);margin:2px 0 6px">
+      In a working lifetime of fieldwork, the radiation dose that matters almost never comes from
+      standing next to a rock. It comes, in this order:</p>
+    <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:8px">
+      <tr><td style="padding:6px 4px;border-bottom:1px solid var(--line);width:26px;color:var(--red)">1</td>
+        <td style="padding:6px 4px;border-bottom:1px solid var(--line);color:var(--ink2)">
+        <b style="color:var(--ink)">Radon in an unventilated working.</b> Adits, cellars, caves, shafts,
+        old stopes. It accumulates where air does not move, it is invisible to every sensor in your
+        pocket, and it is the one genuine occupational risk in this trade. <b style="color:var(--ink)">Ventilation
+        is the whole answer</b>, and a cheap passive test badge is the whole measurement.</td></tr>
+      <tr><td style="padding:6px 4px;border-bottom:1px solid var(--line);color:var(--oxide)">2</td>
+        <td style="padding:6px 4px;border-bottom:1px solid var(--line);color:var(--ink2)">
+        <b style="color:var(--ink)">Dust, hands and food.</b> Getting it inside you is worse than
+        standing beside it, by a long way. Bag samples, do not pocket them, and wash before you eat.
+        This costs nothing and it is the protection people skip.</td></tr>
+      <tr><td style="padding:6px 4px;border-bottom:1px solid var(--line);color:var(--gold)">3</td>
+        <td style="padding:6px 4px;border-bottom:1px solid var(--line);color:var(--ink2)">
+        <b style="color:var(--ink)">Carrying a hot sample home.</b> An hour at an outcrop is nothing.
+        The same specimen on a desk for a year is not nothing. Store the interesting ones somewhere
+        that is not where you sleep.</td></tr>
+      <tr><td style="padding:6px 4px;color:var(--ink3)">4</td>
+        <td style="padding:6px 4px;color:var(--ink2)">
+        <b style="color:var(--ink)">External gamma from the outcrop itself.</b> Last, and usually a
+        long way last, out in the open air.</td></tr>
+    </table>
+    <p style="font-size:13px;line-height:1.6;color:var(--ink3);margin:0 0 4px">
+      When there is something to manage, three things always work and nothing else does:
+      <b style="color:var(--ink2)">less time, more distance, something in between</b>. Distance is the
+      cheap one — <b style="color:var(--ink2)">twice as far is a quarter of the dose rate</b>, so
+      stepping back two paces does more than anything you can buy.</p>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div class="row"><span class="k">1 · The map is the first detector</span><span class="tag g"><span class="dot"></span>warns before anything is measured</span></div>
+    <div id="arrival"></div>
+    <div id="guardState" style="margin-bottom:9px"></div>
+    <script>
+    (function(){
+      function paint(){
+        var el=document.getElementById('guardState');
+        if(!el||!window.NGUARD)return;
+        var s=NGUARD.status();
+        var bad=(s.lastCheck&&s.lastCheck.ok===false);
+        var col=bad?'#E4553A':(s.watching?'#5CAA86':'#E58B4E');
+        el.innerHTML='<div style="padding:9px 11px;border-radius:8px;border:1px solid '+col+
+          ';background:rgba(0,0,0,.2);font-size:12.5px;color:#98A29C;line-height:1.5">'+
+          '<b style="color:'+col+'">'+(s.watching?'WATCHING':'NOT WATCHING')+'</b> — '+
+          s.verdict+
+          (s.lastCheck&&s.lastCheck.unit?' ('+s.lastCheck.unit+')':'')+
+          '<br><span style="color:#69736E">The hazard watch runs on every page of this app, by '+
+          'itself, whether or not you are looking at it. <b style="color:#98A29C">It reads the '+
+          'geological map and nothing else</b> — silence from it is never a clearance.</span>'+
+          '</div>';
+      }
+      paint();
+      if(window.NGUARD&&NGUARD.on)NGUARD.on(paint);
+      setInterval(paint,15000);
+    })();
+    </script>
+    <p class="hint">This is the part that actually protects people, and it is the only part that can
+    warn you <b>before</b> you are standing in something. It reads the mapped unit under your feet by
+    itself — nothing to cover, nothing to calibrate, nothing to switch on. Correct it below if the
+    map is wrong, which on old sheets it often is.</p>
+    <label class="f"><span>Unit / lithology under your feet</span>
+      <select id="unit"></select></label>
+    <div id="riskOut"></div>
+  </div>
+
+  <!-- ============ 2. CAMERA DETECTOR ============ -->
+  <div class="card" style="margin-bottom:14px">
+    <div class="row"><span class="k">2 · Camera as a coarse detector</span><span class="tag o"><span class="dot"></span>indicator only</span></div>
+    <p style="font-size:14px;line-height:1.6;color:var(--ink2);margin:2px 0 8px">
+      <b style="color:var(--ink)">This is the least useful thing on the page, and it is here last for
+      that reason.</b> It cannot run in the background — no app can, web or native; both iOS and
+      Android stop the camera the moment it leaves the screen — so it has to be open, on screen, lens
+      fully covered. While it is, the screen stays awake, it <b style="color:var(--ink)">clicks once
+      per particle</b> like any survey meter so you hear it quicken as you walk, and it warns in three
+      stages: <b style="color:var(--ink)">rising</b> while you are still approaching, then raised, then
+      high.</p>
+    <p style="font-size:14px;line-height:1.6;color:var(--ink2);margin:0 0 8px">
+      And it is <b style="color:var(--ink)">not a dosimeter</b>. A phone sensor only starts to see
+      anything at rates far above natural background, so silence here is not safety — it means
+      nothing dramatic is happening, not that the ground is clean. For real monitoring, pair a
+      Bluetooth counter below; that one <i>is</i> an instrument, and this page will log and calibrate
+      against it.</p>
+    <video id="cam" playsinline muted></video>
+    <canvas id="det" width="240" height="180"></canvas>
+    <div class="row"><span class="l">State</span><span class="v" id="dState">not started</span></div>
+    <div class="row"><span class="l">Sensor control</span><span class="v" id="dCaps">—</span></div>
+    <div class="row"><span class="l">Per-pixel model</span><span class="v" id="dBase">—</span></div>
+    <div class="row"><span class="l">Frames analysed</span><span class="v" id="dFrames">0</span></div>
+    <div class="row"><span class="l">Hits (clustered)</span><span class="v" id="dEvents">0</span></div>
+    <div class="row"><span class="l">Rate, last 30 s — where you are NOW</span><span class="v" id="dNow">—</span></div>
+    <div class="row"><span class="l">Trend</span><span class="v" id="dTrend">—</span></div>
+    <div class="row"><span class="l">Rate, whole session</span><span class="v" id="dRate">—</span></div>
+    <div class="row"><span class="l">vs your background</span><span class="v" id="dRel">—</span></div>
+    <div class="row"><span class="l">Statistical significance</span><span class="v" id="dSig">—</span></div>
+    <div class="row"><span class="l">Detection limit right now</span><span class="v" id="dLim">—</span></div>
+    <div class="row"><span class="l">Warn me above, µSv/h</span>
+      <input id="dAction" inputmode="decimal" value="1.0"
+        style="width:90px;background:var(--lift);border:1px solid var(--line);border-radius:6px;
+        color:var(--ink);font-family:var(--mono);font-size:13px;padding:4px 7px;text-align:right"></div>
+    <button class="btn ghost sm" id="dClick" onclick="toggleClicks()"
+      style="margin-top:7px">Clicks ON — one per particle</button>
+    <div id="dAlarm" style="display:none;margin-top:9px;padding:12px;border-radius:9px;
+      background:rgba(228,85,58,.16);border:1px solid rgba(228,85,58,.7)">
+      <div id="dAlarmT" style="font-family:var(--disp);font-size:17px;color:#E4553A">—</div>
+      <div id="dAlarmM" style="font-size:13px;color:var(--ink2);margin:5px 0 9px">—</div>
+      <button class="btn ghost sm" onclick="silenceAlarm()">Silence, keep counting</button>
+    </div>
+    <div class="row"><span class="l">Frames rejected (movement)</span><span class="v" id="dRej">0</span></div>
+    <div class="mtr"><i id="dBar" style="width:0%"></i></div>
+    <div class="g2">
+      <button class="btn" id="dStart">START — COVER THE LENS</button>
+      <button class="btn ghost" id="dStop">STOP</button>
+    </div>
+    <button class="btn ghost sm" id="dSetBase">SAVE THIS AS MY BACKGROUND</button>
+    <p class="hint"><b>Four things make this work despite the browser.</b>
+    <br>① It takes <b>manual control of the sensor</b> where the phone allows it — longest exposure, highest ISO,
+    fixed focus and white balance — which is what actually raises sensitivity.
+    <br>② It builds a <b>separate statistical model for every single pixel</b>, so hot pixels and fixed-pattern
+    noise are subtracted rather than counted. This is the single biggest gain.
+    <br>③ It looks for <b>events in time, not brightness in space</b> — a hit appears in one frame only, and
+    temporal outliers survive the denoising that kills spatial ones.
+    <br>④ It requires <b>particle-shaped clusters</b> of one to six touching pixels and rejects anything larger,
+    which throws out light leaks and compression artefacts.
+    <br><br>Then it stops guessing and does statistics: counts are Poisson, so it reports <b>how many standard
+    deviations above your own background</b> you are. Below 3σ it will not claim anything.</p>
+  </div>
+
+  <!-- ============ 2b. REAL INSTRUMENT OVER BLUETOOTH / USB ============ -->
+  <div class="card" style="margin-bottom:14px">
+    <div class="row"><span class="k">2b · Connect a real detector</span><span class="tag g"><span class="dot"></span>removes the browser limit entirely</span></div>
+    <p class="hint">The browser is a weak <b>sensor</b> and an excellent <b>logger</b>. Pair a proper counter over
+    Bluetooth or plug one in over USB, and the phone stops guessing — you get calibrated numbers, logged to depth,
+    position and time, exported with everything else. <b>Chrome on Android supports both. Safari on iPhone supports
+    neither</b>, so on an iPhone use the manual entry below.</p>
+    <div class="g2">
+      <button class="btn ghost sm" id="btBle">Pair over Bluetooth</button>
+      <button class="btn ghost sm" id="btSer">Connect over USB</button>
+    </div>
+    <div class="row"><span class="l">Device</span><span class="v" id="btName">not connected</span></div>
+    <div class="row"><span class="l">Live reading</span><span class="v hl" id="btVal">—</span></div>
+    <div class="row"><span class="l">Samples logged</span><span class="v" id="btN">0</span></div>
+    <div style="max-height:110px;overflow-y:auto;background:var(--lift);border-radius:7px;padding:8px;
+      font-family:var(--mono);font-size:10.5px;color:var(--ink3)" id="btRaw">raw stream appears here</div>
+    <p class="hint">It reads the common serial-over-Bluetooth profile that most consumer counters use, and pulls
+    any number followed by CPS, CPM, µSv/h or uSv out of the stream. <b>If your device speaks something else, the
+    raw feed is shown above</b> so the mapping can be added — send me a few lines of it.</p>
+  </div>
+
+  <!-- ============ 2c. CALIBRATION ============ -->
+  <div class="card" style="margin-bottom:14px">
+    <div class="row"><span class="k">2c · Calibrate the camera against a real meter</span><span class="tag o"><span class="dot"></span>makes it semi-quantitative</span></div>
+    <p class="hint">Do this <b>once</b>, next to anyone who has a calibrated instrument. Count with the camera for
+    two minutes while they read their meter, enter their number, and from then on the camera reports an approximate
+    dose rate with an honest error bar instead of a bare count. Two points — your background and this one — define
+    the scale.</p>
+    <div class="g3">
+      <label class="f"><span>Their reading</span><input id="calV" type="number" step="0.01" placeholder="µSv/h"></label>
+      <label class="f"><span>Instrument</span><input id="calI" placeholder="model"></label>
+      <button class="btn ghost sm" id="calAdd" style="align-self:end">Add point</button>
+    </div>
+    <div class="row"><span class="l">Calibration points</span><span class="v" id="calN">0</span></div>
+    <div class="row"><span class="l">Scale</span><span class="v" id="calK">—</span></div>
+    <div class="row"><span class="l">Estimated dose rate now</span><span class="v hl" id="calNow">—</span></div>
+    <button class="btn ghost sm" id="calClear">Clear calibration</button>
+  </div>
+
+  <!-- ============ 3. INSTRUMENT READINGS ============ -->
+  <div class="card" style="margin-bottom:14px">
+    <div class="row"><span class="k">3 · Readings from a real instrument</span><span class="tag g"><span class="dot"></span>calibrated</span></div>
+    <p class="hint">If you carry a scintillometer, a Geiger counter or a personal dosimeter, log its readings here.
+    These are the numbers that count — the ones above are not.</p>
+    <div class="g3">
+      <label class="f"><span>Dose rate</span><input id="rVal" type="number" step="0.01" placeholder="value"></label>
+      <label class="f"><span>Unit</span><select id="rUnit"><option>µSv/h</option><option>mSv/h</option><option>cps</option><option>cpm</option><option>ppm eU</option></select></label>
+      <label class="f"><span>Instrument</span><input id="rInst" placeholder="model"></label>
+    </div>
+    <label class="f"><span>Where / what</span><input id="rNote" placeholder="unit, depth, adit, tailings…"></label>
+    <button class="btn sm" id="rAdd">LOG READING</button>
+  </div>
+
+  <!-- ============ 4. CONFINED SPACE ============ -->
+  <div class="card" style="margin-bottom:14px">
+    <div class="row"><span class="k">4 · Before you go underground</span><span class="tag r"><span class="dot"></span>radon</span></div>
+    <p class="hint">Radon accumulates in adits, caves, cellars and any poorly ventilated working — and it is the
+    exposure that most often matters to a geologist, far more than handling a specimen. It is invisible, odourless,
+    and it concentrates where air does not move.</p>
+    <div id="checks"></div>
+    <div class="g2">
+      <button class="btn ghost sm" id="cIn">LOG ENTRY</button>
+      <button class="btn ghost sm" id="cOut">LOG EXIT</button>
+    </div>
+    <div class="row"><span class="l">Currently underground</span><span class="v" id="ugState">no</span></div>
+    <div class="row"><span class="l">Time inside</span><span class="v" id="ugTime">—</span></div>
+  </div>
+
+  <!-- ============ 5. LIFETIME RECORD ============ -->
+  <div class="card">
+    <div class="row"><span class="k">5 · Your exposure record</span><span class="tag g"><span class="dot"></span>yours, on this device</span></div>
+    <p class="hint">Held by you, not an employer. Exportable, portable between jobs, and it does not disappear when
+    a contract ends. <b>No geologist has ever had this.</b></p>
+    <div class="g2">
+      <button class="btn ghost sm" id="exCsv">EXPORT CSV</button>
+      <button class="btn ghost sm" id="exWipe" style="border-color:var(--red);color:var(--red)">CLEAR</button>
+    </div>
+    <div style="overflow-x:auto;margin-top:6px">
+      <table><thead><tr><th>When</th><th>Type</th><th>Value</th><th>Where</th></tr></thead><tbody id="logTb"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var LSK='norrie_rad_v1';
+var DB={events:[],ug:null};
+function load(){try{var r=localStorage.getItem(LSK);if(r)DB=JSON.parse(r);}catch(e){}DB.events=DB.events||[];}
+function save(){try{localStorage.setItem(LSK,JSON.stringify(DB));}catch(e){}}
+function push(type,val,where){DB.events.push({t:Date.now(),type:type,val:val,where:where||''});save();renderLog();}
+
+/* ================= 1. LITHOLOGY RISK ================= */
+var UNITS=[
+ ['— select —',null,''],
+ ['Pegmatite',3,'Commonly carries uranium- and thorium-bearing accessory minerals. Among the most radioactive rock types a field geologist meets.'],
+ ['Uranium ore / roll-front',3,'Direct ore. Assume elevated. Do not pocket samples; bag and seal, and do not eat or smoke with unwashed hands.'],
+ ['Monazite / heavy-mineral sand',3,'Monazite is thorium-rich. Beach placers and mineral sands can read many times background.'],
+ ['Alkaline complex / carbonatite',3,'Enriched in U, Th and REE. Treat as elevated until measured.'],
+ ['Mine tailings / waste rock',3,'Concentrated fines, often uranium- or thorium-bearing, and the dust is the hazard as much as the gamma.'],
+ ['Phosphorite',2,'Phosphate rock is routinely uranium-enriched. Elevated but rarely dramatic.'],
+ ['Black shale (organic-rich)',2,'Organic-rich marine shales concentrate uranium. Also the classic host for radon in confined ground.'],
+ ['Granite (S-type / peraluminous)',2,'Higher K, U and Th than most rock. Rarely dangerous outdoors; matters in unventilated space.'],
+ ['Syenite',2,'Alkali-rich and often U/Th enriched.'],
+ ['Granite (ordinary) / granodiorite',1,'Mildly elevated relative to average crust. Normal fieldwork poses no problem.'],
+ ['Felsic tuff / rhyolite',1,'Slightly elevated. Watch for reworked ash concentrating heavy minerals.'],
+ ['Arkose / feldspathic sandstone',1,'Slightly elevated from detrital feldspar and heavy minerals.'],
+ ['Coal / coal ash',1,'Coal itself is low; ash concentrates whatever was in it.'],
+ ['Limestone / dolomite',0,'Low. Radon can still accumulate in caves — that is a ventilation question, not a rock question.'],
+ ['Quartz sandstone',0,'Low.'],
+ ['Basalt / gabbro',0,'Low.'],
+ ['Peridotite / serpentinite',0,'Low for radioactivity. Note asbestiform minerals are a separate and real hazard here.'],
+ ['Schist / gneiss (ordinary)',0,'Low unless pegmatite veined — check the veins, not the host.']
+];
+var LEVELS=[
+ {t:'Low',cls:'g',adv:'Nothing radiological to manage here. Normal field practice.'},
+ {t:'Slightly elevated',cls:'g',adv:'No action outdoors. Ventilate if you are working in an enclosed space in it.'},
+ {t:'Elevated',cls:'o',adv:'Limit contact time. Bag and seal samples rather than pocketing them. Wash hands before eating or smoking. Do not work it in an unventilated space.'},
+ {t:'HIGH',cls:'r',adv:'Treat as a radiological area. Minimise time. Bag and seal every sample. Do not breathe dust — this is the main route in. Wash before eating. Ventilate any enclosed working. If you have an instrument, use it; if you do not, keep the visit short.'}
+];
+$('#unit').innerHTML=UNITS.map(function(u,i){return '<option value="'+i+'">'+u[0]+'</option>';}).join('');
+
+/* ---- read the map, without being asked -------------------------------------
+   The dropdown was a question put to somebody who came here to be told
+   something. The app already knows where it is standing. */
+function matchUnit(lithText){
+  var t=String(lithText||'').toLowerCase();
+  if(!t)return -1;
+  /* ordered most specific first, so "granitic pegmatite" does not land on
+     "granite" and lose three levels of risk on the way */
+  var RULES=[
+    [/pegmatit/,'Pegmatite'],
+    [/carbonatit|alkaline complex|nephelin/,'Alkaline complex / carbonatite'],
+    [/tailing|waste rock|mine dump|spoil/,'Mine tailings / waste rock'],
+    [/phosphorit|phosphate/,'Phosphorite'],
+    [/black shale|organic-rich|carbonaceous shale|oil shale/,'Black shale (organic-rich)'],
+    [/syenit/,'Syenite'],
+    [/uranium|uranini|pitchblend|roll.front|carnotit|autunit/,'Uranium ore / roll-front'],
+    [/monazit|placer|heavy.mineral sand|beach sand|mineral sand/,'Monazite / heavy-mineral sand'],
+    [/granodiorit/,'Granite (ordinary) / granodiorite'],
+    [/two-mica|peraluminous|s-type/,'Granite (S-type / peraluminous)'],
+    [/granit/,'Granite (ordinary) / granodiorite'],
+    [/rhyolit|felsic tuff|ignimbrit/,'Felsic tuff / rhyolite'],
+    [/arkos/,'Arkose / feldspathic sandstone'],
+    [/coal|lignite/,'Coal / coal ash'],
+    [/limestone|dolomit|carbonate/,'Limestone / dolomite'],
+    [/sandstone|quartzit/,'Quartz sandstone'],
+    [/basalt|gabbro|dolerit|diabas/,'Basalt / gabbro'],
+    [/peridotit|serpentin|dunit/,'Peridotite / serpentinite'],
+    [/schist|gneiss|amphibolit/,'Schist / gneiss (ordinary)'],
+    [/shale|mudstone|siltstone/,'Black shale (organic-rich)']
+  ];
+  for(var i=0;i<RULES.length;i++){
+    if(RULES[i][0].test(t)){
+      for(var j=0;j<UNITS.length;j++)if(UNITS[j][0]===RULES[i][1])return j;
+    }
+  }
+  return -1;
+}
+function arrivalWarning(unitIndex,unitName){
+  if(unitIndex<0||!UNITS[unitIndex])return null;
+  var lvl=UNITS[unitIndex][1];
+  return {level:lvl, name:UNITS[unitIndex][0], mapped:unitName||null,
+          warn:lvl>=2, advice:LEVELS[lvl].adv, note:UNITS[unitIndex][2]};
+}
+var lastUnitIndex=null, lastUnitName=null, watchId=null;
+function readTheMap(){
+  if(!window.NSENSE||!NSENSE.priors){setTimeout(readTheMap,500);return;}
+  var pr=NSENSE.priors();
+  if(!pr){
+    $('#arrival').innerHTML='<p class="hint" style="margin-bottom:8px">Waiting on a position to read '+
+      'the map. <b>Choose the unit below in the meantime</b> — the advice does not depend on knowing '+
+      'where you are, only on what you are standing on.</p>';
+    setTimeout(readTheMap,4000);return;
+  }
+  var idx=matchUnit((pr.lith||'')+' '+(pr.unit||''));
+  var a=arrivalWarning(idx,pr.unit);
+  if(!a){
+    $('#arrival').innerHTML='<p class="hint" style="margin-bottom:8px">The mapped unit here is '+
+      '<b>'+(pr.unit||'unnamed')+'</b>, which does not match anything in the table. Pick the closest '+
+      'below.</p>';
+    return;
+  }
+  /* has the ground under us actually changed? Repainting the same warning
+     every few seconds teaches people to ignore it. */
+  var changed=(idx!==lastUnitIndex);
+  var rose=(lastUnitIndex!=null&&UNITS[lastUnitIndex]&&a.level>UNITS[lastUnitIndex][1]);
+  var fell=(lastUnitIndex!=null&&UNITS[lastUnitIndex]&&a.level<UNITS[lastUnitIndex][1]);
+  lastUnitIndex=idx; lastUnitName=pr.unit||null;
+  $('#unit').value=String(idx);
+  if($('#unit').onchange)$('#unit').onchange();
+  var col=a.level>=3?'#E4553A':a.level===2?'#E58B4E':'#5CAA86';
+  $('#arrival').innerHTML=
+    '<div style="padding:12px;border-radius:9px;margin-bottom:9px;border:1px solid '+col+';'+
+    'background:rgba('+(a.level>=3?'228,85,58':a.level===2?'229,139,78':'92,170,134')+',.12)">'+
+    '<div style="font-family:var(--disp);font-size:16px;color:'+col+'">'+
+      (a.warn?'YOU ARE STANDING ON '+a.name.toUpperCase():'GROUND HERE: '+a.name)+'</div>'+
+    '<div style="font-size:13px;color:var(--ink2);margin-top:5px">'+
+      (a.mapped?'Mapped as <b>'+a.mapped+'</b>. ':'')+a.note+'</div>'+
+    (a.warn?'<div style="font-size:13.5px;color:var(--ink);margin-top:7px"><b>'+a.advice+'</b></div>':'')+
+    '</div>';
+  /* Speak up only when it MATTERS: on arriving somewhere enriched, or on
+     stepping up a level. A phone that buzzes on every fix gets silenced. */
+  if(changed&&a.warn){
+    if(navigator.vibrate)try{navigator.vibrate(a.level>=3?[300,120,300,120,300]:[140,80,140]);}catch(e){}
+    if(typeof tone==='function')tone(a.level>=3?1500:1100,0.2,0.2);
+  }
+  if(changed&&rose){
+    var lift=document.createElement('div');
+    lift.style.cssText='margin-top:8px;font-size:13px;color:#E58B4E';
+    lift.innerHTML='<b>The ground under you has just changed to something more enriched.</b> '+
+      'You have walked onto it, not past it.';
+    var host=$('#arrival'); if(host&&host.firstChild)host.firstChild.appendChild(lift);
+  }
+  if(changed&&fell&&!a.warn){
+    var drop=document.createElement('div');
+    drop.style.cssText='margin-top:8px;font-size:13px;color:#5CAA86';
+    drop.innerHTML='You have walked <b>off</b> the enriched ground.';
+    var host2=$('#arrival'); if(host2&&host2.firstChild)host2.firstChild.appendChild(drop);
+  }
+}
+readTheMap();
+
+/* ---- and keep looking ------------------------------------------------------
+   The check above is worthless if it runs once. A warning about where you are
+   standing has to be re-asked when you move, or it is a warning about where
+   you were standing when you happened to open the page. */
+(function watchTheGround(){
+  if(!navigator.geolocation||!navigator.geolocation.watchPosition)return;
+  var lastLat=null, lastLon=null;
+  try{
+    watchId=navigator.geolocation.watchPosition(function(g){
+      var la=g.coords.latitude, lo=g.coords.longitude;
+      /* only re-ask the map after moving a sensible distance — the mapped
+         units are hundreds of metres wide and the fix wanders by tens */
+      if(lastLat!=null){
+        var dLat=(la-lastLat)*111320;
+        var dLon=(lo-lastLon)*111320*Math.cos(la*Math.PI/180);
+        if(Math.hypot(dLat,dLon)<80)return;
+      }
+      lastLat=la; lastLon=lo;
+      if(window.NSENSE&&NSENSE.refresh)try{NSENSE.refresh(la,lo);}catch(e){}
+      setTimeout(readTheMap,1200);
+    },function(){},{enableHighAccuracy:false,maximumAge:30000,timeout:60000});
+  }catch(e){}
+})();
+$('#unit').onchange=function(){
+  var u=UNITS[+this.value];
+  if(!u||u[1]==null){$('#riskOut').innerHTML='';return;}
+  var L=LEVELS[u[1]];
+  $('#riskOut').innerHTML='<span class="tag '+L.cls+'"><span class="dot"></span>'+L.t+'</span>'+
+    '<p style="font-size:13.5px;line-height:1.5;margin-top:9px">'+u[2]+'</p>'+
+    '<p style="font-size:13.5px;line-height:1.5;margin-top:8px;color:var(--ink)"><b>What to do:</b> '+L.adv+'</p>'+
+    (u[1]>=2?'<button class="btn sm" id="logUnit" style="margin-top:10px">LOG THIS EXPOSURE</button>':'');
+  var b=$('#logUnit');
+  if(b)b.onclick=function(){push('unit',LEVELS[u[1]].t,u[0]);alert('Logged to your exposure record.');};
+};
+
+/* ================= 2. CAMERA DETECTOR =================================
+   Four techniques that beat the browser's image pipeline:
+   (1) manual exposure / ISO / focus / WB via applyConstraints
+   (2) a per-pixel running mean+variance (Welford) so fixed-pattern noise and
+       hot pixels are modelled out instead of counted
+   (3) temporal outlier detection — a particle hit exists in ONE frame, and
+       temporal spikes survive the spatial denoising that kills single pixels
+   (4) cluster morphology — accept 1–6 touching pixels, reject anything bigger
+   Then Poisson statistics against the user's own saved background.        */
+var stream=null,track=null,running=false,frames=0,events=0,startT=0,warm=0;
+var W=160,Hh=120,N=W*Hh, pMean=null,pM2=null,pN=0, WARM_FRAMES=180;
+var relBase=null;
+
+/* ---- the alarm ------------------------------------------------------------
+   The significance was computed and then only WRITTEN DOWN. If the phone is in
+   a pocket with its lens taped, nobody reads it. This makes a noise instead. */
+var alarmCtx=null, alarmTimer=null, wakeLock=null;
+var alarmStage=0, alarmSilenced=false, clicksOn=true, lastClick=0;
+
+/* ---- the rolling window ---------------------------------------------------
+   A survey meter tells you about HERE, not about the average of everywhere you
+   have been since you pressed start. Thirty seconds is the usual compromise:
+   short enough to follow a walk, long enough that a single particle does not
+   swing it. */
+var WINDOW_MS=30000, hitLog=[], rateHistory=[];
+function pushHits(nHits,now){
+  if(nHits>0)for(var i=0;i<nHits;i++)hitLog.push(now);
+  while(hitLog.length&&hitLog[0]<now-WINDOW_MS)hitLog.shift();
+}
+function windowRate(now){
+  /* counts per minute over however much of the window has actually elapsed */
+  var span=Math.min(WINDOW_MS,now-(window.startT||now));
+  if(!(span>2000))return null;                      /* too soon to mean anything */
+  var n=0;
+  for(var i=0;i<hitLog.length;i++)if(hitLog[i]>=now-span)n++;
+  return {rate:n*60000/span, counts:n, spanMin:span/60000};
+}
+/* is it CLIMBING? This is the warning worth having, because it arrives while
+   there is still distance to put back between you and whatever it is. */
+function trendRising(history){
+  if(!history||history.length<6)return null;
+  var half=Math.floor(history.length/2);
+  var older=history.slice(0,half), newer=history.slice(half);
+  var mo=older.reduce(function(a,b){return a+b;},0)/older.length;
+  var mn=newer.reduce(function(a,b){return a+b;},0)/newer.length;
+  if(!(mo>0))return (mn>0)?{rising:true, factor:Infinity, from:mo, to:mn}:null;
+  /* Poisson on the newer half: how many sigma above the older half is it? */
+  var expected=mo*newer.length*(WINDOW_MS/60000);
+  var observed=mn*newer.length*(WINDOW_MS/60000);
+  var sig=expected>0?(observed-expected)/Math.sqrt(expected):0;
+  return {rising:sig>2.5&&mn>mo*1.3, factor:mn/mo, sigma:sig, from:mo, to:mn};
+}
+/* intensity falls as the square of distance, so a rate that has doubled means
+   you have closed to about seven tenths of the distance you were at */
+function distanceFactor(rateRatio){
+  if(!(rateRatio>0))return null;
+  return 1/Math.sqrt(rateRatio);
+}
+/* THE STAGES. Stage 1 fires on the TREND, before any level is crossed. */
+function alertStage(opts){
+  var o=opts||{};
+  /* a calibrated dose rate beats every statistical test there is */
+  if(o.doseRate!=null&&o.actionLevel>0){
+    if(o.doseRate>=o.actionLevel)return 3;
+    if(o.doseRate>=o.actionLevel*0.5)return 2;
+  }
+  if(o.sigma>5)return 3;
+  if(o.sigma>3)return 2;
+  if(o.rising)return 1;
+  return 0;
+}
+var STAGE_TEXT=[
+  null,
+  {t:'GETTING STRONGER', c:'#D9B65A',
+   m:'The count is climbing as you move. <b>Whatever it is, you are walking towards it — go back the way you came</b> and it will fall again. This is a warning about a direction, not yet about a level.'},
+  {t:'RAISED', c:'#E58B4E',
+   m:'Clearly above the background you saved. <b>Put distance between you and it now</b> — twice the distance is a quarter of the rate — and measure properly with a real instrument before going closer.'},
+  {t:'HIGH — LEAVE', c:'#E4553A',
+   m:'Well above your background. <b>Leave, and do not go back to look.</b> Report it. This camera cannot tell you how bad it is, only that something is there — which is reason enough to be somewhere else.'}
+];
+function tone(freq,dur,vol){
+  try{
+    if(!alarmCtx)alarmCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(alarmCtx.state==='suspended')alarmCtx.resume();
+    var o=alarmCtx.createOscillator(), g=alarmCtx.createGain();
+    o.type='square'; o.frequency.value=freq;
+    g.gain.setValueAtTime(0.0001,alarmCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(vol,alarmCtx.currentTime+0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001,alarmCtx.currentTime+dur);
+    o.connect(g);g.connect(alarmCtx.destination);
+    o.start();o.stop(alarmCtx.currentTime+dur+0.01);
+  }catch(e){}
+}
+/* ONE CLICK PER PARTICLE — the whole point of a survey meter. You hear the
+   clicks quicken while you are still walking towards it, which is a warning
+   that arrives far earlier than any threshold can. */
+function click(n){
+  if(!clicksOn)return;
+  var now=Date.now();
+  if(now-lastClick<45)return;                 /* the ear cannot resolve faster */
+  lastClick=now;
+  tone(2400,0.012,0.16);
+}
+function setStage(stage){
+  if(stage===alarmStage)return;
+  var b=$('#dAlarm');
+  /* an alarm that has been silenced stays silent until it gets WORSE */
+  if(stage>alarmStage)alarmSilenced=false;
+  alarmStage=stage;
+  if(alarmTimer){clearInterval(alarmTimer);alarmTimer=null;}
+  if(!stage){if(b)b.style.display='none';return;}
+  var st=STAGE_TEXT[stage];
+  if(b){
+    b.style.display='block';
+    b.style.background='rgba('+(stage===1?'217,182,90':stage===2?'229,139,78':'228,85,58')+',.15)';
+    b.style.borderColor=st.c;
+    $('#dAlarmT').textContent=st.t;
+    $('#dAlarmT').style.color=st.c;
+    $('#dAlarmM').innerHTML=st.m;
+  }
+  if(alarmSilenced)return;
+  var pattern=stage===1?[90]:stage===2?[140,80,140]:[300,120,300,120,300];
+  if(navigator.vibrate)try{navigator.vibrate(pattern);}catch(e){}
+  var f=stage===1?900:stage===2?1180:1500;
+  tone(f,0.18,0.2);
+  alarmTimer=setInterval(function(){
+    if(alarmSilenced)return;
+    tone(f,0.18,0.2);
+    if(navigator.vibrate)try{navigator.vibrate(pattern);}catch(e){}
+  },stage===1?3000:stage===2?1800:1000);
+}
+function silenceAlarm(){alarmSilenced=true;}
+function resetAlarm(){
+  alarmStage=0;alarmSilenced=false;hitLog=[];rateHistory=[];
+  if(alarmTimer){clearInterval(alarmTimer);alarmTimer=null;}
+  var b=$('#dAlarm'); if(b)b.style.display='none';
+}
+function toggleClicks(){
+  clicksOn=!clicksOn;
+  var b=$('#dClick');
+  if(b)b.textContent=clicksOn?'Clicks ON — one per particle':'Clicks off';
+  if(clicksOn)tone(2400,0.012,0.16);
+}
+/* keep the screen awake, or the measurement dies halfway through */
+function holdScreenAwake(){
+  if(!navigator.wakeLock||!navigator.wakeLock.request)return;
+  navigator.wakeLock.request('screen').then(function(l){
+    wakeLock=l;
+    l.addEventListener('release',function(){wakeLock=null;});
+  }).catch(function(){});
+}
+function releaseScreen(){
+  if(wakeLock&&wakeLock.release)try{wakeLock.release();}catch(e){}
+  wakeLock=null;
+}
+/* the lock is dropped whenever the page is hidden, so take it again on return */
+document.addEventListener('visibilitychange',function(){
+  if(!document.hidden&&running)holdScreenAwake();
+});
+try{relBase=JSON.parse(localStorage.getItem('norrie_rad_base')||'null');}catch(e){}
+function setState(s){$('#dState').textContent=s;}
+
+$('#dStart').onclick=function(){
+  if(running)return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){setState('camera unavailable');return;}
+  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},
+      width:{ideal:640},height:{ideal:480},frameRate:{ideal:30}}})
+   .then(function(s){
+      stream=s;track=s.getVideoTracks()[0];
+      applySensor();
+      var M=window.DeviceMotionEvent;
+      if(M&&typeof M.requestPermission==='function'){
+        M.requestPermission().then(function(r){if(r==='granted'&&window._attachMotion)window._attachMotion();}).catch(function(){});
+      } else if(window._attachMotion) window._attachMotion();
+      var v=$('#cam');v.srcObject=s;v.play();
+      running=true;frames=0;events=0;warm=0;pN=0;resetAlarm();holdScreenAwake();
+      pMean=new Float32Array(N);pM2=new Float32Array(N);
+      startT=Date.now();
+      setState('modelling every pixel — keep it covered and still');
+      requestAnimationFrame(loop);
+   }).catch(function(e){setState('camera denied: '+e.name);});
+};
+function applySensor(){
+  var got=[];
+  try{
+    var caps=track.getCapabilities?track.getCapabilities():{};
+    var want={};
+    if(caps.exposureMode&&caps.exposureMode.indexOf('manual')>=0){want.exposureMode='manual';got.push('exposure');}
+    if(caps.exposureTime&&caps.exposureTime.max){want.exposureTime=caps.exposureTime.max;got.push('long shutter');}
+    if(caps.iso&&caps.iso.max){want.iso=caps.iso.max;got.push('ISO '+caps.iso.max);}
+    if(caps.focusMode&&caps.focusMode.indexOf('manual')>=0){want.focusMode='manual';got.push('focus');}
+    if(caps.whiteBalanceMode&&caps.whiteBalanceMode.indexOf('manual')>=0){want.whiteBalanceMode='manual';got.push('WB');}
+    if(caps.exposureCompensation&&caps.exposureCompensation.max){want.exposureCompensation=caps.exposureCompensation.max;}
+    if(Object.keys(want).length){
+      track.applyConstraints({advanced:[want]}).then(function(){
+        $('#dCaps').innerHTML='<span style="color:var(--green)">'+got.join(' · ')+'</span>';
+      }).catch(function(){$('#dCaps').textContent='auto only — reduced sensitivity';});
+    } else $('#dCaps').textContent='auto only — reduced sensitivity';
+  }catch(e){$('#dCaps').textContent='auto only';}
+}
+$('#dStop').onclick=stopDet;
+function stopDet(){running=false;
+  if(stream){stream.getTracks().forEach(function(t){t.stop();});stream=null;}
+  silenceAlarm();releaseScreen();
+  setState('stopped');}
+
+var flag=new Uint8Array(N), stack=new Int32Array(N);
+function loop(){
+  if(!running)return;
+  var v=$('#cam'),c=$('#det'),g=c.getContext('2d',{willReadFrequently:true});
+  if(v.readyState>=2){
+    g.drawImage(v,0,0,W,Hh);
+    var d=g.getImageData(0,0,W,Hh).data;
+    var sum=0,i,o,L;
+    // --- per-pixel Welford update + outlier flagging -------------------
+    var hits=0;
+    if(pN<WARM_FRAMES){
+      for(i=0;i<N;i++){o=i*4;L=(d[o]*299+d[o+1]*587+d[o+2]*114)/1000;sum+=L;
+        var dl=L-pMean[i];pMean[i]+=dl/(pN+1);pM2[i]+=dl*(L-pMean[i]);}
+      pN++;warm=pN;
+      $('#dBar').style.width=(pN/WARM_FRAMES*100).toFixed(0)+'%';
+      if(pN>=WARM_FRAMES){
+        setState('counting');startT=Date.now();frames=0;events=0;
+        $('#dBase').innerHTML='<span style="color:var(--green)">'+N+' pixels modelled</span>';
+      }
+    } else {
+      flag.fill(0);
+      for(i=0;i<N;i++){
+        o=i*4;L=(d[o]*299+d[o+1]*587+d[o+2]*114)/1000;sum+=L;
+        var sd=Math.sqrt(pM2[i]/Math.max(1,pN-1));
+        var z=(L-pMean[i])/Math.max(1.2,sd);
+        if(z>6 && L>pMean[i]+18) flag[i]=1;
+        // slow adaptation so the model tracks thermal drift but not events
+        var dl2=L-pMean[i];
+        if(flag[i]===0){pMean[i]+=dl2*0.004;pM2[i]+=(dl2*dl2-pM2[i]/Math.max(1,pN-1))*0.004;}
+      }
+      // --- cluster: accept 1..6 touching flagged pixels ----------------
+      var seen=new Uint8Array(N);
+      for(i=0;i<N;i++){
+        if(!flag[i]||seen[i])continue;
+        var sp=0,size=0;stack[sp++]=i;seen[i]=1;
+        while(sp&&size<64){var p=stack[--sp];size++;
+          var x=p%W,y=(p-x)/W;
+          if(x>0&&flag[p-1]&&!seen[p-1]){seen[p-1]=1;stack[sp++]=p-1;}
+          if(x<W-1&&flag[p+1]&&!seen[p+1]){seen[p+1]=1;stack[sp++]=p+1;}
+          if(y>0&&flag[p-W]&&!seen[p-W]){seen[p-W]=1;stack[sp++]=p-W;}
+          if(y<Hh-1&&flag[p+W]&&!seen[p+W]){seen[p+W]=1;stack[sp++]=p+W;}}
+        if(size>=1&&size<=6)hits++;
+      }
+      if(moving){rejected++;$('#dRej').textContent=rejected;hits=0;}   // discard moving frames
+      events+=hits;frames++;
+      /* the rolling window, and one click per particle heard as it happens */
+      var nowMs=Date.now();
+      window.startT=startT;
+      pushHits(hits,nowMs);
+      if(hits>0)click(hits);
+      var mean=sum/N;
+      if(mean>26){setState('light leaking in — cover it fully');}
+      else setState('counting');
+      var mins=Math.max(1/60,(Date.now()-startT)/60000);
+      var rate=events/mins;
+      $('#dFrames').textContent=frames;
+      $('#dEvents').textContent=events;
+      $('#dRate').textContent=rate.toFixed(2)+' /min';
+      $('#dBar').style.width=Math.min(100,rate/30*100).toFixed(0)+'%';
+      if(relBase&&relBase.rate>0){
+        var f=rate/relBase.rate;
+        // Poisson: expected counts b = baselineRate * elapsed minutes
+        var b=relBase.rate*mins, sig=b>0?(events-b)/Math.sqrt(b):0;
+        $('#dRel').textContent=f.toFixed(2)+'× background';
+        var col=sig>5?'var(--red)':(sig>3?'var(--oxide)':'var(--ink2)');
+        var verdict=sig>5?'ELEVATED — leave and measure properly':
+                    (sig>3?'raised — worth a real instrument':
+                    (mins<2?'keep counting — need 2+ min':'consistent with background'));
+        $('#dSig').innerHTML='<span style="color:'+col+'">'+sig.toFixed(1)+'σ · '+verdict+'</span>';
+
+        /* ---- the survey meter part -------------------------------------
+           Everything above describes the whole session. This describes HERE. */
+        var win=windowRate(nowMs);
+        if(win){
+          /* keep a short history of window rates, one every ~2 s, for the trend */
+          if(!window._lastHist||nowMs-window._lastHist>2000){
+            window._lastHist=nowMs;
+            rateHistory.push(win.rate);
+            if(rateHistory.length>20)rateHistory.shift();
+          }
+          var bw=relBase.rate*win.spanMin;
+          var sigNow=bw>0?(win.counts-bw)/Math.sqrt(Math.max(1,bw)):0;
+          var tr=trendRising(rateHistory);
+          var kk=calSlope();
+          var dose=(kk&&win.rate>relBase.rate)?(win.rate-relBase.rate)*kk:null;
+          var action=parseFloat(($('#dAction')||{}).value);
+          $('#dNow').innerHTML='<span style="color:'+
+            (sigNow>5?'var(--red)':sigNow>3?'var(--oxide)':'var(--ink)')+'">'+
+            win.rate.toFixed(1)+' /min  ·  '+(win.rate/relBase.rate).toFixed(2)+'× bg</span>';
+          $('#dTrend').innerHTML=tr?
+            (tr.rising?'<span style="color:var(--gold)">rising — '+tr.factor.toFixed(1)+
+               '× over the last half minute'+
+               (distanceFactor(tr.factor)?', as if you had closed to '+
+                 (distanceFactor(tr.factor)*100).toFixed(0)+'% of your distance':'')+'</span>':
+             (tr.factor<0.7?'<span style="color:var(--green)">falling — you are moving away</span>':
+              'steady')):'building up…';
+          setStage(alertStage({sigma:sigNow, rising:!!(tr&&tr.rising),
+                               doseRate:dose, actionLevel:isFinite(action)?action:0}));
+        } else {
+          $('#dNow').textContent='building up…';
+          $('#dTrend').textContent='—';
+        }
+        var dl=detectionLimit(mins);
+        $('#dLim').textContent=dl?('can currently see ≥ '+dl.toFixed(1)+'× background'+
+          (dl>2.5?' — count longer to see less':'')):'—';
+        var k=calSlope();
+        $('#calNow').textContent=k?(Math.max(0,(rate-relBase.rate)*k).toFixed(2)+' µSv/h  ± '+
+          (k*Math.sqrt(Math.max(1,events))/mins).toFixed(2)+' (approx)'):'not calibrated';
+      } else {
+        $('#dRel').textContent='no background saved yet';
+        $('#dSig').textContent='save a background first';
+      }
+    }
+  }
+  requestAnimationFrame(loop);
+}
+/* ---- movement rejection: a moving phone leaks light and blurs ---- */
+var moving=false,rejected=0,lastAcc=null;
+(function(){
+  function attach(){window.addEventListener('devicemotion',function(e){
+    var a=e.accelerationIncludingGravity;if(!a)return;
+    var m=Math.hypot(a.x||0,a.y||0,a.z||0);
+    if(lastAcc!==null){var d=Math.abs(m-lastAcc);moving=(d>0.9);}
+    lastAcc=m;},true);}
+  var M=window.DeviceMotionEvent;
+  if(M&&typeof M.requestPermission==='function'){/* asked on Start */}
+  else if(M)attach();
+  window._attachMotion=attach;
+})();
+
+/* ---- detection limit: what elevation could this actually see, right now? ---- */
+function detectionLimit(mins){
+  if(!relBase||!relBase.rate||mins<=0)return null;
+  var b=relBase.rate*mins;            // expected background counts so far
+  if(b<=0)return null;
+  // smallest true rate ratio f such that (f-1)*b >= 3*sqrt(b)
+  return 1+3/Math.sqrt(b);
+}
+
+/* ================= 2b. REAL INSTRUMENT ================= */
+var btBuf='',btCount=0;
+var NUS='6e400001-b5a3-f393-e0a9-e50e24dcca9e', NUS_TX='6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+function btParse(text){
+  btBuf=(btBuf+text).slice(-400);
+  var el=$('#btRaw');el.textContent=btBuf.slice(-300);el.scrollTop=el.scrollHeight;
+  var m=text.match(/(-?\d+(?:\.\d+)?)\s*(µ?u?Sv\/h|mSv\/h|CPS|CPM|cps|cpm)/);
+  if(!m){var n=text.match(/(-?\d+(?:\.\d+)?)/);if(!n)return;m=[null,n[1],'CPM'];}
+  var val=parseFloat(m[1]),unit=m[2];
+  $('#btVal').textContent=val+' '+unit;
+  btCount++;$('#btN').textContent=btCount;
+  if(btCount%12===0)push('instrument',val+' '+unit,'BLE/USB device');
+}
+$('#btBle').onclick=function(){
+  if(!navigator.bluetooth){alert('This browser has no Bluetooth. Use Chrome on Android, or enter readings manually below.');return;}
+  navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[NUS,'battery_service','device_information']})
+   .then(function(dev){$('#btName').textContent=dev.name||'device';return dev.gatt.connect();})
+   .then(function(srv){return srv.getPrimaryService(NUS);})
+   .then(function(s){return s.getCharacteristic(NUS_TX);})
+   .then(function(ch){return ch.startNotifications();})
+   .then(function(ch){
+     $('#btName').innerHTML+=' <span style="color:var(--green)">· streaming</span>';
+     ch.addEventListener('characteristicvaluechanged',function(e){
+       btParse(new TextDecoder().decode(e.target.value));});
+   })
+   .catch(function(e){$('#btName').textContent='pairing failed: '+e.message.slice(0,60);});
+};
+$('#btSer').onclick=function(){
+  if(!navigator.serial){alert('This browser has no USB serial. Use Chrome on Android or desktop.');return;}
+  navigator.serial.requestPort().then(function(port){
+    return port.open({baudRate:115200}).then(function(){
+      $('#btName').innerHTML='USB serial <span style="color:var(--green)">· streaming</span>';
+      var dec=new TextDecoderStream();port.readable.pipeTo(dec.writable);
+      var rd=dec.readable.getReader();
+      (function pump(){rd.read().then(function(r){if(r.done)return;btParse(r.value);pump();});})();
+    });
+  }).catch(function(e){$('#btName').textContent='USB failed: '+e.message.slice(0,60);});
+};
+
+/* ================= 2c. CALIBRATION ================= */
+var CAL=[];try{CAL=JSON.parse(localStorage.getItem('norrie_rad_cal')||'[]');}catch(e){}
+function calSlope(){
+  // background point (0 excess counts -> background dose assumed ~0.1 µSv/h) + user points
+  if(!CAL.length||!relBase)return null;
+  var num=0,den=0;
+  CAL.forEach(function(p){var ex=p.rate-relBase.rate;if(ex>0){num+=p.dose*ex;den+=ex*ex;}});
+  return den>0?num/den:null;   // µSv/h per excess hit/min, least squares through origin
+}
+function calRender(){
+  $('#calN').textContent=CAL.length;
+  var k=calSlope();
+  $('#calK').textContent=k?k.toFixed(4)+' µSv/h per excess hit/min':'need a point';
+}
+$('#calAdd').onclick=function(){
+  var v=parseFloat($('#calV').value);
+  if(isNaN(v)){alert('Enter the reading from the calibrated instrument.');return;}
+  if(!relBase){alert('Save a background first — the scale needs two points.');return;}
+  if(pN<WARM_FRAMES||frames<60){alert('Let the camera count for at least a minute here first.');return;}
+  var mins=(Date.now()-startT)/60000;
+  CAL.push({dose:v,rate:events/mins,inst:$('#calI').value,when:Date.now()});
+  localStorage.setItem('norrie_rad_cal',JSON.stringify(CAL));
+  calRender();$('#calV').value='';
+  alert('Calibration point added. The camera can now report an approximate dose rate.');
+};
+$('#calClear').onclick=function(){CAL=[];localStorage.setItem('norrie_rad_cal','[]');calRender();};
+calRender();
+
+$('#dSetBase').onclick=function(){
+  if(pN<WARM_FRAMES||frames<60){alert('Let it count for at least a minute on ordinary ground first.');return;}
+  var mins=(Date.now()-startT)/60000;
+  relBase={rate:events/mins,when:Date.now(),n:events,mins:mins};
+  localStorage.setItem('norrie_rad_base',JSON.stringify(relBase));
+  alert('Background saved: '+relBase.rate.toFixed(2)+' hits/min over '+mins.toFixed(1)+' min.\n'+
+        'Everything from now on is compared against this.');
+};
+
+/* ================= 3. INSTRUMENT ================= */
+$('#rAdd').onclick=function(){
+  var v=$('#rVal').value;if(v===''){alert('Enter a reading.');return;}
+  push('instrument',v+' '+$('#rUnit').value+($('#rInst').value?(' ['+$('#rInst').value+']'):''),$('#rNote').value);
+  $('#rVal').value='';$('#rNote').value='';
+};
+
+/* ================= 4. CONFINED SPACE ================= */
+var CHECKS=['Is there through-draught, or is the air still?','Has anyone been in since it was last opened?',
+ 'Do you have a hard time limit, and does someone outside know it?','Is there a second way out?',
+ 'Do you have a light, and a spare?','Are you carrying a gas or radon monitor?'];
+$('#checks').innerHTML=CHECKS.map(function(c,i){
+  return '<label style="display:flex;gap:9px;align-items:flex-start;padding:5px 0;font-size:13px;line-height:1.4">'+
+  '<input type="checkbox" style="width:auto;margin-top:3px" data-c="'+i+'"><span>'+c+'</span></label>';}).join('');
+function ugRender(){
+  if(DB.ug){$('#ugState').innerHTML='<span style="color:var(--red)">YES</span>';
+    $('#ugTime').textContent=Math.round((Date.now()-DB.ug)/60000)+' min';}
+  else {$('#ugState').textContent='no';$('#ugTime').textContent='—';}
+}
+$('#cIn').onclick=function(){DB.ug=Date.now();save();push('underground','entry','');ugRender();};
+$('#cOut').onclick=function(){
+  if(!DB.ug){alert('No entry logged.');return;}
+  var m=Math.round((Date.now()-DB.ug)/60000);DB.ug=null;save();push('underground','exit after '+m+' min','');ugRender();};
+setInterval(ugRender,20000);
+
+/* ================= 5. RECORD ================= */
+function renderLog(){
+  var tb=$('#logTb');tb.innerHTML='';
+  DB.events.slice().reverse().slice(0,60).forEach(function(e){
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td>'+new Date(e.t).toLocaleString()+'</td><td>'+e.type+'</td><td>'+e.val+'</td><td>'+(e.where||'')+'</td>';
+    tb.appendChild(tr);});
+}
+$('#exCsv').onclick=function(){
+  var rows=[['datetime_iso','type','value','where']];
+  DB.events.forEach(function(e){rows.push([new Date(e.t).toISOString(),e.type,e.val,e.where||'']);});
+  var csv=rows.map(function(r){return r.map(function(c){c=String(c);
+    return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;}).join(',');}).join('\n');
+  var b=new Blob([csv],{type:'text/csv'}),u=URL.createObjectURL(b);
+  var a=document.createElement('a');a.href=u;a.download='exposure_record.csv';document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(u);a.remove();},400);};
+$('#exWipe').onclick=function(){if(!confirm('Erase your whole exposure record? Export first.'))return;
+  DB={events:[],ug:null};save();renderLog();ugRender();};
+
+load();renderLog();ugRender();
+window.addEventListener('pagehide',stopDet);
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){
+      if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+  <script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/share.js"></script>
+<script src="/switcher.js"></script>
+<script src="/sense.js"></script>
+<script src="/comment.js"></script>
+</body>
+</html>

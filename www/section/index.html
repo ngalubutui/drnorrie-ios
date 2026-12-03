@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0C1012">
+<title>Measured Section Logger – Stratigraphic Column, True Thickness | Dr. Norrie's Geology App</title>
+<meta name="description" content="Log beds with a grain-size profile, lithology fills, sedimentary structures and fossils, with true thickness from apparent thickness, slope and dip. SVG out. Free.">
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:14.5px;line-height:1.45}
+.w{max-width:1260px;margin:0 auto;padding:22px 16px 80px}
+h1,h3{font-family:var(--disp);font-weight:600;margin:0;line-height:1.12}
+h1{font-size:clamp(24px,4vw,38px)}h3{font-size:15px}
+p{margin:0}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+.bar{width:44px;height:3px;background:var(--green);margin:9px 0 16px}
+.hint{font-size:11.5px;color:var(--ink3);line-height:1.5}.hint b{color:var(--ink2)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:8px;padding:10px 12px;background:var(--green);color:#08120D;font-family:var(--disp);font-size:14px;width:100%}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:8px 9px;font-size:12.5px}
+input,select,textarea{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:7px;
+  color:var(--ink);font-family:var(--mono);font-size:12.5px;padding:7px 8px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:13px;display:flex;flex-direction:column;gap:10px}
+.grid{display:grid;grid-template-columns:410px 1fr;gap:18px;align-items:start}
+@media(max-width:1020px){.grid{grid-template-columns:1fr}}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:11.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums;text-align:right}
+.row .v.hl{color:var(--green)}
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11.5px}
+th{text-align:left;color:var(--ink3);font-weight:400;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;padding:6px 5px;border-bottom:1px solid var(--line)}
+td{padding:5px;border-bottom:1px solid var(--line);color:var(--ink2)}
+td.d{color:var(--ink);font-variant-numeric:tabular-nums}
+.del{color:var(--red);cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-family:var(--mono);font-size:10px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);
+  background:var(--lift);color:var(--ink2);cursor:pointer;user-select:none}
+.chip.on{background:var(--green);border-color:var(--green);color:#08120D}
+#log{display:block;background:#0A0D0F;border-radius:9px;border:1px solid var(--line);width:100%}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/section/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Measured Section Logger – Stratigraphic Column, True Thickness | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Log beds with a grain-size profile, lithology fills, sedimentary structures and fossils, with true thickness from apparent thickness, slope and dip. SVG out. Free.">
+<meta property="og:url" content="https://drnorrie.org/section/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div class="w">
+  <div class="k">Dr. Norrie's Geologist App · professional module</div>
+  <h1>Measured Sections</h1>
+  <div class="bar"></div>
+  <p class="hint" style="max-width:82ch;font-size:12.5px">Bed-by-bed logging with a real grain-size profile,
+  standard lithology fills, sedimentary structures, contacts, fossils and sample ties — plus
+  <b>true thickness computed from the apparent thickness, the slope and the dip</b>, which is the arithmetic that
+  quietly corrupts half of all measured sections. Publication SVG out.</p>
+
+  <div class="grid" style="margin-top:16px">
+    <div style="display:flex;flex-direction:column;gap:13px">
+
+      <div class="card">
+        <div class="k">Section</div>
+        <div class="g2">
+          <label class="f"><span>Name</span><input id="secName" value="Section 1"></label>
+          <label class="f"><span>Younging</span><select id="secUp"><option value="up">Up is younger</option><option value="down">Overturned</option></select></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="k">True thickness calculator</div>
+        <div class="g3">
+          <label class="f"><span>Measured</span><input id="tMeas" type="number" step="0.01" placeholder="m"></label>
+          <label class="f"><span>Slope °</span><input id="tSl" type="number" step="1" value="0"></label>
+          <label class="f"><span>Slope az °</span><input id="tSa" type="number" step="1" value="0"></label>
+        </div>
+        <div class="g3">
+          <label class="f"><span>Dip °</span><input id="tDp" type="number" step="1" value="0"></label>
+          <label class="f"><span>Dip az °</span><input id="tDa" type="number" step="1" value="90"></label>
+          <label class="f"><span>&nbsp;</span><button class="btn ghost sm" id="tUse">Use ↓</button></label>
+        </div>
+        <div class="row"><span class="l">True thickness</span><span class="v hl" id="tOut">—</span></div>
+        <p class="hint">Leave slope and dip at zero if you taped the bed perpendicular to bedding. Otherwise this is
+        the number that belongs in the log — not the tape reading.</p>
+      </div>
+
+      <div class="card">
+        <div class="k">New bed — logged from the base up</div>
+        <div class="g2">
+          <label class="f"><span>Thickness (m)</span><input id="bT" type="number" step="0.01"></label>
+          <label class="f"><span>Lithology</span><select id="bL"></select></label>
+        </div>
+        <div class="g2">
+          <label class="f"><span>Grain size</span><select id="bG"></select></label>
+          <label class="f"><span>Basal contact</span><select id="bC">
+            <option>sharp</option><option>erosional</option><option>gradational</option><option>faulted</option><option>covered</option></select></label>
+        </div>
+        <div class="k" style="margin-top:2px">Sedimentary structures</div>
+        <div class="chips" id="bStruct"></div>
+        <div class="k" style="margin-top:4px">Fossils &amp; traces</div>
+        <div class="chips" id="bFoss"></div>
+        <div class="g2">
+          <label class="f"><span>Palaeocurrent °</span><input id="bP" type="number" step="1" placeholder="azimuth"></label>
+          <label class="f"><span>Sample ID</span><input id="bS" placeholder="optional"></label>
+        </div>
+        <label class="f"><span>Description</span><textarea id="bD" rows="2" placeholder="Colour, cement, sorting, accessories…"></textarea></label>
+        <button class="btn" id="bAdd">ADD BED</button>
+        <p class="hint">Beds stack upward in the order you add them. <b>Log from the base of the section.</b></p>
+      </div>
+
+      <div class="card">
+        <div class="g2">
+          <button class="btn ghost sm" id="eSvg">Export SVG</button>
+          <button class="btn ghost sm" id="eCsv">Export CSV</button>
+        </div>
+        <div class="g2">
+          <button class="btn ghost sm" id="eDemo">Load demo section</button>
+          <button class="btn ghost sm" id="eWipe" style="border-color:var(--red);color:var(--red)">Clear</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:13px">
+      <div class="card">
+        <div class="row"><span class="k">Graphic log</span><span class="k" id="secStats">—</span></div>
+        <div style="overflow-x:auto"><canvas id="log" width="760" height="1260"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="k">Beds — top of section first</div>
+        <div style="overflow-x:auto">
+          <table><thead><tr><th>Height</th><th>Thick</th><th>Lithology</th><th>Grain</th><th>Contact</th><th>Structures</th><th>Sample</th><th></th></tr></thead>
+          <tbody id="tb"></tbody></table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="k">Trend analysis</div>
+        <div id="trend" class="hint" style="font-size:13px;line-height:1.6"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var D2R=Math.PI/180, LSK='norrie_sec_v1';
+var LITH={'Sandstone':'#D8C48A','Siltstone':'#9AA88F','Mudstone':'#5F6E71','Shale':'#4E5D60',
+ 'Limestone':'#9FC6D6','Dolomite':'#B49BC8','Marl':'#8FA9A0','Conglomerate':'#C08A62',
+ 'Breccia':'#B87A55','Coal':'#22262A','Evaporite':'#E4DCEC','Tuff':'#B9AE96',
+ 'Basalt':'#4C5B62','Chert':'#C9C2B4','Covered':'#2A3034'};
+/* Udden–Wentworth: index -> [label, mm, x-fraction] */
+var GS=[['clay',0.002],['silt',0.03],['v.f. sand',0.09],['f. sand',0.18],['m. sand',0.35],
+        ['c. sand',0.7],['v.c. sand',1.5],['granule',3],['pebble',20],['cobble',150]];
+var STRUCTS=['planar lam','ripple x-lam','trough x-bed','planar x-bed','hummocky','graded','massive',
+ 'convolute','flaser','wavy','lenticular','load casts','flute casts','desiccation','bioturbated','nodules'];
+var FOSSILS=['shells','brachiopods','crinoids','corals','plants','wood','ammonites','forams','trace fossils','roots'];
+var DB={name:'Section 1',up:'up',beds:[]};
+function load(){try{var r=localStorage.getItem(LSK);if(r)DB=JSON.parse(r);}catch(e){}DB.beds=DB.beds||[];}
+function save(){try{localStorage.setItem(LSK,JSON.stringify(DB));}catch(e){}}
+
+$('#bL').innerHTML=Object.keys(LITH).map(function(k){return '<option>'+k+'</option>';}).join('');
+$('#bG').innerHTML=GS.map(function(g,i){return '<option value="'+i+'">'+g[0]+'</option>';}).join('');
+$('#bG').value=4;
+function chips(el,list,store){
+  $(el).innerHTML=list.map(function(s){return '<span class="chip" data-v="'+s+'">'+s+'</span>';}).join('');
+  $(el).querySelectorAll('.chip').forEach(function(c){c.onclick=function(){c.classList.toggle('on');};});
+}
+chips('#bStruct',STRUCTS);chips('#bFoss',FOSSILS);
+function getChips(el){var o=[];$(el).querySelectorAll('.chip.on').forEach(function(c){o.push(c.dataset.v);});return o;}
+function clearChips(el){$(el).querySelectorAll('.chip.on').forEach(function(c){c.classList.remove('on');});}
+
+/* ---------- true thickness ---------- */
+function trueThk(){
+  var t=parseFloat($('#tMeas').value);
+  if(isNaN(t))return null;
+  var sl=(+$('#tSl').value||0)*D2R, sa=(+$('#tSa').value||0)*D2R,
+      dp=(+$('#tDp').value||0)*D2R, da=(+$('#tDa').value||0)*D2R;
+  var n=[Math.sin(dp)*Math.cos(da),Math.sin(dp)*Math.sin(da),Math.cos(dp)];   // bedding pole
+  var v=[Math.cos(sl)*Math.cos(sa),Math.cos(sl)*Math.sin(sa),-Math.sin(sl)];  // traverse
+  return t*Math.abs(n[0]*v[0]+n[1]*v[1]+n[2]*v[2]);
+}
+function showThk(){var v=trueThk();$('#tOut').textContent=v!=null?v.toFixed(3)+' m':'—';}
+['tMeas','tSl','tSa','tDp','tDa'].forEach(function(i){$('#'+i).oninput=showThk;});
+$('#tUse').onclick=function(){var v=trueThk();if(v!=null)$('#bT').value=v.toFixed(3);};
+
+/* ---------- add bed ---------- */
+$('#bAdd').onclick=function(){
+  var t=parseFloat($('#bT').value);
+  if(isNaN(t)||t<=0){alert('Enter a bed thickness.');return;}
+  DB.name=$('#secName').value;DB.up=$('#secUp').value;
+  DB.beds.push({t:t,lith:$('#bL').value,gs:+$('#bG').value,contact:$('#bC').value,
+    st:getChips('#bStruct'),fo:getChips('#bFoss'),
+    pc:$('#bP').value===''?null:+$('#bP').value,samp:$('#bS').value.trim(),desc:$('#bD').value.trim()});
+  save();render();
+  $('#bT').value='';$('#bP').value='';$('#bS').value='';$('#bD').value='';
+  clearChips('#bStruct');clearChips('#bFoss');
+};
+$('#eWipe').onclick=function(){if(!confirm('Clear this section?'))return;DB.beds=[];save();render();};
+
+/* ---------- draw ---------- */
+function draw(forExport){
+  var beds=DB.beds, cv=$('#log');
+  var total=beds.reduce(function(a,b){return a+b.t;},0);
+  var Hpx=Math.max(600,Math.min(3000,total*46+120));
+  cv.height=Hpx;
+  var W=cv.width,g=cv.getContext('2d');
+  g.fillStyle=forExport?'#FFFFFF':'#0A0D0F';g.fillRect(0,0,W,Hpx);
+  var ink=forExport?'#1A211D':'#ECE9DE', ink2=forExport?'#5A625C':'#98A29C', linec=forExport?'#C9C4B6':'#2A3438';
+  if(!beds.length){g.fillStyle=ink2;g.font='15px monospace';g.textAlign='center';
+    g.fillText('no beds logged',W/2,Hpx/2);return;}
+  var padT=54,padB=30,H=Hpx-padT-padB;
+  var xAx=78, xL=96, xR=352;             // grain-size profile band
+  function Y(h){return Hpx-padB-(h/total)*H;}
+  // grain-size axis
+  g.strokeStyle=linec;g.lineWidth=1.4;
+  g.beginPath();g.moveTo(xAx,padT);g.lineTo(xAx,Hpx-padB);g.stroke();
+  g.font='10px ui-monospace,monospace';g.fillStyle=ink2;g.textAlign='center';
+  GS.forEach(function(gs,i){var x=xL+(xR-xL)*(i/(GS.length-1));
+    g.strokeStyle=forExport?'#E8E4DA':'#161D20';g.beginPath();g.moveTo(x,padT);g.lineTo(x,Hpx-padB);g.stroke();
+    g.save();g.translate(x,padT-6);g.rotate(-Math.PI/4);g.fillText(gs[0],0,0);g.restore();});
+  // scale ticks
+  g.textAlign='right';g.font='11px ui-monospace,monospace';g.fillStyle=ink2;
+  var stepG=Math.pow(10,Math.floor(Math.log10(total/8)));[1,2,5,10].some(function(m){if(total/(stepG*m)<=10){stepG*=m;return true;}return false;});
+  for(var h=0;h<=total+1e-9;h+=stepG){var y=Y(h);
+    g.strokeStyle=linec;g.beginPath();g.moveTo(xAx-6,y);g.lineTo(xAx,y);g.stroke();
+    g.fillText(h.toFixed(stepG<1?1:0),xAx-9,y+4);}
+  g.save();g.translate(22,Hpx/2);g.rotate(-Math.PI/2);g.textAlign='center';
+  g.fillStyle=ink2;g.font='12px ui-monospace,monospace';g.fillText('metres above base',0,0);g.restore();
+
+  // beds
+  var acc=0;
+  beds.forEach(function(b){
+    var y0=Y(acc),y1=Y(acc+b.t),hh=y0-y1;
+    var x=xL+(xR-xL)*(b.gs/(GS.length-1));
+    g.fillStyle=LITH[b.lith]||'#888';
+    g.fillRect(xL,y1,Math.max(6,x-xL),hh);
+    // contact line style
+    g.strokeStyle=forExport?'#1A211D':'#0A0D0F';g.lineWidth=1.6;
+    if(b.contact==='erosional'){
+      g.beginPath();var seg=(x-xL)/8;
+      for(var i2=0;i2<8;i2++){var xx=xL+seg*i2;
+        g.moveTo(xx,y0);g.quadraticCurveTo(xx+seg/2,y0-4,xx+seg,y0);}
+      g.stroke();
+    } else if(b.contact==='gradational'){
+      g.setLineDash([4,4]);g.beginPath();g.moveTo(xL,y0);g.lineTo(x,y0);g.stroke();g.setLineDash([]);
+    } else if(b.contact==='faulted'){
+      g.lineWidth=2.6;g.strokeStyle=forExport?'#A83214':'#E4553A';
+      g.beginPath();g.moveTo(xL,y0);g.lineTo(x,y0);g.stroke();g.lineWidth=1.6;
+    } else {
+      g.beginPath();g.moveTo(xL,y0);g.lineTo(x,y0);g.stroke();
+    }
+    g.strokeStyle=forExport?'#8A857A':'#1E272B';g.lineWidth=1;
+    g.strokeRect(xL,y1,Math.max(6,x-xL),hh);
+    // annotations
+    var tx=xR+14,ty=(y0+y1)/2;
+    g.textAlign='left';g.fillStyle=ink;g.font='11.5px ui-monospace,monospace';
+    var ann=[];
+    if(b.st.length)ann.push(b.st.join(', '));
+    if(b.fo.length)ann.push('◆ '+b.fo.join(', '));
+    if(b.pc!=null)ann.push('↗ '+String(b.pc).padStart(3,'0')+'°');
+    if(b.desc)ann.push(b.desc);
+    if(hh>13){
+      g.fillStyle=ink;g.fillText(b.lith+'  '+b.t.toFixed(2)+' m',tx,ty-4);
+      g.fillStyle=ink2;g.font='10.5px ui-monospace,monospace';
+      g.fillText(ann.join('  ·  ').slice(0,72),tx,ty+9);
+    }
+    if(b.samp){
+      g.fillStyle=forExport?'#A8791A':'#D9B65A';
+      g.beginPath();g.moveTo(xL-9,ty);g.lineTo(xL-3,ty-5);g.lineTo(xL-3,ty+5);g.closePath();g.fill();
+      g.textAlign='right';g.font='9.5px ui-monospace,monospace';g.fillText(b.samp,xL-11,ty+3);
+    }
+    acc+=b.t;
+  });
+  g.strokeStyle=linec;g.lineWidth=1.4;g.strokeRect(xL,padT,xR-xL,H);
+  g.fillStyle=ink;g.font='600 15px ui-monospace,monospace';g.textAlign='left';
+  g.fillText(DB.name+(DB.up==='down'?'  (OVERTURNED)':''),xL,26);
+}
+function render(){
+  DB.name=$('#secName').value;
+  var beds=DB.beds,total=beds.reduce(function(a,b){return a+b.t;},0);
+  $('#secStats').textContent=beds.length+' beds · '+total.toFixed(2)+' m';
+  var tb=$('#tb');tb.innerHTML='';
+  var heights=[],acc=0;beds.forEach(function(b){heights.push(acc);acc+=b.t;});
+  beds.slice().reverse().forEach(function(b,ri){
+    var idx=beds.length-1-ri;
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td class="d">'+heights[idx].toFixed(2)+'</td><td class="d">'+b.t.toFixed(2)+'</td>'+
+      '<td style="color:'+(LITH[b.lith]||'#98A29C')+'">'+b.lith+'</td><td>'+GS[b.gs][0]+'</td>'+
+      '<td>'+b.contact+'</td><td>'+b.st.join(', ')+'</td><td class="d">'+(b.samp||'')+'</td>'+
+      '<td><span class="del" data-i="'+idx+'">✕</span></td>';
+    tb.appendChild(tr);});
+  tb.querySelectorAll('.del').forEach(function(x){x.onclick=function(){DB.beds.splice(+x.dataset.i,1);save();render();};});
+  draw(false);trend();
+}
+/* ---------- trend analysis ---------- */
+function trend(){
+  var b=DB.beds;if(b.length<3){$('#trend').textContent='Log at least three beds.';return;}
+  var n=b.length,sx=0,sy=0,sxy=0,sxx=0;
+  b.forEach(function(v,i){sx+=i;sy+=v.gs;sxy+=i*v.gs;sxx+=i*i;});
+  var slope=(n*sxy-sx*sy)/(n*sxx-sx*sx);
+  var dir=slope>0.12?'coarsening upward':(slope<-0.12?'fining upward':'no clear grain-size trend');
+  var thick=b.map(function(v){return v.t;});
+  var tn=thick.length,tsx=0,tsy=0,tsxy=0,tsxx=0;
+  thick.forEach(function(v,i){tsx+=i;tsy+=v;tsxy+=i*v;tsxx+=i*i;});
+  var tslope=(tn*tsxy-tsx*tsy)/(tn*tsxx-tsx*tsx);
+  var tdir=tslope>0.02?'thickening upward':(tslope<-0.02?'thinning upward':'uniform bed thickness');
+  var pcs=b.filter(function(v){return v.pc!=null;}).map(function(v){return v.pc;});
+  var pcTxt='';
+  if(pcs.length>1){
+    var sxv=0,syv=0;pcs.forEach(function(a){sxv+=Math.sin(a*D2R);syv+=Math.cos(a*D2R);});
+    var mean=(Math.atan2(sxv,syv)*180/Math.PI+360)%360;
+    var R=Math.hypot(sxv,syv)/pcs.length;
+    pcTxt='<br>Palaeocurrent: <b style="color:var(--ink)">'+Math.round(mean)+'°</b> from '+pcs.length+
+      ' readings, consistency R = '+R.toFixed(2)+(R>0.8?' (strongly unidirectional)':(R>0.5?' (moderate)':' (dispersed — possibly tidal or channelised)'));
+  }
+  var interp='';
+  if(slope<-0.12&&tslope<-0.02)interp='<br><b style="color:var(--green)">Fining- and thinning-upward</b> — the classic waning-flow motif: channel fill, turbidite sequence, or a transgressive package.';
+  else if(slope>0.12&&tslope>0.02)interp='<br><b style="color:var(--green)">Coarsening- and thickening-upward</b> — progradation. A delta or shoreface building seaward, or a submarine lobe.';
+  $('#trend').innerHTML='Grain size: <b style="color:var(--ink)">'+dir+'</b> (slope '+slope.toFixed(2)+
+    ')<br>Bed thickness: <b style="color:var(--ink)">'+tdir+'</b>'+pcTxt+interp;
+}
+/* ---------- export ---------- */
+function dl(n,t,m){var b=new Blob([t],{type:m||'text/plain'}),u=URL.createObjectURL(b);
+  var a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(u);a.remove();},400);}
+$('#eSvg').onclick=function(){
+  draw(true);
+  var png=$('#log').toDataURL('image/png');
+  draw(false);
+  var w=$('#log').width,h=$('#log').height;
+  dl(DB.name.replace(/\s+/g,'_')+'_log.svg',
+    '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="'+w+'" height="'+h+
+    '" viewBox="0 0 '+w+' '+h+'"><image width="'+w+'" height="'+h+'" xlink:href="'+png+'"/></svg>','image/svg+xml');};
+$('#eCsv').onclick=function(){
+  var R=[['section','bed','height_base_m','thickness_m','lithology','grain_size','basal_contact','structures','fossils','palaeocurrent','sample','description']];
+  var acc=0;DB.beds.forEach(function(b,i){R.push([DB.name,i+1,acc.toFixed(3),b.t.toFixed(3),b.lith,GS[b.gs][0],
+    b.contact,b.st.join('; '),b.fo.join('; '),b.pc==null?'':b.pc,b.samp,b.desc]);acc+=b.t;});
+  dl(DB.name.replace(/\s+/g,'_')+'.csv',R.map(function(r){return r.map(function(c){c=(c==null?'':String(c));
+    return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;}).join(',');}).join('\n'),'text/csv');};
+$('#eDemo').onclick=function(){
+  DB.beds=[];
+  var seq=[['Mudstone',1,0.8,'sharp',['planar lam'],['forams']],
+   ['Siltstone',1,0.5,'gradational',['ripple x-lam'],[]],
+   ['Sandstone',3,0.9,'sharp',['planar lam','graded'],[]],
+   ['Sandstone',4,1.4,'erosional',['trough x-bed'],['wood']],
+   ['Mudstone',1,0.6,'sharp',['bioturbated'],['trace fossils']],
+   ['Sandstone',3,1.1,'erosional',['planar x-bed'],[]],
+   ['Sandstone',5,2.2,'erosional',['trough x-bed','flute casts'],[]],
+   ['Conglomerate',8,1.6,'erosional',['massive'],[]],
+   ['Sandstone',4,1.2,'sharp',['planar x-bed'],['plants']],
+   ['Siltstone',1,0.7,'gradational',['flaser'],['shells']],
+   ['Limestone',0,0.9,'sharp',['massive','nodules'],['brachiopods','crinoids']],
+   ['Shale',0,1.8,'gradational',['planar lam'],['ammonites']]];
+  seq.forEach(function(s,i){DB.beds.push({t:s[2],lith:s[0],gs:s[1],contact:s[3],st:s[4],fo:s[5],
+    pc:(s[0]==='Sandstone'||s[0]==='Conglomerate')?Math.round(200+Math.random()*40):null,
+    samp:(i%4===0)?('S-'+(i+1)):'',desc:''});});
+  DB.name='Demo — prograding sequence';$('#secName').value=DB.name;save();render();};
+
+load();$('#secName').value=DB.name;$('#secUp').value=DB.up||'up';showThk();render();
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){
+      if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+  <script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/share.js"></script>
+<script src="/switcher.js"></script>
+<script src="/sense.js"></script>
+<script src="/comment.js"></script>
+</body>
+</html>

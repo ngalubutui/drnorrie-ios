@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Notes &amp; Fixes — Dr. Norrie's</title>
+<link rel="apple-touch-icon" href="/icon-180.png">
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+  display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:23px}
+p{margin:0}
+a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:11px 15px 4px;flex:none}
+main{flex:1;overflow-y:auto;padding:6px 15px 28px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:13px;display:flex;flex-direction:column;gap:10px}
+.card.ok{border-color:rgba(92,170,134,.45)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:14px;background:var(--green);color:#08120D;font-family:var(--disp);font-size:16px;width:100%}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:10px;font-size:13.5px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+textarea,input{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:9px;color:var(--ink);
+  font-family:var(--ui);font-size:16px;padding:11px 12px}
+textarea{min-height:120px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13.5px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--lift);
+  color:var(--ink2);cursor:pointer;user-select:none}
+.chip.on{background:var(--green);border-color:var(--green);color:#08120D}
+.chip.sev.on{background:var(--oxide);border-color:var(--oxide);color:#170A03}
+.note{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:11px 12px;
+  display:flex;flex-direction:column;gap:5px;margin-bottom:8px}
+.note .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.note .m{font-family:var(--mono);font-size:10px;color:var(--ink3)}
+.note .t{font-size:14.5px;line-height:1.45;white-space:pre-wrap}
+.note .x{color:var(--red);cursor:pointer;font-family:var(--mono);font-size:13px}
+.tag{display:inline-flex;gap:5px;align-items:center;font-family:var(--mono);font-size:9px;letter-spacing:.08em;
+  text-transform:uppercase;padding:3px 7px;border-radius:4px}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.tag.o{background:rgba(229,139,78,.16);color:var(--oxide)}
+.tag.r{background:rgba(228,85,58,.18);color:var(--red)}
+.hint{font-size:12px;color:var(--ink3);line-height:1.5}.hint b{color:var(--ink2)}
+</style>
+</head>
+<body>
+<div id="top">
+  <div class="k">Dr. Norrie's Geologist App</div>
+  <h1>Notes &amp; Fixes</h1>
+</div>
+<main>
+
+  <div class="card ok">
+    <p style="font-size:15px;line-height:1.55">Anything that is wrong, awkward, missing or simply <b>not how a
+    geologist would do it</b> — put it here. It saves on the phone, so you can write it standing on the outcrop
+    with no signal, and send the whole lot later.</p>
+    <p class="hint"><b>Be as hard on it as you like.</b> A note that says "this is useless because…" is worth more
+    than ten that say it is fine.</p>
+  </div>
+
+  <div class="card">
+    <div class="k">Which part</div>
+    <div class="chips" id="mods"></div>
+  </div>
+
+  <div class="card">
+    <div class="k">How much does it matter</div>
+    <div class="chips" id="sevs"></div>
+  </div>
+
+  <div class="card">
+    <div class="k">What is wrong, or what it should do</div>
+    <textarea id="txt" placeholder="It asks for the dip before the strike, which is backwards from how anyone records it…"></textarea>
+    <div class="g2">
+      <button class="btn ghost sm" id="mic">🎙 Speak it instead</button>
+      <button class="btn ghost sm" id="shot">📷 Attach a photo of the screen</button>
+    </div>
+    <input type="file" id="fShot" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0">
+    <div id="shotPrev"></div>
+    <button class="btn" id="add">SAVE THIS NOTE</button>
+  </div>
+
+  <div class="card">
+    <div class="row" style="display:flex;justify-content:space-between;align-items:baseline">
+      <span class="k">Saved notes</span><span class="k" id="cnt">0</span>
+    </div>
+    <div id="list"></div>
+  </div>
+
+  <div class="card">
+    <div class="k">Send them</div>
+    <input id="to" placeholder="email or phone number to send to" autocomplete="off">
+    <div class="g2">
+      <button class="btn sm" id="sendMail">Send by email</button>
+      <button class="btn ghost sm" id="sendSms">Send by message</button>
+    </div>
+    <div class="g2">
+      <button class="btn ghost sm" id="copy">Copy them all</button>
+      <button class="btn ghost sm" id="file">Save as a file</button>
+    </div>
+    <p class="hint">The address is kept <b>only on this phone</b> and appears nowhere on the internet. Nothing here
+    is uploaded — the notes go only into the message you choose to send.</p>
+    <button class="btn ghost sm" id="clear" style="border-color:var(--red);color:var(--red);margin-top:4px">Clear sent notes</button>
+  </div>
+
+  <p class="hint" style="text-align:center"><a href="/">← back to the instruments</a></p>
+</main>
+
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var LSK='norrie_feedback_v1';
+var DB={notes:[],to:''};
+function load(){try{var r=localStorage.getItem(LSK);if(r)DB=JSON.parse(r);}catch(e){}DB.notes=DB.notes||[];}
+function save(){try{localStorage.setItem(LSK,JSON.stringify(DB));}catch(e){}}
+
+var MODS=['Field notebook','Map & geology','Compass','The way home','Safety check-in','Structural analysis',
+ 'Core logging','Measured sections','The Professor','Wellsite','Water chemistry','Geotechnical',
+ 'Radiation','Samples & custody','Team sync','The whole thing','Something missing'];
+var SEVS=[['blocks me','r'],['it is wrong','r'],['awkward','o'],['an idea','g'],['this is good','g']];
+var mod=null,sev=null,shot=null;
+
+$('#mods').innerHTML=MODS.map(function(m){return '<span class="chip" data-v="'+m+'">'+m+'</span>';}).join('');
+$('#sevs').innerHTML=SEVS.map(function(s){return '<span class="chip sev" data-v="'+s[0]+'">'+s[0]+'</span>';}).join('');
+$('#mods').querySelectorAll('.chip').forEach(function(c){c.onclick=function(){
+  $('#mods').querySelectorAll('.chip').forEach(function(x){x.classList.toggle('on',x===c);});mod=c.dataset.v;};});
+$('#sevs').querySelectorAll('.chip').forEach(function(c){c.onclick=function(){
+  $('#sevs').querySelectorAll('.chip').forEach(function(x){x.classList.toggle('on',x===c);});sev=c.dataset.v;};});
+
+/* voice */
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,on=false;
+$('#mic').onclick=function(){
+  if(!SR){alert('This browser will not do speech. Please type it.');$('#txt').focus();return;}
+  if(on){rec.stop();return;}
+  rec=new SR();rec.continuous=true;rec.interimResults=true;rec.lang='en-US';
+  var base=$('#txt').value;
+  rec.onstart=function(){on=true;$('#mic').textContent='● Stop';};
+  rec.onend=function(){on=false;$('#mic').textContent='🎙 Speak it instead';};
+  rec.onerror=function(){on=false;$('#mic').textContent='🎙 Speak it instead';};
+  rec.onresult=function(e){var t='';for(var i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;
+    $('#txt').value=(base?base+' ':'')+t;};
+  rec.start();
+};
+/* screenshot */
+$('#shot').onclick=function(){$('#fShot').click();};
+$('#fShot').onchange=function(e){var f=e.target.files[0];if(!f)return;
+  var img=new Image(),u=URL.createObjectURL(f);
+  img.onload=function(){var sc=Math.min(1,700/Math.max(img.width,img.height));
+    var c=document.createElement('canvas');c.width=img.width*sc;c.height=img.height*sc;
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);shot=c.toDataURL('image/jpeg',0.6);
+    URL.revokeObjectURL(u);
+    $('#shotPrev').innerHTML='<img src="'+shot+'" style="width:80px;height:80px;object-fit:cover;border-radius:7px;border:1px solid var(--line)">';};
+  img.src=u;e.target.value='';};
+
+$('#add').onclick=function(){
+  var t=$('#txt').value.trim();
+  if(!t){alert('Write or speak the note first.');return;}
+  DB.notes.push({m:mod||'not stated',s:sev||'not stated',t:t,when:Date.now(),shot:shot});
+  save();render();
+  $('#txt').value='';shot=null;$('#shotPrev').innerHTML='';
+  $('#sevs').querySelectorAll('.chip').forEach(function(x){x.classList.remove('on');});sev=null;
+  if(navigator.vibrate)navigator.vibrate(40);
+};
+function render(){
+  $('#cnt').textContent=DB.notes.length+' saved';
+  var L=$('#list');L.innerHTML='';
+  if(!DB.notes.length){L.innerHTML='<p class="hint">Nothing yet.</p>';return;}
+  DB.notes.slice().reverse().forEach(function(n,ri){
+    var i=DB.notes.length-1-ri;
+    var sv=SEVS.filter(function(s){return s[0]===n.s;})[0];
+    var d=document.createElement('div');d.className='note';
+    d.innerHTML='<div class="h"><span class="tag '+(sv?sv[1]:'g')+'">'+n.s+'</span>'+
+      '<span class="x" data-i="'+i+'">✕</span></div>'+
+      '<div class="m">'+n.m+' · '+new Date(n.when).toLocaleString()+'</div>'+
+      '<div class="t">'+n.t.replace(/</g,'&lt;')+'</div>'+
+      (n.shot?('<img src="'+n.shot+'" style="width:70px;height:70px;object-fit:cover;border-radius:6px;border:1px solid var(--line)">'):'');
+    L.appendChild(d);});
+  L.querySelectorAll('.x').forEach(function(x){x.onclick=function(){
+    if(!confirm('Delete this note?'))return;DB.notes.splice(+x.dataset.i,1);save();render();};});
+}
+function bodyText(){
+  var L=['NOTES ON DR. NORRIE\'S GEOLOGIST APP','Sent '+new Date().toLocaleString(),
+    DB.notes.length+' note'+(DB.notes.length===1?'':'s'),''];
+  DB.notes.forEach(function(n,i){
+    L.push((i+1)+'. ['+n.s.toUpperCase()+']  '+n.m);
+    L.push('   '+new Date(n.when).toLocaleString());
+    L.push('   '+n.t.replace(/\n/g,'\n   '));
+    if(n.shot)L.push('   (a screen photograph was attached to this note on the phone)');
+    L.push('');});
+  return L.join('\n');
+}
+$('#to').oninput=function(){DB.to=this.value;save();};
+$('#sendMail').onclick=function(){
+  if(!DB.notes.length){alert('No notes to send.');return;}
+  location.href='mailto:'+encodeURIComponent(DB.to||'')+
+    '?subject='+encodeURIComponent('Notes on the app — '+DB.notes.length+' item'+(DB.notes.length===1?'':'s'))+
+    '&body='+encodeURIComponent(bodyText());};
+$('#sendSms').onclick=function(){
+  if(!DB.notes.length){alert('No notes to send.');return;}
+  var sep=/(iPhone|iPad|Mac)/i.test(navigator.userAgent)?'&':'?';
+  location.href='sms:'+(DB.to||'')+sep+'body='+encodeURIComponent(bodyText());};
+$('#copy').onclick=function(){
+  var t=bodyText();
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){alert('Copied — paste it anywhere.');},
+    function(){prompt('Copy this:',t);});
+  else prompt('Copy this:',t);};
+$('#file').onclick=function(){
+  var b=new Blob([bodyText()],{type:'text/plain'}),u=URL.createObjectURL(b);
+  var a=document.createElement('a');a.href=u;a.download='app_notes.txt';document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(u);a.remove();},400);};
+$('#clear').onclick=function(){
+  if(!confirm('Delete every saved note? Send or copy them first.'))return;
+  DB.notes=[];save();render();};
+
+load();$('#to').value=DB.to||'';render();
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){
+      if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+  <script src="/comment.js"></script>
+<script src="/switcher.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+</body>
+</html>

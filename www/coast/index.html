@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Coastal Geology – Waves, Longshore Drift &amp; Beach Profile | Dr. Norrie's Geology App</title>
+<meta name="description" content="Wave length and celerity from the period, where a wave breaks, longshore drift, an equilibrium beach profile, and what a shoreline retreats by when the sea rises.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+ display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:20px}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:9px 14px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+main{flex:1;overflow-y:auto;padding:6px 14px 96px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:14px;display:flex;flex-direction:column;gap:11px}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:11px;background:var(--green);color:#08120D;font-family:var(--disp);
+ font-size:14.5px;width:100%;text-align:center;display:block}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:9px;font-size:12.5px}
+.seg{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;flex:none}
+.seg button{background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:8px 13px;
+ font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.seg button.on{background:var(--lift);border-color:var(--gold);color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--gold)}.row .v.big{font-size:20px;color:var(--ink)}
+.hint{font-size:12px;color:var(--ink3);line-height:1.55}.hint b{color:var(--ink2)}
+.teach{font-size:14.5px;line-height:1.6;color:var(--ink2)}.teach b{color:var(--ink)}
+input,select,textarea{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+ font-family:var(--mono);font-size:14px;padding:9px 10px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+ text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--ink3);font-weight:400;font-size:9px;letter-spacing:.09em;text-transform:uppercase;padding:5px 4px;border-bottom:1px solid var(--line)}
+td{padding:5px 4px;border-bottom:1px solid var(--line);color:var(--ink2)}
+td.n{font-family:var(--mono);text-align:right;color:var(--ink)}
+.pane{display:none;flex-direction:column;gap:11px}.pane.on{display:flex}
+canvas{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:9px}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/coast/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Coastal Geology – Waves, Longshore Drift &amp; Beach Profile | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Wave length and celerity from the period, where a wave breaks, longshore drift, an equilibrium beach profile, and what a shoreline retreats by when the sea rises.">
+<meta property="og:url" content="https://drnorrie.org/coast/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>The coast</h1><span class="k">shoreline</span></div>
+<main>
+
+<div class="seg" id="tabs">
+  <button class="on" data-p="wave">Waves</button>
+  <button data-p="drift">Longshore drift</button>
+  <button data-p="prof">Beach profile</button>
+  <button data-p="rise">Sea level</button>
+</div>
+
+<!-- ============ WAVES ============ -->
+<div class="pane on" id="p-wave">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>everything follows from the period</span>
+    <p class="teach">Count the seconds between crests and you have the wave. In deep water the
+    length is <b>gT²/2π</b> and the speed is half of what the crests appear to do; in shallow water
+    the depth takes over entirely and the wave slows, steepens and breaks.</p>
+    <div class="g3">
+      <label class="f"><span>period T, s</span><input id="wT" inputmode="decimal" value="9"></label>
+      <label class="f"><span>wave height H, m</span><input id="wH" inputmode="decimal" value="1.8"></label>
+      <label class="f"><span>water depth, m</span><input id="wD" inputmode="decimal" value="6"></label>
+    </div>
+    <button class="btn sm" id="wGo">Work it out</button>
+    <div id="wOut"></div>
+  </div>
+  <div class="card">
+    <div class="k">Where it breaks</div>
+    <p class="hint">A wave breaks when the water is about <b>1.3 times its height</b> deep — the
+    ratio varies with the beach slope, but that figure is close enough to find the surf zone on a
+    chart. Everything landward of that line is where the energy is spent.</p>
+    <div id="brOut"></div>
+  </div>
+</div>
+
+<!-- ============ DRIFT ============ -->
+<div class="pane" id="p-drift">
+  <div class="card">
+    <p class="teach">Waves arriving at an angle push sand along the shore. The rate goes as the
+    <b>wave height to the power of five halves</b> and as the sine of twice the approach angle — so
+    it peaks at forty-five degrees, and a storm moves more sand in a day than a calm month.</p>
+    <div class="g3">
+      <label class="f"><span>breaking height Hb, m</span><input id="dH" inputmode="decimal" value="1.4"></label>
+      <label class="f"><span>approach angle at breaking, °</span><input id="dA" inputmode="decimal" value="12"></label>
+      <label class="f"><span>K, dimensionless</span><input id="dK" inputmode="decimal" value="0.39"></label>
+    </div>
+    <button class="btn sm" id="dGo">Transport rate</button>
+    <div id="dOut"></div>
+    <p class="hint">K is calibrated, not derived, and different authors give 0.2 to 0.8 for the same
+    coast. <b>Treat the answer as an order of magnitude</b> and use it to compare two directions or
+    two seasons, never as a volume anybody should dredge to.</p>
+  </div>
+</div>
+
+<!-- ============ PROFILE ============ -->
+<div class="pane" id="p-prof">
+  <div class="card">
+    <p class="teach">A beach left alone reaches a shape that dissipates waves with the least work,
+    and that shape is <b>h = A x<sup>2/3</sup></b> — concave up, steep at the top, flattening
+    seaward. The constant A depends only on grain size, which is why coarse beaches are steep.</p>
+    <div class="g2">
+      <label class="f"><span>sediment fall velocity w, m/s</span><input id="pW" inputmode="decimal" value="0.035"></label>
+      <label class="f"><span>distance offshore x, m</span><input id="pX" inputmode="decimal" value="250"></label>
+    </div>
+    <button class="btn sm" id="pGo">Equilibrium depth</button>
+    <div id="pOut"></div>
+    <canvas id="pcv" width="720" height="300" style="margin-top:9px;display:none"></canvas>
+  </div>
+</div>
+
+<!-- ============ SEA LEVEL ============ -->
+<div class="pane" id="p-rise">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>the Bruun rule, and its limits</span>
+    <p class="teach">If the profile keeps its shape and only moves, then a rise in sea level makes
+    the shoreline retreat by <b>the rise times the ratio of the profile's length to its height</b> —
+    typically fifty to a hundred times the rise. It is the simplest possible model and it is wrong
+    in detail everywhere, but the order of magnitude is the point.</p>
+    <div class="g3">
+      <label class="f"><span>sea-level rise S, m</span><input id="rS" inputmode="decimal" value="0.5"></label>
+      <label class="f"><span>active profile length L, m</span><input id="rL" inputmode="decimal" value="900"></label>
+      <label class="f"><span>closure depth + berm, m</span><input id="rH" inputmode="decimal" value="12"></label>
+    </div>
+    <button class="btn sm" id="rGo">Retreat</button>
+    <div id="rOut"></div>
+  </div>
+  <div class="card">
+    <div class="k">Where the sea used to be</div>
+    <table>
+      <tr><th>indicator</th><th>what it fixes</th></tr>
+      <tbody id="slT"></tbody>
+    </table>
+    <p class="hint">Every one of these has an <b>indicative range</b> — the height band it occupies
+    relative to the tide — and quoting a palaeo-sea-level without it is quoting a number without
+    its error bar. A coral says more than a beach ridge because its range is narrower.</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="k">Next door</div>
+  <p class="hint">The sand itself — how well sorted, how far it has travelled — is measured in
+  <a href="/loupe/">the Loupe</a>, and whether the shoreline you are standing on is rising or
+  drowning is a question for <a href="/correlate/">Correlation</a>, where onlap and offlap are the
+  same story at a longer scale.</p>
+</div>
+
+<p class="hint" style="text-align:center"><a href="/">← all the instruments</a></p>
+</main>
+
+<script src="/share.js"></script>
+<script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/switcher.js"></script>
+<script src="/comment.js"></script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var num=function(id){var v=parseFloat($(id).value);return isFinite(v)?v:NaN;};
+var GRAV=9.80665;
+function row(l,v,cls){return '<div class="row"><span class="l">'+l+'</span><span class="v'+
+  (cls?' '+cls:'')+'">'+v+'</span></div>';}
+
+document.querySelectorAll('#tabs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
+    document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.p);});
+  };
+});
+
+/* ---------- waves ----------
+   Deep water: L0 = gT²/2π, c0 = L0/T = gT/2π.
+   Any depth: L = L0 tanh(2 pi d / L), solved by iteration — the dispersion
+   relation, which has no closed form and does not need one. */
+function deepLength(T){return (T>0)?GRAV*T*T/(2*Math.PI):null;}
+function waveLength(T,d){
+  /* omega² = g k tanh(k d) rises with k without exception, so bisection on the
+     wavenumber is guaranteed. The obvious iteration L = L0·tanh(2πd/L) is NOT:
+     in shallow water it oscillates — a 9 s wave in 0.5 m swung between 3 m and
+     96 m for ever — and returned whichever end the loop stopped on. */
+  if(!(T>0)||!(d>0))return null;
+  var omega=2*Math.PI/T, target=omega*omega;
+  var lo=1e-9, hi=100;                       /* k, per metre */
+  while(GRAV*hi*Math.tanh(hi*d)<target&&hi<1e6)hi*=2;
+  for(var i=0;i<200;i++){
+    var mid=0.5*(lo+hi);
+    if(GRAV*mid*Math.tanh(mid*d)<target)lo=mid;else hi=mid;
+  }
+  var k=0.5*(lo+hi);
+  return 2*Math.PI/k;
+}
+function relativeDepth(d,L){return d/L;}
+function waterType(dOverL){
+  if(dOverL>0.5)return 'deep water — the bed cannot feel it';
+  if(dOverL<0.05)return 'shallow water — the depth governs everything';
+  return 'intermediate';
+}
+function celerity(T,d){
+  var L=waveLength(T,d);
+  return L!=null?L/T:null;
+}
+function shallowCelerity(d){return (d>0)?Math.sqrt(GRAV*d):null;}
+function groupSpeedDeep(T){var c=deepLength(T)/T;return c/2;}
+function breakingDepth(H){return (H>0)?H/0.78:null;}
+$('#wGo').onclick=function(){
+  var T=num('#wT'), H=num('#wH'), d=num('#wD');
+  var L0=deepLength(T), L=waveLength(T,d), c=celerity(T,d);
+  if(L0==null||L==null){$('#wOut').innerHTML='<p class="hint">A period and a depth.</p>';return;}
+  var dl=relativeDepth(d,L);
+  $('#wOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('deep-water length L₀ = gT²/2π',L0.toFixed(1)+' m','hl')+
+    row('deep-water speed',(L0/T).toFixed(2)+' m/s')+
+    row('group speed in deep water',groupSpeedDeep(T).toFixed(2)+' m/s — half the crests')+
+    row('<b>length at '+d+' m depth</b>',L.toFixed(1)+' m','hl big')+
+    row('speed there',c.toFixed(2)+' m/s')+
+    row('d / L',dl.toFixed(3)+' — '+waterType(dl))+
+    row('shallow-water limit √(gd)',shallowCelerity(d).toFixed(2)+' m/s')+
+    row('steepness H/L',(H/L).toFixed(4)+((H/L)>1/7?' — beyond the limit, it breaks':''))+
+    '</div>';
+  $('#brOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('<b>a '+H+' m wave breaks in</b>',breakingDepth(H).toFixed(2)+' m of water','hl big')+
+    row('so at this depth it is',(d>breakingDepth(H))?'still travelling':'already broken')+
+    '</div>';
+};
+
+/* ---------- longshore drift ----------
+   The CERC formula. Energy flux along the shore goes as Hb^{5/2} sin(2 alpha),
+   so the transport peaks at 45 degrees and vanishes when waves arrive square on.
+   K is calibrated and the page says so. */
+function longshore(Hb,alphaDeg,K){
+  if(!(Hb>0))return null;
+  var a=alphaDeg*Math.PI/180;
+  /* the shape of the relation, in the units the constant is quoted with */
+  var flux=Math.pow(Hb,2.5)*Math.sin(2*a);
+  return {flux:flux, rate:K*flux, angle:alphaDeg,
+          peakAt:45, ofPeak:Math.abs(Math.sin(2*a))};
+}
+$('#dGo').onclick=function(){
+  var r=longshore(num('#dH'),num('#dA'),num('#dK'));
+  if(!r){$('#dOut').innerHTML='<p class="hint">A breaking height.</p>';return;}
+  var half=longshore(num('#dH')/2,num('#dA'),num('#dK'));
+  $('#dOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('Hb^2.5 · sin 2α',r.flux.toFixed(4))+
+    row('<b>relative transport</b>',r.rate.toFixed(4),'hl big')+
+    row('direction',r.angle>0?'along shore, in the direction the waves lean':'the other way')+
+    row('fraction of the maximum',(r.ofPeak*100).toFixed(0)+' % — the peak is at 45°')+
+    row('half the wave height gives',(half.rate/r.rate*100).toFixed(1)+' % of this','hl')+
+    '</div><p class="hint" style="margin-top:7px">Halving the wave height cuts transport to about a '+
+    'sixth, because of the five-halves power. <b>The year’s drift is a handful of storms</b>, and '+
+    'an average wave climate describes none of them.</p>';
+};
+
+/* ---------- equilibrium profile ----------
+   Dean: h = A x^{2/3}, with A set by the grain's fall velocity. The exponent is
+   the part that matters — it makes the profile concave up, and it is why a
+   beach steepens towards the shore whatever it is made of. */
+function deanA(fallVelocity){
+  if(!(fallVelocity>0))return null;
+  return 0.067*Math.pow(fallVelocity*100,0.44);      /* w in cm/s, A in m^(1/3) */
+}
+function deanDepth(A,x){
+  if(!(A>0)||!(x>=0))return null;
+  return A*Math.pow(x,2/3);
+}
+$('#pGo').onclick=function(){
+  var A=deanA(num('#pW')), x=num('#pX');
+  var h=deanDepth(A,x);
+  if(h==null){$('#pOut').innerHTML='<p class="hint">A fall velocity and a distance.</p>';return;}
+  $('#pOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('shape parameter A',A.toFixed(4)+' m^(1/3)')+
+    row('<b>depth at '+x+' m offshore</b>',h.toFixed(2)+' m','hl big')+
+    row('at four times that distance',deanDepth(A,x*4).toFixed(2)+' m')+
+    row('which is only',(deanDepth(A,x*4)/h).toFixed(2)+'× deeper','hl')+
+    row('slope there',((deanDepth(A,x*1.01)-h)/(x*0.01)).toFixed(4)+' — 1 in '+
+        Math.round(1/((deanDepth(A,x*1.01)-h)/(x*0.01))))+
+    '</div><p class="hint" style="margin-top:7px">Four times the distance for 2.5 times the depth: '+
+    'that is the two-thirds power, and it is why the surf zone widens so much faster than it '+
+    'deepens.</p>';
+  drawProfile(A);
+};
+function drawProfile(A){
+  var cv=$('#pcv');cv.style.display='block';
+  var g=cv.getContext('2d'),W=cv.width,H=cv.height,m=44;
+  g.clearRect(0,0,W,H);
+  var xmax=800, hmax=deanDepth(A,xmax);
+  var X=function(x){return m+x/xmax*(W-m-14);};
+  var Y=function(h){return 16+h/hmax*(H-m-16);};
+  g.strokeStyle='#2A3438';g.beginPath();g.moveTo(m,16);g.lineTo(m,H-m+14);g.lineTo(W-14,H-m+14);g.stroke();
+  g.strokeStyle='#7BA9D6';g.lineWidth=2;g.beginPath();
+  for(var x=0;x<=xmax;x+=4){var h=deanDepth(A,x);x?g.lineTo(X(x),Y(h)):g.moveTo(X(x),Y(h));}
+  g.stroke();
+  g.fillStyle='rgba(123,169,214,.12)';
+  g.lineTo(X(xmax),Y(0));g.lineTo(X(0),Y(0));g.closePath();g.fill();
+  g.fillStyle='#69736E';g.font='11px ui-monospace,monospace';
+  g.fillText('sea level',m+4,Y(0)-4);
+  g.fillText('distance offshore, m',W-150,H-8);
+  g.save();g.translate(14,80);g.rotate(-Math.PI/2);g.fillText('depth, m',0,0);g.restore();
+}
+
+/* ---------- Bruun ----------
+   If the profile translates without changing shape, conservation of sand gives
+   R = S · L / (h + B): the retreat is the rise times the aspect ratio of the
+   active profile. Nothing empirical in the geometry; everything arguable in
+   whether the assumption holds. */
+function bruun(S,L,hB){
+  if(!(hB>0))return null;
+  return {retreat:S*L/hB, ratio:L/hB};
+}
+$('#rGo').onclick=function(){
+  var b=bruun(num('#rS'),num('#rL'),num('#rH'));
+  if(!b){$('#rOut').innerHTML='<p class="hint">A profile height greater than zero.</p>';return;}
+  $('#rOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('profile aspect ratio L/(h+B)',b.ratio.toFixed(0)+':1')+
+    row('<b>shoreline retreat</b>',b.retreat.toFixed(1)+' m','hl big')+
+    row('for every metre of rise',(b.ratio).toFixed(0)+' m of retreat','hl')+
+    '</div><p class="hint" style="margin-top:7px">The rule assumes a closed sand budget and a '+
+    'profile free to translate. <b>Where a river supplies sand, or a cliff or a seawall stops the '+
+    'profile moving, it does not apply</b> — and those are most coastlines. Use it to see the scale '+
+    'of the problem, not to draw a line on a plan.</p>';
+};
+
+/* ---------- indicators ---------- */
+var SL=[
+ ['Coral microatoll','Grows to the lowest low tide and no higher — the tightest indicator there is, to a few centimetres.'],
+ ['Fossil intertidal reef crest','Fixes mean low water within tens of centimetres.'],
+ ['Beach rock','Cements in the intertidal zone; indicative range is roughly the tidal range.'],
+ ['Tidal notch','Cut at mid tide in limestone; the roof and floor bracket the range.'],
+ ['Raised beach ridge','Forms above high water by storm run-up — a metre or more above sea level, and variable.'],
+ ['Salt-marsh peat','Accumulates between mean tide and highest tide; foraminifera in it narrow the range further.'],
+ ['Shore platform','Cut across the intertidal; wide range, but it survives when nothing else does.'],
+ ['Speleothem in a drowned cave','Grew in air, so it fixes a level the sea was BELOW at that date.']
+];
+$('#slT').innerHTML=SL.map(function(r){
+  return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('');
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>

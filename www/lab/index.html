@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Lab Companion – Point Counting, Grain Size, QAPF | Dr. Norrie's Geology App</title>
+<meta name="description" content="Point count a thin section from a photomicrograph with counting error and get the IUGS QAPF name, plus grain size, density, solutions and stains. Free.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+  display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:20px}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:9px 14px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+main{flex:1;overflow-y:auto;padding:6px 14px 90px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:13px;display:flex;flex-direction:column;gap:10px}
+.card.live{border-color:rgba(92,170,134,.5)}
+.card.danger{border-color:rgba(228,85,58,.65);background:rgba(228,85,58,.07)}
+.card.warn{border-color:rgba(229,139,78,.5);background:rgba(229,139,78,.06)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:11px;background:var(--green);color:#08120D;font-family:var(--disp);
+  font-size:14.5px;width:100%;text-align:center;display:block}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:9px;font-size:12.5px}
+.btn.red{background:var(--red);color:#fff}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px}
+.seg{display:flex;background:var(--lift);border-radius:9px;padding:3px;gap:3px;overflow-x:auto}
+.seg button{flex:1;min-width:72px;padding:9px 6px;border-radius:7px;font-size:11.5px;color:var(--ink3);
+  background:transparent;white-space:nowrap}
+.seg button.on{background:var(--surf);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:4px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:12.5px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--gold)}
+.row .v.big{font-size:17px;color:var(--ink)}
+.hint{font-size:11.5px;color:var(--ink3);line-height:1.5}.hint b{color:var(--ink2)}
+.teach{font-size:14px;line-height:1.5;color:var(--ink2)}.teach b{color:var(--ink)}
+input,select,textarea{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;
+  color:var(--ink);font-family:var(--mono);font-size:13.5px;padding:8px 9px}
+textarea{min-height:64px;resize:vertical;font-family:var(--ui)}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink3);padding:5px 4px;border-bottom:1px solid var(--line);font-weight:400}
+td{padding:5px 4px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12.5px}
+td.n{color:var(--ink3)}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.drop{border:1.5px dashed var(--line);border-radius:10px;padding:14px;text-align:center;display:block;cursor:pointer}
+.drop:active,.drop.over{border-color:var(--green);background:rgba(92,170,134,.07)}
+canvas{width:100%;border-radius:9px;background:#0A0E10;display:block}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+  text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.r{background:rgba(228,85,58,.2);color:var(--red)}
+.tag.o{background:rgba(229,139,78,.16);color:var(--oxide)}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+.min{padding:11px 6px;border-radius:9px;background:var(--lift);border:1px solid var(--line);
+  font-size:12.5px;text-align:center;line-height:1.25}
+.min b{display:block;font-family:var(--mono);font-size:15px;color:var(--gold)}
+.min:active{border-color:var(--green);background:rgba(92,170,134,.14)}
+.bar{height:6px;background:var(--lift);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);width:0;transition:width .15s}
+details summary{font-size:12.5px;color:var(--ink3);cursor:pointer;padding:3px 0}
+.recipe{border-left:3px solid var(--line);padding-left:10px;margin:9px 0}
+.recipe h4{margin:0 0 3px;font-family:var(--disp);font-size:15px;font-weight:600;color:var(--ink)}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/lab/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Lab Companion – Point Counting, Grain Size, QAPF | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Point count a thin section from a photomicrograph with counting error and get the IUGS QAPF name, plus grain size, density, solutions and stains. Free.">
+<meta property="og:url" content="https://drnorrie.org/lab/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>Lab companion</h1><span class="k" id="stat"></span></div>
+<main>
+
+<div class="seg" id="tab">
+  <button class="on" data-t="count">Point count</button>
+  <button data-t="grain">Grain size</button>
+  <button data-t="dens">Density</button>
+  <button data-t="chem">Solutions</button>
+  <button data-t="stain">Stains</button>
+  <button data-t="book">Notebook</button>
+</div>
+
+<!-- ================= POINT COUNTING ================= -->
+<div id="p-count" style="display:flex;flex-direction:column;gap:11px">
+  <div class="card live">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <span class="k">Modal analysis of a thin section</span><span class="k" id="pcProg">0 / 0</span></div>
+    <canvas id="pcCv" height="260"></canvas>
+    <div class="bar"><i id="pcBar"></i></div>
+    <label class="drop" for="pcImg"><b style="color:var(--green)">Load a photomicrograph</b>
+      <div class="hint" style="margin-top:3px">camera down the eyepiece · gallery · drag and drop</div>
+      <input class="vh" type="file" id="pcImg" accept="image/*"></label>
+    <div class="g3">
+      <label class="f"><span>Target points</span>
+        <select id="pcN"><option>200</option><option selected>300</option><option>500</option>
+          <option>1000</option></select></label>
+      <label class="f"><span>Sample</span><input id="pcSample" placeholder="N0007"></label>
+      <label class="f"><span>&nbsp;</span><button class="btn ghost sm" id="pcStart" style="align-self:end">Start</button></label>
+    </div>
+    <div class="g4" id="pcButtons"></div>
+    <div class="g2">
+      <button class="btn ghost sm" id="pcUndo">Undo last point</button>
+      <button class="btn ghost sm" id="pcEdit">Edit the mineral list</button>
+    </div>
+    <div id="pcEditBox" style="display:none">
+      <label class="f"><span>One mineral per line</span><textarea id="pcList"></textarea></label>
+      <button class="btn sm" id="pcSaveList">Use this list</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="k">Result</div>
+    <div id="pcTable"></div>
+    <div class="row"><span class="l">IUGS QAPF name</span><span class="v big hl" id="pcQapf">&mdash;</span></div>
+    <div class="row"><span class="l">Q : A : P recalculated</span><span class="v" id="pcQAP">&mdash;</span></div>
+    <p class="hint" id="pcNote">Each percentage carries the counting error from Van der Plas and Tobi
+    (1965): &sigma; = &radic;(p(1&minus;p)/n). <b>More points narrow it, and nothing else does.</b></p>
+    <div class="g2">
+      <button class="btn ghost sm" id="pcCopy">Copy the table</button>
+      <button class="btn ghost sm" id="pcLog">Write it into the notebook</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="k">How many points is enough?</div>
+    <div class="g2">
+      <label class="f"><span>The mineral is about %</span><input id="pnP" type="number" value="30" inputmode="decimal"></label>
+      <label class="f"><span>You want &plusmn;%</span><input id="pnW" type="number" value="3" inputmode="decimal"></label>
+    </div>
+    <button class="btn ghost sm" id="pnGo">Work it out</button>
+    <div class="row"><span class="l">Points required</span><span class="v hl" id="pnOut">&mdash;</span></div>
+    <p class="hint">This is why 300 to 500 is the convention: it buys about &plusmn;5% on a major
+    mineral. <b>Chasing &plusmn;1% costs thousands of points</b>, and the section is rarely that
+    representative of the rock anyway.</p>
+  </div>
+</div>
+
+<!-- ================= GRAIN SIZE ================= -->
+<div id="p-grain" style="display:none;flex-direction:column;gap:11px">
+  <div class="card live">
+    <div class="k">Sieve analysis</div>
+    <p class="teach">Enter the mass retained on each sieve, coarsest first. Everything below is
+    <b>Folk and Ward (1957)</b>, the graphic measures a sedimentologist expects to see.</p>
+    <div id="svRows"></div>
+    <div class="g2">
+      <button class="btn ghost sm" id="svAdd">+ sieve</button>
+      <button class="btn ghost sm" id="svPreset">Standard phi set</button>
+    </div>
+    <button class="btn" id="svGo">Compute</button>
+    <canvas id="svCv" height="230"></canvas>
+  </div>
+  <div class="card">
+    <div class="k">Graphic measures</div>
+    <div class="row"><span class="l">Total mass</span><span class="v" id="gTot">&mdash;</span></div>
+    <div class="row"><span class="l">Graphic mean M<sub>z</sub></span><span class="v big hl" id="gMean">&mdash;</span></div>
+    <div class="row"><span class="l">Sorting &sigma;<sub>I</sub></span><span class="v big" id="gSort">&mdash;</span></div>
+    <div class="row"><span class="l">Skewness Sk<sub>I</sub></span><span class="v" id="gSkew">&mdash;</span></div>
+    <div class="row"><span class="l">Kurtosis K<sub>G</sub></span><span class="v" id="gKurt">&mdash;</span></div>
+    <div class="row"><span class="l">Median &phi;<sub>50</sub></span><span class="v" id="gMed">&mdash;</span></div>
+    <div class="row"><span class="l">D<sub>10</sub> · D<sub>30</sub> · D<sub>60</sub></span><span class="v" id="gD">&mdash;</span></div>
+    <div class="row"><span class="l">C<sub>u</sub> · C<sub>c</sub></span><span class="v" id="gCu">&mdash;</span></div>
+    <p class="teach" id="gWords"></p>
+    <button class="btn ghost sm" id="gLog">Write it into the notebook</button>
+  </div>
+</div>
+
+<!-- ================= DENSITY ================= -->
+<div id="p-dens" style="display:none;flex-direction:column;gap:11px">
+  <div class="card live">
+    <div class="k">Density and porosity by displacement</div>
+    <p class="teach">Dry the sample, weigh it. Soak it until saturated, blot the surface, weigh again.
+    Then weigh it hanging in water. <b>Three masses give bulk density, grain density and porosity.</b></p>
+    <div class="g3">
+      <label class="f"><span>Dry g</span><input id="dDry" type="number" step="0.001" inputmode="decimal"></label>
+      <label class="f"><span>Saturated g</span><input id="dSat" type="number" step="0.001" inputmode="decimal"></label>
+      <label class="f"><span>Submerged g</span><input id="dSub" type="number" step="0.001" inputmode="decimal"></label>
+    </div>
+    <label class="f"><span>Water temperature °C</span><input id="dT" type="number" value="20" step="0.1" inputmode="decimal"></label>
+    <button class="btn" id="dGo">Compute</button>
+    <div class="row"><span class="l">Water density at that temperature</span><span class="v" id="dRho">&mdash;</span></div>
+    <div class="row"><span class="l">Bulk volume</span><span class="v" id="dBV">&mdash;</span></div>
+    <div class="row"><span class="l">Bulk density</span><span class="v big hl" id="dBD">&mdash;</span></div>
+    <div class="row"><span class="l">Grain density</span><span class="v big" id="dGD">&mdash;</span></div>
+    <div class="row"><span class="l">Porosity</span><span class="v big hl" id="dPor">&mdash;</span></div>
+    <div class="row"><span class="l">Water absorption</span><span class="v" id="dAbs">&mdash;</span></div>
+    <p class="teach" id="dRead"></p>
+    <p class="hint">The temperature matters: water is 998.20 kg/m³ at 20 °C but 997.05 at 25 °C, and
+    ignoring that puts about 0.1% into your density. <b>Kell's equation is used, not a constant.</b></p>
+    <button class="btn ghost sm" id="dLog">Write it into the notebook</button>
+  </div>
+  <div class="card">
+    <div class="k">Loss on ignition</div>
+    <div class="g3">
+      <label class="f"><span>Crucible g</span><input id="lC" type="number" step="0.0001" inputmode="decimal"></label>
+      <label class="f"><span>+ sample g</span><input id="lS" type="number" step="0.0001" inputmode="decimal"></label>
+      <label class="f"><span>After firing g</span><input id="lA" type="number" step="0.0001" inputmode="decimal"></label>
+    </div>
+    <label class="f"><span>Fired at</span>
+      <select id="lT">
+        <option value="105">105 °C — free water</option>
+        <option value="550" selected>550 °C — organic matter</option>
+        <option value="950">950 °C — carbonate as CO₂</option>
+      </select></label>
+    <button class="btn ghost sm" id="lGo">Compute</button>
+    <div class="row"><span class="l">Sample mass</span><span class="v" id="lMass">&mdash;</span></div>
+    <div class="row"><span class="l">Mass lost</span><span class="v" id="lLost">&mdash;</span></div>
+    <div class="row"><span class="l">LOI</span><span class="v big hl" id="lPct">&mdash;</span></div>
+    <p class="teach" id="lRead"></p>
+  </div>
+</div>
+
+<!-- ================= SOLUTIONS ================= -->
+<div id="p-chem" style="display:none;flex-direction:column;gap:11px">
+  <div class="card live">
+    <div class="k">Make up a solution</div>
+    <div class="g3">
+      <label class="f"><span>Mass g</span><input id="mG" type="number" step="0.001" inputmode="decimal"></label>
+      <label class="f"><span>Formula mass</span><input id="mMw" type="number" step="0.01" inputmode="decimal" placeholder="58.44"></label>
+      <label class="f"><span>Volume L</span><input id="mV" type="number" step="0.001" value="1" inputmode="decimal"></label>
+    </div>
+    <button class="btn ghost sm" id="mGo">Molarity</button>
+    <div class="row"><span class="l">Concentration</span><span class="v big hl" id="mOut">&mdash;</span></div>
+    <div class="row"><span class="l">Or, to make a target</span><span class="v" id="mNeed">&mdash;</span></div>
+    <label class="f"><span>Target molarity for the mass calculation</span>
+      <input id="mTarget" type="number" step="0.001" placeholder="0.1" inputmode="decimal"></label>
+  </div>
+  <div class="card">
+    <div class="k">Dilution — C₁V₁ = C₂V₂</div>
+    <div class="g4">
+      <label class="f"><span>C₁</span><input id="c1" type="number" step="0.0001" inputmode="decimal"></label>
+      <label class="f"><span>V₁</span><input id="v1" type="number" step="0.01" inputmode="decimal"></label>
+      <label class="f"><span>C₂</span><input id="c2" type="number" step="0.0001" inputmode="decimal"></label>
+      <label class="f"><span>&nbsp;</span><button class="btn ghost sm" id="dilGo" style="align-self:end">V₂</button></label>
+    </div>
+    <div class="row"><span class="l">Final volume</span><span class="v big hl" id="dilOut">&mdash;</span></div>
+    <div class="row"><span class="l">Add this much solvent</span><span class="v" id="dilAdd">&mdash;</span></div>
+    <p class="hint"><b>Acid into water, never water into acid.</b> The heat of dilution can boil the
+    surface and throw acid back at you.</p>
+  </div>
+  <div class="card">
+    <div class="k">Parts per million to molar</div>
+    <div class="g3">
+      <label class="f"><span>ppm (mg/L)</span><input id="ppm" type="number" step="0.01" inputmode="decimal"></label>
+      <label class="f"><span>Formula mass</span><input id="ppmMw" type="number" step="0.01" inputmode="decimal"></label>
+      <label class="f"><span>&nbsp;</span><button class="btn ghost sm" id="ppmGo" style="align-self:end">Convert</button></label>
+    </div>
+    <div class="row"><span class="l">Molar</span><span class="v hl" id="ppmOut">&mdash;</span></div>
+    <div class="row"><span class="l">Milliequivalents per litre</span><span class="v" id="meqOut">&mdash;</span></div>
+    <label class="f"><span>Charge (for meq/L)</span><input id="ppmZ" type="number" value="2" inputmode="numeric"></label>
+    <p class="hint">meq/L is what the <a href="/water/">water chemistry</a> module needs for a
+    charge balance.</p>
+  </div>
+</div>
+
+<!-- ================= STAINS ================= -->
+<div id="p-stain" style="display:none;flex-direction:column;gap:11px">
+  <div class="card danger">
+    <span class="tag r"><span class="dot"></span>read before you open a bottle</span>
+    <h3 style="font-family:var(--disp);font-size:19px;margin:0">Hydrofluoric acid</h3>
+    <p class="teach"><b>HF does not hurt when it burns you.</b> It soaks through skin without pain,
+    binds the calcium in your blood, and can stop a heart hours later. A concentrated burn over an area
+    the size of your palm has killed people.</p>
+    <p class="teach">▪ <b>Calcium gluconate gel must be in the room and in date before the bottle is
+    opened.</b> Not in a cupboard down the corridor.<br>
+    ▪ Fume hood, face shield, neoprene or butyl gloves — <b>nitrile alone is not enough</b>.<br>
+    ▪ Never work with it alone, and tell somebody you are starting.<br>
+    ▪ Any contact at all: flood with water, apply the gel, <b>go to hospital and say the words
+    "hydrofluoric acid"</b>, even if it does not hurt. Especially if it does not hurt.</p>
+    <p class="hint">HF is used to etch a slide before staining for feldspar. <b>Many labs no longer
+    allow it and use a cold sodium cobaltinitrite method instead.</b> If you have the choice, take it.</p>
+  </div>
+
+  <div class="card">
+    <div class="k">Carbonate stains</div>
+    <div class="recipe" style="border-color:var(--red)">
+      <h4>Alizarin red S — calcite from dolomite</h4>
+      <p class="teach">0.2 g alizarin red S in 100 mL of 0.2% cold hydrochloric acid. Immerse the
+      polished surface or uncovered section 10–15 seconds, rinse gently in distilled water, air dry.</p>
+      <p class="hint"><b>Calcite stains deep pink to red. Dolomite stays unstained.</b> That single
+      difference has settled more carbonate petrography than any instrument.</p>
+    </div>
+    <div class="recipe" style="border-color:var(--blue)">
+      <h4>Potassium ferricyanide — the iron-bearing ones</h4>
+      <p class="teach">2 g potassium ferricyanide in 100 mL of 0.2% HCl. Usually combined with
+      alizarin red S in one bath, mixed 3 parts alizarin to 2 parts ferricyanide.</p>
+      <p class="hint"><b>Ferroan calcite turns mauve to purple; ferroan dolomite turns turquoise
+      blue.</b> Non-ferroan dolomite still refuses to stain, which is how you tell all four apart on
+      one slide.</p>
+      <p class="hint" style="color:var(--oxide)">Potassium ferricyanide releases hydrogen cyanide if
+      it meets strong acid. Keep the solution dilute, work in a hood, and never store it acidified.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="k">Feldspar stains</div>
+    <div class="recipe" style="border-color:var(--gold)">
+      <h4>Sodium cobaltinitrite — potassium feldspar</h4>
+      <p class="teach">Etch the surface in HF vapour for 10–15 seconds, rinse, then immerse in
+      saturated sodium cobaltinitrite for about a minute and rinse.</p>
+      <p class="hint"><b>K-feldspar turns bright yellow.</b> Plagioclase and quartz stay clear, which
+      is what makes a point count of a granite possible with a hand lens instead of a microscope.</p>
+      <p class="hint" style="color:var(--red)">This is the step that needs HF. Read the panel above.</p>
+    </div>
+    <div class="recipe" style="border-color:var(--green)">
+      <h4>Amaranth or barium chloride — plagioclase</h4>
+      <p class="teach">After the cobaltinitrite, rinse in barium chloride then stain with amaranth
+      (rhodizonate) solution.</p>
+      <p class="hint"><b>Plagioclase takes a pink to red stain</b>, so a stained slab shows yellow
+      K-feldspar, red plagioclase and colourless quartz — the three corners of QAPF, visible by eye.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="k">Metal etch</div>
+    <div class="recipe" style="border-color:var(--ink3)">
+      <h4>Nital — the Widmanstätten pattern</h4>
+      <p class="teach">2–5% nitric acid in ethanol. Polish the cut face of an iron meteorite to a
+      mirror, swab with nital for 10–60 seconds, stop in ethanol, dry immediately and warm.</p>
+      <p class="hint">The interlocking bands appear because kamacite and taenite etch at different
+      rates. <b>They take roughly a million years per degree of cooling to grow, so they cannot be
+      faked</b> — see <a href="/meteorite/">the meteorite tests</a>.</p>
+      <p class="hint" style="color:var(--oxide)">Nitric acid in ethanol is an oxidiser with a fuel.
+      Make it fresh, keep it small, never seal it in a bottle, and never store it.</p>
+    </div>
+  </div>
+
+  <div class="card warn">
+    <span class="tag o"><span class="dot"></span>the rest of the shelf</span>
+    <p class="teach">▪ <b>Perchloric acid</b> — forms explosive perchlorates with organic matter. It
+    needs its own washdown hood, not the general one.<br>
+    ▪ <b>Sodium polytungstate</b> — heavy liquid for mineral separation, far safer than the bromoform
+    and methylene iodide it replaced. If your lab still has those two, they are toxic and should go.<br>
+    ▪ <b>Hydrogen peroxide 30%</b> — used to remove organics before sieving; burns skin white on
+    contact.<br>
+    ▪ <b>Anything unlabelled</b> — dispose of it. A geology lab accumulates bottles for decades, and a
+    bottle whose label has faded is not a reagent, it is a hazard.</p>
+  </div>
+</div>
+
+<!-- ================= NOTEBOOK ================= -->
+<div id="p-book" style="display:none;flex-direction:column;gap:11px">
+  <div class="card live">
+    <div class="k">Add an entry</div>
+    <div class="g2">
+      <label class="f"><span>Sample</span><input id="nbSample" placeholder="N0007"></label>
+      <label class="f"><span>What was done</span><input id="nbWhat" placeholder="crushed and split"></label>
+    </div>
+    <label class="f"><span>Notes and result</span><textarea id="nbBody"
+      placeholder="jaw crusher, riffle split to 250 g, sieved at 2 mm"></textarea></label>
+    <button class="btn" id="nbAdd">Write it in</button>
+    <p class="hint">Entries are timestamped and <b>appended, never edited</b> — that is what makes a
+    notebook evidence rather than a document. Corrections go in as a later entry.</p>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <span class="k">The record</span><span class="k" id="nbCount"></span></div>
+    <div id="nbList"></div>
+    <div class="g2">
+      <button class="btn ghost sm" id="nbCopy">Copy as text</button>
+      <button class="btn ghost sm" id="nbShare">Share the notebook</button>
+      <button class="btn ghost sm" id="nbCsv">Copy as CSV</button>
+    </div>
+    <p class="hint">Kept on this phone only. Export it somewhere safe now and then.</p>
+  </div>
+</div>
+
+<p class="hint" style="text-align:center"><a href="/">&larr; instruments</a> ·
+  <a href="/samples/">samples and custody</a> · <a href="/journal/">the journal</a></p>
+</main>
+  <script src="/share.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/switcher.js"></script>
+<script src="/sense.js"></script>
+<script src="/comment.js"></script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var $$=function(s){return [].slice.call(document.querySelectorAll(s));};
+
+/* ================= verified lab maths =================
+   Kell (1975) water density; Folk & Ward (1957) graphic measures;
+   Van der Plas & Tobi (1965) counting error; IUGS QAPF.
+   Each checked against published values before this page was written.        */
+function waterDensity(t){
+  return (999.83952 + 16.945176*t - 7.9870401e-3*t*t - 46.170461e-6*t*t*t
+          + 105.56302e-9*Math.pow(t,4) - 280.54253e-12*Math.pow(t,5))
+         / (1 + 16.879850e-3*t);
+}
+function mm2phi(mm){return -Math.log2(mm);}
+function phi2mm(p){return Math.pow(2,-p);}
+function cumulative(sv){
+  var tot=sv.reduce(function(a,s){return a+s.g;},0);
+  if(tot<=0)return null;
+  var run=0,out=[];
+  sv.forEach(function(s){run+=s.g;
+    out.push({phi:mm2phi(s.mm),mm:s.mm,retained:s.g,
+              coarserPct:100*run/tot,finerPct:100*(tot-run)/tot});});
+  return {total:tot,rows:out};
+}
+function phiAt(rows,pct){
+  for(var i=0;i<rows.length;i++){
+    if(rows[i].coarserPct>=pct){
+      if(i===0)return rows[0].phi;
+      var a=rows[i-1],b=rows[i];
+      var f=(pct-a.coarserPct)/((b.coarserPct-a.coarserPct)||1);
+      return a.phi+f*(b.phi-a.phi);
+    }
+  }
+  return rows[rows.length-1].phi;
+}
+function folkWard(rows){
+  var p5=phiAt(rows,5),p16=phiAt(rows,16),p25=phiAt(rows,25),p50=phiAt(rows,50),
+      p75=phiAt(rows,75),p84=phiAt(rows,84),p95=phiAt(rows,95);
+  return {p5:p5,p16:p16,p25:p25,p50:p50,p75:p75,p84:p84,p95:p95,
+    mean:(p16+p50+p84)/3,
+    sorting:(p84-p16)/4+(p95-p5)/6.6,
+    skewness:((p16+p84-2*p50)/(2*(p84-p16)))+((p5+p95-2*p50)/(2*(p95-p5))),
+    kurtosis:(p95-p5)/(2.44*(p75-p25))};
+}
+function sortingWord(s){return s<0.35?'very well sorted':s<0.50?'well sorted':
+  s<0.71?'moderately well sorted':s<1.00?'moderately sorted':s<2.00?'poorly sorted':
+  s<4.00?'very poorly sorted':'extremely poorly sorted';}
+function skewWord(s){return s>0.30?'strongly fine skewed':s>0.10?'fine skewed':
+  s>-0.10?'near symmetrical':s>-0.30?'coarse skewed':'strongly coarse skewed';}
+function kurtWord(k){return k<0.67?'very platykurtic':k<0.90?'platykurtic':
+  k<1.11?'mesokurtic':k<1.50?'leptokurtic':k<3.00?'very leptokurtic':'extremely leptokurtic';}
+function wentworth(phi){
+  var t=[[-8,'boulder'],[-6,'cobble'],[-2,'pebble'],[-1,'granule'],[0,'very coarse sand'],
+         [1,'coarse sand'],[2,'medium sand'],[3,'fine sand'],[4,'very fine sand'],
+         [8,'silt'],[Infinity,'clay']];
+  for(var i=0;i<t.length;i++)if(phi<t[i][0])return t[i][1];
+  return 'clay';
+}
+function dPercent(rows,passing){
+  for(var i=rows.length-1;i>=0;i--){
+    if(rows[i].finerPct>=passing){
+      if(i===rows.length-1)return rows[i].mm;
+      var a=rows[i],b=rows[i+1];
+      var f=(passing-b.finerPct)/((a.finerPct-b.finerPct)||1);
+      return Math.exp(Math.log(b.mm)+f*(Math.log(a.mm)-Math.log(b.mm)));
+    }
+  }
+  return rows[rows.length-1].mm;
+}
+function vdpt(count,total){
+  var p=count/total, sd=Math.sqrt(p*(1-p)/total)*100;
+  return {pct:p*100,sigma:sd,ci95:2*sd};
+}
+function pointsNeeded(pct,hw){var p=pct/100;return Math.ceil(p*(1-p)/Math.pow(hw/200,2));}
+function qapf(Q,A,P){
+  var s=Q+A+P; if(s<=0)return null;
+  Q=100*Q/s;A=100*A/s;P=100*P/s;
+  var pl=100*P/((A+P)||1), name;
+  if(Q>90)name='quartzolite';
+  else if(Q>60)name='quartz-rich granitoid';
+  else if(Q>=20)name=pl<10?'alkali feldspar granite':pl<35?'syenogranite':
+    pl<65?'monzogranite':pl<90?'granodiorite':'tonalite';
+  else if(Q>=5)name=pl<10?'quartz alkali feldspar syenite':pl<35?'quartz syenite':
+    pl<65?'quartz monzonite':pl<90?'quartz monzodiorite':'quartz diorite';
+  else name=pl<10?'alkali feldspar syenite':pl<35?'syenite':pl<65?'monzonite':
+    pl<90?'monzodiorite':'diorite / gabbro';
+  return {Q:Q,A:A,P:P,plagRatio:pl,name:name};
+}
+
+/* ================= notebook ================= */
+function book(){try{return JSON.parse(localStorage.getItem('norrie.labbook')||'[]');}catch(e){return [];}}
+function bookSave(a){try{localStorage.setItem('norrie.labbook',JSON.stringify(a.slice(0,2000)));}catch(e){}}
+function logIt(sample,what,body){
+  var a=book();
+  a.unshift({t:new Date().toISOString(),sample:sample||'',what:what||'',body:body||''});
+  bookSave(a);paintBook();
+}
+function esc(s){return String(s==null?'':s).replace(/[<>&]/g,function(c){
+  return {'<':'&lt;','>':'&gt;','&':'&amp;'}[c];});}
+function paintBook(){
+  var a=book();
+  $('#nbCount').textContent=a.length?a.length+' entries':'empty';
+  $('#stat').textContent=a.length?a.length+' notebook entries':'';
+  $('#nbList').innerHTML=a.length?a.slice(0,40).map(function(e){
+    return '<div style="border-left:3px solid var(--gold);padding-left:10px;margin-bottom:10px">'+
+      '<div class="k">'+e.t.replace('T',' ').slice(0,16)+' UTC'+(e.sample?' · '+esc(e.sample):'')+'</div>'+
+      '<div style="font-size:14.5px">'+esc(e.what)+'</div>'+
+      (e.body?'<div class="teach" style="font-size:13px;white-space:pre-wrap">'+esc(e.body)+'</div>':'')+
+      '</div>';}).join(''):'<p class="hint">Nothing written yet.</p>';
+}
+$('#nbAdd').onclick=function(){
+  var w=$('#nbWhat').value.trim();
+  if(!w){$('#nbAdd').textContent='Say what was done';
+    setTimeout(function(){$('#nbAdd').textContent='Write it in';},1800);return;}
+  logIt($('#nbSample').value.trim(),w,$('#nbBody').value.trim());
+  $('#nbWhat').value='';$('#nbBody').value='';
+  $('#nbAdd').textContent='Written in';setTimeout(function(){$('#nbAdd').textContent='Write it in';},1400);
+};
+$('#nbCopy').onclick=function(){
+  var t=book().map(function(e){
+    return e.t+'  '+(e.sample||'')+'\n'+e.what+(e.body?'\n'+e.body:'')+'\n';}).join('\n');
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){
+    $('#nbCopy').textContent='Copied';setTimeout(function(){$('#nbCopy').textContent='Copy as text';},1400);});
+};
+$('#nbCsv').onclick=function(){
+  function q(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+  var t='utc,sample,what,notes\n'+book().map(function(e){
+    return [e.t,q(e.sample),q(e.what),q(e.body)].join(',');}).join('\n');
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){
+    $('#nbCsv').textContent='Copied';setTimeout(function(){$('#nbCsv').textContent='Copy as CSV';},1400);});
+};
+
+/* ================= point counting ================= */
+var PC={img:null,pts:[],i:0,tally:{},minerals:[],hist:[]};
+try{PC.minerals=JSON.parse(localStorage.getItem('norrie.minerals')||'null')||
+  ['Quartz','K-feldspar','Plagioclase','Biotite','Hornblende','Opaque','Muscovite','Other'];}
+catch(e){PC.minerals=['Quartz','K-feldspar','Plagioclase','Biotite','Hornblende','Opaque','Muscovite','Other'];}
+
+function pcButtons(){
+  $('#pcButtons').innerHTML=PC.minerals.map(function(m,i){
+    var c=PC.tally[m]||0;
+    return '<button class="min" data-m="'+i+'"><b>'+c+'</b>'+esc(m)+'</button>';}).join('');
+  $$('#pcButtons .min').forEach(function(b){b.onclick=function(){
+    var m=PC.minerals[+b.dataset.m];
+    if(!PC.pts.length)return;
+    PC.tally[m]=(PC.tally[m]||0)+1;
+    PC.hist.push(m);
+    PC.i++;
+    pcButtons();pcDraw();pcResult();
+  };});
+}
+$('#pcEdit').onclick=function(){
+  var b=$('#pcEditBox');
+  b.style.display=b.style.display==='none'?'block':'none';
+  $('#pcList').value=PC.minerals.join('\n');
+};
+$('#pcSaveList').onclick=function(){
+  var l=$('#pcList').value.split('\n').map(function(s){return s.trim();}).filter(Boolean);
+  if(l.length){PC.minerals=l;
+    try{localStorage.setItem('norrie.minerals',JSON.stringify(l));}catch(e){}
+    pcButtons();}
+  $('#pcEditBox').style.display='none';
+};
+$('#pcUndo').onclick=function(){
+  var m=PC.hist.pop();
+  if(!m)return;
+  PC.tally[m]=Math.max(0,(PC.tally[m]||0)-1);
+  PC.i=Math.max(0,PC.i-1);
+  pcButtons();pcDraw();pcResult();
+};
+(function(){
+  var inp=$('#pcImg');
+  inp.onchange=function(){if(inp.files&&inp.files[0])pcLoad(inp.files[0]);};
+  var d=inp.closest('.drop');
+  d.ondragover=function(e){e.preventDefault();d.classList.add('over');};
+  d.ondragleave=function(){d.classList.remove('over');};
+  d.ondrop=function(e){e.preventDefault();d.classList.remove('over');
+    if(e.dataTransfer.files[0])pcLoad(e.dataTransfer.files[0]);};
+})();
+function pcLoad(f){
+  var u=URL.createObjectURL(f), im=new Image();
+  im.onload=function(){PC.img=im;URL.revokeObjectURL(u);pcStart();};
+  im.src=u;
+}
+$('#pcStart').onclick=pcStart;
+function pcStart(){
+  var N=parseInt($('#pcN').value,10)||300;
+  /* a regular grid, as a mechanical stage would step it */
+  var ar=PC.img?PC.img.width/PC.img.height:1.4;
+  var rows=Math.max(4,Math.round(Math.sqrt(N/ar)));
+  var cols=Math.max(4,Math.ceil(N/rows));
+  PC.pts=[];
+  for(var r=0;r<rows;r++)for(var c=0;c<cols;c++)
+    PC.pts.push({x:(c+0.5)/cols,y:(r+0.5)/rows});
+  PC.pts=PC.pts.slice(0,N);
+  PC.i=0;PC.tally={};PC.hist=[];
+  pcButtons();pcDraw();pcResult();
+}
+function pcDraw(){
+  var c=$('#pcCv'), g=c.getContext('2d');
+  var W=c.clientWidth||340, DPR=Math.min(2,window.devicePixelRatio||1);
+  var H=260;
+  c.width=W*DPR;c.height=H*DPR;g.setTransform(DPR,0,0,DPR,0,0);
+  g.fillStyle='#0A0E10';g.fillRect(0,0,W,H);
+  if(PC.img){
+    var s=Math.min(W/PC.img.width,H/PC.img.height);
+    var iw=PC.img.width*s, ih=PC.img.height*s;
+    var ox=(W-iw)/2, oy=(H-ih)/2;
+    g.drawImage(PC.img,ox,oy,iw,ih);
+    /* the grid, faint */
+    g.strokeStyle='rgba(236,233,222,.16)';g.lineWidth=1;
+    PC.pts.forEach(function(p,i){
+      var x=ox+p.x*iw, y=oy+p.y*ih;
+      if(i<PC.i){g.fillStyle='rgba(92,170,134,.75)';g.beginPath();g.arc(x,y,2.5,0,6.284);g.fill();}
+      else{g.beginPath();g.moveTo(x-3,y);g.lineTo(x+3,y);g.moveTo(x,y-3);g.lineTo(x,y+3);g.stroke();}
+    });
+    if(PC.i<PC.pts.length){
+      var p=PC.pts[PC.i], x=ox+p.x*iw, y=oy+p.y*ih;
+      g.strokeStyle='#D9B65A';g.lineWidth=2;
+      g.beginPath();g.arc(x,y,11,0,6.284);g.stroke();
+      g.beginPath();g.moveTo(x-17,y);g.lineTo(x-5,y);g.moveTo(x+5,y);g.lineTo(x+17,y);
+      g.moveTo(x,y-17);g.lineTo(x,y-5);g.moveTo(x,y+5);g.lineTo(x,y+17);g.stroke();
+    }
+  } else {
+    g.fillStyle='#69736E';g.font='13px system-ui';
+    g.fillText('load a photomicrograph, or count down the microscope', 14, H/2-8);
+    g.fillText('and just press the buttons', 14, H/2+12);
+  }
+  $('#pcProg').textContent=PC.i+' / '+PC.pts.length;
+  $('#pcBar').style.width=PC.pts.length?(100*PC.i/PC.pts.length).toFixed(1)+'%':'0%';
+}
+function pcResult(){
+  var tot=Object.keys(PC.tally).reduce(function(a,k){return a+PC.tally[k];},0);
+  if(!tot){$('#pcTable').innerHTML='<p class="hint">Nothing counted yet.</p>';
+    $('#pcQapf').textContent='—';$('#pcQAP').textContent='—';return;}
+  var rows=PC.minerals.filter(function(m){return PC.tally[m];}).map(function(m){
+    var v=vdpt(PC.tally[m],tot);
+    return {m:m,n:PC.tally[m],pct:v.pct,ci:v.ci95};
+  }).sort(function(a,b){return b.pct-a.pct;});
+  $('#pcTable').innerHTML='<table><tr><th>mineral</th><th>points</th><th>vol %</th><th>95%</th></tr>'+
+    rows.map(function(r){
+      return '<tr><td>'+esc(r.m)+'</td><td class="n">'+r.n+'</td>'+
+        '<td style="color:var(--gold)">'+r.pct.toFixed(1)+'</td>'+
+        '<td class="n">±'+r.ci.toFixed(1)+'</td></tr>';}).join('')+
+    '<tr><td><b>total</b></td><td class="n">'+tot+'</td><td>100.0</td><td class="n"></td></tr></table>';
+  function find(names){
+    var s=0;
+    rows.forEach(function(r){
+      var k=r.m.toLowerCase();
+      if(names.some(function(n){return k.indexOf(n)>=0;}))s+=r.pct;
+    });
+    return s;
+  }
+  var Q=find(['quartz']), A=find(['k-felds','kfelds','alkali','orthoclase','microcline','sanidine']),
+      P=find(['plagio','albite','oligoclase','andesine','labradorite','bytownite','anorthite']);
+  if(Q+A+P>1){
+    var r=qapf(Q,A,P);
+    $('#pcQapf').textContent=r.name;
+    $('#pcQAP').textContent=r.Q.toFixed(1)+' : '+r.A.toFixed(1)+' : '+r.P.toFixed(1)+
+      '   P/(A+P) '+r.plagRatio.toFixed(0)+'%';
+  } else {
+    $('#pcQapf').textContent='—';
+    $('#pcQAP').textContent='needs quartz and feldspar counts';
+  }
+  var minor=rows.filter(function(r){return r.pct>0 && r.ci>r.pct*0.5;}).length;
+  $('#pcNote').innerHTML='Errors are Van der Plas and Tobi (1965): &sigma; = &radic;(p(1&minus;p)/n).'+
+    (minor?' <b style="color:var(--oxide)">'+minor+' mineral'+(minor>1?'s have':' has')+
+      ' an error as large as half its own abundance</b> — at this count they are present, but the '+
+      'percentage is not a number to publish.':'')+
+    (tot<200?' <b style="color:var(--oxide)">Under 200 points is a reconnaissance count, not a modal analysis.</b>':'');
+}
+$('#pcCopy').onclick=function(){
+  var tot=Object.keys(PC.tally).reduce(function(a,k){return a+PC.tally[k];},0);
+  if(!tot)return;
+  var t='MODAL ANALYSIS   sample '+($('#pcSample').value||'—')+'\n'+
+    'points counted '+tot+'\n\nmineral,points,vol_pct,ci95\n'+
+    PC.minerals.filter(function(m){return PC.tally[m];}).map(function(m){
+      var v=vdpt(PC.tally[m],tot);
+      return m+','+PC.tally[m]+','+v.pct.toFixed(2)+','+v.ci95.toFixed(2);}).join('\n')+
+    '\n\nerrors after Van der Plas & Tobi (1965)\n';
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){
+    $('#pcCopy').textContent='Copied';setTimeout(function(){$('#pcCopy').textContent='Copy the table';},1400);});
+};
+$('#pcLog').onclick=function(){
+  var tot=Object.keys(PC.tally).reduce(function(a,k){return a+PC.tally[k];},0);
+  if(!tot)return;
+  var body=PC.minerals.filter(function(m){return PC.tally[m];}).map(function(m){
+    var v=vdpt(PC.tally[m],tot);return m+' '+v.pct.toFixed(1)+'% ±'+v.ci95.toFixed(1);}).join('\n');
+  logIt($('#pcSample').value.trim(),'point count, '+tot+' points — '+$('#pcQapf').textContent,body);
+  $('#pcLog').textContent='Written in';setTimeout(function(){$('#pcLog').textContent='Write it into the notebook';},1400);
+};
+$('#pnGo').onclick=function(){
+  var p=parseFloat($('#pnP').value), w=parseFloat($('#pnW').value);
+  if(isNaN(p)||isNaN(w)||w<=0)return;
+  $('#pnOut').textContent=pointsNeeded(p,w).toLocaleString()+' points';
+};
+
+/* ================= grain size ================= */
+var SIEVES=[{mm:2,g:''},{mm:1,g:''},{mm:0.5,g:''},{mm:0.25,g:''},{mm:0.125,g:''},{mm:0.063,g:''}];
+function svPaint(){
+  $('#svRows').innerHTML=SIEVES.map(function(s,i){
+    return '<div class="g3" style="margin-bottom:6px">'+
+      '<label class="f"><span>sieve mm</span><input data-mm="'+i+'" value="'+s.mm+'" inputmode="decimal"></label>'+
+      '<label class="f"><span>phi</span><input value="'+mm2phi(s.mm).toFixed(2)+'" readonly></label>'+
+      '<label class="f"><span>retained g</span><input data-g="'+i+'" value="'+s.g+'" inputmode="decimal"></label>'+
+      '</div>';}).join('');
+  $$('#svRows [data-mm]').forEach(function(el){el.onchange=function(){
+    var v=parseFloat(el.value); if(v>0)SIEVES[+el.dataset.mm].mm=v; svPaint();};});
+  $$('#svRows [data-g]').forEach(function(el){el.onchange=function(){
+    SIEVES[+el.dataset.g].g=el.value;};});
+}
+$('#svAdd').onclick=function(){
+  var last=SIEVES[SIEVES.length-1].mm;
+  SIEVES.push({mm:+(last/2).toPrecision(3),g:''});svPaint();
+};
+$('#svPreset').onclick=function(){
+  SIEVES=[4,2,1,0.5,0.25,0.125,0.063,0.031].map(function(m){return {mm:m,g:''};});
+  svPaint();
+};
+svPaint();
+$('#svGo').onclick=function(){
+  var sv=SIEVES.map(function(s){return {mm:s.mm,g:parseFloat(s.g)||0};}).filter(function(s){return s.g>0;});
+  if(sv.length<3){$('#gWords').innerHTML='<b style="color:var(--oxide)">At least three sieves with mass are needed.</b>';return;}
+  sv.sort(function(a,b){return b.mm-a.mm;});
+  var c=cumulative(sv), f=folkWard(c.rows);
+  $('#gTot').textContent=c.total.toFixed(2)+' g';
+  $('#gMean').textContent=f.mean.toFixed(2)+' φ  ·  '+phi2mm(f.mean).toFixed(3)+' mm';
+  $('#gSort').textContent=f.sorting.toFixed(3);
+  $('#gSkew').textContent=f.skewness.toFixed(3);
+  $('#gKurt').textContent=f.kurtosis.toFixed(3);
+  $('#gMed').textContent=f.p50.toFixed(2)+' φ  ·  '+phi2mm(f.p50).toFixed(3)+' mm';
+  var d10=dPercent(c.rows,10),d30=dPercent(c.rows,30),d60=dPercent(c.rows,60);
+  $('#gD').textContent=d10.toFixed(3)+' · '+d30.toFixed(3)+' · '+d60.toFixed(3)+' mm';
+  var cu=d60/d10, cc=(d30*d30)/(d10*d60);
+  $('#gCu').textContent=cu.toFixed(2)+' · '+cc.toFixed(2);
+  $('#gWords').innerHTML='<b>'+wentworth(f.mean)+'</b>, '+sortingWord(f.sorting)+', '+
+    skewWord(f.skewness)+', '+kurtWord(f.kurtosis)+'.'+
+    (cu<4?' <b>C<sub>u</sub> below 4 — a uniform, poorly graded sand</b> in the engineering sense.':
+     (cu>6&&cc>1&&cc<3?' <b>Well graded</b> in the engineering sense (C<sub>u</sub> &gt; 6, C<sub>c</sub> 1–3).':''))+
+    (f.skewness>0.1?' The fine tail says something was carried in and dropped — quiet water, or wind loess.':
+     (f.skewness<-0.1?' The coarse tail says the fines were winnowed out — a beach face, or a stream bed.':''));
+  svDraw(c,f);
+  window._lastGrain={c:c,f:f,d10:d10,d30:d30,d60:d60,cu:cu,cc:cc};
+};
+function svDraw(c,f){
+  var cv=$('#svCv'), g=cv.getContext('2d');
+  var W=cv.clientWidth||340, DPR=Math.min(2,window.devicePixelRatio||1), H=230;
+  cv.width=W*DPR;cv.height=H*DPR;g.setTransform(DPR,0,0,DPR,0,0);
+  g.fillStyle='#0A0E10';g.fillRect(0,0,W,H);
+  var padL=36,padR=12,padT=12,padB=26;
+  var pw=W-padL-padR, ph=H-padT-padB;
+  var phis=c.rows.map(function(r){return r.phi;});
+  var p0=Math.min.apply(null,phis)-0.5, p1=Math.max.apply(null,phis)+0.5;
+  function X(p){return padL+pw*(p-p0)/(p1-p0);}
+  function Y(pct){return padT+ph*(1-pct/100);}
+  g.strokeStyle='#1A2225';g.lineWidth=1;g.fillStyle='#69736E';g.font='9px ui-monospace,monospace';
+  [0,25,50,75,100].forEach(function(v){
+    var y=Y(v);g.beginPath();g.moveTo(padL,y);g.lineTo(W-padR,y);g.stroke();
+    g.fillText(String(v),6,y+3);});
+  for(var p=Math.ceil(p0);p<=p1;p++){
+    var x=X(p);g.strokeStyle='#161D20';g.beginPath();g.moveTo(x,padT);g.lineTo(x,H-padB);g.stroke();
+    g.fillStyle='#69736E';g.fillText(String(p)+'φ',x-7,H-padB+12);}
+  /* the cumulative curve, per cent coarser */
+  g.strokeStyle='#5CAA86';g.lineWidth=2.2;g.beginPath();
+  c.rows.forEach(function(r,i){i?g.lineTo(X(r.phi),Y(r.coarserPct)):g.moveTo(X(r.phi),Y(r.coarserPct));});
+  g.stroke();
+  c.rows.forEach(function(r){g.fillStyle='#5CAA86';
+    g.beginPath();g.arc(X(r.phi),Y(r.coarserPct),3,0,6.284);g.fill();});
+  /* the percentiles Folk & Ward actually uses */
+  [[f.p5,'5'],[f.p16,'16'],[f.p50,'50'],[f.p84,'84'],[f.p95,'95']].forEach(function(t){
+    var x=X(t[0]);
+    g.strokeStyle='rgba(217,182,90,.5)';g.setLineDash([3,3]);g.lineWidth=1;
+    g.beginPath();g.moveTo(x,padT);g.lineTo(x,H-padB);g.stroke();g.setLineDash([]);
+    g.fillStyle='#D9B65A';g.fillText(t[1],x-4,padT+9);});
+  g.fillStyle='#98A29C';g.font='10px system-ui';
+  g.save();g.translate(10,H/2+30);g.rotate(-Math.PI/2);g.fillText('% coarser',0,0);g.restore();
+}
+$('#gLog').onclick=function(){
+  var L=window._lastGrain; if(!L)return;
+  logIt('','sieve analysis',
+    'mean '+L.f.mean.toFixed(2)+' phi ('+wentworth(L.f.mean)+')\n'+
+    'sorting '+L.f.sorting.toFixed(3)+' ('+sortingWord(L.f.sorting)+')\n'+
+    'skewness '+L.f.skewness.toFixed(3)+', kurtosis '+L.f.kurtosis.toFixed(3)+'\n'+
+    'D10 '+L.d10.toFixed(3)+' D30 '+L.d30.toFixed(3)+' D60 '+L.d60.toFixed(3)+' mm, Cu '+
+    L.cu.toFixed(2)+' Cc '+L.cc.toFixed(2));
+  $('#gLog').textContent='Written in';setTimeout(function(){$('#gLog').textContent='Write it into the notebook';},1400);
+};
+
+/* ================= density ================= */
+$('#dGo').onclick=function(){
+  var dry=parseFloat($('#dDry').value), sat=parseFloat($('#dSat').value),
+      sub=parseFloat($('#dSub').value), t=parseFloat($('#dT').value);
+  if([dry,sat,sub].some(isNaN)){$('#dRead').textContent='All three masses are needed.';return;}
+  if(isNaN(t))t=20;
+  if(sat<dry){$('#dRead').innerHTML='<b style="color:var(--oxide)">The saturated mass is less than the dry mass.</b> Check the labels — saturated must be the heaviest.';return;}
+  if(sub>=dry){$('#dRead').innerHTML='<b style="color:var(--oxide)">The submerged mass is not less than the dry mass.</b> The sample must hang free and fully under the water.';return;}
+  var rw=waterDensity(t)/1000;
+  var bulkV=(sat-sub)/rw, grainV=(dry-sub)/rw;
+  $('#dRho').textContent=(rw*1000).toFixed(3)+' kg/m³';
+  $('#dBV').textContent=bulkV.toFixed(3)+' cm³';
+  $('#dBD').textContent=(dry/bulkV).toFixed(3)+' g/cm³';
+  $('#dGD').textContent=(dry/grainV).toFixed(3)+' g/cm³';
+  var por=100*(sat-dry)/(sat-sub);
+  $('#dPor').textContent=por.toFixed(2)+' %';
+  $('#dAbs').textContent=(100*(sat-dry)/dry).toFixed(2)+' %';
+  var gd=dry/grainV, m;
+  if(gd<2.4)m='Grain density below 2.4 is unusual for rock — check for trapped air, or that the sample was truly saturated.';
+  else if(gd<2.72)m='Grain density near <b>2.65</b> is quartz-dominated — sandstone, granite, quartzite.';
+  else if(gd<2.9)m='Grain density near <b>2.85</b> suggests carbonate or a feldspar-rich rock.';
+  else if(gd<3.4)m='Grain density near <b>3.0–3.3</b> suggests a mafic rock — basalt, gabbro, amphibolite.';
+  else m='Grain density above 3.4 points to heavy minerals, ore, or a stony-iron.';
+  var pm = por<1?' Porosity under 1% — a tight crystalline rock.'
+    : por<5?' Low porosity, typical of a well-cemented sandstone or a fresh igneous rock.'
+    : por<15?' Moderate porosity — a normal reservoir or aquifer sandstone.'
+    : ' High porosity — poorly cemented, weathered, or vesicular.';
+  $('#dRead').innerHTML=m+pm;
+  window._lastDens={bd:dry/bulkV,gd:gd,por:por,t:t};
+};
+$('#dLog').onclick=function(){
+  var L=window._lastDens; if(!L)return;
+  logIt('','density and porosity',
+    'bulk '+L.bd.toFixed(3)+' g/cm3, grain '+L.gd.toFixed(3)+' g/cm3, porosity '+
+    L.por.toFixed(2)+'% (water at '+L.t+' C)');
+  $('#dLog').textContent='Written in';setTimeout(function(){$('#dLog').textContent='Write it into the notebook';},1400);
+};
+$('#lGo').onclick=function(){
+  var c=parseFloat($('#lC').value), s=parseFloat($('#lS').value), a=parseFloat($('#lA').value);
+  if([c,s,a].some(isNaN))return;
+  var mass=s-c, lost=s-a;
+  if(mass<=0){$('#lRead').textContent='The crucible plus sample must weigh more than the crucible.';return;}
+  $('#lMass').textContent=mass.toFixed(4)+' g';
+  $('#lLost').textContent=lost.toFixed(4)+' g';
+  var pct=100*lost/mass;
+  $('#lPct').textContent=pct.toFixed(2)+' %';
+  var T=$('#lT').value, m;
+  if(T==='105')m='At 105 °C what leaves is <b>free pore water</b> — this is moisture content, not LOI proper.';
+  else if(T==='550')m='At 550 °C what leaves is mainly <b>organic matter</b>. Multiply by roughly 1.7 for a rough organic-carbon estimate, and treat that factor as the crude thing it is. Clays also lose structural water here, so a clay-rich sample over-reads.';
+  else m='At 950 °C the loss is mainly <b>CO₂ from carbonate</b>. Divide by 0.44 for calcite equivalent: '+
+    (pct/0.44).toFixed(1)+'% CaCO₃, if calcite is the only carbonate present.';
+  $('#lRead').innerHTML=m;
+};
+
+/* ================= solutions ================= */
+$('#mGo').onclick=function(){
+  var g=parseFloat($('#mG').value), mw=parseFloat($('#mMw').value), v=parseFloat($('#mV').value);
+  if(!isNaN(g)&&!isNaN(mw)&&!isNaN(v)&&mw>0&&v>0){
+    var M=g/mw/v;
+    $('#mOut').textContent=M.toFixed(M<0.01?6:4)+' M';
+  }
+  var tgt=parseFloat($('#mTarget').value);
+  if(!isNaN(tgt)&&!isNaN(mw)&&!isNaN(v))
+    $('#mNeed').textContent='weigh out '+(tgt*mw*v).toFixed(4)+' g for '+v+' L of '+tgt+' M';
+};
+$('#dilGo').onclick=function(){
+  var C1=parseFloat($('#c1').value), V1=parseFloat($('#v1').value), C2=parseFloat($('#c2').value);
+  if([C1,V1,C2].some(isNaN)||C2<=0)return;
+  if(C2>C1){$('#dilOut').textContent='C₂ must be lower than C₁';$('#dilAdd').textContent='—';return;}
+  var V2=C1*V1/C2;
+  $('#dilOut').textContent=V2.toFixed(2);
+  $('#dilAdd').textContent=(V2-V1).toFixed(2)+' of solvent';
+};
+$('#ppmGo').onclick=function(){
+  var p=parseFloat($('#ppm').value), mw=parseFloat($('#ppmMw').value), z=parseFloat($('#ppmZ').value)||1;
+  if(isNaN(p)||isNaN(mw)||mw<=0)return;
+  var M=p/1000/mw;
+  $('#ppmOut').textContent=M.toExponential(3)+' M';
+  $('#meqOut').textContent=(M*1000*Math.abs(z)).toFixed(3)+' meq/L';
+};
+
+/* ================= tabs ================= */
+$$('#tab button').forEach(function(b){b.onclick=function(){
+  $$('#tab button').forEach(function(x){x.classList.toggle('on',x===b);});
+  ['count','grain','dens','chem','stain','book'].forEach(function(t){
+    var el=$('#p-'+t);if(el)el.style.display=(t===b.dataset.t)?'flex':'none';
+    if(el)el.style.flexDirection='column';});
+  if(b.dataset.t==='count')pcDraw();
+};});
+window.addEventListener('resize',function(){pcDraw();});
+pcButtons();pcDraw();pcResult();paintBook();
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+
+(function(){function r(f){if(window.NSHARE)f();else setTimeout(function(){r(f);},200);}r(function(){
+  function q(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+  NSHARE.attach('#nbShare',function(){
+    var a=book(); if(!a.length)return null;
+    return {name:'lab-notebook-'+NSHARE.stamp()+'.csv',mime:'text/csv',
+      content:'utc,sample,what,notes\n'+a.map(function(e){
+        return [e.t,q(e.sample),q(e.what),q(e.body)].join(',');}).join('\n')};
+  });
+  var g=document.getElementById('svCv');
+  if(g){
+    var b=document.createElement('button');
+    b.className='btn ghost sm'; b.id='shGrain'; b.textContent='Share the curve as a picture';
+    g.parentNode.insertBefore(b,g.nextSibling);
+    NSHARE.attach('#shGrain',function(){ g.setAttribute('data-name','grain-size-curve'); return g; });
+  }
+});})();
+
+</script>
+<script>/*count*/(function(){try{if(localStorage.getItem("norrie.count")==="off")return;var k="norrie.iid",v=localStorage.getItem(k);if(!v){v=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+String(Math.random()).slice(2));localStorage.setItem(k,v);}setTimeout(function(){fetch("/api/ping",{method:"POST",headers:{"Content-Type":"application/json"},keepalive:true,body:JSON.stringify({id:v,p:location.pathname.slice(0,40),lang:navigator.language||"",tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||""),sa:(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)?1:0,wd:navigator.webdriver?1:0})}).catch(function(){});},1200);}catch(e){}})();</script>
+</body>
+</html>

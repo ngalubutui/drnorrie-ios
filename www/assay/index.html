@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Assay QA/QC – Standards, Blanks &amp; Grade Conversion | Dr. Norrie's Geology App</title>
+<meta name="description" content="Grade units converted exactly, standards and blanks judged against their own certificates, duplicate precision by half absolute relative difference, and values below detection handled honestly.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+ display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:20px}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:9px 14px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+main{flex:1;overflow-y:auto;padding:6px 14px 96px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:14px;display:flex;flex-direction:column;gap:11px}
+.card.warn{border-color:rgba(229,139,78,.55);background:rgba(229,139,78,.06)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:11px;background:var(--green);color:#08120D;font-family:var(--disp);
+ font-size:14.5px;width:100%;text-align:center;display:block}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:9px;font-size:12.5px}
+.seg{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;flex:none}
+.seg button{background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:8px 13px;
+ font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.seg button.on{background:var(--lift);border-color:var(--gold);color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--gold)}.row .v.big{font-size:20px;color:var(--ink)}
+.hint{font-size:12px;color:var(--ink3);line-height:1.55}.hint b{color:var(--ink2)}
+.teach{font-size:14.5px;line-height:1.6;color:var(--ink2)}.teach b{color:var(--ink)}
+input,select,textarea{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+ font-family:var(--mono);font-size:14px;padding:9px 10px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+ text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.tag.r{background:rgba(228,85,58,.2);color:var(--red)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--ink3);font-weight:400;font-size:9px;letter-spacing:.09em;text-transform:uppercase;padding:5px 4px;border-bottom:1px solid var(--line)}
+td{padding:5px 4px;border-bottom:1px solid var(--line);color:var(--ink2)}
+td.n{font-family:var(--mono);text-align:right;color:var(--ink)}
+td.fail{color:var(--red)}
+.pane{display:none;flex-direction:column;gap:11px}.pane.on{display:flex}
+.bad{color:var(--red)}
+canvas{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:9px}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/assay/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Assay QA/QC – Standards, Blanks &amp; Grade Conversion | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Grade units converted exactly, standards and blanks judged against their own certificates, duplicate precision by half absolute relative difference, and values below detection handled honestly.">
+<meta property="og:url" content="https://drnorrie.org/assay/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>Assays</h1><span class="k">qa / qc</span></div>
+<main>
+
+<div class="seg" id="tabs">
+  <button class="on" data-p="u">Grade units</button>
+  <button data-p="std">Standards</button>
+  <button data-p="dup">Duplicates</button>
+  <button data-p="blk">Blanks</button>
+  <button data-p="det">Below detection</button>
+</div>
+
+<!-- ============ UNITS ============ -->
+<div class="pane on" id="p-u">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>exact conversions, not rounded ones</span>
+    <p class="teach">A grade quoted in the wrong unit is the cheapest way to be wrong by a thousand.
+    <b>One gram per tonne is one part per million</b> — the same number, and worth knowing cold.</p>
+    <div class="g2">
+      <label class="f"><span>value</span><input id="uV" inputmode="decimal" value="1.5"></label>
+      <label class="f"><span>unit</span>
+        <select id="uU">
+          <option value="gt">g/t (= ppm)</option>
+          <option value="pct">per cent</option>
+          <option value="ppb">ppb</option>
+          <option value="ozt">troy oz / short ton</option>
+          <option value="dwt">pennyweight / short ton</option>
+          <option value="ozlt">troy oz / long ton</option>
+        </select></label>
+    </div>
+    <div id="uOut"></div>
+  </div>
+  <div class="card">
+    <div class="k">Contained metal</div>
+    <div class="g3">
+      <label class="f"><span>tonnes</span><input id="cT" inputmode="decimal" value="1200000"></label>
+      <label class="f"><span>grade, g/t</span><input id="cG" inputmode="decimal" value="1.5"></label>
+      <label class="f"><span>recovery, %</span><input id="cR" inputmode="decimal" value="92"></label>
+    </div>
+    <button class="btn ghost sm" id="cGo">Contained and recoverable</button>
+    <div id="cOut"></div>
+  </div>
+</div>
+
+<!-- ============ STANDARDS ============ -->
+<div class="pane" id="p-std">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>accuracy — is the laboratory right?</span>
+    <p class="teach">A certified reference material has a certified value and a standard deviation
+    that came from many laboratories. Insert it blind in the sample stream and see whether the results
+    come back where they should. <b>Two standard deviations is the usual warning, three is a failure</b>
+    — and a run of results all on one side is worse than a single wild one, because it is a bias
+    rather than noise.</p>
+    <div class="g2">
+      <label class="f"><span>certified value</span><input id="sC" inputmode="decimal" value="2.51"></label>
+      <label class="f"><span>certified standard deviation</span><input id="sSD" inputmode="decimal" value="0.09"></label>
+    </div>
+    <label class="f"><span>your results for that standard, one per line</span>
+      <textarea id="sR" rows="5">2.48
+2.55
+2.62
+2.44
+2.71
+2.53
+2.59</textarea></label>
+    <button class="btn sm" id="sGo">Judge them</button>
+    <div id="sOut"></div>
+    <canvas id="scv" width="700" height="300" style="margin-top:9px;display:none"></canvas>
+  </div>
+</div>
+
+<!-- ============ DUPLICATES ============ -->
+<div class="pane" id="p-dup">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>precision — would it come back the same?</span>
+    <p class="teach">Two analyses of what should be the same material. The usual measure is the
+    <b>half absolute relative difference</b> — the gap between them over their mean, halved — and the
+    usual rule of thumb is that ninety per cent of field duplicates should fall under about twenty
+    per cent, coarse rejects under ten, and pulps under five.</p>
+    <div class="g2">
+      <label class="f"><span>pair type</span>
+        <select id="dType">
+          <option value="20">field duplicate — under 20%</option>
+          <option value="10">coarse reject — under 10%</option>
+          <option value="5">pulp duplicate — under 5%</option>
+        </select></label>
+      <label class="f"><span>detection limit</span><input id="dDL" inputmode="decimal" value="0.01"></label>
+    </div>
+    <label class="f"><span>original, duplicate — one pair per line</span>
+      <textarea id="dR" rows="6">1.52, 1.61
+0.44, 0.41
+3.10, 2.74
+0.09, 0.12
+5.60, 5.71
+0.02, 0.05</textarea></label>
+    <button class="btn sm" id="dGo">Precision</button>
+    <div id="dOut"></div>
+  </div>
+</div>
+
+<!-- ============ BLANKS ============ -->
+<div class="pane" id="p-blk">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>contamination — did the last sample come with it?</span>
+    <p class="teach">Barren material put through the same crusher and the same laboratory. It should
+    come back at nothing. <b>The usual failure is a blank that follows a high-grade sample</b>, which
+    is not a laboratory error at all — it is the crusher, and it means the high sample before it may
+    have carried grade into the one after.</p>
+    <div class="g2">
+      <label class="f"><span>detection limit</span><input id="bDL" inputmode="decimal" value="0.01"></label>
+      <label class="f"><span>fail above (× detection)</span><input id="bX" inputmode="decimal" value="5"></label>
+    </div>
+    <label class="f"><span>blank result, and the grade of the sample before it — one per line</span>
+      <textarea id="bR" rows="5">0.005, 0.8
+0.008, 1.2
+0.071, 24.5
+0.004, 0.3
+0.062, 18.9</textarea></label>
+    <button class="btn sm" id="bGo">Check them</button>
+    <div id="bOut"></div>
+  </div>
+</div>
+
+<!-- ============ DETECTION ============ -->
+<div class="pane" id="p-det">
+  <div class="card">
+    <p class="teach">A result reported as "&lt;0.01" is not zero and it is not 0.01. The convention
+    that does least harm is <b>half the detection limit</b>, and the honest thing is to say how much
+    of the data that convention is inventing.</p>
+    <div class="g2">
+      <label class="f"><span>detection limit</span><input id="tDL" inputmode="decimal" value="0.01"></label>
+      <label class="f"><span>substitute</span>
+        <select id="tSub">
+          <option value="0.5">half the detection limit</option>
+          <option value="0">zero</option>
+          <option value="1">the detection limit itself</option>
+          <option value="0.7071">DL/√2</option>
+        </select></label>
+    </div>
+    <label class="f"><span>results, one per line — use &lt; for below detection</span>
+      <textarea id="tR" rows="6">0.42
+&lt;0.01
+0.15
+&lt;0.01
+1.20
+0.08
+&lt;0.01</textarea></label>
+    <button class="btn sm" id="tGo">Summarise</button>
+    <div id="tOut"></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="k">Why this instrument exists</div>
+  <p class="hint">Every resource that was later written off had assays behind it, and the assays
+  usually had no independent check inserted at the time. Standards, blanks and duplicates cost a few
+  per cent of an assay budget and they are the only evidence that the numbers mean anything.
+  <b>Insert them blind, at a steady rate, and read them as they come back</b> — not at the end.</p>
+</div>
+
+<p class="hint" style="text-align:center"><a href="/">← all the instruments</a></p>
+</main>
+
+<script src="/share.js"></script>
+<script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/switcher.js"></script>
+<script src="/comment.js"></script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var num=function(id){var v=parseFloat($(id).value);return isFinite(v)?v:NaN;};
+function row(l,v,cls){return '<div class="row"><span class="l">'+l+'</span><span class="v'+
+  (cls?' '+cls:'')+'">'+v+'</span></div>';}
+function nums(l){var m=String(l||'').match(/-?\d+(?:\.\d+)?/g);return m?m.map(Number):[];}
+
+document.querySelectorAll('#tabs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
+    document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.p);});
+  };
+});
+
+/* ================= GRADE UNITS =================
+   All of these follow from two exact definitions: a troy ounce is
+   31.1034768 g exactly, and a short ton is 2000 lb of 0.45359237 kg exactly.
+   Nothing here is a rounded factor. */
+var TROY_OZ=31.1034768;                 /* grams, exact */
+var SHORT_TON=2000*0.45359237;          /* kilograms, exact -> 907.18474 */
+var LONG_TON=2240*0.45359237;           /* kilograms, exact */
+function toGT(v,u){
+  if(u==='gt')return v;
+  if(u==='pct')return v*10000;          /* 1% = 10 000 g/t */
+  if(u==='ppb')return v/1000;
+  if(u==='ozt')return v*TROY_OZ/(SHORT_TON/1000);
+  if(u==='dwt')return v*(TROY_OZ/20)/(SHORT_TON/1000);
+  if(u==='ozlt')return v*TROY_OZ/(LONG_TON/1000);
+  return NaN;
+}
+function fromGT(g){
+  return {gt:g, ppm:g, pct:g/10000, ppb:g*1000,
+          ozt:g*(SHORT_TON/1000)/TROY_OZ,
+          dwt:g*(SHORT_TON/1000)/(TROY_OZ/20),
+          ozlt:g*(LONG_TON/1000)/TROY_OZ};
+}
+function uPaint(){
+  var g=toGT(num('#uV'),$('#uU').value);
+  if(!isFinite(g)){$('#uOut').innerHTML='';return;}
+  var a=fromGT(g);
+  $('#uOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('g/t — and ppm',a.gt.toPrecision(6),'hl')+
+    row('per cent',a.pct.toPrecision(6))+
+    row('ppb',a.ppb.toPrecision(6))+
+    row('troy oz / short ton',a.ozt.toPrecision(6))+
+    row('pennyweight / short ton',a.dwt.toPrecision(6))+
+    row('troy oz / long ton',a.ozlt.toPrecision(6))+
+    '</div>';
+}
+$('#uV').oninput=uPaint;$('#uU').onchange=uPaint;uPaint();
+
+function contained(tonnes,gradeGT,recoveryPct){
+  if(!(tonnes>0)||!(gradeGT>=0))return null;
+  var grams=tonnes*gradeGT;
+  var rec=(isFinite(recoveryPct)?recoveryPct:100)/100;
+  return {grams:grams, kg:grams/1000, ozt:grams/TROY_OZ,
+          recoverableOzt:grams*rec/TROY_OZ, recoverableKg:grams*rec/1000};
+}
+$('#cGo').onclick=function(){
+  var c=contained(num('#cT'),num('#cG'),num('#cR'));
+  if(!c){$('#cOut').innerHTML='<p class="hint">Tonnes and a grade.</p>';return;}
+  $('#cOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('contained metal',(c.kg).toFixed(0)+' kg')+
+    row('<b>contained troy ounces</b>',Math.round(c.ozt).toLocaleString(),'hl big')+
+    row('recoverable at that recovery',Math.round(c.recoverableOzt).toLocaleString()+' oz')+
+    '</div><p class="hint" style="margin-top:7px">Tonnes times grade in g/t is grams — the only step '+
+    'where the units do the work for you. Everything after it is division.</p>';
+};
+
+/* ================= STANDARDS ================= */
+function judgeStandard(results,cert,sd){
+  if(!results.length||!(sd>0))return null;
+  var z=results.map(function(v){return (v-cert)/sd;});
+  var out=z.filter(function(x){return Math.abs(x)>3;}).length;
+  var warn=z.filter(function(x){return Math.abs(x)>2&&Math.abs(x)<=3;}).length;
+  var mean=results.reduce(function(a,b){return a+b;},0)/results.length;
+  var bias=(mean-cert)/cert*100;
+  /* a run all on one side is a bias, and matters more than one wild value */
+  var above=z.filter(function(x){return x>0;}).length;
+  var oneSided=(above===z.length||above===0)&&z.length>=4;
+  return {n:results.length, z:z, fails:out, warns:warn, mean:mean, bias:bias,
+          oneSided:oneSided, above:above};
+}
+$('#sGo').onclick=function(){
+  var R=$('#sR').value.split(/\n+/).map(function(l){var v=nums(l);return v.length?v[0]:null;})
+    .filter(function(x){return x!=null;});
+  var j=judgeStandard(R,num('#sC'),num('#sSD'));
+  if(!j){$('#sOut').innerHTML='<p class="hint">Results, and a certified value with its standard deviation.</p>';return;}
+  var verdict=j.fails?'<span class="tag r"><span class="dot"></span>'+j.fails+' beyond 3 SD — reject the batch</span>':
+    (j.oneSided?'<span class="tag r"><span class="dot"></span>every result on one side — bias</span>':
+     '<span class="tag g"><span class="dot"></span>within tolerance</span>');
+  $('#sOut').innerHTML=verdict+'<div class="card" style="gap:0;background:var(--lift);margin-top:9px">'+
+    row('inserts',j.n)+
+    row('mean of your results',j.mean.toFixed(3))+
+    row('<b>bias against the certificate</b>',(j.bias>=0?'+':'')+j.bias.toFixed(1)+' %','hl big')+
+    row('beyond 2 SD',j.warns)+
+    row('beyond 3 SD',j.fails)+
+    row('above the certified value',j.above+' of '+j.n)+
+    '</div>'+
+    '<table style="margin-top:9px"><tr><th>#</th><th>result</th><th>z</th><th></th></tr>'+
+    R.map(function(v,i){
+      var z=j.z[i],cls=Math.abs(z)>3?' class="fail"':'';
+      return '<tr><td>'+(i+1)+'</td><td class="n">'+v+'</td><td class="n"'+cls+'>'+
+        (z>=0?'+':'')+z.toFixed(2)+'</td><td'+cls+'>'+
+        (Math.abs(z)>3?'fail':Math.abs(z)>2?'warn':'')+'</td></tr>';}).join('')+'</table>';
+  drawStd(R,num('#sC'),num('#sSD'));
+};
+function drawStd(R,cert,sd){
+  var cv=$('#scv');cv.style.display='block';
+  var g=cv.getContext('2d'),W=cv.width,H=cv.height,m=40;
+  g.clearRect(0,0,W,H);
+  var lo=cert-4*sd, hi=cert+4*sd;
+  var Y=function(v){return H-m-(v-lo)/(hi-lo)*(H-m-16);};
+  var X=function(i){return m+(i+0.5)/R.length*(W-m-14);};
+  [[cert,'#5CAA86',2],[cert+2*sd,'#E58B4E',1],[cert-2*sd,'#E58B4E',1],
+   [cert+3*sd,'#E4553A',1],[cert-3*sd,'#E4553A',1]].forEach(function(l){
+    g.strokeStyle=l[1];g.lineWidth=l[2];g.setLineDash(l[2]===1?[4,4]:[]);
+    g.beginPath();g.moveTo(m,Y(l[0]));g.lineTo(W-14,Y(l[0]));g.stroke();});
+  g.setLineDash([]);
+  g.fillStyle='#69736E';g.font='11px ui-monospace,monospace';
+  g.fillText('+3 SD',4,Y(cert+3*sd)+4);g.fillText('cert',4,Y(cert)+4);
+  g.fillText('−3 SD',4,Y(cert-3*sd)+4);
+  g.strokeStyle='#98A29C';g.lineWidth=1.5;g.beginPath();
+  R.forEach(function(v,i){i?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v));});g.stroke();
+  R.forEach(function(v,i){
+    var z=Math.abs((v-cert)/sd);
+    g.fillStyle=z>3?'#E4553A':z>2?'#E58B4E':'#5CAA86';
+    g.beginPath();g.arc(X(i),Y(v),5,0,Math.PI*2);g.fill();});
+}
+
+/* ================= DUPLICATES =================
+   Half absolute relative difference: |a-b| / (a+b), as a percentage. It is
+   half the relative difference about the mean, which is why it is called that
+   and why a pair differing by 20% of its mean scores 10. */
+function hard(a,b){
+  if(!(a+b>0))return null;
+  return 100*Math.abs(a-b)/(a+b);
+}
+function duplicates(pairs,limit,dl){
+  var rows=pairs.map(function(p){
+    var h=hard(p[0],p[1]);
+    var lowGrade=(dl>0)&&(p[0]<10*dl||p[1]<10*dl);
+    return {a:p[0],b:p[1],hard:h,low:lowGrade,pass:h!=null&&h<=limit};
+  });
+  var judged=rows.filter(function(r){return !r.low&&r.hard!=null;});
+  var passed=judged.filter(function(r){return r.pass;}).length;
+  return {rows:rows, judged:judged.length, passed:passed,
+          rate:judged.length?100*passed/judged.length:null,
+          median:median(judged.map(function(r){return r.hard;}))};
+}
+function median(a){
+  if(!a.length)return null;
+  var s=a.slice().sort(function(x,y){return x-y;}),m=Math.floor(s.length/2);
+  return s.length%2?s[m]:(s[m-1]+s[m])/2;
+}
+$('#dGo').onclick=function(){
+  var pairs=$('#dR').value.split(/\n+/).map(function(l){
+    var v=nums(l);return v.length>=2?[v[0],v[1]]:null;}).filter(Boolean);
+  var limit=parseFloat($('#dType').value), dl=num('#dDL');
+  var r=duplicates(pairs,limit,dl);
+  if(!r.rows.length){$('#dOut').innerHTML='<p class="hint">Pairs, one per line.</p>';return;}
+  $('#dOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('pairs',r.rows.length)+
+    row('judged (above ten times detection)',r.judged)+
+    row('<b>within '+limit+'%</b>',(r.rate!=null?r.rate.toFixed(0)+'%':'—')+' of them','hl big')+
+    row('median half relative difference',(r.median!=null?r.median.toFixed(1)+'%':'—'))+
+    '</div>'+
+    '<table style="margin-top:9px"><tr><th>original</th><th>duplicate</th><th>HARD</th><th></th></tr>'+
+    r.rows.map(function(x){
+      return '<tr><td class="n">'+x.a+'</td><td class="n">'+x.b+'</td><td class="n"'+
+        (x.pass||x.low?'':' class="fail"')+'>'+(x.hard!=null?x.hard.toFixed(1)+'%':'—')+'</td><td>'+
+        (x.low?'near detection — not judged':(x.pass?'':'outside'))+'</td></tr>';}).join('')+'</table>'+
+    '<p class="hint" style="margin-top:7px">Pairs close to the detection limit are excluded from the '+
+    'judgement on purpose: at those levels a difference of a few per cent of the mean is the '+
+    'instrument, not the sampling, and including them makes precision look worse than it is.</p>';
+};
+
+/* ================= BLANKS ================= */
+function blanks(rows,dl,factor){
+  var lim=dl*factor;
+  var out=rows.map(function(r){
+    return {v:r[0], before:r[1], fail:r[0]>lim};
+  });
+  var fails=out.filter(function(r){return r.fail;});
+  var afterHigh=fails.filter(function(r){return r.before!=null&&r.before>10;}).length;
+  return {rows:out, limit:lim, fails:fails.length,
+          carryOver:fails.length>0&&afterHigh===fails.length};
+}
+$('#bGo').onclick=function(){
+  var rows=$('#bR').value.split(/\n+/).map(function(l){
+    var v=nums(l);return v.length?[v[0],v.length>1?v[1]:null]:null;}).filter(Boolean);
+  var r=blanks(rows,num('#bDL'),num('#bX'));
+  if(!r.rows.length){$('#bOut').innerHTML='<p class="hint">Blank results, one per line.</p>';return;}
+  $('#bOut').innerHTML=(r.fails?'<span class="tag r"><span class="dot"></span>'+r.fails+' failed</span>':
+    '<span class="tag g"><span class="dot"></span>all clean</span>')+
+    '<div class="card" style="gap:0;background:var(--lift);margin-top:9px">'+
+    row('blanks',r.rows.length)+
+    row('fail above',r.limit.toPrecision(3))+
+    row('<b>failures</b>',r.fails,'hl big')+
+    '</div>'+
+    '<table style="margin-top:9px"><tr><th>blank</th><th>sample before it</th><th></th></tr>'+
+    r.rows.map(function(x){
+      return '<tr><td class="n"'+(x.fail?' class="fail"':'')+'>'+x.v+'</td><td class="n">'+
+        (x.before!=null?x.before:'—')+'</td><td'+(x.fail?' class="fail"':'')+'>'+
+        (x.fail?'contaminated':'')+'</td></tr>';}).join('')+'</table>'+
+    (r.carryOver?'<p class="hint bad" style="margin-top:7px"><b>Every failed blank follows a '+
+      'high-grade sample.</b> That is carry-over in the preparation, not analytical error — the '+
+      'crusher or the pulveriser is not being cleaned between samples, and the samples that follow '+
+      'high grade are all suspect, not only the blanks.</p>':'');
+};
+
+/* ================= BELOW DETECTION ================= */
+function parseWithCensored(text,dl,frac){
+  var vals=[],censored=0;
+  String(text||'').split(/\n+/).forEach(function(l){
+    l=l.trim(); if(!l)return;
+    if(/^</.test(l)||/^&lt;/.test(l)){
+      var m=nums(l), d=m.length?m[0]:dl;
+      vals.push(d*frac); censored++;
+    } else {
+      var v=nums(l); if(v.length)vals.push(v[0]);
+    }
+  });
+  return {values:vals, censored:censored};
+}
+function summarise(vals){
+  if(!vals.length)return null;
+  var n=vals.length, mean=vals.reduce(function(a,b){return a+b;},0)/n;
+  var sd=n>1?Math.sqrt(vals.reduce(function(a,v){return a+(v-mean)*(v-mean);},0)/(n-1)):0;
+  return {n:n, mean:mean, sd:sd, median:median(vals),
+          min:Math.min.apply(null,vals), max:Math.max.apply(null,vals)};
+}
+$('#tGo').onclick=function(){
+  var frac=parseFloat($('#tSub').value), dl=num('#tDL');
+  var p=parseWithCensored($('#tR').value,dl,frac), s=summarise(p.values);
+  if(!s){$('#tOut').innerHTML='<p class="hint">Some results.</p>';return;}
+  var share=100*p.censored/s.n;
+  $('#tOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('results',s.n)+
+    row('<b>below detection</b>',p.censored+' — '+share.toFixed(0)+'% of them','hl')+
+    row('substituted with',(frac===0?'zero':frac===1?'the detection limit':(frac+' × DL')))+
+    row('mean',s.mean.toPrecision(4))+
+    row('median',s.median.toPrecision(4))+
+    row('standard deviation',s.sd.toPrecision(4))+
+    row('range',s.min.toPrecision(3)+' – '+s.max.toPrecision(3))+
+    '</div>'+
+    (share>50?'<p class="hint bad" style="margin-top:7px">More than half this data is below '+
+      'detection. No substitution rescues that — the mean is mostly the number you chose to put in. '+
+      'Report the detection rate instead, or get a lower detection limit.</p>':
+      '<p class="hint" style="margin-top:7px">Whatever substitution is used, say which one in the '+
+      'report. A mean computed with zeros and a mean computed with half the detection limit are '+
+      'different numbers and readers cannot tell them apart.</p>');
+};
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>

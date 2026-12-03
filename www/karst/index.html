@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Karst &amp; Sinkhole Hazard Assessment | Dr. Norrie's Geology App</title>
+<meta name="description" content="Whether the ground beneath you can dissolve, what kind of hole this is, how far to stand back, whether it is still moving, and what a phone honestly cannot tell you.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+ display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:20px}
+h3{font-family:var(--disp);font-weight:600;margin:0;font-size:17px;line-height:1.2}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:9px 14px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+main{flex:1;overflow-y:auto;padding:6px 14px 96px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:14px;display:flex;flex-direction:column;gap:11px}
+.card.danger{border-color:rgba(228,85,58,.65);background:rgba(228,85,58,.07)}
+.card.warn{border-color:rgba(229,139,78,.55);background:rgba(229,139,78,.06)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:11px;background:var(--green);color:#08120D;font-family:var(--disp);
+ font-size:14.5px;width:100%;text-align:center;display:block}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:9px;font-size:12.5px}
+.seg{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;flex:none}
+.seg button{background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:8px 13px;
+ font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.seg button.on{background:var(--lift);border-color:var(--gold);color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--gold)}.row .v.big{font-size:20px;color:var(--ink)}
+.hint{font-size:12px;color:var(--ink3);line-height:1.55}.hint b{color:var(--ink2)}
+.teach{font-size:14.5px;line-height:1.6;color:var(--ink2)}.teach b{color:var(--ink)}
+input,select,textarea{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+ font-family:var(--mono);font-size:14px;padding:9px 10px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+ text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.tag.r{background:rgba(228,85,58,.2);color:var(--red)}
+.tag.o{background:rgba(229,139,78,.16);color:var(--oxide)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--ink3);font-weight:400;font-size:9px;letter-spacing:.09em;text-transform:uppercase;padding:5px 4px;border-bottom:1px solid var(--line)}
+td{padding:5px 4px;border-bottom:1px solid var(--line);color:var(--ink2)}
+td.n{font-family:var(--mono);text-align:right;color:var(--ink)}
+.pane{display:none;flex-direction:column;gap:11px}.pane.on{display:flex}
+canvas{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:9px}
+.opt{display:block;width:100%;text-align:left;background:var(--lift);border:1px solid var(--line);
+ border-radius:9px;padding:11px 12px;margin-bottom:7px;font-size:14.5px}
+.opt.on{border-color:var(--gold)}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/karst/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Karst &amp; Sinkhole Hazard Assessment | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Whether the ground beneath you can dissolve, what kind of hole this is, how far to stand back, whether it is still moving, and what a phone honestly cannot tell you.">
+<meta property="og:url" content="https://drnorrie.org/karst/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>Karst and sinkholes</h1><span class="k">dissolving ground</span></div>
+<main>
+
+<div class="card danger">
+  <span class="tag r"><span class="dot"></span>read this first</span>
+  <p class="teach"><b>No phone can find a void.</b> A microgravity survey detects one at five to ten
+  microgals; this phone's accelerometer is about ten thousand times coarser than that, and averaging
+  cannot close the gap because the drift is larger than the signal. Ground-penetrating radar,
+  microgravity, resistivity and a drill are what find cavities.</p>
+  <p class="teach">What this instrument does is <b>triage and monitoring</b>: whether the ground here
+  can dissolve at all, what kind of hole you are looking at, how far back to stand, and whether it
+  is still moving. Those are answerable. Where a void is, and when it will go, are not.</p>
+</div>
+
+<div class="seg" id="tabs">
+  <button class="on" data-p="where">Is this karst?</button>
+  <button data-p="what">What kind of hole</button>
+  <button data-p="back">How far back</button>
+  <button data-p="move">Is it moving</button>
+  <button data-p="trig">What set it off</button>
+  <button data-p="sound">Sounding</button>
+</div>
+
+<!-- ============ IS THIS KARST ============ -->
+<div class="pane on" id="p-where">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>the map under your feet</span>
+    <p class="teach">Karst needs rock that dissolves. <b>Everything else on this page is irrelevant
+    if the answer here is no</b> — and a hole in ground that cannot dissolve has a different cause,
+    which usually means a different and cheaper remedy.</p>
+    <div id="unitOut"></div>
+    <label class="f"><span>or name the rock yourself</span>
+      <select id="wLith">
+        <option value="halite">halite, rock salt</option>
+        <option value="gypsum">gypsum, anhydrite</option>
+        <option value="limestone" selected>limestone</option>
+        <option value="dolomite">dolomite</option>
+        <option value="chalk">chalk</option>
+        <option value="marble">marble</option>
+        <option value="other">something else</option>
+      </select></label>
+    <button class="btn sm" id="wGo">How fast does it dissolve?</button>
+    <div id="wOut"></div>
+  </div>
+  <div class="card">
+    <div class="k">What karst looks like before any hole appears</div>
+    <table>
+      <tr><th>on the ground</th><th>what it tells you</th></tr>
+      <tbody id="signT"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ============ WHAT KIND ============ -->
+<div class="pane" id="p-what">
+  <div class="card">
+    <p class="teach">Not every hole is a sinkhole, and <b>the commonest false alarm is a leaking
+    pipe</b>. Answer what you can see; the key names the likeliest cause and what would confirm it.</p>
+    <div id="keyQ"></div>
+    <div id="keyOut"></div>
+    <button class="btn ghost sm" id="kReset">Start again</button>
+  </div>
+</div>
+
+<!-- ============ SETBACK ============ -->
+<div class="pane" id="p-back">
+  <div class="card warn">
+    <span class="tag o"><span class="dot"></span>geometry, not instinct</span>
+    <p class="teach">A collapse does not stop at the hole you can see. The cover ravels upward and
+    outward at about its own angle of repose, so the <b>eventual</b> opening is wider than the
+    throat by roughly <b>2 × depth × tan(90° − φ)</b>. Stand outside that, not outside the rim.</p>
+    <div class="g3">
+      <label class="f"><span>visible diameter, m</span><input id="bD" inputmode="decimal" value="4"></label>
+      <label class="f"><span>depth to rockhead, m</span><input id="bZ" inputmode="decimal" value="9"></label>
+      <label class="f"><span>cover material</span>
+        <select id="bM">
+          <option value="40">dense sand or gravel — φ 40°</option>
+          <option value="34" selected>loose sand — φ 34°</option>
+          <option value="30">silty sand — φ 30°</option>
+          <option value="25">soft clay or fill — φ 25°</option>
+        </select></label>
+    </div>
+    <button class="btn sm" id="bGo">Setback</button>
+    <div id="bOut"></div>
+  </div>
+  <div class="card danger">
+    <div class="k">While you are standing there</div>
+    <p class="teach">Do not walk the rim — <b>the ground that fails next is the ground you are
+    standing on to look</b>. Keep vehicles and plant outside the same circle; a loaded truck is the
+    commonest trigger for the second collapse. Do not fill it, and do not let anyone else: filling a
+    throat without knowing what is beneath makes the next hole bigger and hides the evidence of what
+    caused this one.</p>
+  </div>
+</div>
+
+<!-- ============ MOVING ============ -->
+<div class="pane" id="p-move">
+  <div class="card">
+    <p class="teach">This is the part a phone is genuinely good at. Mark a point, measure across a
+    crack against a fixed gauge, photograph from the same spot, and come back. <b>What matters is not
+    the width but whether the rate is rising</b>.</p>
+    <label class="f"><span>days since first reading, measurement mm — one per line</span>
+      <textarea id="mIn" rows="6">0, 12.0
+7, 13.1
+14, 14.5
+21, 16.4
+28, 19.0
+35, 22.4</textarea></label>
+    <div class="g2">
+      <label class="f"><span>a width that would worry you, mm</span><input id="mT" inputmode="decimal" value="40"></label>
+      <button class="btn sm" id="mGo" style="align-self:end">Trend</button>
+    </div>
+    <div id="mOut"></div>
+    <canvas id="mcv" width="720" height="300" style="margin-top:9px;display:none"></canvas>
+  </div>
+</div>
+
+<!-- ============ TRIGGER ============ -->
+<div class="pane" id="p-trig">
+  <div class="card">
+    <p class="teach">Cover collapses are usually <b>triggered</b>, not spontaneous. Heavy rain loads
+    the cover and washes fines down; falling water tables take away the buoyancy that was holding it
+    up. That second one is arithmetic: <b>every metre of drawdown adds 9.81 kPa</b> to the load the
+    soil arch has to carry.</p>
+    <div class="g3">
+      <label class="f"><span>water table fall, m</span><input id="tH" inputmode="decimal" value="6"></label>
+      <label class="f"><span>cover thickness, m</span><input id="tC" inputmode="decimal" value="9"></label>
+      <label class="f"><span>saturated unit weight, kN/m³</span><input id="tG" inputmode="decimal" value="19"></label>
+    </div>
+    <button class="btn sm" id="tGo">Change in load</button>
+    <div id="tOut"></div>
+    <table style="margin-top:4px">
+      <tr><th>trigger</th><th>how it works</th></tr>
+      <tbody id="trigT"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ============ SOUNDING ============ -->
+<div class="pane" id="p-sound">
+  <div class="card">
+    <span class="tag o"><span class="dot"></span>comparative only — never diagnostic</span>
+    <p class="teach">Ground over a shallow cavity rings differently under a hammer: lower, and for
+    longer. This records a tap and measures it, so you can compare suspect ground against ground you
+    trust. <b>It cannot tell you a void is there</b> — a difference tells you where to bring an
+    instrument that can.</p>
+    <div class="g2">
+      <button class="btn sm" id="recCtl">Record a CONTROL tap</button>
+      <button class="btn sm" id="recSus">Record a SUSPECT tap</button>
+    </div>
+    <div id="sOut"></div>
+    <canvas id="scv" width="720" height="240" style="margin-top:9px;display:none"></canvas>
+    <p class="hint">Strike the same way each time, with the same tool, on ground of the same cover.
+    <b>Damp ground rings differently from dry, and a buried slab rings differently from soil</b> —
+    which is why the control tap has to be a few metres away on the same material, not across the
+    road.</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="k">Next door</div>
+  <p class="hint">Whether the water is aggressive enough to still be dissolving the rock — a calcite
+  saturation index below zero means the passage is being enlarged now — is
+  <a href="/water/">Water chemistry</a>. Surveying a cave you can get into is
+  <a href="/cave/">Cave survey</a>, and the ground's strength and the arch above a cavity belong to
+  <a href="/ground/">Foundations and tunnels</a>.</p>
+</div>
+
+<p class="hint" style="text-align:center"><a href="/">← all the instruments</a></p>
+</main>
+
+<script src="/share.js"></script>
+<script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/sense.js"></script>
+<script src="/switcher.js"></script>
+<script src="/comment.js"></script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var num=function(id){var v=parseFloat($(id).value);return isFinite(v)?v:NaN;};
+var D2R=Math.PI/180;
+function row(l,v,cls){return '<div class="row"><span class="l">'+l+'</span><span class="v'+
+  (cls?' '+cls:'')+'">'+v+'</span></div>';}
+function nums(l){var m=String(l||'').match(/-?\d+(?:\.\d+)?/g);return m?m.map(Number):[];}
+
+document.querySelectorAll('#tabs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
+    document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.p);});
+  };
+});
+
+/* ---------- can this rock dissolve ----------
+   Solubilities are the whole story. Gypsum goes into water about a hundred
+   times more readily than calcite, and halite a thousand times more than that,
+   which is why a gypsum karst develops inside a human lifetime and a limestone
+   karst takes geological time. */
+var SOLUBLE={
+ halite:{name:'halite — rock salt', sol:360000, speed:'days to years',
+   note:'Salt dissolves so fast that cavities can form and collapse within a single lifetime, and within months where fresh water is introduced. Any construction over salt is a specialist problem.'},
+ gypsum:{name:'gypsum or anhydrite', sol:2400, speed:'years to centuries',
+   note:'Roughly a hundred times more soluble than limestone. Gypsum karst develops on engineering timescales, and anhydrite also SWELLS as it hydrates — heave and collapse in the same ground.'},
+ limestone:{name:'limestone', sol:15, speed:'centuries to millennia',
+   note:'The classic karst. Dissolution follows joints and bedding, so cavities are guided by structure — and the structure is mappable even when the cavities are not.'},
+ dolomite:{name:'dolomite', sol:10, speed:'slower than limestone',
+   note:'Dissolves more slowly than limestone and tends to produce smaller, more scattered voids rather than large connected caves.'},
+ chalk:{name:'chalk', sol:15, speed:'centuries, but the ground is weak',
+   note:'Dissolves like limestone but is far weaker, so dissolution pipes filled with soft material are common and the hazard is as much bearing failure as collapse.'},
+ marble:{name:'marble', sol:15, speed:'centuries to millennia',
+   note:'Chemically limestone, so it karstifies — but coarse recrystallised rock tends to be less permeable along grain boundaries and more dependent on fractures.'},
+ other:{name:'a rock that does not dissolve', sol:0, speed:'not karst',
+   note:'If the rock beneath cannot dissolve, this is not a sinkhole. Look for a leaking pipe, a collapsed culvert or drain, poorly compacted fill, an old shaft or adit, or piping erosion in the soil itself.'}
+};
+function solubility(kind){return SOLUBLE[kind]||SOLUBLE.other;}
+function relativeTo(kind,ref){
+  var a=solubility(kind).sol, b=solubility(ref||'limestone').sol;
+  return (b>0)?a/b:null;
+}
+$('#wGo').onclick=function(){
+  var k=$('#wLith').value, s=solubility(k), r=relativeTo(k);
+  $('#wOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('rock',s.name)+
+    row('solubility in pure water',s.sol?s.sol+' mg/L':'effectively none')+
+    (r!=null&&s.sol&&k!=='limestone'?row('<b>compared with limestone</b>',
+      (r>=1?(r>=10?r.toFixed(0):r.toFixed(1))+'× more soluble'
+           :(1/r).toFixed(1)+'× less soluble'),'hl big'):'')+
+    row('cavities develop over',s.speed,'hl')+
+    '</div><p class="teach" style="margin-top:9px">'+s.note+'</p>'+
+    (k==='other'?'<p class="hint" style="margin-top:7px"><b>Nothing else on this page applies.</b> '+
+    'Go to the next tab and work out what the hole actually is.</p>':'');
+};
+/* the map, if the app knows where we are */
+(function paintUnit(){
+  if(!window.NSENSE){setTimeout(paintUnit,400);return;}
+  var p=NSENSE.priors&&NSENSE.priors();
+  if(!p){$('#unitOut').innerHTML='<p class="hint">The mapped unit here is not known yet — it '+
+    'arrives once there is a position and a connection. Name the rock below in the meantime.</p>';return;}
+  var lith=String(p.lith||'').toLowerCase()+' '+String(p.unit||'').toLowerCase();
+  var soluble=/limestone|dolomit|chalk|gypsum|anhydrite|halite|salt|evaporite|marble|carbonate/.test(lith);
+  $('#unitOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('mapped unit',p.unit||'—')+
+    row('lithology',p.lith||'—')+
+    row('<b>can it dissolve?</b>',soluble?'YES — karst is possible here':'not from the mapped unit','hl big')+
+    '</div>'+(p.surficial?'<p class="hint" style="margin-top:7px">The mapped unit is surficial cover. '+
+    '<b>What is beneath it is the question</b>, and the map does not answer it here.</p>':'');
+})();
+var SIGNS=[
+ ['Closed depressions with no outlet','Water goes down rather than away. On a contour map they are the single clearest sign, and they are visible on aerial imagery long before anything opens.'],
+ ['A stream that disappears','A swallet. The water is going somewhere, and the route it takes is a cavity system.'],
+ ['Dry valleys','A valley cut by a stream that no longer runs in it — the drainage went underground.'],
+ ['Springs far larger than their catchment','The water is arriving from underground, from a catchment bigger than the surface one.'],
+ ['Ponds that drain suddenly','A plug has failed. This is the most urgent of all the signs and often precedes a collapse nearby.'],
+ ['Circular patches of different vegetation','A filled dissolution pipe holds water differently. In a dry season they show as green circles; in a wet one as bare.'],
+ ['Arcuate cracks in a road or wall','A ring fracture over a ravelling cavity. The circle they are part of is the hole that has not opened yet.'],
+ ['Doors and windows sticking, in a line','Differential settlement along a buried feature — a pipe, a dissolution front, or the edge of a filled hollow.'],
+ ['Turbid water in a well after rain','Soil is moving into the aquifer, which means it is moving out of somewhere.']
+];
+$('#signT').innerHTML=SIGNS.map(function(r){
+  return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('');
+
+/* ---------- what kind of hole ----------
+   A short key. Each answer narrows to a cause and names what would confirm it,
+   because the confirmation is the useful part — an opinion about a hole helps
+   nobody. */
+var KEY={
+ start:{q:'What shape are the sides?',
+   opts:[['Steep or vertical, and it appeared suddenly','sudden'],
+         ['A gentle bowl that has grown slowly','bowl'],
+         ['Irregular, with broken pipe or rubble visible','made']]},
+ sudden:{q:'What is around it?',
+   opts:[['Open country, farmland or woodland','coverCollapse'],
+         ['A road, a yard, or beside a building','urbanSudden'],
+         ['Directly over a known mine or quarry','mine']]},
+ bowl:{q:'Does it hold water?',
+   opts:[['It ponds after rain and drains slowly','subsidence'],
+         ['Water disappears quickly down it','activeSwallow'],
+         ['It never holds water','dissolutionOld']]},
+ made:{q:'What can you see in it?',
+   opts:[['Pipe, brick, concrete or made ground','service'],
+         ['Timber, shaft lining or a regular shape','shaft'],
+         ['Only soil, but the site was filled','fill']]}
+};
+var RESULTS={
+ coverCollapse:{name:'Cover-collapse sinkhole',
+   why:'Soil has been ravelling into a cavity in the rock for a long time, arching over the void until the arch failed. The suddenness is the arch, not the cavity.',
+   confirm:'Probe or drill to rockhead around it; look for a soil throat narrowing downward. Ground-penetrating radar or microgravity will find the cavity if there is access.',
+   urgent:true},
+ urbanSudden:{name:'Cover-collapse, OR a service failure',
+   why:'Both look identical from the surface. A leaking water main or a failed sewer washes soil away and produces exactly this, and it is far commoner in a built-up area than true karst.',
+   confirm:'Ask the water company for a pressure and flow check before anything else — it is free and it settles it. Then CCTV the drains. Only then consider karst.',
+   urgent:true},
+ mine:{name:'Mine or shaft collapse',
+   why:'A crown hole over a shallow working, or a shaft cap that has failed. The geometry is often suspiciously circular and the depth surprising.',
+   confirm:'Mine abandonment plans, which exist for most coalfields and many metal fields. This is a records question before it is a geological one.',
+   urgent:true},
+ subsidence:{name:'Cover-subsidence sinkhole',
+   why:'Soil is moving down into the rock steadily rather than suddenly, so the surface sags instead of dropping. Common in sandy cover.',
+   confirm:'Level a grid of pegs and repeat it. The rate is what matters, and it is measurable.',
+   urgent:false},
+ activeSwallow:{name:'An active swallow hole',
+   why:'Surface water is entering the ground here now. That flow is what enlarges the cavity and washes the cover into it.',
+   confirm:'Trace the water — dye tracing is the standard method and it also finds where it comes out, which is usually the water supply somebody is drinking.',
+   urgent:true},
+ dissolutionOld:{name:'An old dissolution hollow',
+   why:'A filled or stabilised feature, possibly ancient. Many are inert, but they mark where the rock dissolves preferentially and they can be reactivated by drainage changes.',
+   confirm:'Look at historical aerial photographs — these show clearly and their history tells you whether it has been stable.',
+   urgent:false},
+ service:{name:'A service failure, not a sinkhole',
+   why:'A leaking main, a collapsed sewer or a failed culvert removes soil and the ground above drops. The remedy is a pipe repair, not a ground investigation.',
+   confirm:'The pipe owner. Tell them today — a leak that is removing soil will keep removing it.',
+   urgent:true},
+ shaft:{name:'A shaft or well',
+   why:'A capped or forgotten shaft, well or soakaway that has failed. Often perfectly circular and often deeper than anybody expects.',
+   confirm:'Never enter it and never lean over it. Historical maps and mine records; then a capping designed by an engineer.',
+   urgent:true},
+ fill:{name:'Settling made ground',
+   why:'Poorly compacted fill consolidating, or organic material rotting out of it. Very common on former industrial and landfill sites.',
+   confirm:'Site history and a few boreholes. If it is fill, it will keep settling and the pattern will follow the old ground surface.',
+   urgent:false}
+};
+var keyState='start';
+function paintKey(){
+  var node=KEY[keyState];
+  if(!node){
+    var r=RESULTS[keyState];
+    $('#keyQ').innerHTML='';
+    $('#keyOut').innerHTML='<span class="tag '+(r.urgent?'r':'o')+'"><span class="dot"></span>'+
+      (r.urgent?'act today':'monitor')+'</span>'+
+      '<div class="card" style="gap:9px;background:var(--lift);margin-top:9px">'+
+      '<h3>'+r.name+'</h3>'+
+      '<p class="teach">'+r.why+'</p>'+
+      '<div><div class="k">What would confirm it</div><p class="teach">'+r.confirm+'</p></div>'+
+      '</div>';
+    return;
+  }
+  $('#keyOut').innerHTML='';
+  $('#keyQ').innerHTML='<div class="ask" style="font-size:16.5px;margin-bottom:9px">'+node.q+'</div>'+
+    node.opts.map(function(o,i){
+      return '<button class="opt" data-n="'+o[1]+'">'+o[0]+'</button>';}).join('');
+  $('#keyQ').querySelectorAll('.opt').forEach(function(b){
+    b.onclick=function(){keyState=b.dataset.n;paintKey();};});
+}
+$('#kReset').onclick=function(){keyState='start';paintKey();};
+paintKey();
+
+/* ---------- setback ----------
+   The cover ravels upward at about its angle of repose, so from a throat at
+   depth z the eventual surface opening is wider on each side by z·tan(90−φ).
+   Nothing empirical: it is the geometry of a cone standing at that angle. */
+function raveledDiameter(visibleDiameter,depth,phiDeg){
+  if(!(depth>=0)||!(phiDeg>0)||!(phiDeg<90))return null;
+  var spread=depth*Math.tan((90-phiDeg)*D2R);
+  return {spread:spread, diameter:visibleDiameter+2*spread,
+          setback:visibleDiameter/2+spread};
+}
+$('#bGo').onclick=function(){
+  var phi=parseFloat($('#bM').value);
+  var r=raveledDiameter(num('#bD'),num('#bZ'),phi);
+  if(!r){$('#bOut').innerHTML='<p class="hint">A depth and a cover material.</p>';return;}
+  var safer=raveledDiameter(num('#bD'),num('#bZ'),phi-5);
+  $('#bOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('visible now',num('#bD').toFixed(1)+' m across')+
+    row('cover ravels at',phi+'° — so it spreads '+r.spread.toFixed(1)+' m each side')+
+    row('<b>it could open to</b>',r.diameter.toFixed(1)+' m across','hl big')+
+    row('<b>stand at least</b>',r.setback.toFixed(1)+' m from the centre','hl')+
+    row('if the cover is weaker than assumed',safer.setback.toFixed(1)+' m')+
+    '</div><p class="hint" style="margin-top:7px">Take the larger figure. <b>The angle is the one '+
+    'thing here nobody measures before a collapse</b>, and being wrong about it costs metres in the '+
+    'direction that matters.</p>';
+  if(window.NMARK&&NMARK.set)try{NMARK.set(null,{sinkholeSetback_m:+r.setback.toFixed(1)});}catch(e){}
+};
+
+/* ---------- is it moving ----------
+   Fit a straight line and a curve. If the quadratic term is positive and
+   meaningfully better, the rate is RISING — and that is the whole question.
+   Linear growth in a crack is a nuisance; acceleration is a warning. */
+function fitLinear(pts){
+  var n=pts.length;
+  if(n<3)return null;
+  var sx=0,sy=0,sxx=0,sxy=0,syy=0;
+  pts.forEach(function(p){sx+=p[0];sy+=p[1];sxx+=p[0]*p[0];sxy+=p[0]*p[1];syy+=p[1]*p[1];});
+  var d=n*sxx-sx*sx;
+  if(Math.abs(d)<1e-12)return null;
+  var m=(n*sxy-sx*sy)/d, c=(sy-m*sx)/n;
+  var ybar=sy/n, ssTot=syy-n*ybar*ybar, ssRes=0;
+  pts.forEach(function(p){ssRes+=Math.pow(p[1]-(m*p[0]+c),2);});
+  return {slope:m, intercept:c, r2:ssTot>0?1-ssRes/ssTot:1, ssRes:ssRes, n:n};
+}
+/* a quadratic through the same points, by normal equations */
+function fitQuadratic(pts){
+  var n=pts.length;
+  if(n<4)return null;
+  var S=[0,0,0,0,0], T=[0,0,0];
+  pts.forEach(function(p){
+    var x=p[0], y=p[1];
+    for(var k=0;k<5;k++)S[k]+=Math.pow(x,k);
+    T[0]+=y; T[1]+=x*y; T[2]+=x*x*y;
+  });
+  var A=[[S[0],S[1],S[2]],[S[1],S[2],S[3]],[S[2],S[3],S[4]]];
+  var sol=solve3(A,T);
+  if(!sol)return null;
+  var ssRes=0;
+  pts.forEach(function(p){
+    var f=sol[0]+sol[1]*p[0]+sol[2]*p[0]*p[0];
+    ssRes+=Math.pow(p[1]-f,2);});
+  return {c:sol[0], b:sol[1], a:sol[2], ssRes:ssRes};
+}
+function solve3(A,b){
+  var M=[[A[0][0],A[0][1],A[0][2],b[0]],
+         [A[1][0],A[1][1],A[1][2],b[1]],
+         [A[2][0],A[2][1],A[2][2],b[2]]];
+  for(var i=0;i<3;i++){
+    var piv=i;
+    for(var r=i+1;r<3;r++)if(Math.abs(M[r][i])>Math.abs(M[piv][i]))piv=r;
+    if(Math.abs(M[piv][i])<1e-12)return null;
+    var t=M[i];M[i]=M[piv];M[piv]=t;
+    for(var r2=0;r2<3;r2++){
+      if(r2===i)continue;
+      var f=M[r2][i]/M[i][i];
+      for(var c2=i;c2<4;c2++)M[r2][c2]-=f*M[i][c2];
+    }
+  }
+  return [M[0][3]/M[0][0], M[1][3]/M[1][1], M[2][3]/M[2][2]];
+}
+function movement(pts,threshold){
+  var lin=fitLinear(pts);
+  if(!lin)return null;
+  var quad=fitQuadratic(pts);
+  var accelerating=!!(quad&&quad.a>0&&quad.ssRes<lin.ssRes*0.5);
+  var daysToLinear=(lin.slope>0)?(threshold-pts[pts.length-1][1])/lin.slope:Infinity;
+  var daysToQuad=null;
+  if(quad&&quad.a>0){
+    /* solve a t² + b t + c = threshold for the next root after the last reading */
+    var A=quad.a, B=quad.b, C=quad.c-threshold;
+    var disc=B*B-4*A*C;
+    if(disc>=0){
+      var t1=(-B+Math.sqrt(disc))/(2*A);
+      if(t1>pts[pts.length-1][0])daysToQuad=t1-pts[pts.length-1][0];
+    }
+  }
+  return {linear:lin, quad:quad, accelerating:accelerating,
+          rate:lin.slope, daysLinear:daysToLinear, daysQuad:daysToQuad,
+          last:pts[pts.length-1][1]};
+}
+$('#mGo').onclick=function(){
+  var pts=$('#mIn').value.split(/\n+/).map(function(l){
+    var v=nums(l);return v.length>=2?[v[0],v[1]]:null;}).filter(Boolean);
+  var m=movement(pts,num('#mT'));
+  if(!m){$('#mOut').innerHTML='<p class="hint">Three readings at least, as days and millimetres.</p>';return;}
+  $('#mOut').innerHTML=(m.accelerating?
+      '<span class="tag r"><span class="dot"></span>accelerating</span>':
+      '<span class="tag o"><span class="dot"></span>steady</span>')+
+    '<div class="card" style="gap:0;background:var(--lift);margin-top:9px">'+
+    row('readings',pts.length)+
+    row('latest',m.last.toFixed(1)+' mm')+
+    row('average rate',m.rate.toFixed(3)+' mm/day')+
+    row('straight-line fit r²',m.linear.r2.toFixed(4))+
+    row('<b>is the rate rising?</b>',m.accelerating?'YES':'no','hl big')+
+    row('reaches '+num('#mT')+' mm in',
+        isFinite(m.daysLinear)?Math.round(m.daysLinear)+' days at this rate':'not at this rate','hl')+
+    (m.daysQuad!=null?row('or, if it keeps accelerating',Math.round(m.daysQuad)+' days','hl'):'')+
+    '</div>'+(m.accelerating?'<p class="hint" style="margin-top:7px"><b>An accelerating crack is the '+
+    'one warning this instrument can give.</b> Stop measuring and tell somebody — the owner, the '+
+    'council, the water company — and keep people and vehicles off it in the meantime.</p>':
+    '<p class="hint" style="margin-top:7px">Steady movement still needs watching. <b>Measure at the '+
+    'same time of day</b>: many cracks open and close with temperature and moisture by more than '+
+    'they creep in a month.</p>');
+  drawTrend(pts,m);
+};
+function drawTrend(pts,m){
+  var cv=$('#mcv');cv.style.display='block';
+  var g=cv.getContext('2d'),W=cv.width,H=cv.height,mg=50;
+  g.clearRect(0,0,W,H);
+  var xs=pts.map(function(p){return p[0];}), ys=pts.map(function(p){return p[1];});
+  var x1=Math.max.apply(null,xs)*1.1||1, y1=Math.max(Math.max.apply(null,ys),num('#mT'))*1.1;
+  var X=function(v){return mg+v/x1*(W-mg-16);};
+  var Y=function(v){return H-mg+14-v/y1*(H-mg);};
+  g.strokeStyle='#2A3438';g.beginPath();g.moveTo(mg,10);g.lineTo(mg,H-mg+14);g.lineTo(W-16,H-mg+14);g.stroke();
+  /* the threshold */
+  g.strokeStyle='#E4553A';g.setLineDash([5,4]);
+  g.beginPath();g.moveTo(mg,Y(num('#mT')));g.lineTo(W-16,Y(num('#mT')));g.stroke();g.setLineDash([]);
+  g.fillStyle='#E4553A';g.font='11px ui-monospace,monospace';
+  g.fillText(num('#mT')+' mm',W-70,Y(num('#mT'))-6);
+  /* the straight line */
+  g.strokeStyle='#69736E';g.lineWidth=1.5;
+  g.beginPath();g.moveTo(X(0),Y(m.linear.intercept));
+  g.lineTo(X(x1),Y(m.linear.slope*x1+m.linear.intercept));g.stroke();
+  /* the curve, if there is one */
+  if(m.quad){
+    g.strokeStyle='#D9B65A';g.lineWidth=2;g.beginPath();
+    for(var t=0;t<=x1;t+=x1/120){
+      var v=m.quad.c+m.quad.b*t+m.quad.a*t*t;
+      t?g.lineTo(X(t),Y(v)):g.moveTo(X(t),Y(v));
+    }
+    g.stroke();
+  }
+  g.fillStyle='#5CAA86';
+  pts.forEach(function(p){g.beginPath();g.arc(X(p[0]),Y(p[1]),5,0,Math.PI*2);g.fill();});
+  g.fillStyle='#69736E';
+  g.fillText('mm',8,20);g.fillText('days',W-50,H-8);
+}
+
+/* ---------- the trigger ----------
+   Lowering the water table removes buoyancy. Every metre of drawdown adds
+   gamma_w = 9.81 kPa to the effective stress the soil arch must carry, and
+   the arch is what has been holding the cover up. */
+var GAMMA_W=9.80665;
+function drawdownLoad(dh){
+  if(!(dh>=0))return null;
+  return dh*GAMMA_W;                              /* kPa */
+}
+function coverStress(thickness,gammaSat,dh){
+  if(!(thickness>0)||!(gammaSat>0))return null;
+  var before=thickness*(gammaSat-GAMMA_W);        /* fully submerged: buoyant weight */
+  var after=before+Math.min(dh,thickness)*GAMMA_W;
+  return {before:before, after:after, added:after-before,
+          percent:before>0?100*(after-before)/before:null};
+}
+var TRIGGERS=[
+ ['Heavy or prolonged rain','Loads the cover, and washes fines down into the cavity. The commonest trigger of all, and it acts within hours to days.'],
+ ['A falling water table','Removes buoyant support from the soil arch. Pumping, drought, or a new abstraction well a kilometre away will do it.'],
+ ['A rising water table, then a fall','Worse than either. The rise softens and mobilises the fines, the fall then takes away the support.'],
+ ['A leaking pipe','Runs water continuously through the cover, and is both a trigger and a cause. It also masks the karst question entirely.'],
+ ['New drainage or a soakaway','Concentrates surface water into one place. Many collapses appear beside a new soakaway within a year of it being built.'],
+ ['Vibration, traffic or piling','Disturbs an arch that was standing marginally. Rarely the cause on its own; often the final straw.'],
+ ['Loading — fill, a building, a truck','Adds to what the arch carries. A loaded vehicle parked over a cavity is a classic second collapse.']
+];
+$('#trigT').innerHTML=TRIGGERS.map(function(r){
+  return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('');
+$('#tGo').onclick=function(){
+  var s=coverStress(num('#tC'),num('#tG'),num('#tH'));
+  if(!s){$('#tOut').innerHTML='<p class="hint">A cover thickness and a unit weight.</p>';return;}
+  $('#tOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('added by each metre of drawdown',GAMMA_W.toFixed(2)+' kPa')+
+    row('effective stress before',s.before.toFixed(1)+' kPa')+
+    row('after '+num('#tH')+' m of drawdown',s.after.toFixed(1)+' kPa')+
+    row('<b>the arch must carry</b>','+'+s.added.toFixed(1)+' kPa','hl big')+
+    (s.percent!=null?row('which is an increase of',s.percent.toFixed(0)+' %','hl'):'')+
+    '</div><p class="hint" style="margin-top:7px">A '+num('#tH')+' m drawdown raises the load on the '+
+    'cover by '+(s.percent!=null?s.percent.toFixed(0):'—')+' per cent. <b>That is why collapses '+
+    'cluster around new abstraction and around droughts</b>, and why the trigger is often kilometres '+
+    'from the hole.</p>';
+};
+
+/* ---------- sounding ----------
+   A radix-2 FFT, a dominant frequency and a decay time. All comparative: the
+   numbers mean nothing alone and everything beside a control tap on ground you
+   trust. */
+function fft(re,im){
+  var n=re.length;
+  for(var i=1,j=0;i<n;i++){
+    var bit=n>>1;
+    for(;j&bit;bit>>=1)j^=bit;
+    j^=bit;
+    if(i<j){var t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t;}
+  }
+  for(var len=2;len<=n;len<<=1){
+    var ang=-2*Math.PI/len;
+    var wr=Math.cos(ang), wi=Math.sin(ang);
+    for(var i2=0;i2<n;i2+=len){
+      var cr=1, ci=0;
+      for(var k=0;k<len/2;k++){
+        var ur=re[i2+k], ui=im[i2+k];
+        var vr=re[i2+k+len/2]*cr-im[i2+k+len/2]*ci;
+        var vi=re[i2+k+len/2]*ci+im[i2+k+len/2]*cr;
+        re[i2+k]=ur+vr; im[i2+k]=ui+vi;
+        re[i2+k+len/2]=ur-vr; im[i2+k+len/2]=ui-vi;
+        var ncr=cr*wr-ci*wi; ci=cr*wi+ci*wr; cr=ncr;
+      }
+    }
+  }
+  return {re:re, im:im};
+}
+function spectrum(samples,sampleRate){
+  var n=1;
+  while(n*2<=samples.length)n*=2;
+  if(n<64)return null;
+  var re=new Float64Array(n), im=new Float64Array(n);
+  for(var i=0;i<n;i++){
+    /* a Hann window, so a tone that does not fit the frame does not smear */
+    re[i]=samples[i]*0.5*(1-Math.cos(2*Math.PI*i/(n-1)));
+  }
+  fft(re,im);
+  var mags=new Float64Array(n/2);
+  for(var k=0;k<n/2;k++)mags[k]=Math.hypot(re[k],im[k]);
+  return {mags:mags, df:sampleRate/n, n:n};
+}
+function dominantFrequency(sp){
+  if(!sp)return null;
+  var best=1, bv=0;
+  for(var k=1;k<sp.mags.length;k++)if(sp.mags[k]>bv){bv=sp.mags[k];best=k;}
+  return best*sp.df;
+}
+function spectralCentroid(sp){
+  if(!sp)return null;
+  var num2=0, den=0;
+  for(var k=1;k<sp.mags.length;k++){num2+=k*sp.df*sp.mags[k];den+=sp.mags[k];}
+  return den>0?num2/den:null;
+}
+function decayTime(samples,sampleRate){
+  /* The ring is a property of the ENVELOPE. Scanning the raw samples finds the
+     first zero crossing instead — about a quarter of a period — which measures
+     the pitch and would have made every tap read the same. */
+  if(!samples||!samples.length||!(sampleRate>0))return null;
+  var w=Math.max(8,Math.round(sampleRate*0.01));   /* 10 ms windows */
+  var nb=Math.floor(samples.length/w);
+  if(nb<3)return null;
+  var env=new Float64Array(nb);
+  for(var j=0;j<nb;j++){
+    var e=0;
+    for(var i=j*w;i<(j+1)*w;i++)e+=samples[i]*samples[i];
+    env[j]=Math.sqrt(e/w);
+  }
+  var peak=0, pj=0;
+  for(var k=0;k<nb;k++)if(env[k]>peak){peak=env[k];pj=k;}
+  if(!(peak>0))return null;
+  var target=peak/Math.pow(10,30/20);              /* down 30 dB */
+  for(var q=pj+1;q<nb;q++){
+    if(env[q]<target){
+      /* an exponential decay is a straight line in log amplitude, so the
+         crossing between two windows can be interpolated exactly there */
+      var a=Math.log(env[q-1]), b=Math.log(env[q]), t=Math.log(target);
+      var frac=(a>b)?(a-t)/(a-b):0;
+      if(!isFinite(frac)||frac<0)frac=0;
+      if(frac>1)frac=1;
+      return ((q-1)+frac-pj)*w/sampleRate;
+    }
+  }
+  return (nb-1-pj)*w/sampleRate;                   /* still ringing at the end */
+}
+function compareTaps(ctl,sus){
+  if(!ctl||!sus)return null;
+  var fRatio=sus.dominant/ctl.dominant;
+  var dRatio=sus.decay/ctl.decay;
+  var lower=fRatio<0.8, longer=dRatio>1.3;
+  return {fRatio:fRatio, dRatio:dRatio, lower:lower, longer:longer,
+          different:lower||longer,
+          verdict:(lower&&longer)?'clearly different from the control — lower AND longer':
+                  lower?'lower in pitch than the control':
+                  longer?'ringing longer than the control':
+                  'not measurably different from the control'};
+}
+var taps={ctl:null,sus:null};
+function paintTaps(){
+  var c=taps.ctl, s=taps.sus;
+  var html='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('control tap',c?(Math.round(c.dominant)+' Hz · '+(c.decay*1000).toFixed(0)+' ms'):'not recorded')+
+    row('suspect tap',s?(Math.round(s.dominant)+' Hz · '+(s.decay*1000).toFixed(0)+' ms'):'not recorded');
+  var cmp=compareTaps(c,s);
+  if(cmp){
+    html+=row('pitch ratio',cmp.fRatio.toFixed(2)+'×')+
+      row('ring ratio',cmp.dRatio.toFixed(2)+'×')+
+      row('<b>the suspect ground is</b>',cmp.verdict,'hl big');
+  }
+  html+='</div>';
+  if(cmp)html+='<p class="hint" style="margin-top:7px">'+(cmp.different?
+    '<b>A difference is a reason to bring an instrument that can actually see underground</b> — '+
+    'radar, microgravity, or a probe. It is not evidence of a void, and it must not be reported as '+
+    'one.':'No measurable difference. That is <b>not</b> evidence there is nothing there — this '+
+    'method cannot see a deep cavity at all.')+'</p>';
+  $('#sOut').innerHTML=html;
+}
+paintTaps();
+function record(which){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    $('#sOut').innerHTML='<p class="hint">This browser will not give the page a microphone.</p>';return;}
+  var btn=which==='ctl'?$('#recCtl'):$('#recSus');
+  var was=btn.textContent;
+  btn.textContent='listening… strike now';
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,
+    autoGainControl:false}}).then(function(stream){
+    var ctx=new (window.AudioContext||window.webkitAudioContext)();
+    var src=ctx.createMediaStreamSource(stream);
+    var proc=ctx.createScriptProcessor?ctx.createScriptProcessor(4096,1,1):null;
+    if(!proc){btn.textContent=was;stream.getTracks().forEach(function(t){t.stop();});
+      $('#sOut').innerHTML='<p class="hint">This browser cannot capture raw audio here.</p>';return;}
+    var chunks=[], total=0, want=ctx.sampleRate*1.5;
+    proc.onaudioprocess=function(e){
+      var d=e.inputBuffer.getChannelData(0);
+      chunks.push(new Float32Array(d)); total+=d.length;
+      if(total>=want){
+        proc.disconnect();src.disconnect();
+        stream.getTracks().forEach(function(t){t.stop();});
+        var all=new Float32Array(total), off=0;
+        chunks.forEach(function(c){all.set(c,off);off+=c.length;});
+        var sp=spectrum(all,ctx.sampleRate);
+        taps[which]={dominant:dominantFrequency(sp)||0,
+                     decay:decayTime(all,ctx.sampleRate)||0,
+                     mags:sp?sp.mags:null, df:sp?sp.df:0};
+        btn.textContent=was;
+        paintTaps();drawSpectra();
+        ctx.close();
+      }
+    };
+    src.connect(proc);proc.connect(ctx.destination);
+  }).catch(function(){
+    btn.textContent=was;
+    $('#sOut').innerHTML='<p class="hint">The microphone was not permitted.</p>';});
+}
+$('#recCtl').onclick=function(){record('ctl');};
+$('#recSus').onclick=function(){record('sus');};
+function drawSpectra(){
+  var cv=$('#scv');
+  if(!taps.ctl&&!taps.sus)return;
+  cv.style.display='block';
+  var g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  g.clearRect(0,0,W,H);
+  var maxHz=2000;
+  function plot(t,colour){
+    if(!t||!t.mags)return;
+    var kmax=Math.min(t.mags.length,Math.floor(maxHz/t.df));
+    var peak=0;
+    for(var k=1;k<kmax;k++)if(t.mags[k]>peak)peak=t.mags[k];
+    if(!(peak>0))return;
+    g.strokeStyle=colour;g.lineWidth=2;g.beginPath();
+    for(var k2=1;k2<kmax;k2++){
+      var x=40+(k2/kmax)*(W-56), y=H-24-(t.mags[k2]/peak)*(H-44);
+      k2===1?g.moveTo(x,y):g.lineTo(x,y);
+    }
+    g.stroke();
+  }
+  plot(taps.ctl,'#5CAA86');
+  plot(taps.sus,'#E58B4E');
+  g.fillStyle='#69736E';g.font='11px ui-monospace,monospace';
+  g.fillText('0',36,H-8);g.fillText(maxHz+' Hz',W-64,H-8);
+  g.fillStyle='#5CAA86';g.fillText('control',44,16);
+  g.fillStyle='#E58B4E';g.fillText('suspect',104,16);
+}
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>

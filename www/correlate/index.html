@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Stratigraphic Correlation – Logs on a Datum &amp; Decompaction | Dr. Norrie's Geology App</title>
+<meta name="description" content="Hang several logs on a datum, see where a unit thickens or vanishes, decompact a section back to what it was, and draw the Wheeler diagram that shows the time nobody recorded.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+ display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:20px}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:9px 14px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+main{flex:1;overflow-y:auto;padding:6px 14px 96px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:14px;display:flex;flex-direction:column;gap:11px}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:11px;background:var(--green);color:#08120D;font-family:var(--disp);
+ font-size:14.5px;width:100%;text-align:center;display:block}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:9px;font-size:12.5px}
+.seg{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;flex:none}
+.seg button{background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:8px 13px;
+ font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.seg button.on{background:var(--lift);border-color:var(--gold);color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--gold)}.row .v.big{font-size:20px;color:var(--ink)}
+.hint{font-size:12px;color:var(--ink3);line-height:1.55}.hint b{color:var(--ink2)}
+.teach{font-size:14.5px;line-height:1.6;color:var(--ink2)}.teach b{color:var(--ink)}
+input,select,textarea{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+ font-family:var(--mono);font-size:14px;padding:9px 10px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+ text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--ink3);font-weight:400;font-size:9px;letter-spacing:.09em;text-transform:uppercase;padding:5px 4px;border-bottom:1px solid var(--line)}
+td{padding:5px 4px;border-bottom:1px solid var(--line);color:var(--ink2)}
+td.n{font-family:var(--mono);text-align:right;color:var(--ink)}
+.pane{display:none;flex-direction:column;gap:11px}.pane.on{display:flex}
+canvas{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:9px}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/correlate/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Stratigraphic Correlation – Logs on a Datum &amp; Decompaction | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Hang several logs on a datum, see where a unit thickens or vanishes, decompact a section back to what it was, and draw the Wheeler diagram that shows the time nobody recorded.">
+<meta property="og:url" content="https://drnorrie.org/correlate/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>Correlation</h1><span class="k">stratigraphy</span></div>
+<main>
+
+<div class="seg" id="tabs">
+  <button class="on" data-p="panel">Hang the logs</button>
+  <button data-p="wheel">Wheeler diagram</button>
+  <button data-p="dec">Decompaction</button>
+  <button data-p="rate">Rates</button>
+</div>
+
+<!-- ============ PANEL ============ -->
+<div class="pane on" id="p-panel">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>a datum, not the ground surface</span>
+    <p class="teach">Correlation begins by choosing what to hang the sections on. <b>Hang them on the
+    modern ground and you are drawing topography</b>; hang them on a marker that was once flat — an
+    ash, a flooding surface, a coal — and what you see is what the basin did.</p>
+    <label class="f"><span>section name, distance km, then unit:thickness pairs</span>
+      <textarea id="pIn" rows="7">Long Gully, 0, sand:12, shale:31, ASH:1.2, limestone:18, sand:9
+Miller Creek, 8.5, sand:15, shale:44, ASH:1.4, limestone:16, sand:11
+Bald Hill, 19, sand:9, shale:58, ASH:1.1, limestone:6, sand:14
+Kestrel, 31, shale:71, ASH:1.3, limestone:0, sand:16</textarea></label>
+    <div class="g2">
+      <label class="f"><span>datum — the unit that was once flat</span><input id="pDat" value="ASH"></label>
+      <button class="btn sm" id="pGo" style="align-self:end">Hang them</button>
+    </div>
+    <div id="pOut"></div>
+    <canvas id="pcv" width="720" height="440" style="margin-top:9px;display:none"></canvas>
+  </div>
+</div>
+
+<!-- ============ WHEELER ============ -->
+<div class="pane" id="p-wheel">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>time on the vertical, not thickness</span>
+    <p class="teach">A Wheeler diagram redraws the panel with <b>time up the side instead of rock</b>.
+    Everywhere that deposited becomes a block; everywhere that did not becomes a gap. The white
+    space is the point — <b>most of geological time is missing from most sections</b>, and this is
+    the only diagram that shows it.</p>
+    <button class="btn sm" id="wGo">Draw it from the logs</button>
+    <div id="wOut"></div>
+    <canvas id="wcv" width="720" height="400" style="margin-top:9px;display:none"></canvas>
+  </div>
+</div>
+
+<!-- ============ DECOMPACTION ============ -->
+<div class="pane" id="p-dec">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>what the bed was before it was buried</span>
+    <p class="teach">A metre of mudstone at three kilometres depth was several metres of mud when it
+    was laid down. Porosity falls off exponentially with depth — <b>φ = φ₀e<sup>−cz</sup></b> — and
+    the grains themselves are conserved, so the original thickness follows by putting the water back.</p>
+    <div class="g3">
+      <label class="f"><span>present top, m</span><input id="dT" inputmode="decimal" value="1800"></label>
+      <label class="f"><span>present base, m</span><input id="dB" inputmode="decimal" value="2100"></label>
+      <label class="f"><span>lithology</span>
+        <select id="dL">
+          <option value="shale">shale — φ₀ 0.63, c 0.51/km</option>
+          <option value="sand">sandstone — φ₀ 0.49, c 0.27/km</option>
+          <option value="chalk">chalk — φ₀ 0.70, c 0.71/km</option>
+          <option value="lime">limestone — φ₀ 0.51, c 0.60/km</option>
+        </select></label>
+    </div>
+    <label class="f"><span>put it back at a new top depth of, m</span><input id="dNew" inputmode="decimal" value="0"></label>
+    <button class="btn sm" id="dGo">Decompact</button>
+    <div id="dOut"></div>
+  </div>
+</div>
+
+<!-- ============ RATES ============ -->
+<div class="pane" id="p-rate">
+  <div class="card">
+    <p class="teach">A rate calculated over a long interval is <b>always smaller</b> than one
+    calculated over a short interval in the same rocks, because longer intervals contain more of the
+    gaps. The effect is real and enormous — an order of magnitude per order of magnitude of time —
+    so a rate quoted without its interval says very little.</p>
+    <div class="g3">
+      <label class="f"><span>thickness, m</span><input id="rT" inputmode="decimal" value="420"></label>
+      <label class="f"><span>duration, Ma</span><input id="rD" inputmode="decimal" value="3.4"></label>
+      <label class="f"><span>compaction factor</span><input id="rC" inputmode="decimal" value="1.6"></label>
+    </div>
+    <button class="btn sm" id="rGo">Rate</button>
+    <div id="rOut"></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="k">Next door</div>
+  <p class="hint">The logs themselves are drawn in <a href="/section/">Measured sections</a>, an ash
+  bed correlates two of them in <a href="/tephra/">Ash and hazard</a>, and the age that turns
+  thickness into time comes from <a href="/dating/">Dating a rock</a>.</p>
+</div>
+
+<p class="hint" style="text-align:center"><a href="/">← all the instruments</a></p>
+</main>
+
+<script src="/share.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/switcher.js"></script>
+<script src="/comment.js"></script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var num=function(id){var v=parseFloat($(id).value);return isFinite(v)?v:NaN;};
+function row(l,v,cls){return '<div class="row"><span class="l">'+l+'</span><span class="v'+
+  (cls?' '+cls:'')+'">'+v+'</span></div>';}
+var LOGS=[];
+
+document.querySelectorAll('#tabs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
+    document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.p);});
+  };
+});
+
+/* ---------- the logs ----------
+   Units are listed from the base upward, as a section is measured. */
+function parseLogs(text){
+  var out=[];
+  String(text||'').split(/\n+/).forEach(function(line){
+    if(!line.trim())return;
+    var parts=line.split(',').map(function(s){return s.trim();});
+    if(parts.length<3)return;
+    var name=parts[0], km=parseFloat(parts[1]);
+    var units=[];
+    parts.slice(2).forEach(function(p){
+      var m=p.match(/^(.+?):\s*(-?\d+(?:\.\d+)?)$/);
+      if(m)units.push({unit:m[1].trim(), t:parseFloat(m[2])});
+    });
+    if(units.length)out.push({name:name, km:km, units:units});
+  });
+  return out;
+}
+/* Hang every section so the datum's BASE sits at zero. Everything below is
+   negative, everything above positive — which is what a panel is. */
+function hangOn(logs,datum){
+  return logs.map(function(L){
+    var cum=0, base=null;
+    var stack=L.units.map(function(u){
+      var b=cum; cum+=u.t;
+      if(u.unit.toLowerCase()===String(datum).toLowerCase()&&base===null)base=b;
+      return {unit:u.unit, from:b, to:cum, t:u.t};
+    });
+    if(base===null)return {name:L.name, km:L.km, stack:null, missing:true, total:cum};
+    return {name:L.name, km:L.km, total:cum, missing:false,
+            stack:stack.map(function(s){
+              return {unit:s.unit, from:s.from-base, to:s.to-base, t:s.t};})};
+  });
+}
+/* Which units thicken, thin or vanish across the panel */
+function unitTrends(hung){
+  var names=[];
+  hung.forEach(function(h){if(h.stack)h.stack.forEach(function(s){
+    if(names.indexOf(s.unit)<0)names.push(s.unit);});});
+  return names.map(function(u){
+    var series=hung.filter(function(h){return h.stack;}).map(function(h){
+      var f=h.stack.filter(function(s){return s.unit===u;});
+      return {km:h.km, name:h.name, t:f.length?f[0].t:0};
+    });
+    var ts=series.map(function(s){return s.t;});
+    var present=ts.filter(function(t){return t>0;});
+    return {unit:u, series:series,
+            min:Math.min.apply(null,ts), max:Math.max.apply(null,ts),
+            absent:ts.filter(function(t){return t===0;}).length,
+            ratio:present.length?Math.max.apply(null,present)/Math.min.apply(null,present):null};
+  });
+}
+$('#pGo').onclick=function(){
+  LOGS=parseLogs($('#pIn').value);
+  var datum=$('#pDat').value.trim();
+  var hung=hangOn(LOGS,datum);
+  var miss=hung.filter(function(h){return h.missing;});
+  if(!hung.length){$('#pOut').innerHTML='<p class="hint">Some logs, one per line.</p>';return;}
+  var trends=unitTrends(hung);
+  var html='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('sections',hung.length)+
+    row('hung on',datum)+
+    row('across',(Math.max.apply(null,hung.map(function(h){return h.km;}))-
+                  Math.min.apply(null,hung.map(function(h){return h.km;}))).toFixed(1)+' km')+
+    (miss.length?row('<b>datum not found in</b>',miss.map(function(m){return m.name;}).join(', ')):'')+
+    '</div>';
+  html+='<table style="margin-top:9px"><tr><th>unit</th><th>thinnest</th><th>thickest</th>'+
+    '<th>change</th><th></th></tr>'+
+    trends.map(function(t){
+      var word=t.absent?'absent in '+t.absent+' — cut out or never deposited':
+        (t.ratio&&t.ratio>1.5?'thickens '+t.ratio.toFixed(1)+'×':'roughly constant');
+      return '<tr><td>'+t.unit+'</td><td class="n">'+t.min.toFixed(1)+'</td><td class="n">'+
+        t.max.toFixed(1)+'</td><td class="n">'+(t.ratio?t.ratio.toFixed(2)+'×':'—')+
+        '</td><td>'+word+'</td></tr>';}).join('')+'</table>';
+  $('#pOut').innerHTML=html;
+  drawPanel(hung);
+};
+function drawPanel(hung){
+  var cv=$('#pcv');cv.style.display='block';
+  var g=cv.getContext('2d'),W=cv.width,H=cv.height,m=52;
+  g.clearRect(0,0,W,H);
+  var ok=hung.filter(function(h){return h.stack;});
+  if(!ok.length)return;
+  var kms=ok.map(function(h){return h.km;});
+  var k0=Math.min.apply(null,kms), k1=Math.max.apply(null,kms)||1;
+  var lo=Math.min.apply(null,ok.map(function(h){return h.stack[0].from;}));
+  var hi=Math.max.apply(null,ok.map(function(h){return h.stack[h.stack.length-1].to;}));
+  var X=function(km){return m+(k1>k0?(km-k0)/(k1-k0):0.5)*(W-m-30);};
+  var Y=function(v){return H-m+16-(v-lo)/(hi-lo)*(H-m);};
+  var colours={};
+  var palette=['#5CAA86','#7BA9D6','#D9B65A','#E58B4E','#98A29C','#E4553A'];
+  var ci=0;
+  g.strokeStyle='#2A3438';g.beginPath();g.moveTo(m,10);g.lineTo(m,H-m+16);g.lineTo(W-14,H-m+16);g.stroke();
+  /* the datum line */
+  g.strokeStyle='#D9B65A';g.setLineDash([5,4]);
+  g.beginPath();g.moveTo(m,Y(0));g.lineTo(W-14,Y(0));g.stroke();g.setLineDash([]);
+  var bw=Math.min(58,(W-m-40)/ok.length*0.55);
+  ok.forEach(function(h){
+    var x=X(h.km);
+    h.stack.forEach(function(s){
+      if(!(s.t>0))return;
+      if(!colours[s.unit]){colours[s.unit]=palette[ci%palette.length];ci++;}
+      g.fillStyle=colours[s.unit];
+      g.fillRect(x-bw/2,Y(s.to),bw,Y(s.from)-Y(s.to));
+      g.strokeStyle='#0C1012';g.lineWidth=1;
+      g.strokeRect(x-bw/2,Y(s.to),bw,Y(s.from)-Y(s.to));
+    });
+    g.fillStyle='#98A29C';g.font='11px ui-monospace,monospace';
+    g.fillText(h.name.slice(0,12),x-bw/2,H-m+30);
+  });
+  /* join the datum across */
+  g.fillStyle='#D9B65A';g.font='10px ui-monospace,monospace';
+  g.fillText('datum',W-56,Y(0)-6);
+  g.fillStyle='#69736E';
+  g.fillText('metres from the datum',8,14);
+}
+
+/* ---------- Wheeler ----------
+   Thickness is not time. Every section is given the same number of time slices
+   between datum-bounded events; where a unit is missing, that slice is a gap
+   rather than a thin bed, and the diagram shows it as white. */
+function wheeler(hung){
+  var ok=hung.filter(function(h){return h.stack;});
+  if(ok.length<2)return null;
+  var names=[];
+  ok.forEach(function(h){h.stack.forEach(function(s){
+    if(names.indexOf(s.unit)<0)names.push(s.unit);});});
+  return {units:names, rows:names.map(function(u){
+    return {unit:u, cells:ok.map(function(h){
+      var f=h.stack.filter(function(s){return s.unit===u;});
+      var t=f.length?f[0].t:0;
+      return {name:h.name, km:h.km, t:t, deposited:t>0};
+    })};
+  })};
+}
+$('#wGo').onclick=function(){
+  LOGS=parseLogs($('#pIn').value);
+  var hung=hangOn(LOGS,$('#pDat').value.trim());
+  var w=wheeler(hung);
+  if(!w){$('#wOut').innerHTML='<p class="hint">Two sections at least, and a datum they share.</p>';return;}
+  var cells=0,gaps=0;
+  w.rows.forEach(function(r){r.cells.forEach(function(c){cells++;if(!c.deposited)gaps++;});});
+  $('#wOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('time slices',w.rows.length)+
+    row('sections',w.rows[0].cells.length)+
+    row('<b>slices with no rock anywhere in a section</b>',gaps+' of '+cells,'hl big')+
+    row('so the record is complete for',((cells-gaps)/cells*100).toFixed(0)+' % of the panel')+
+    '</div><p class="hint" style="margin-top:7px">A gap here is a <b>hiatus</b>: time that passed '+
+    'and left nothing. Whether it was erosion or simply no deposition is a question the rock either '+
+    'answers — with a channel, a soil, a bored surface — or does not.</p>';
+  drawWheeler(w);
+};
+function drawWheeler(w){
+  var cv=$('#wcv');cv.style.display='block';
+  var g=cv.getContext('2d'),W=cv.width,H=cv.height,m=88;
+  g.clearRect(0,0,W,H);
+  var nR=w.rows.length, nC=w.rows[0].cells.length;
+  var cw=(W-m-20)/nC, ch=(H-40)/nR;
+  g.font='11px ui-monospace,monospace';
+  w.rows.forEach(function(r,i){
+    var y=10+(nR-1-i)*ch;
+    g.fillStyle='#98A29C';
+    g.fillText(r.unit.slice(0,12),6,y+ch/2+4);
+    r.cells.forEach(function(c,j){
+      var x=m+j*cw;
+      if(c.deposited){
+        g.fillStyle='#5CAA86';
+        g.fillRect(x+2,y+2,cw-4,ch-4);
+      } else {
+        g.strokeStyle='#2A3438';g.setLineDash([3,3]);
+        g.strokeRect(x+2,y+2,cw-4,ch-4);g.setLineDash([]);
+        g.fillStyle='#69736E';g.fillText('hiatus',x+cw/2-16,y+ch/2+4);
+      }
+    });
+  });
+  g.fillStyle='#69736E';
+  w.rows[0].cells.forEach(function(c,j){
+    g.fillText(c.name.slice(0,10),m+j*cw+2,H-12);
+  });
+  g.save();g.translate(14,H/2+30);g.rotate(-Math.PI/2);
+  g.fillText('time →',0,0);g.restore();
+}
+
+/* ---------- decompaction ----------
+   Porosity falls as phi = phi0 e^{-cz}. The SOLID in a bed is conserved, so
+   for a bed between depths y1 and y2 the solid thickness is
+      (y2 - y1) - (phi0/c)(e^{-c y1} - e^{-c y2})
+   and moving it to a new depth means solving for the thickness that has the
+   same solid with the porosity appropriate to the new depth. */
+var LITHS={shale:{p0:0.63,c:0.51},sand:{p0:0.49,c:0.27},
+           chalk:{p0:0.70,c:0.71},lime:{p0:0.51,c:0.60}};
+function solidThickness(y1,y2,p0,c){
+  /* depths in km, c per km */
+  return (y2-y1)-(p0/c)*(Math.exp(-c*y1)-Math.exp(-c*y2));
+}
+function decompact(y1,y2,newTop,p0,c){
+  if(!(y2>y1)||!(c>0))return null;
+  var solid=solidThickness(y1,y2,p0,c);
+  /* find the new base such that the solid is the same */
+  var lo=0, hi=(y2-y1)*20+1;
+  for(var i=0;i<200;i++){
+    var mid=(lo+hi)/2;
+    if(solidThickness(newTop,newTop+mid,p0,c)<solid)lo=mid;else hi=mid;
+  }
+  var newT=(lo+hi)/2;
+  return {solid:solid, original:newT, present:y2-y1, factor:newT/(y2-y1),
+          porosityNow:p0*Math.exp(-c*(y1+y2)/2),
+          porosityThen:p0*Math.exp(-c*(newTop+newTop+newT)/2)};
+}
+$('#dGo').onclick=function(){
+  var L=LITHS[$('#dL').value];
+  var y1=num('#dT')/1000, y2=num('#dB')/1000, ny=num('#dNew')/1000;
+  var r=decompact(y1,y2,ny,L.p0,L.c);
+  if(!r){$('#dOut').innerHTML='<p class="hint">A base deeper than the top.</p>';return;}
+  $('#dOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('present thickness',(r.present*1000).toFixed(1)+' m')+
+    row('porosity at present depth',(r.porosityNow*100).toFixed(1)+' %')+
+    row('solid thickness — the part that is grains',(r.solid*1000).toFixed(1)+' m')+
+    row('<b>thickness at the new depth</b>',(r.original*1000).toFixed(1)+' m','hl big')+
+    row('porosity there',(r.porosityThen*100).toFixed(1)+' %')+
+    row('decompaction factor',r.factor.toFixed(3)+'×','hl')+
+    '</div><p class="hint" style="margin-top:7px">The solid thickness is the invariant: burial '+
+    'removes water, never grains. <b>Every subsidence curve and every sedimentation rate that has '+
+    'not been decompacted is too small</b>, and by this factor.</p>';
+};
+
+/* ---------- rates ---------- */
+function accumulation(thicknessM,durationMa,compactionFactor){
+  if(!(durationMa>0)||!(thicknessM>0))return null;
+  var decomp=thicknessM*(isFinite(compactionFactor)&&compactionFactor>0?compactionFactor:1);
+  return {compacted:thicknessM/durationMa,          /* m per Ma */
+          decompacted:decomp/durationMa,
+          mmPerKa:decomp/durationMa,                 /* m/Ma is also mm/ka */
+          decompactedThickness:decomp};
+}
+$('#rGo').onclick=function(){
+  var r=accumulation(num('#rT'),num('#rD'),num('#rC'));
+  if(!r){$('#rOut').innerHTML='<p class="hint">A thickness and a duration.</p>';return;}
+  $('#rOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('as measured',r.compacted.toFixed(1)+' m/Ma')+
+    row('decompacted thickness',r.decompactedThickness.toFixed(0)+' m')+
+    row('<b>accumulation rate</b>',r.decompacted.toFixed(1)+' m/Ma','hl big')+
+    row('which is also',r.mmPerKa.toFixed(2)+' mm per thousand years')+
+    row('and per year',(r.mmPerKa/1000).toFixed(5)+' mm')+
+    '</div><p class="hint" style="margin-top:7px">Compare that with what a single flood or a single '+
+    'tide deposits in an hour. <b>The difference is the hiatuses</b> — the rock accumulated fast and '+
+    'then waited, and the average is a number that describes no moment that ever happened.</p>';
+};
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+<script>/*count*/(function(){try{if(localStorage.getItem("norrie.count")==="off")return;var k="norrie.iid",v=localStorage.getItem(k);if(!v){v=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+String(Math.random()).slice(2));localStorage.setItem(k,v);}setTimeout(function(){fetch("/api/ping",{method:"POST",headers:{"Content-Type":"application/json"},keepalive:true,body:JSON.stringify({id:v,p:location.pathname.slice(0,40),lang:navigator.language||"",tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||""),sa:(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)?1:0,wd:navigator.webdriver?1:0})}).catch(function(){});},1200);}catch(e){}})();</script>
+</body>
+</html>

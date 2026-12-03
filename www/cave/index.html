@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Cave Survey – Plan, Profile &amp; Loop Closure | Dr. Norrie's Geology App</title>
+<meta name="description" content="Turn a book of shots into a surveyed cave: plan and profile, total length and depth, loop closure error, and a Bowditch adjustment that distributes it honestly.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+ display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:20px}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:9px 14px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+main{flex:1;overflow-y:auto;padding:6px 14px 96px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:14px;display:flex;flex-direction:column;gap:11px}
+.card.warn{border-color:rgba(229,139,78,.55);background:rgba(229,139,78,.06)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:11px;background:var(--green);color:#08120D;font-family:var(--disp);
+ font-size:14.5px;width:100%;text-align:center;display:block}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:9px;font-size:12.5px}
+.seg{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;flex:none}
+.seg button{background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:8px 13px;
+ font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.seg button.on{background:var(--lift);border-color:var(--gold);color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--gold)}.row .v.big{font-size:20px;color:var(--ink)}
+.hint{font-size:12px;color:var(--ink3);line-height:1.55}.hint b{color:var(--ink2)}
+.teach{font-size:14.5px;line-height:1.6;color:var(--ink2)}.teach b{color:var(--ink)}
+input,select,textarea{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+ font-family:var(--mono);font-size:14px;padding:9px 10px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+ text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.tag.r{background:rgba(228,85,58,.2);color:var(--red)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--ink3);font-weight:400;font-size:9px;letter-spacing:.09em;text-transform:uppercase;padding:5px 4px;border-bottom:1px solid var(--line)}
+td{padding:5px 4px;border-bottom:1px solid var(--line);color:var(--ink2)}
+td.n{font-family:var(--mono);text-align:right;color:var(--ink)}
+.pane{display:none;flex-direction:column;gap:11px}.pane.on{display:flex}
+canvas{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:9px}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/cave/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Cave Survey – Plan, Profile &amp; Loop Closure | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Turn a book of shots into a surveyed cave: plan and profile, total length and depth, loop closure error, and a Bowditch adjustment that distributes it honestly.">
+<meta property="og:url" content="https://drnorrie.org/cave/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>Cave survey</h1><span class="k">underground</span></div>
+<main>
+
+<div class="seg" id="tabs">
+  <button class="on" data-p="sv">The survey</button>
+  <button data-p="loop">Loop closure</button>
+  <button data-p="grade">Grades and errors</button>
+</div>
+
+<!-- ============ SURVEY ============ -->
+<div class="pane on" id="p-sv">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>from the survey book</span>
+    <p class="teach">Length, bearing, inclination, station to station. There is no GPS down here and
+    there never will be — <b>a cave map is the accumulated arithmetic of a tape and a compass</b>,
+    and the only check on it is that the loops come back to themselves.</p>
+    <label class="f"><span>from, to, length m, bearing °, clino ° — one shot per line</span>
+      <textarea id="sIn" rows="8">A, B, 12.40, 048, -14
+B, C, 18.65, 072, -22
+C, D, 9.80, 121, -5
+D, E, 22.30, 165, +8
+E, F, 15.10, 210, -31
+F, G, 11.75, 268, -12
+G, H, 19.40, 315, +4</textarea></label>
+    <div class="g2">
+      <label class="f"><span>magnetic declination °, east positive</span><input id="sDec" inputmode="decimal" value="0"></label>
+      <button class="btn sm" id="sGo" style="align-self:end">Survey it</button>
+    </div>
+    <div id="sOut"></div>
+    <canvas id="scv" width="720" height="430" style="margin-top:9px;display:none"></canvas>
+  </div>
+</div>
+
+<!-- ============ LOOP ============ -->
+<div class="pane" id="p-loop">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>the only honest check underground</span>
+    <p class="teach">Survey round to where you started and you will not arrive exactly. The gap is
+    the <b>misclosure</b>, and as a fraction of the distance walked it is the one number that says
+    whether the survey is any good. Then it is distributed back along the loop in proportion to each
+    leg's length — <b>Bowditch's rule</b> — because a long shot has had more opportunity to be wrong
+    than a short one.</p>
+    <label class="f"><span>a closed loop — the last station must be the first</span>
+      <textarea id="lIn" rows="6">A, B, 30.00, 000, 0
+B, C, 30.00, 090, 0
+C, D, 30.00, 180, 0
+D, A, 30.40, 271, 0</textarea></label>
+    <button class="btn sm" id="lGo">Close it</button>
+    <div id="lOut"></div>
+  </div>
+</div>
+
+<!-- ============ GRADES ============ -->
+<div class="pane" id="p-grade">
+  <div class="card">
+    <p class="teach">A survey is quoted with the grade it was made to, because a map drawn from
+    body-length estimates and one made with a calibrated instrument are different documents. <b>The
+    grade is a statement about the instruments and the discipline</b>, not about how neat the
+    drawing is.</p>
+    <table>
+      <tr><th>grade</th><th>what it means</th></tr>
+      <tbody id="grT"></tbody>
+    </table>
+  </div>
+  <div class="card">
+    <div class="k">What error to expect</div>
+    <p class="hint">Random errors in bearing and length grow as the <b>square root</b> of the number
+    of shots, not in proportion to it — which is why a hundred careful short shots can beat ten long
+    sloppy ones, and why one systematic error, like an uncorrected declination, is worse than all
+    the random ones together.</p>
+    <div class="g3">
+      <label class="f"><span>shots</span><input id="eN" inputmode="decimal" value="40"></label>
+      <label class="f"><span>bearing error, ° each</span><input id="eB" inputmode="decimal" value="1.5"></label>
+      <label class="f"><span>mean shot length m</span><input id="eL" inputmode="decimal" value="15"></label>
+    </div>
+    <button class="btn ghost sm" id="eGo">Expected drift</button>
+    <div id="eOut"></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="k">Next door</div>
+  <p class="hint">The rock the cave is in, and whether the water in it is aggressive enough to have
+  dissolved this much, are <a href="/water/">Water chemistry</a> — a calcite saturation index below
+  zero is a passage still being enlarged. And <a href="/radiation/">radon</a> is the exposure that
+  matters underground, where there is no ventilation but what you brought.</p>
+</div>
+
+<p class="hint" style="text-align:center"><a href="/">← all the instruments</a></p>
+</main>
+
+<script src="/share.js"></script>
+<script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/switcher.js"></script>
+<script src="/comment.js"></script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var num=function(id){var v=parseFloat($(id).value);return isFinite(v)?v:NaN;};
+var D2R=Math.PI/180;
+function row(l,v,cls){return '<div class="row"><span class="l">'+l+'</span><span class="v'+
+  (cls?' '+cls:'')+'">'+v+'</span></div>';}
+
+document.querySelectorAll('#tabs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
+    document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.p);});
+  };
+});
+
+/* ---------- the survey book ---------- */
+function parseShots(text){
+  var out=[];
+  String(text||'').split(/\n+/).forEach(function(line){
+    if(!line.trim())return;
+    var p=line.split(',').map(function(s){return s.trim();});
+    if(p.length<5)return;
+    var L=parseFloat(p[2]), b=parseFloat(p[3]), c=parseFloat(p[4]);
+    if(!isFinite(L)||!isFinite(b)||!isFinite(c))return;
+    out.push({from:p[0], to:p[1], length:L, bearing:b, clino:c});
+  });
+  return out;
+}
+/* A shot as a vector. The tape is along the passage, so the horizontal part is
+   length·cos(clino) and the rise is length·sin(clino) — the clino is measured
+   from horizontal, positive up, as a survey book writes it. */
+function shotVector(s,declination){
+  var b=(s.bearing+(isFinite(declination)?declination:0))*D2R;
+  var c=s.clino*D2R;
+  var h=s.length*Math.cos(c);
+  return {e:h*Math.sin(b), n:h*Math.cos(b), z:s.length*Math.sin(c), horizontal:h};
+}
+function traverse(shots,declination){
+  var pos={}, order=[];
+  if(!shots.length)return {pos:pos, order:order, legs:[]};
+  pos[shots[0].from]={e:0,n:0,z:0};
+  order.push(shots[0].from);
+  var legs=shots.map(function(s){
+    var v=shotVector(s,declination);
+    var a=pos[s.from]||{e:0,n:0,z:0};
+    var b={e:a.e+v.e, n:a.n+v.n, z:a.z+v.z};
+    if(!pos[s.to]){pos[s.to]=b;order.push(s.to);}
+    return {shot:s, v:v, from:a, to:b};
+  });
+  return {pos:pos, order:order, legs:legs};
+}
+function surveyStats(shots,tr){
+  var total=0, hor=0;
+  shots.forEach(function(s){
+    total+=s.length;
+    hor+=Math.abs(s.length*Math.cos(s.clino*D2R));
+  });
+  var zs=Object.keys(tr.pos).map(function(k){return tr.pos[k].z;});
+  return {shots:shots.length, stations:Object.keys(tr.pos).length,
+          length:total, horizontal:hor,
+          depth:Math.max.apply(null,zs)-Math.min.apply(null,zs),
+          deepest:Math.min.apply(null,zs), highest:Math.max.apply(null,zs)};
+}
+$('#sGo').onclick=function(){
+  var shots=parseShots($('#sIn').value);
+  if(!shots.length){$('#sOut').innerHTML='<p class="hint">Shots, as from, to, length, bearing, clino.</p>';return;}
+  var dec=num('#sDec');
+  var tr=traverse(shots,dec), st=surveyStats(shots,tr);
+  var ends=tr.pos[tr.order[tr.order.length-1]];
+  $('#sOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('shots',st.shots)+row('stations',st.stations)+
+    row('<b>surveyed length</b>',st.length.toFixed(2)+' m','hl big')+
+    row('horizontal extent of the tape',st.horizontal.toFixed(2)+' m')+
+    row('<b>vertical range</b>',st.depth.toFixed(2)+' m','hl')+
+    row('lowest point',st.deepest.toFixed(2)+' m relative to the entrance')+
+    row('last station',ends.e.toFixed(2)+' E, '+ends.n.toFixed(2)+' N, '+ends.z.toFixed(2)+' Z')+
+    row('straight-line distance from the entrance',
+        Math.hypot(ends.e,ends.n,ends.z).toFixed(2)+' m')+
+    (isFinite(dec)&&dec!==0?row('declination applied',dec.toFixed(1)+'°'):'')+
+    '</div><p class="hint" style="margin-top:7px"><b>Surveyed length is not passage length</b> and '+
+    'neither is the straight-line distance — the first is the tape, the second is how far you '+
+    'actually got from the entrance. Caves are quoted by the first and understood by the second.</p>';
+  drawCave(tr);
+};
+function drawCave(tr){
+  var cv=$('#scv');cv.style.display='block';
+  var g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  g.clearRect(0,0,W,H);
+  var pts=Object.keys(tr.pos).map(function(k){return tr.pos[k];});
+  var es=pts.map(function(p){return p.e;}), ns=pts.map(function(p){return p.n;}),
+      zs=pts.map(function(p){return p.z;});
+  var pad=26, halfW=W/2-pad;
+  function span(a){var lo=Math.min.apply(null,a),hi=Math.max.apply(null,a);
+    return {lo:lo,hi:hi,d:Math.max(1e-6,hi-lo)};}
+  var E=span(es), N=span(ns), Z=span(zs);
+  /* plan, left */
+  var sc=Math.min(halfW/Math.max(E.d,1e-6),(H-2*pad)/Math.max(N.d,1e-6));
+  var PX=function(e){return pad+(e-E.lo)*sc;}, PY=function(n){return H-pad-(n-N.lo)*sc;};
+  g.strokeStyle='#5CAA86';g.lineWidth=2;
+  tr.legs.forEach(function(l){
+    g.beginPath();g.moveTo(PX(l.from.e),PY(l.from.n));g.lineTo(PX(l.to.e),PY(l.to.n));g.stroke();});
+  /* profile, right: distance along the traverse against depth */
+  var run=0, runs=[0];
+  tr.legs.forEach(function(l){run+=l.v.horizontal;runs.push(run);});
+  var sc2=Math.min(halfW/Math.max(run,1e-6),(H-2*pad)/Math.max(Z.d,1e-6));
+  var ox=W/2+pad/2;
+  var QX=function(r){return ox+r*sc2;}, QY=function(z){return H-pad-(z-Z.lo)*sc2;};
+  g.strokeStyle='#D9B65A';
+  tr.legs.forEach(function(l,i){
+    g.beginPath();g.moveTo(QX(runs[i]),QY(l.from.z));g.lineTo(QX(runs[i+1]),QY(l.to.z));g.stroke();});
+  g.strokeStyle='#2A3438';g.lineWidth=1;
+  g.beginPath();g.moveTo(W/2,8);g.lineTo(W/2,H-8);g.stroke();
+  g.fillStyle='#69736E';g.font='11px ui-monospace,monospace';
+  g.fillText('plan · N up',pad,16);g.fillText('profile · depth against distance',ox,16);
+  g.fillStyle='#ECE9DE';
+  g.beginPath();g.arc(PX(0),PY(0),4,0,Math.PI*2);g.fill();
+  g.beginPath();g.arc(QX(0),QY(0),4,0,Math.PI*2);g.fill();
+}
+
+/* ---------- loop closure ----------
+   Walk the loop, see where you end up, and call the gap what it is. Then give
+   each leg a share of the correction in proportion to its length, which is
+   Bowditch's rule — and after that the loop closes exactly, by construction. */
+function loopClosure(shots,declination){
+  if(shots.length<3)return null;
+  if(shots[0].from!==shots[shots.length-1].to)return {notClosed:true};
+  var e=0,n=0,z=0,total=0;
+  var vs=shots.map(function(s){
+    var v=shotVector(s,declination);
+    e+=v.e;n+=v.n;z+=v.z;total+=s.length;
+    return v;
+  });
+  var mis=Math.hypot(e,n,z);
+  return {de:e, dn:n, dz:z, misclosure:mis, length:total,
+          fraction:total>0?mis/total:null,
+          oneIn:mis>0?total/mis:Infinity,
+          vectors:vs};
+}
+function bowditch(shots,cl){
+  /* each leg gives back its share of the error, weighted by its own length */
+  return shots.map(function(s,i){
+    var w=s.length/cl.length;
+    return {from:s.from, to:s.to, length:s.length,
+            de:-cl.de*w, dn:-cl.dn*w, dz:-cl.dz*w,
+            correction:Math.hypot(cl.de*w,cl.dn*w,cl.dz*w)};
+  });
+}
+function afterAdjustment(shots,cl,adj){
+  var e=0,n=0,z=0;
+  cl.vectors.forEach(function(v,i){
+    e+=v.e+adj[i].de; n+=v.n+adj[i].dn; z+=v.z+adj[i].dz;
+  });
+  return Math.hypot(e,n,z);
+}
+$('#lGo').onclick=function(){
+  var shots=parseShots($('#lIn').value);
+  var cl=loopClosure(shots,0);
+  if(!cl){$('#lOut').innerHTML='<p class="hint">Three shots at least.</p>';return;}
+  if(cl.notClosed){$('#lOut').innerHTML='<p class="hint">This is not a loop — the last station must '+
+    'be the one the first shot started from.</p>';return;}
+  var adj=bowditch(shots,cl);
+  var after=afterAdjustment(shots,cl,adj);
+  var quality=cl.fraction<0.005?'excellent — better than 1 in 200':
+              cl.fraction<0.02?'acceptable for most cave surveying':
+              cl.fraction<0.05?'poor — look for a transposed digit':
+              'something is wrong, not merely imprecise';
+  $('#lOut').innerHTML=(cl.fraction<0.02?
+      '<span class="tag g"><span class="dot"></span>closes</span>':
+      '<span class="tag r"><span class="dot"></span>does not close</span>')+
+    '<div class="card" style="gap:0;background:var(--lift);margin-top:9px">'+
+    row('loop length',cl.length.toFixed(2)+' m')+
+    row('east / north / vertical gap',cl.de.toFixed(3)+' / '+cl.dn.toFixed(3)+' / '+cl.dz.toFixed(3))+
+    row('<b>misclosure</b>',cl.misclosure.toFixed(3)+' m','hl big')+
+    row('as a fraction',(cl.fraction*100).toFixed(3)+' % — one in '+
+        (isFinite(cl.oneIn)?Math.round(cl.oneIn):'∞'))+
+    row('verdict',quality)+
+    row('after Bowditch adjustment',after.toExponential(2)+' m','hl')+
+    '</div>'+
+    '<table style="margin-top:9px"><tr><th>leg</th><th>length</th><th>share</th><th>correction</th></tr>'+
+    adj.map(function(a){
+      return '<tr><td>'+a.from+' → '+a.to+'</td><td class="n">'+a.length.toFixed(2)+
+        '</td><td class="n">'+(100*a.length/cl.length).toFixed(1)+'%</td><td class="n">'+
+        a.correction.toFixed(3)+' m</td></tr>';}).join('')+'</table>'+
+    '<p class="hint" style="margin-top:7px">Adjustment makes the drawing consistent; it does not '+
+    'make the survey correct. <b>A large misclosure distributed away is a large error still in the '+
+    'map</b>, spread thinly enough to stop looking like one — which is why the raw figure is '+
+    'reported beside it.</p>';
+};
+
+/* ---------- grades and expected error ---------- */
+var GRADES=[
+ ['1','A rough sketch of low accuracy, no measurement.'],
+ ['2','Between grades 1 and 3 — an intermediate standard.'],
+ ['3','Rough magnetic survey: bearings and lengths to ±2.5°, ±50 cm, stations marked in the cave.'],
+ ['4','Between grades 3 and 5.'],
+ ['5','Magnetic survey: bearings and inclinations to ±1°, distances to ±10 cm, stations to less than 10 cm.'],
+ ['6','Magnetic survey more accurate than grade 5 — instruments read and calibrated to a higher standard.'],
+ ['X','A survey using a theodolite or total station rather than a compass.']
+];
+$('#grT').innerHTML=GRADES.map(function(r){
+  return '<tr><td class="n">'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('');
+/* random bearing error over many shots: each shot's sideways error is
+   L·sin(sigma), and independent errors add in quadrature, so the drift grows
+   as sqrt(n) — not as n */
+function expectedDrift(n,bearingErrDeg,meanLength){
+  if(!(n>0)||!(meanLength>0))return null;
+  var perShot=meanLength*Math.sin(bearingErrDeg*D2R);
+  return {perShot:perShot, drift:perShot*Math.sqrt(n),
+          ifSystematic:perShot*n, total:n*meanLength};
+}
+$('#eGo').onclick=function(){
+  var d=expectedDrift(num('#eN'),num('#eB'),num('#eL'));
+  if(!d){$('#eOut').innerHTML='<p class="hint">Shots, an error and a length.</p>';return;}
+  $('#eOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('sideways error in one shot',d.perShot.toFixed(3)+' m')+
+    row('<b>expected drift, random</b>','± '+d.drift.toFixed(2)+' m','hl big')+
+    row('as a fraction of the survey',(100*d.drift/d.total).toFixed(2)+' %')+
+    row('if that error were systematic instead',d.ifSystematic.toFixed(2)+' m','hl')+
+    '</div><p class="hint" style="margin-top:7px">The same error, random, is '+
+    (d.ifSystematic/d.drift).toFixed(1)+'× smaller than if it repeats every shot. <b>An uncorrected '+
+    'declination, a compass held near a steel ladder, a clino read the wrong way up — those repeat</b>, '+
+    'and no amount of care with the tape will make up for one.</p>';
+};
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>

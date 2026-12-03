@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /reach/
+
+Sitemap: https://drnorrie.org/sitemap.xml

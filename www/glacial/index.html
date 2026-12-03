@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Glacial Geology – Till Fabric &amp; Clast Shape | Dr. Norrie's Geology App</title>
+<meta name="description" content="Till fabric by eigenvalue, clast shape and roundness that separate a glacier from a river, ice thickness from the driving stress, and how deep the frost goes.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+ display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:20px}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:9px 14px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+main{flex:1;overflow-y:auto;padding:6px 14px 96px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:14px;display:flex;flex-direction:column;gap:11px}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:11px;background:var(--green);color:#08120D;font-family:var(--disp);
+ font-size:14.5px;width:100%;text-align:center;display:block}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:9px;font-size:12.5px}
+.seg{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;flex:none}
+.seg button{background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:8px 13px;
+ font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.seg button.on{background:var(--lift);border-color:var(--gold);color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--gold)}.row .v.big{font-size:20px;color:var(--ink)}
+.hint{font-size:12px;color:var(--ink3);line-height:1.55}.hint b{color:var(--ink2)}
+.teach{font-size:14.5px;line-height:1.6;color:var(--ink2)}.teach b{color:var(--ink)}
+input,select,textarea{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+ font-family:var(--mono);font-size:14px;padding:9px 10px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+ text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--ink3);font-weight:400;font-size:9px;letter-spacing:.09em;text-transform:uppercase;padding:5px 4px;border-bottom:1px solid var(--line)}
+td{padding:5px 4px;border-bottom:1px solid var(--line);color:var(--ink2)}
+td.n{font-family:var(--mono);text-align:right;color:var(--ink)}
+.pane{display:none;flex-direction:column;gap:11px}.pane.on{display:flex}
+canvas{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:9px}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/glacial/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Glacial Geology – Till Fabric &amp; Clast Shape | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Till fabric by eigenvalue, clast shape and roundness that separate a glacier from a river, ice thickness from the driving stress, and how deep the frost goes.">
+<meta property="og:url" content="https://drnorrie.org/glacial/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>Ice and frost</h1><span class="k">glacial</span></div>
+<main>
+
+<div class="seg" id="tabs">
+  <button class="on" data-p="fab">Till fabric</button>
+  <button data-p="shape">Clast shape</button>
+  <button data-p="ice">The ice itself</button>
+  <button data-p="frost">Frost depth</button>
+  <button data-p="sense">Which way</button>
+</div>
+
+<!-- ============ FABRIC ============ -->
+<div class="pane on" id="p-fab">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>the clasts remember the flow</span>
+    <p class="teach">In a lodgement till the long axes of the stones line up with the ice. Measure
+    fifty of them and the <b>orientation tensor</b> says how strongly — and whether what you are
+    standing on was dragged under a glacier or dumped out of one.</p>
+    <label class="f"><span>clast long axes — trend, plunge — one per line</span>
+      <textarea id="fIn" rows="7">042, 08
+038, 12
+047, 05
+035, 15
+044, 03
+051, 10
+040, 07
+036, 18
+049, 02
+043, 11</textarea></label>
+    <button class="btn sm" id="fGo">Fabric strength</button>
+    <div id="fOut"></div>
+  </div>
+</div>
+
+<!-- ============ SHAPE ============ -->
+<div class="pane" id="p-shape">
+  <div class="card">
+    <p class="teach">A glacier and a river both make gravel, and they make it differently. Ice
+    breaks stones and carries them without turning them; water rounds them and flattens them.
+    <b>Shape and roundness together tell the two apart</b> when nothing else does.</p>
+    <div class="g3">
+      <label class="f"><span>a — long axis</span><input id="cA" inputmode="decimal" value="86"></label>
+      <label class="f"><span>b — intermediate</span><input id="cB" inputmode="decimal" value="54"></label>
+      <label class="f"><span>c — short</span><input id="cC" inputmode="decimal" value="21"></label>
+    </div>
+    <button class="btn sm" id="cGo">Shape</button>
+    <div id="cOut"></div>
+  </div>
+  <div class="card">
+    <div class="k">A whole sample</div>
+    <label class="f"><span>a, b, c for each clast — one per line</span>
+      <textarea id="sIn" rows="5">86, 54, 21
+72, 60, 44
+95, 41, 15
+64, 52, 38
+110, 48, 19</textarea></label>
+    <div class="g2">
+      <label class="f"><span>how many were angular or very angular</span><input id="sAng" inputmode="decimal" value="3"></label>
+      <button class="btn ghost sm" id="sGo" style="align-self:end">C40 and RA</button>
+    </div>
+    <div id="sOut"></div>
+  </div>
+</div>
+
+<!-- ============ ICE ============ -->
+<div class="pane" id="p-ice">
+  <div class="card">
+    <p class="teach">A glacier flows because its own weight drags it downhill. The <b>driving
+    stress</b> is ρgh sin α, and for almost every glacier on earth it comes out between 50 and 150
+    kilopascals — which means you can work backwards from a moraine's slope to how thick the ice was.</p>
+    <div class="g3">
+      <label class="f"><span>ice thickness, m</span><input id="iH" inputmode="decimal" value="300"></label>
+      <label class="f"><span>surface slope, °</span><input id="iA" inputmode="decimal" value="2.5"></label>
+      <label class="f"><span>ice density, kg/m³</span><input id="iD" inputmode="decimal" value="917"></label>
+    </div>
+    <button class="btn sm" id="iGo">Driving stress</button>
+    <div id="iOut"></div>
+    <div class="g2" style="margin-top:4px">
+      <label class="f"><span>or: a stress of, kPa</span><input id="iT" inputmode="decimal" value="100"></label>
+      <button class="btn ghost sm" id="ihGo" style="align-self:end">…implies what thickness?</button>
+    </div>
+    <div id="ihOut"></div>
+  </div>
+</div>
+
+<!-- ============ FROST ============ -->
+<div class="pane" id="p-frost">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>Stefan</span>
+    <p class="teach">How deep does the ground freeze, or thaw? Freezing is limited by <b>getting the
+    latent heat out</b>, so the depth grows as the square root of the accumulated cold — not in
+    proportion to it. Twice the winter gets you only forty per cent deeper.</p>
+    <div class="g3">
+      <label class="f"><span>freezing index, °C·days</span><input id="pF" inputmode="decimal" value="1800"></label>
+      <label class="f"><span>n-factor, surface to air</span><input id="pN" inputmode="decimal" value="0.9"></label>
+      <label class="f"><span>conductivity k, W/m·K</span><input id="pK" inputmode="decimal" value="1.8"></label>
+    </div>
+    <div class="g3">
+      <label class="f"><span>dry density, kg/m³</span><input id="pD" inputmode="decimal" value="1600"></label>
+      <label class="f"><span>water content, %</span><input id="pW" inputmode="decimal" value="20"></label>
+      <button class="btn sm" id="pGo" style="align-self:end">Depth</button>
+    </div>
+    <div id="pOut"></div>
+  </div>
+</div>
+
+<!-- ============ SENSE ============ -->
+<div class="pane" id="p-sense">
+  <div class="card">
+    <p class="teach">Striae give the line the ice travelled. They do not give the direction — a
+    scratch looks the same from both ends. <b>These do give it</b>, and any one of them settles what
+    a hundred striae cannot.</p>
+    <table>
+      <tr><th>what to look for</th><th>which way the ice went</th></tr>
+      <tbody id="senseT"></tbody>
+    </table>
+    <p class="hint">Cross-cutting striae are two flows, and the one that cuts is the later. Record
+    both with their bearings — <b>the pair is worth more than either alone</b>, because it dates a
+    change in the ice sheet.</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="k">Next door</div>
+  <p class="hint">The fabric maths here is the same orientation tensor that
+  <a href="/structure/">Structural analysis</a> uses on poles to bedding — clasts in a till and
+  planes in a fold are the same problem wearing different clothes. Grain size of the matrix, which
+  separates a lodgement till from a flow till, is in <a href="/loupe/">the Loupe</a>.</p>
+</div>
+
+<p class="hint" style="text-align:center"><a href="/">← all the instruments</a></p>
+</main>
+
+<script src="/share.js"></script>
+<script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/switcher.js"></script>
+<script src="/comment.js"></script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var num=function(id){var v=parseFloat($(id).value);return isFinite(v)?v:NaN;};
+var D2R=Math.PI/180, R2D=180/Math.PI;
+function row(l,v,cls){return '<div class="row"><span class="l">'+l+'</span><span class="v'+
+  (cls?' '+cls:'')+'">'+v+'</span></div>';}
+function nums(l){var m=String(l||'').match(/-?\d+(?:\.\d+)?/g);return m?m.map(Number):[];}
+
+document.querySelectorAll('#tabs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
+    document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.p);});
+  };
+});
+
+/* ---------- till fabric ----------
+   Clast long axes are AXES, not directions: a stone pointing 040 and one
+   pointing 220 are the same measurement. So the mean is taken with the
+   orientation tensor T = (1/n) sum(x x^T), whose eigenvalues describe the
+   shape of the cloud and cannot be fooled by which end was recorded. */
+function axisVector(trend,plunge){
+  var t=trend*D2R, p=plunge*D2R;
+  return [Math.cos(p)*Math.cos(t), Math.cos(p)*Math.sin(t), Math.sin(p)];  /* N,E,down */
+}
+function orientationTensor(vs){
+  var T=[[0,0,0],[0,0,0],[0,0,0]];
+  vs.forEach(function(v){
+    for(var i=0;i<3;i++)for(var j=0;j<3;j++)T[i][j]+=v[i]*v[j];
+  });
+  for(var i=0;i<3;i++)for(var j=0;j<3;j++)T[i][j]/=vs.length;
+  return T;
+}
+/* Jacobi for a symmetric 3x3 — eigenvalues sorted descending with vectors */
+function jacobi(A){
+  var a=[[A[0][0],A[0][1],A[0][2]],[A[1][0],A[1][1],A[1][2]],[A[2][0],A[2][1],A[2][2]]];
+  var v=[[1,0,0],[0,1,0],[0,0,1]];
+  for(var sweep=0;sweep<60;sweep++){
+    var off=Math.abs(a[0][1])+Math.abs(a[0][2])+Math.abs(a[1][2]);
+    if(off<1e-14)break;
+    for(var p=0;p<2;p++)for(var q=p+1;q<3;q++){
+      if(Math.abs(a[p][q])<1e-18)continue;
+      var theta=(a[q][q]-a[p][p])/(2*a[p][q]);
+      var t=(theta>=0?1:-1)/(Math.abs(theta)+Math.sqrt(theta*theta+1));
+      var c=1/Math.sqrt(t*t+1), s=t*c;
+      for(var k=0;k<3;k++){
+        var akp=a[k][p], akq=a[k][q];
+        a[k][p]=c*akp-s*akq; a[k][q]=s*akp+c*akq;
+      }
+      for(var k2=0;k2<3;k2++){
+        var apk=a[p][k2], aqk=a[q][k2];
+        a[p][k2]=c*apk-s*aqk; a[q][k2]=s*apk+c*aqk;
+      }
+      for(var k3=0;k3<3;k3++){
+        var vkp=v[k3][p], vkq=v[k3][q];
+        v[k3][p]=c*vkp-s*vkq; v[k3][q]=s*vkp+c*vkq;
+      }
+    }
+  }
+  var out=[0,1,2].map(function(i){
+    return {val:a[i][i], vec:[v[0][i],v[1][i],v[2][i]]};
+  });
+  out.sort(function(x,y){return y.val-x.val;});
+  return out;
+}
+function vecToTrendPlunge(v){
+  var w=(v[2]<0)?[-v[0],-v[1],-v[2]]:v;
+  var trend=(Math.atan2(w[1],w[0])*R2D+360)%360;
+  var plunge=Math.asin(Math.max(-1,Math.min(1,w[2])))*R2D;
+  return {trend:trend, plunge:plunge};
+}
+function tillFabric(readings){
+  if(readings.length<5)return null;
+  var vs=readings.map(function(r){return axisVector(r[0],r[1]);});
+  var e=jacobi(orientationTensor(vs));
+  var S1=e[0].val, S2=e[1].val, S3=e[2].val;
+  var mean=vecToTrendPlunge(e[0].vec);
+  /* Woodcock's shape parameters, the same two used on poles to bedding */
+  var K=(S2>0&&S3>0)?Math.log(S1/S2)/Math.log(S2/S3):null;
+  var C=(S3>0)?Math.log(S1/S3):null;
+  var reading=S1>0.7?'strong — a lodgement or deformation till, aligned with the ice':
+              S1>0.6?'moderate — subglacial, but reworked':
+              S1>0.5?'weak — a flow till or a debris flow':
+              'no preferred direction — meltout, or not a till at all';
+  return {n:readings.length, S1:S1, S2:S2, S3:S3, sum:S1+S2+S3,
+          mean:mean, K:K, C:C, reading:reading};
+}
+$('#fGo').onclick=function(){
+  var rs=$('#fIn').value.split(/\n+/).map(function(l){
+    var v=nums(l);return v.length>=2?[v[0],v[1]]:null;}).filter(Boolean);
+  var f=tillFabric(rs);
+  if(!f){$('#fOut').innerHTML='<p class="hint">Five clasts at least — fifty is the convention.</p>';return;}
+  $('#fOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('clasts',f.n+(f.n<25?' — fewer than convention asks':''))+
+    row('S₁ S₂ S₃',f.S1.toFixed(3)+' / '+f.S2.toFixed(3)+' / '+f.S3.toFixed(3))+
+    row('they sum to',f.sum.toFixed(6)+' — as normalised eigenvalues must')+
+    row('<b>S₁ — fabric strength</b>',f.S1.toFixed(3),'hl big')+
+    row('mean axis',Math.round(f.mean.trend)+' / '+Math.round(f.mean.plunge)+'°','hl')+
+    (f.K!=null?row('Woodcock K',f.K.toFixed(2)+(f.K>1?' — a cluster':' — a girdle')):'')+
+    row('reading',f.reading)+
+    '</div><p class="hint" style="margin-top:7px">The mean axis is a <b>line, not an arrow</b>: it '+
+    'gives the flow line and not the flow direction. Which way along it the ice went comes from '+
+    'stoss-and-lee form, not from the fabric.</p>';
+  if(window.NMARK&&NMARK.set)try{NMARK.set(null,{fabricS1:+f.S1.toFixed(3),
+    fabricTrend:Math.round(f.mean.trend)});}catch(e){}
+};
+
+/* ---------- clast shape ----------
+   Zingg: the two ratios b/a and c/b, split at two thirds, give four classes.
+   C40 is the percentage of clasts flatter than c/a = 0.4, and RA the
+   percentage angular or very angular; the pair separates glacial from fluvial
+   and from scree, which nothing about size can do. */
+function zingg(a,b,c){
+  if(!(a>=b&&b>=c&&c>0))return null;
+  var ba=b/a, cb=c/b;
+  var cls=(ba>2/3)?((cb>2/3)?'equant — a block':'oblate — a disc'):
+                   ((cb>2/3)?'prolate — a rod':'bladed');
+  return {ba:ba, cb:cb, ca:c/a, cls:cls,
+          sphericity:Math.cbrt(c*c/(a*b))};      /* Krumbein intercept sphericity */
+}
+$('#cGo').onclick=function(){
+  var z=zingg(num('#cA'),num('#cB'),num('#cC'));
+  if(!z){$('#cOut').innerHTML='<p class="hint">Three axes, longest first, all positive.</p>';return;}
+  $('#cOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('b/a',z.ba.toFixed(3))+row('c/b',z.cb.toFixed(3))+row('c/a',z.ca.toFixed(3))+
+    row('<b>Zingg class</b>',z.cls,'hl big')+
+    row('sphericity',z.sphericity.toFixed(3))+
+    '</div>';
+};
+function sampleShape(clasts,angular){
+  if(!clasts.length)return null;
+  var flat=clasts.filter(function(c){return c[2]/c[0]<=0.4;}).length;
+  return {n:clasts.length, C40:100*flat/clasts.length,
+          RA:100*(angular||0)/clasts.length};
+}
+$('#sGo').onclick=function(){
+  var cl=$('#sIn').value.split(/\n+/).map(function(l){
+    var v=nums(l);return v.length>=3?[v[0],v[1],v[2]]:null;}).filter(Boolean);
+  var r=sampleShape(cl,num('#sAng'));
+  if(!r){$('#sOut').innerHTML='<p class="hint">Some clasts.</p>';return;}
+  /* the boundary is AT 60, not past it: a sample sitting exactly on it with
+     three fifths of its clasts angular is scree, and a strict > called it
+     supraglacial */
+  var read=(r.C40>=60&&r.RA>=20)?'scree or rockfall debris':
+           (r.C40>50)?'supraglacial or passively carried — little abrasion':
+           (r.RA<10&&r.C40<40)?'fluvial, or long transport at the bed':
+           'subglacial, actively transported';
+  $('#sOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('clasts',r.n)+
+    row('<b>C40 — flatter than c/a 0.4</b>',r.C40.toFixed(0)+' %','hl big')+
+    row('RA — angular and very angular',r.RA.toFixed(0)+' %','hl')+
+    row('reading',read)+
+    '</div><p class="hint" style="margin-top:7px">Use one lithology at a time. <b>A slate and a '+
+    'granite will never plot together</b> whatever carried them, because the shape a clast can take '+
+    'is decided by its own fabric before any glacier touches it.</p>';
+};
+
+/* ---------- the ice ----------
+   Driving stress tau = rho g h sin(alpha). Almost every glacier sits between
+   50 and 150 kPa, which is what makes the inverse useful. */
+var GRAV=9.80665;
+function drivingStress(h,alphaDeg,rho){
+  if(!(h>0)||!(rho>0))return null;
+  return rho*GRAV*h*Math.sin(alphaDeg*D2R);      /* pascals */
+}
+function thicknessFor(tauPa,alphaDeg,rho){
+  var s=Math.sin(alphaDeg*D2R);
+  if(!(s>0)||!(rho>0))return null;
+  return tauPa/(rho*GRAV*s);
+}
+$('#iGo').onclick=function(){
+  var t=drivingStress(num('#iH'),num('#iA'),num('#iD'));
+  if(t==null){$('#iOut').innerHTML='<p class="hint">A thickness and a slope.</p>';return;}
+  var k=t/1000;
+  $('#iOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('<b>driving stress τ = ρgh sin α</b>',k.toFixed(1)+' kPa','hl big')+
+    row('in bars',(t/1e5).toFixed(2))+
+    row('where glaciers usually sit','50 – 150 kPa')+
+    row('this one',k<50?'low — cold-based or thin':k>150?'high — steep or surging':'ordinary')+
+    '</div>';
+};
+$('#ihGo').onclick=function(){
+  var h=thicknessFor(num('#iT')*1000,num('#iA'),num('#iD'));
+  if(h==null){$('#ihOut').innerHTML='<p class="hint">A slope greater than zero.</p>';return;}
+  $('#ihOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('<b>ice thickness implied</b>',h.toFixed(0)+' m','hl big')+
+    row('at that slope and stress','')+
+    '</div><p class="hint" style="margin-top:7px">Which is how a moraine on a valley side becomes a '+
+    'measurement: the trimline gives the surface, the slope gives the gradient, and the ice thickness '+
+    'follows without anybody having seen the glacier.</p>';
+};
+
+/* ---------- frost ----------
+   Stefan: the freezing front advances as fast as the latent heat can be
+   conducted away, so X = sqrt(2 k F / L). L is the latent heat per cubic metre
+   of the soil — 334 kJ per kg of water in it — and F is the surface freezing
+   index in degree-seconds. The square root is the whole physics: the deeper the
+   front, the further the heat must travel, so it slows as it goes. */
+var LATENT=334000;                                  /* J per kg of water */
+function latentPerM3(dryDensity,waterFraction){
+  return dryDensity*waterFraction*LATENT;           /* J/m³ */
+}
+function stefanDepth(freezingIndexDegDays,nFactor,k,dryDensity,waterPercent){
+  var F=freezingIndexDegDays*(isFinite(nFactor)?nFactor:1)*86400;   /* °C·s */
+  var L=latentPerM3(dryDensity,waterPercent/100);
+  if(!(F>0)||!(k>0)||!(L>0))return null;
+  return {depth:Math.sqrt(2*k*F/L), L:L, F:F};
+}
+$('#pGo').onclick=function(){
+  var r=stefanDepth(num('#pF'),num('#pN'),num('#pK'),num('#pD'),num('#pW'));
+  if(!r){$('#pOut').innerHTML='<p class="hint">A freezing index, a conductivity and some water.</p>';return;}
+  var half=stefanDepth(num('#pF')/2,num('#pN'),num('#pK'),num('#pD'),num('#pW'));
+  $('#pOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('surface freezing index',(r.F/86400).toFixed(0)+' °C·days after the n-factor')+
+    row('latent heat to remove',(r.L/1e6).toFixed(1)+' MJ per m³')+
+    row('<b>depth of freezing</b>',r.depth.toFixed(2)+' m','hl big')+
+    row('half the winter would reach',half.depth.toFixed(2)+' m')+
+    row('which is',(half.depth/r.depth).toFixed(3)+'× — the square root, not a half','hl')+
+    '</div><p class="hint" style="margin-top:7px">Wet ground freezes <b>less</b> deeply than dry, '+
+    'because the water holds latent heat that has to come out first. That is why a drained '+
+    'foundation is the one that heaves.</p>';
+};
+
+/* ---------- sense of flow ---------- */
+var SENSE=[
+ ['Stoss and lee','The smoothed, striated side faced up-ice; the plucked, stepped side is down-ice.'],
+ ['Crescentic gouges','The horns of the crescent point DOWN-ice; the fracture steepens up-ice.'],
+ ['Chattermarks','A row of crescentic cracks, each opening down-ice, made by a clast juddering.'],
+ ['Rat tails','A resistant grain shelters a tail of rock; the tail extends down-ice.'],
+ ['Striae that taper','A scratch deepens where the tool bit and shallows as it left — deep end up-ice.'],
+ ['Roches moutonnées','Gentle abraded slope up-ice, steep quarried face down-ice — the whole landform is an arrow.'],
+ ['Till clast fabric','Long axes parallel to flow, and often imbricated to dip UP-ice.'],
+ ['Erratic trains','The rock came from somewhere: find the outcrop and the direction is settled.']
+];
+$('#senseT').innerHTML=SENSE.map(function(r){
+  return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('');
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>

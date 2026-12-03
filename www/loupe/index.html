@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Digital Hand Lens – Focus-Stacking Macro Camera | Dr. Norrie's Geology App</title>
+<meta name="description" content="Use your phone camera as a hand lens: capture frames at different focus depths and stack them into one sharp image of a specimen. Free.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.45;
+  display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:21px}
+p{margin:0}
+a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:9px 15px 4px;flex:none;display:flex;justify-content:space-between;align-items:baseline}
+main{flex:1;overflow-y:auto;padding:6px 15px 26px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:12px;display:flex;flex-direction:column;gap:9px}
+.card.ok{border-color:rgba(92,170,134,.45)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:4px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:12.5px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--green)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:9px;padding:13px;background:var(--green);color:#08120D;font-family:var(--disp);font-size:15px;width:100%}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:10px;font-size:13px}
+.btn[disabled]{opacity:.4}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+input{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:7px;color:var(--ink);
+  font-family:var(--mono);font-size:13px;padding:8px 9px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+#stage{position:relative;border-radius:10px;overflow:hidden;background:#000;border:1px solid var(--line)}
+video,canvas.big{display:block;width:100%;background:#000}
+#hud{position:absolute;inset:0;pointer-events:none}
+#hud .c{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;
+  border:1.5px solid rgba(92,170,134,.7);border-radius:50%}
+#scaleBar{position:absolute;left:10px;bottom:9px;color:#fff;font-family:var(--mono);font-size:11px;
+  text-shadow:0 1px 3px #000}
+#scaleBar i{display:block;height:3px;background:#fff;box-shadow:0 1px 3px #000;margin-bottom:3px}
+.frames{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px}
+.frames canvas{width:52px;height:40px;border-radius:5px;border:1px solid var(--line);flex:none}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+  text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.tag.o{background:rgba(229,139,78,.16);color:var(--oxide)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+.hint{font-size:11.5px;color:var(--ink3);line-height:1.5}.hint b{color:var(--ink2)}
+.mtr{height:5px;background:var(--lift);border-radius:3px;overflow:hidden}
+.mtr i{display:block;height:100%;background:var(--green);width:0%;transition:width .2s}
+.lg{display:grid;grid-template-columns:16px 1fr auto;gap:9px;align-items:center;font-size:13px;padding:3px 0}
+.sw{width:16px;height:16px;border-radius:4px;border:1px solid rgba(255,255,255,.2)}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/loupe/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Digital Hand Lens – Focus-Stacking Macro Camera | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Use your phone camera as a hand lens: capture frames at different focus depths and stack them into one sharp image of a specimen. Free.">
+<meta property="og:url" content="https://drnorrie.org/loupe/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>The Loupe</h1><span class="k" id="caps">—</span></div>
+<main>
+
+  <div id="stage">
+    <video id="v" playsinline muted></video>
+    <canvas id="out" class="big" style="display:none"></canvas>
+    <div id="hud"><div class="c"></div>
+      <div id="scaleBar" style="display:none"><i></i><span id="scaleTxt"></span></div></div>
+  </div>
+
+  <div class="g2">
+    <button class="btn" id="open">OPEN CAMERA</button>
+    <button class="btn ghost" id="torch" disabled>Light</button>
+  </div>
+
+  <div class="card ok">
+    <div class="row"><span class="k">Focus stack</span><span class="tag g" id="stkMode"><span class="dot"></span>—</span></div>
+    <div class="mtr"><i id="stkBar"></i></div>
+    <div class="row"><span class="l">Frames captured</span><span class="v" id="nF">0</span></div>
+    <div class="row"><span class="l">Sharp coverage</span><span class="v hl" id="cov">—</span></div>
+    <div class="frames" id="frames"></div>
+    <button class="btn" id="stack" disabled>STACK — SWEEP THE FOCUS</button>
+    <button class="btn ghost sm" id="addF" disabled>Add one frame at this focus</button>
+    <p class="hint"><b>This is the thing a hand lens cannot do.</b> At this magnification the depth of field is a
+    fraction of a millimetre, so any single image has one sharp plane and blur either side. This takes a series at
+    different focus depths and keeps, for every pixel, whichever frame was sharpest there — so the
+    <b>whole broken surface is sharp at once</b>.</p>
+    <p class="hint" id="manNote" style="display:none"><b>On this phone the focus cannot be driven by the page</b>,
+    so do it by hand: tap the screen to focus on the nearest grains, press <b>Add one frame</b>, then tap to focus
+    a little deeper and add another. Four or five frames is plenty.</p>
+  </div>
+
+  <div class="card">
+    <div class="k">Scale</div>
+    <button class="btn ghost sm" id="calib">Tap two points across something of known size</button>
+    <div class="g2" style="margin-top:8px">
+      <label class="f"><span>what you tapped across</span><select id="lpWhat"></select></label>
+      <label class="f"><span>or its length, mm</span><input id="lpMm" inputmode="decimal" placeholder="23.4"></label>
+    </div>
+    <label class="f" style="margin-top:8px"><span>or, with nothing in shot to measure against, the field of view in mm</span>
+      <input id="fov" type="number" value="20" step="0.5"></label>
+    <p class="hint" id="calHint">A coin, a bank card, an AA cell — anything whose size is fixed by somebody
+    other than us. Tap across it, then say what it is. <b>A typed field of view is an estimate and the
+    result will say so.</b></p>
+  </div>
+
+  <div class="card">
+    <button class="btn" id="measure" disabled>MEASURE THE GRAINS</button>
+    <div id="result"></div>
+  </div>
+
+  <div class="card">
+    <div class="g2">
+      <button class="btn ghost sm" id="save" disabled>Save the image</button>
+      <button class="btn ghost sm" id="copy" disabled>Copy the numbers</button>
+    </div>
+    <p class="hint">Works on any phone. <b>Where the browser lets the page drive the lens</b> — most Android
+    phones — the stack is automatic. On an iPhone you tap to focus and add frames yourself, and the merge is
+    identical.</p>
+  </div>
+
+  <p class="hint" style="text-align:center"><a href="/">← back to the instruments</a></p>
+</main>
+
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var stream=null,track=null,caps={},canFocus=false,canTorch=false,torchOn=false;
+var W=480,H=360,frames=[],merged=null,sharpMap=null,mmPerPx=null;
+
+/* ---------- camera ---------- */
+$('#open').onclick=function(){
+  if(stream){stop();return;}
+  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},
+    width:{ideal:1920},height:{ideal:1080}}})
+   .then(function(s){
+     stream=s;track=s.getVideoTracks()[0];
+     var v=$('#v');v.srcObject=s;v.play();
+     $('#open').textContent='CLOSE CAMERA';
+     probe();
+   }).catch(function(e){alert('Camera unavailable: '+e.name);});
+};
+function stop(){if(stream){stream.getTracks().forEach(function(t){t.stop();});}stream=null;track=null;
+  $('#open').textContent='OPEN CAMERA';$('#stack').disabled=true;$('#addF').disabled=true;}
+function probe(){
+  caps=track.getCapabilities?track.getCapabilities():{};
+  var got=[];
+  var want={};
+  if(caps.zoom&&caps.zoom.max){want.zoom=caps.zoom.max;got.push('zoom ×'+caps.zoom.max);}
+  canFocus=!!(caps.focusDistance&&caps.focusMode&&caps.focusMode.indexOf('manual')>=0);
+  canTorch=!!caps.torch;
+  if(canFocus)got.push('focus sweep');
+  if(canTorch){got.push('light');$('#torch').disabled=false;}
+  if(Object.keys(want).length)track.applyConstraints({advanced:[want]}).catch(function(){});
+  $('#caps').textContent=got.length?got.join(' · '):'basic camera';
+  $('#stkMode').innerHTML='<span class="dot"></span>'+(canFocus?'automatic sweep':'manual — you tap to focus');
+  $('#stkMode').className='tag '+(canFocus?'g':'o');
+  $('#manNote').style.display=canFocus?'none':'block';
+  $('#stack').disabled=!canFocus;
+  $('#addF').disabled=false;
+}
+$('#torch').onclick=function(){
+  if(!canTorch)return;torchOn=!torchOn;
+  track.applyConstraints({advanced:[{torch:torchOn}]}).catch(function(){});
+  $('#torch').textContent=torchOn?'Light on':'Light';
+};
+
+/* ---------- capture ---------- */
+function grab(){
+  var c=document.createElement('canvas');c.width=W;c.height=H;
+  c.getContext('2d').drawImage($('#v'),0,0,W,H);
+  return c.getContext('2d').getImageData(0,0,W,H);
+}
+function thumb(img){
+  var c=document.createElement('canvas');c.width=W;c.height=H;
+  c.getContext('2d').putImageData(img,0,0);
+  var t=document.createElement('canvas');t.width=104;t.height=80;
+  t.getContext('2d').drawImage(c,0,0,104,80);
+  $('#frames').appendChild(t);
+}
+function addFrame(img){
+  frames.push(img);thumb(img);
+  $('#nF').textContent=frames.length;
+  if(frames.length>=2)mergeStack();
+}
+$('#addF').onclick=function(){if(!stream)return;addFrame(grab());};
+$('#stack').onclick=function(){
+  if(!canFocus||!stream)return;
+  frames=[];$('#frames').innerHTML='';$('#nF').textContent=0;
+  var fd=caps.focusDistance,N=8,i=0;
+  track.applyConstraints({advanced:[{focusMode:'manual'}]}).catch(function(){});
+  (function step(){
+    if(i>=N){$('#stkBar').style.width='0%';mergeStack();return;}
+    var d=fd.min+(fd.max-fd.min)*(i/(N-1));
+    track.applyConstraints({advanced:[{focusMode:'manual',focusDistance:d}]})
+     .then(function(){return new Promise(function(r){setTimeout(r,260);});})
+     .then(function(){addFrame(grab());i++;$('#stkBar').style.width=(i/N*100)+'%';step();})
+     .catch(function(){i++;step();});
+  })();
+};
+
+/* ---------- focus stacking -----------------------------------------------
+   For every pixel keep the frame with the highest local sharpness, measured
+   as the absolute Laplacian smoothed over a small window. The selection map
+   is then blurred so the seams between frames do not show.                 */
+function laplacian(img){
+  var d=img.data,n=W*H,L=new Float32Array(n),g=new Float32Array(n);
+  for(var i=0;i<n;i++){var o=i*4;g[i]=(d[o]*299+d[o+1]*587+d[o+2]*114)/1000;}
+  for(var y=1;y<H-1;y++)for(var x=1;x<W-1;x++){
+    var i2=y*W+x;
+    L[i2]=Math.abs(4*g[i2]-g[i2-1]-g[i2+1]-g[i2-W]-g[i2+W]);
+  }
+  // box blur the sharpness so it is a neighbourhood measure, not a pixel one
+  var S=new Float32Array(n),r=3;
+  for(var y2=r;y2<H-r;y2++)for(var x2=r;x2<W-r;x2++){
+    var s=0;
+    for(var dy=-r;dy<=r;dy++)for(var dx=-r;dx<=r;dx++)s+=L[(y2+dy)*W+x2+dx];
+    S[y2*W+x2]=s;
+  }
+  return S;
+}
+function mergeStack(){
+  if(frames.length<2)return;
+  var n=W*H,best=new Uint8Array(n),bestS=new Float32Array(n);
+  var maps=frames.map(laplacian);
+  for(var f=0;f<frames.length;f++){
+    var S=maps[f];
+    for(var i=0;i<n;i++){if(S[i]>bestS[i]){bestS[i]=S[i];best[i]=f;}}
+  }
+  // smooth the choice map (mode filter) to avoid speckle
+  var sm=new Uint8Array(best),r=2;
+  for(var y=r;y<H-r;y++)for(var x=r;x<W-r;x++){
+    var cnt={};var bi=0,bv=0;
+    for(var dy=-r;dy<=r;dy++)for(var dx=-r;dx<=r;dx++){
+      var v=best[(y+dy)*W+x+dx];cnt[v]=(cnt[v]||0)+1;
+      if(cnt[v]>bv){bv=cnt[v];bi=v;}}
+    sm[y*W+x]=bi;
+  }
+  var out=new ImageData(W,H);
+  for(var i2=0;i2<n;i2++){
+    var src=frames[sm[i2]].data,o=i2*4;
+    out.data[o]=src[o];out.data[o+1]=src[o+1];out.data[o+2]=src[o+2];out.data[o+3]=255;
+  }
+  merged=out;sharpMap=bestS;
+  var c=$('#out');c.width=W;c.height=H;c.getContext('2d').putImageData(out,0,0);
+  c.style.display='block';$('#v').style.display='none';
+  // how much of the frame is genuinely sharp somewhere in the stack
+  var thr=0;for(var i3=0;i3<n;i3++)thr+=bestS[i3];thr=thr/n*0.6;
+  var sharp=0;for(var i4=0;i4<n;i4++)if(bestS[i4]>thr)sharp++;
+  $('#cov').textContent=Math.round(100*sharp/n)+'% of the field';
+  $('#measure').disabled=false;$('#save').disabled=false;
+  drawScale();
+}
+/* ---------- scale ---------- */
+var calibPts=[],calibrating=false;
+$('#calib').onclick=function(){
+  calibrating=true;calibPts=[];
+  $('#calHint').innerHTML='<b style="color:var(--green)">Tap the two points now</b> — then type the real distance between them.';
+};
+$('#stage').addEventListener('click',function(e){
+  if(!calibrating)return;
+  var el=merged?$('#out'):$('#v'),r=el.getBoundingClientRect();
+  calibPts.push([(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]);
+  if(calibPts.length===2){
+    calibrating=false;
+    calibSpan=[calibPts[0][0],calibPts[0][1],calibPts[1][0],calibPts[1][1]];
+    calibPx=Math.hypot(calibPts[1][0]-calibPts[0][0],calibPts[1][1]-calibPts[0][1]);
+    applyScale();
+  } else $('#calHint').innerHTML='<b style="color:var(--green)">Now tap the second point.</b>';
+});
+var calibSpan=null,calibPx=0;
+/* the millimetres come from a list of objects whose size is defined elsewhere,
+   or from a typed length — never from a modal prompt box */
+function knownMm(){
+  var typed=parseFloat($('#lpMm')?$('#lpMm').value:'');
+  if(typed>0)return typed;
+  var v=parseFloat($('#lpWhat')?$('#lpWhat').value:'');
+  return v>0?v:null;
+}
+function applyScale(){
+  var mm=knownMm();
+  if(!calibPx){$('#calHint').innerHTML='Tap two points across the object first.';return;}
+  if(!mm){$('#calHint').innerHTML='<b style="color:var(--gold)">'+calibPx.toFixed(0)+
+    ' pixels measured.</b> Now say what you tapped across, or type its length.';return;}
+  mmPerPx=mm/calibPx;
+  $('#fov').value=(mmPerPx*W).toFixed(1);
+  $('#calHint').innerHTML='<b style="color:var(--green)">Measured:</b> '+calibPx.toFixed(0)+' px = '+
+    mm+' mm ('+mmPerPx.toFixed(4)+' mm per pixel). Field of view '+(mmPerPx*W).toFixed(1)+' mm.';
+  drawScale();
+}
+function scale(){return mmPerPx||((parseFloat($('#fov').value)||20)/W);}
+function drawScale(){
+  var mmpp=scale(),target=1;                       // aim for a ~1 mm bar, rounded
+  var barPx=target/mmpp;
+  while(barPx<40){target*=2;barPx=target/mmpp;}
+  while(barPx>W*0.45){target/=2;barPx=target/mmpp;}
+  var el=$('#scaleBar');el.style.display='block';
+  el.querySelector('i').style.width=barPx.toFixed(0)+'px';
+  $('#scaleTxt').textContent=(target<1?target.toFixed(2):target)+' mm';
+}
+$('#fov').oninput=function(){mmPerPx=null;drawScale();};
+(function fillScales(){
+  if(!window.NGRAIN){setTimeout(fillScales,200);return;}
+  var sel=$('#lpWhat');if(!sel)return;
+  sel.innerHTML='<option value="">choose…</option>'+NGRAIN.SCALES.map(function(x){
+    return '<option value="'+x.mm+'">'+x.n+' — '+x.mm.toFixed(2)+' mm</option>';}).join('');
+  sel.onchange=function(){$('#lpMm').value='';applyScale();};
+  $('#lpMm').oninput=applyScale;
+})();
+
+/* ---------- measurement ---------- */
+$('#measure').onclick=function(){
+  if(!merged)return;
+  var px=merged.data,n=W*H,K=4,cent=[],i,j;
+  /* Seeded from the image's own luminance percentiles, not from Math.random:
+     pressing MEASURE twice on one photograph used to give two answers. */
+  var lum=new Float32Array(n);
+  for(i=0;i<n;i++){var lo=i*4;lum[i]=0.299*px[lo]+0.587*px[lo+1]+0.114*px[lo+2];}
+  var idx=Array.from({length:n},function(_,k){return k;})
+    .sort(function(a,b){return lum[a]-lum[b];});
+  for(i=0;i<K;i++){var r=idx[Math.min(n-1,Math.floor(n*(i+0.5)/K))]*4;
+    cent.push([px[r],px[r+1],px[r+2]]);}
+  var asg=new Uint8Array(n);
+  for(var it=0;it<12;it++){
+    for(i=0;i<n;i++){var o=i*4,bd=1e12,bi=0;
+      for(j=0;j<K;j++){var dr=px[o]-cent[j][0],dg=px[o+1]-cent[j][1],db=px[o+2]-cent[j][2];
+        var dd=dr*dr+dg*dg+db*db;if(dd<bd){bd=dd;bi=j;}}
+      asg[i]=bi;}
+    var sm=[],cn=new Array(K).fill(0);for(j=0;j<K;j++)sm.push([0,0,0]);
+    for(i=0;i<n;i++){var o2=i*4,a=asg[i];sm[a][0]+=px[o2];sm[a][1]+=px[o2+1];sm[a][2]+=px[o2+2];cn[a]++;}
+    for(j=0;j<K;j++)if(cn[j])cent[j]=[sm[j][0]/cn[j],sm[j][1]/cn[j],sm[j][2]/cn[j]];
+  }
+  var cnt=new Array(K).fill(0);for(i=0;i<n;i++)cnt[asg[i]]++;
+  var ord=cent.map(function(c,ix){return {i:ix,c:c,n:cnt[ix],lum:.299*c[0]+.587*c[1]+.114*c[2]};})
+    .sort(function(a,b){return b.n-a.n;});
+  var mmpp=scale();
+  /* the grains themselves are measured by the calibrated instrument, which
+     excludes what the frame cut in half and states what it could not resolve */
+  var gr=window.NGRAIN?NGRAIN.measure(px,W,H,mmpp,{span:calibSpan}):null;
+  var html='<div class="k" style="margin-top:8px">Composition by area</div>';
+  ord.forEach(function(o){
+    html+='<div class="lg"><span class="sw" style="background:rgb('+o.c.map(function(v){return Math.round(v);}).join(',')+')"></span>'+
+      '<span>phase '+(o.i+1)+' <span style="color:var(--ink3);font-size:11.5px">'+
+      (o.lum<70?'dark':o.lum<150?'medium':'pale')+'</span></span>'+
+      '<span class="v" style="font-family:var(--mono);font-size:12.5px">'+(100*o.n/n).toFixed(1)+' %</span></div>';});
+  if(gr&&gr.ok){
+    var basis=mmPerPx?'measured against an object of known size'
+                     :'<b style="color:var(--oxide)">a typed field of view, not a measurement</b>';
+    html+='<div class="k" style="margin-top:10px">Grains, measured</div>'+
+      '<div class="row"><span class="l">Grains counted</span><span class="v">'+gr.n+
+        (gr.droppedAtEdge?(' <span style="color:var(--ink3)">· '+gr.droppedAtEdge+' cut by the frame</span>'):'')+'</span></div>'+
+      '<div class="row"><span class="l">Median diameter</span><span class="v hl">'+gr.d50.toFixed(3)+' mm</span></div>'+
+      '<div class="row"><span class="l">16th–84th percentile</span><span class="v">'+gr.d16.toFixed(3)+'–'+gr.d84.toFixed(3)+' mm</span></div>'+
+      '<div class="row"><span class="l">Sorting σ</span><span class="v">'+gr.sorting.toFixed(2)+' — '+gr.sortingWord+'</span></div>'+
+      '<div class="row"><span class="l">Size class</span><span class="v hl">'+gr.wentworth+'</span></div>'+
+      '<div class="row"><span class="l">If this is a sawn face</span><span class="v">'+
+        gr.ifCutSurface.d50.toFixed(3)+' mm · '+gr.ifCutSurface.wentworth+'</span></div>'+
+      '<div class="row"><span class="l">Scale</span><span class="v">'+basis+'</span></div>'+
+      '<p class="hint" style="margin-top:7px">'+gr.limits+'</p>';
+    window._nums='Loupe measurement\nScale: '+(mmPerPx?'measured against a known object':'TYPED FIELD OF VIEW, an estimate')+
+      '\nField of view '+(mmpp*W).toFixed(1)+' mm  ('+mmpp.toFixed(4)+' mm/px)\n'+
+      'Frames stacked: '+frames.length+'\n'+
+      ord.map(function(o){return 'phase '+(o.i+1)+': '+(100*o.n/n).toFixed(1)+'%';}).join('\n')+'\n'+
+      'grains '+gr.n+' · median '+gr.d50.toFixed(3)+' mm · d16-d84 '+gr.d16.toFixed(3)+'-'+gr.d84.toFixed(3)+
+      ' mm · sorting '+gr.sorting.toFixed(2)+' · '+gr.wentworth;
+    $('#copy').disabled=false;
+  } else html+='<p class="hint" style="margin-top:8px">'+((gr&&gr.why)||
+    'Not enough separate grains resolved. Get closer, or stack more frames.')+'</p>';
+  $('#result').innerHTML=html;
+};
+$('#save').onclick=function(){
+  var c=document.createElement('canvas');c.width=W;c.height=H;
+  var g=c.getContext('2d');g.putImageData(merged,0,0);
+  var mmpp=scale(),t=1,bp=t/mmpp;
+  while(bp<40){t*=2;bp=t/mmpp;} while(bp>W*0.45){t/=2;bp=t/mmpp;}
+  g.fillStyle='#fff';g.fillRect(12,H-22,bp,4);
+  g.font='13px ui-monospace,monospace';g.fillText((t<1?t.toFixed(2):t)+' mm',12,H-28);
+  var a=document.createElement('a');a.href=c.toDataURL('image/jpeg',0.92);
+  a.download='loupe_stacked.jpg';document.body.appendChild(a);a.click();a.remove();
+};
+$('#copy').onclick=function(){
+  var t=window._nums||'';
+  /* No blocking dialogs: alert() and prompt() freeze the page, and on a phone in
+     the field a frozen page looks like a broken app. The numbers are shown
+     instead, selectable, so they can be copied by hand if the clipboard fails. */
+  function fallback(){
+    var box=document.getElementById('copyOut');
+    if(!box){box=document.createElement('pre');box.id='copyOut';
+      box.style.cssText='white-space:pre-wrap;font-family:var(--mono);font-size:11.5px;'+
+        'background:var(--lift);border:1px solid var(--line);border-radius:8px;padding:10px;'+
+        'margin-top:9px;user-select:all;-webkit-user-select:all';
+      document.getElementById('result').appendChild(box);}
+    box.textContent=t;
+  }
+  function said(msg){
+    var b=document.getElementById('copy');var was=b.textContent;
+    b.textContent=msg;setTimeout(function(){b.textContent=was;},1800);
+  }
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){said('Copied');},fallback);
+  else fallback();
+};
+drawScale();
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){
+      if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+  <script src="/grain.js"></script>
+<script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/share.js"></script>
+<script src="/switcher.js"></script>
+<script src="/sense.js"></script>
+<script src="/comment.js"></script>
+</body>
+</html>

@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Radiometric Dating Calculator – Isochron &amp; Radiocarbon | Dr. Norrie's Geology App</title>
+<meta name="description" content="The decay equation used both ways, an isochron fitted to real scatter, radiocarbon with the convention it is reported in, and concordia for zircon.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+ display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:20px}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:9px 14px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+main{flex:1;overflow-y:auto;padding:6px 14px 96px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:14px;display:flex;flex-direction:column;gap:11px}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:11px;background:var(--green);color:#08120D;font-family:var(--disp);
+ font-size:14.5px;width:100%;text-align:center;display:block}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:9px;font-size:12.5px}
+.seg{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;flex:none}
+.seg button{background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:8px 13px;
+ font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.seg button.on{background:var(--lift);border-color:var(--gold);color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--gold)}.row .v.big{font-size:20px;color:var(--ink)}
+.hint{font-size:12px;color:var(--ink3);line-height:1.55}.hint b{color:var(--ink2)}
+.teach{font-size:14.5px;line-height:1.6;color:var(--ink2)}.teach b{color:var(--ink)}
+input,select,textarea{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+ font-family:var(--mono);font-size:14px;padding:9px 10px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+ text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--ink3);font-weight:400;font-size:9px;letter-spacing:.09em;text-transform:uppercase;padding:5px 4px;border-bottom:1px solid var(--line)}
+td{padding:5px 4px;border-bottom:1px solid var(--line);color:var(--ink2)}
+td.n{font-family:var(--mono);text-align:right;color:var(--ink)}
+.pane{display:none;flex-direction:column;gap:11px}.pane.on{display:flex}
+canvas{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:9px}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/dating/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Radiometric Dating Calculator – Isochron &amp; Radiocarbon | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="The decay equation used both ways, an isochron fitted to real scatter, radiocarbon with the convention it is reported in, and concordia for zircon.">
+<meta property="og:url" content="https://drnorrie.org/dating/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>Dating a rock</h1><span class="k">geochronology</span></div>
+<main>
+
+<div class="seg" id="tabs">
+  <button class="on" data-p="dec">Decay</button>
+  <button data-p="iso">Isochron</button>
+  <button data-p="c14">Radiocarbon</button>
+  <button data-p="upb">Concordia</button>
+  <button data-p="clo">What is being dated</button>
+</div>
+
+<!-- ============ DECAY ============ -->
+<div class="pane on" id="p-dec">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>one equation, both directions</span>
+    <p class="teach">Every radiometric date is the same line: <b>the daughter that has accumulated
+    against the parent that remains</b>. If nothing entered or left the crystal, the ratio is a clock
+    — and the whole of geochronology is arguing about whether that "if" holds.</p>
+    <div class="g2">
+      <label class="f"><span>system</span><select id="dSys"></select></label>
+      <label class="f"><span>half life, years</span><input id="dHL" inputmode="decimal" value="1248000000"></label>
+    </div>
+    <div class="g2">
+      <label class="f"><span>daughter / parent ratio</span><input id="dR" inputmode="decimal" value="0.15"></label>
+      <button class="btn sm" id="dGo" style="align-self:end">Age</button>
+    </div>
+    <div id="dOut"></div>
+  </div>
+  <div class="card">
+    <div class="k">The other way</div>
+    <div class="g2">
+      <label class="f"><span>age, years</span><input id="aT" inputmode="decimal" value="500000000"></label>
+      <button class="btn ghost sm" id="aGo" style="align-self:end">How much is left?</button>
+    </div>
+    <div id="aOut"></div>
+  </div>
+</div>
+
+<!-- ============ ISOCHRON ============ -->
+<div class="pane" id="p-iso">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>the age without knowing the starting point</span>
+    <p class="teach">A single measurement needs you to assume how much daughter was there to begin
+    with. An isochron does not: plot several minerals from the same rock, each normalised to a stable
+    isotope, and they fall on a line. <b>The slope is the age and the intercept is the initial
+    ratio</b> — the assumption becomes a measurement.</p>
+    <label class="f"><span>parent/stable, daughter/stable — one mineral per line</span>
+      <textarea id="iT" rows="6">0.10, 0.7040
+0.55, 0.7076
+1.20, 0.7121
+2.30, 0.7198
+3.80, 0.7303
+5.10, 0.7394</textarea></label>
+    <label class="f"><span>half life of the parent, years</span><input id="iHL" inputmode="decimal" value="48800000000"></label>
+    <button class="btn sm" id="iGo">Fit the isochron</button>
+    <div id="iOut"></div>
+    <canvas id="icv" width="700" height="340" style="margin-top:9px;display:none"></canvas>
+  </div>
+</div>
+
+<!-- ============ C14 ============ -->
+<div class="pane" id="p-c14">
+  <div class="card">
+    <p class="teach">Radiocarbon is reported by a convention rather than by the best physics, and has
+    been since 1962: ages use <b>Libby's half life of 5568 years</b>, not the measured 5730, so that
+    old and new dates stay comparable. The correction is applied afterwards, by calibration — which
+    is why a radiocarbon age is quoted as "BP" and a calendar age is something else.</p>
+    <div class="g2">
+      <label class="f"><span>fraction of modern carbon</span><input id="cF" inputmode="decimal" value="0.25"></label>
+      <button class="btn sm" id="cGo" style="align-self:end">Age</button>
+    </div>
+    <div id="cOut"></div>
+    <p class="hint" style="margin-top:4px">BP counts from <b>1950</b>, the year the convention was
+    fixed and before the bomb tests changed the atmosphere. Beyond about ten half lives — some
+    50 000 years — there is too little left to measure, and that is the honest limit of the method.</p>
+  </div>
+</div>
+
+<!-- ============ CONCORDIA ============ -->
+<div class="pane" id="p-upb">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>two clocks in one crystal</span>
+    <p class="teach">Zircon holds two uranium decay chains with very different half lives. Plot one
+    against the other and every closed system must sit on a single curve — <b>concordia</b>. A grain
+    that has lost lead falls off it, and the line the discordant grains make points back at both the
+    true age and the disturbance.</p>
+    <div class="g2">
+      <label class="f"><span>²⁰⁶Pb/²³⁸U</span><input id="p6" inputmode="decimal" value="0.1859"></label>
+      <label class="f"><span>²⁰⁷Pb/²³⁵U</span><input id="p7" inputmode="decimal" value="1.9300"></label>
+    </div>
+    <button class="btn sm" id="uGo">Are they concordant?</button>
+    <div id="uOut"></div>
+    <canvas id="ucv" width="700" height="360" style="margin-top:9px"></canvas>
+  </div>
+</div>
+
+<!-- ============ CLOSURE ============ -->
+<div class="pane" id="p-clo">
+  <div class="card">
+    <p class="teach">A date is not the age of the rock. It is <b>the moment that mineral became closed
+    to that element</b> — and different minerals close at different temperatures, so a single sample
+    can honestly yield several different ages, all correct.</p>
+    <table>
+      <tr><th>system</th><th>closes near</th><th>so it dates</th></tr>
+      <tbody id="cloT"></tbody>
+    </table>
+    <p class="hint">Which is why several systems on one rock is not redundancy — it is a
+    <b>cooling history</b>. Ages that fall in the right order tell you how fast the rock came up.</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="k">Next door</div>
+  <p class="hint">A magnitude computed from a rupture in <a href="/seismic/">Earthquakes</a> and an
+  age from a faulted horizon are the two halves of a palaeoseismic trench: how big, and how often.</p>
+</div>
+
+<p class="hint" style="text-align:center"><a href="/">← all the instruments</a></p>
+</main>
+
+<script src="/share.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/switcher.js"></script>
+<script src="/comment.js"></script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var num=function(id){var v=parseFloat($(id).value);return isFinite(v)?v:NaN;};
+function row(l,v,cls){return '<div class="row"><span class="l">'+l+'</span><span class="v'+
+  (cls?' '+cls:'')+'">'+v+'</span></div>';}
+function nums(l){var m=String(l||'').match(/-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?/g);return m?m.map(Number):[];}
+
+document.querySelectorAll('#tabs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
+    document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.p);});
+    if(b.dataset.p==='upb')drawConcordia();
+  };
+});
+
+/* ---------- the systems, with their half lives ----------
+   These are the only numbers on this page that are quoted rather than derived,
+   so they are all on screen and editable: if a value is revised, the app does
+   not have to be. */
+var SYSTEMS=[
+ ['K–Ar / Ar–Ar (⁴⁰K)',1.248e9],
+ ['Rb–Sr (⁸⁷Rb)',4.88e10],
+ ['Sm–Nd (¹⁴⁷Sm)',1.06e11],
+ ['Re–Os (¹⁸⁷Re)',4.16e10],
+ ['U–Pb (²³⁸U)',4.468e9],
+ ['U–Pb (²³⁵U)',7.038e8],
+ ['Th–Pb (²³²Th)',1.405e10],
+ ['¹⁴C (Libby convention)',5568],
+ ['¹⁴C (measured)',5730]
+];
+$('#dSys').innerHTML=SYSTEMS.map(function(s,i){
+  return '<option value="'+s[1]+'"'+(i===0?' selected':'')+'>'+s[0]+'</option>';}).join('');
+$('#dSys').onchange=function(){$('#dHL').value=this.value;};
+
+/* ---------- the decay equation ----------
+   lambda = ln2 / halfLife. The parent left after t is N0 e^(-lambda t), and the
+   daughter produced is the difference, so D/P = e^(lambda t) - 1 and the age is
+   ln(1 + D/P) / lambda. Everything on this page is those two lines. */
+function lambdaOf(halfLife){
+  if(!(halfLife>0))return null;
+  return Math.LN2/halfLife;
+}
+function ageFromRatio(dp,halfLife){
+  var lam=lambdaOf(halfLife);
+  if(lam==null||!(dp>=0))return null;
+  return Math.log(1+dp)/lam;
+}
+function ratioFromAge(t,halfLife){
+  var lam=lambdaOf(halfLife);
+  if(lam==null||!(t>=0))return null;
+  return Math.exp(lam*t)-1;
+}
+function remaining(t,halfLife){
+  var lam=lambdaOf(halfLife);
+  if(lam==null||!(t>=0))return null;
+  return Math.exp(-lam*t);
+}
+function fmtAge(y){
+  if(y>=1e9)return (y/1e9).toFixed(3)+' Ga';
+  if(y>=1e6)return (y/1e6).toFixed(2)+' Ma';
+  if(y>=1e3)return (y/1e3).toFixed(2)+' ka';
+  return y.toFixed(0)+' years';
+}
+$('#dGo').onclick=function(){
+  var hl=num('#dHL'), t=ageFromRatio(num('#dR'),hl);
+  if(t==null){$('#dOut').innerHTML='<p class="hint">A ratio and a half life.</p>';return;}
+  var lam=lambdaOf(hl);
+  $('#dOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('decay constant λ = ln2 / t½',lam.toExponential(4)+' /yr')+
+    row('mean life 1/λ',fmtAge(1/lam))+
+    row('<b>age</b>',fmtAge(t),'hl big')+
+    row('parent remaining',(remaining(t,hl)*100).toFixed(2)+' %')+
+    row('half lives elapsed',(t/hl).toFixed(3))+
+    '</div><p class="hint" style="margin-top:7px">This assumes there was <b>no daughter present when '+
+    'the mineral formed</b>, and none has escaped since. For most systems that first assumption is '+
+    'wrong, which is what the isochron is for.</p>';
+};
+$('#aGo').onclick=function(){
+  var hl=num('#dHL'), t=num('#aT');
+  var f=remaining(t,hl), dp=ratioFromAge(t,hl);
+  if(f==null){$('#aOut').innerHTML='<p class="hint">An age.</p>';return;}
+  $('#aOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('after '+fmtAge(t),'')+
+    row('<b>parent remaining</b>',(f*100).toFixed(3)+' %','hl big')+
+    row('daughter / parent',dp.toFixed(5))+
+    row('half lives',(t/hl).toFixed(3))+
+    '</div>';
+};
+
+/* ---------- isochron ----------
+   Plot D/stable against P/stable. Every mineral that closed at the same moment
+   from the same initial ratio lies on
+      (D/S) = (D/S)initial + (P/S)·(e^{lambda t} − 1)
+   so the slope is e^{lambda t} − 1 and the intercept is the initial ratio.
+   Least squares, with the scatter about the line reported honestly. */
+function fitIsochron(points,halfLife){
+  var pts=points.filter(function(p){return isFinite(p[0])&&isFinite(p[1]);});
+  if(pts.length<3)return null;
+  var n=pts.length,sx=0,sy=0,sxx=0,sxy=0,syy=0;
+  pts.forEach(function(p){sx+=p[0];sy+=p[1];sxx+=p[0]*p[0];sxy+=p[0]*p[1];syy+=p[1]*p[1];});
+  var d=n*sxx-sx*sx;
+  if(Math.abs(d)<1e-15)return null;
+  var m=(n*sxy-sx*sy)/d, c=(sy-m*sx)/n;
+  var ybar=sy/n, ssTot=syy-n*ybar*ybar, ssRes=0;
+  pts.forEach(function(p){var e=p[1]-(m*p[0]+c);ssRes+=e*e;});
+  var se=n>2?Math.sqrt(ssRes/(n-2)):0;
+  var sem=n>2?se/Math.sqrt(sxx-sx*sx/n):0;              /* standard error of the slope */
+  var lam=lambdaOf(halfLife);
+  var age=(m>0&&lam)?Math.log(1+m)/lam:null;
+  var ageErr=(age!=null&&lam)?sem/((1+m)*lam):null;     /* propagated through the log */
+  return {slope:m, initial:c, r2:ssTot>0?1-ssRes/ssTot:1, n:n,
+          se:se, slopeErr:sem, age:age, ageErr:ageErr, pts:pts};
+}
+$('#iGo').onclick=function(){
+  var pts=$('#iT').value.split(/\n+/).map(function(l){
+    var v=nums(l);return v.length>=2?[v[0],v[1]]:null;}).filter(Boolean);
+  var f=fitIsochron(pts,num('#iHL'));
+  if(!f||f.age==null){$('#iOut').innerHTML='<p class="hint">Three points at least, and a positive slope.</p>';return;}
+  $('#iOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('points',f.n)+
+    row('slope = e^(λt) − 1',f.slope.toFixed(6)+' ± '+f.slopeErr.toFixed(6))+
+    row('<b>age</b>',fmtAge(f.age)+' ± '+fmtAge(f.ageErr),'hl big')+
+    row('initial ratio (the intercept)',f.initial.toFixed(5),'hl')+
+    row('r²',f.r2.toFixed(5))+
+    row('scatter about the line','± '+f.se.toExponential(2))+
+    '</div><p class="hint" style="margin-top:7px">The intercept is a real result, not a by-product: '+
+    'an initial ⁸⁷Sr/⁸⁶Sr near 0.704 says the melt came from the mantle, and near 0.720 that it '+
+    'passed through or came from continental crust. <b>A poor r² is not a bad age — it means the '+
+    'minerals did not share one history</b>, and no line through them means anything.</p>';
+  drawIsochron(f);
+};
+function drawIsochron(f){
+  var cv=$('#icv');cv.style.display='block';
+  var g=cv.getContext('2d'),W=cv.width,H=cv.height,m=52;
+  g.clearRect(0,0,W,H);
+  var xs=f.pts.map(function(p){return p[0];}), ys=f.pts.map(function(p){return p[1];});
+  var x0=0, x1=Math.max.apply(null,xs)*1.1;
+  var y0=Math.min(f.initial,Math.min.apply(null,ys))*0.999, y1=Math.max.apply(null,ys)*1.001;
+  var X=function(v){return m+(v-x0)/(x1-x0)*(W-m-16);};
+  var Y=function(v){return H-m+16-(v-y0)/(y1-y0)*(H-m);};
+  g.strokeStyle='#2A3438';g.beginPath();g.moveTo(m,10);g.lineTo(m,H-m+16);g.lineTo(W-16,H-m+16);g.stroke();
+  g.strokeStyle='#D9B65A';g.lineWidth=2;
+  g.beginPath();g.moveTo(X(x0),Y(f.initial));g.lineTo(X(x1),Y(f.slope*x1+f.initial));g.stroke();
+  g.fillStyle='#5CAA86';
+  f.pts.forEach(function(p){g.beginPath();g.arc(X(p[0]),Y(p[1]),5,0,Math.PI*2);g.fill();});
+  g.fillStyle='#69736E';g.font='11px ui-monospace,monospace';
+  g.fillText('daughter / stable',6,14);
+  g.fillText('parent / stable',W-110,H-8);
+  g.fillStyle='#D9B65A';
+  g.fillText('intercept '+f.initial.toFixed(4),X(x0)+6,Y(f.initial)-8);
+}
+
+/* ---------- radiocarbon ----------
+   age = -ln(F) / lambda, and by convention lambda comes from Libby's 5568 years
+   rather than the measured 5730. The difference is about 3 per cent, and it is
+   why every laboratory reports both a conventional age and a calibrated one. */
+var LIBBY=5568, MEASURED=5730;
+function radiocarbonAge(F,halfLife){
+  if(!(F>0)||!(F<=1.5))return null;
+  var lam=lambdaOf(halfLife);
+  return -Math.log(F)/lam;
+}
+$('#cGo').onclick=function(){
+  var F=num('#cF');
+  var conv=radiocarbonAge(F,LIBBY), real=radiocarbonAge(F,MEASURED);
+  if(conv==null){$('#cOut').innerHTML='<p class="hint">A fraction of modern carbon, between 0 and 1.</p>';return;}
+  $('#cOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('fraction modern',F.toFixed(4))+
+    row('<b>conventional radiocarbon age</b>',Math.round(conv/10)*10+' BP','hl big')+
+    row('using Libby 5568 yr','')+
+    row('with the measured 5730 yr',Math.round(real/10)*10+' years')+
+    row('difference',Math.round(real-conv)+' years')+
+    row('half lives elapsed',(conv/LIBBY).toFixed(2))+
+    '</div><p class="hint" style="margin-top:7px">Report the conventional age, then calibrate it '+
+    'against a tree-ring or speleothem curve to get a calendar date. <b>Never mix the two</b> — a '+
+    'radiocarbon age and a calendar age can differ by centuries and both be right.</p>';
+};
+
+/* ---------- concordia ----------
+   ²⁰⁶Pb/²³⁸U = e^{λ₈t} − 1 and ²⁰⁷Pb/²³⁵U = e^{λ₅t} − 1. Every closed system
+   lies on the curve those two trace together. */
+var L238=lambdaOf(4.468e9), L235=lambdaOf(7.038e8);
+function concordiaPoint(t){
+  return {r68:Math.exp(L238*t)-1, r75:Math.exp(L235*t)-1};
+}
+function ageFrom68(r){return Math.log(1+r)/L238;}
+function ageFrom75(r){return Math.log(1+r)/L235;}
+function concordance(r68,r75){
+  var a=ageFrom68(r68), b=ageFrom75(r75);
+  if(!isFinite(a)||!isFinite(b)||a<=0||b<=0)return null;
+  return {age68:a, age75:b, discordance:100*(1-a/b)};
+}
+$('#uGo').onclick=function(){
+  var c=concordance(num('#p6'),num('#p7'));
+  if(!c){$('#uOut').innerHTML='<p class="hint">Two positive ratios.</p>';return;}
+  var d=Math.abs(c.discordance);
+  $('#uOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('²⁰⁶Pb/²³⁸U age',fmtAge(c.age68))+
+    row('²⁰⁷Pb/²³⁵U age',fmtAge(c.age75))+
+    row('<b>discordance</b>',c.discordance.toFixed(2)+' %','hl big')+
+    row('verdict',d<1?'concordant':d<10?'slightly discordant':'discordant — lead has been lost')+
+    '</div><p class="hint" style="margin-top:7px">Lead loss pulls a grain <b>down and to the left</b> '+
+    'along a chord toward the age of the disturbance. Where the chord meets concordia twice, the '+
+    'upper intercept is when the crystal grew and the lower is when it was disturbed — one analysis '+
+    'carrying two events.</p>';
+  drawConcordia(c);
+};
+function drawConcordia(c){
+  var cv=$('#ucv');if(!cv)return;
+  var g=cv.getContext('2d'),W=cv.width,H=cv.height,m=52;
+  g.clearRect(0,0,W,H);
+  var tmax=3.5e9;
+  var end=concordiaPoint(tmax);
+  var X=function(v){return m+v/(end.r75*1.05)*(W-m-16);};
+  var Y=function(v){return H-m+14-v/(end.r68*1.05)*(H-m);};
+  g.strokeStyle='#2A3438';g.beginPath();g.moveTo(m,10);g.lineTo(m,H-m+14);g.lineTo(W-16,H-m+14);g.stroke();
+  g.strokeStyle='#5CAA86';g.lineWidth=2.5;g.beginPath();
+  for(var t=0;t<=tmax;t+=tmax/300){
+    var p=concordiaPoint(t);
+    t?g.lineTo(X(p.r75),Y(p.r68)):g.moveTo(X(p.r75),Y(p.r68));
+  }
+  g.stroke();
+  g.fillStyle='#69736E';g.font='11px ui-monospace,monospace';
+  for(var ga=0.5e9;ga<=tmax;ga+=0.5e9){
+    var q=concordiaPoint(ga);
+    g.fillStyle='#98A29C';
+    g.beginPath();g.arc(X(q.r75),Y(q.r68),3,0,Math.PI*2);g.fill();
+    g.fillStyle='#69736E';
+    g.fillText((ga/1e9).toFixed(1)+' Ga',X(q.r75)-38,Y(q.r68)-6);
+  }
+  g.fillText('²⁰⁷Pb/²³⁵U',W-96,H-8);
+  g.save();g.translate(12,80);g.rotate(-Math.PI/2);g.fillText('²⁰⁶Pb/²³⁸U',0,0);g.restore();
+  if(c){
+    var r68=num('#p6'), r75=num('#p7');
+    g.fillStyle='#D9B65A';
+    g.beginPath();g.arc(X(r75),Y(r68),6,0,Math.PI*2);g.fill();
+    g.strokeStyle='#0C1012';g.lineWidth=2;g.stroke();
+  }
+}
+
+/* ---------- closure ---------- */
+var CLOSURE=[
+ ['U–Pb in zircon','above 900 °C','when the crystal grew — it survives almost anything'],
+ ['U–Pb in monazite','about 750 °C','growth, often during metamorphism rather than melting'],
+ ['Sm–Nd in garnet','about 700 °C','the metamorphic peak'],
+ ['Ar–Ar in hornblende','about 500 °C','cooling through the middle crust'],
+ ['Rb–Sr in muscovite','about 500 °C','cooling, and easily reset'],
+ ['Ar–Ar in muscovite','about 400 °C','cooling'],
+ ['Ar–Ar in biotite','about 300 °C','cooling through the upper crust'],
+ ['Ar–Ar in K-feldspar','150–350 °C','a range, not a point — it gives a cooling path'],
+ ['Fission track in zircon','about 240 °C','exhumation'],
+ ['Fission track in apatite','about 110 °C','the last few kilometres of unroofing'],
+ ['(U–Th)/He in apatite','about 70 °C','the last kilometre or two — near-surface history']
+];
+$('#cloT').innerHTML=CLOSURE.map(function(r){
+  return '<tr><td>'+r[0]+'</td><td class="n">'+r[1]+'</td><td>'+r[2]+'</td></tr>';}).join('');
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+<script>/*count*/(function(){try{if(localStorage.getItem("norrie.count")==="off")return;var k="norrie.iid",v=localStorage.getItem(k);if(!v){v=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+String(Math.random()).slice(2));localStorage.setItem(k,v);}setTimeout(function(){fetch("/api/ping",{method:"POST",headers:{"Content-Type":"application/json"},keepalive:true,body:JSON.stringify({id:v,p:location.pathname.slice(0,40),lang:navigator.language||"",tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||""),sa:(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)?1:0,wd:navigator.webdriver?1:0})}).catch(function(){});},1200);}catch(e){}})();</script>
+</body>
+</html>

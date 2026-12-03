@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Ore Processing – Recovery, Mass Balance &amp; Grinding Energy | Dr. Norrie's Geology App</title>
+<meta name="description" content="Recovery and yield from three assays by exact mass balance, the grinding energy an ore will demand, and whether a density difference can be separated by gravity at all.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+ display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:20px}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:9px 14px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+main{flex:1;overflow-y:auto;padding:6px 14px 96px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:14px;display:flex;flex-direction:column;gap:11px}
+.card.warn{border-color:rgba(229,139,78,.55);background:rgba(229,139,78,.06)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:11px;background:var(--green);color:#08120D;font-family:var(--disp);
+ font-size:14.5px;width:100%;text-align:center;display:block}
+.btn.sm{padding:9px;font-size:12.5px}
+.seg{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;flex:none}
+.seg button{background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:8px 13px;
+ font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.seg button.on{background:var(--lift);border-color:var(--gold);color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--gold)}.row .v.big{font-size:20px;color:var(--ink)}
+.hint{font-size:12px;color:var(--ink3);line-height:1.55}.hint b{color:var(--ink2)}
+.teach{font-size:14.5px;line-height:1.6;color:var(--ink2)}.teach b{color:var(--ink)}
+input,select{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+ font-family:var(--mono);font-size:14px;padding:9px 10px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+ text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.tag.o{background:rgba(229,139,78,.16);color:var(--oxide)}
+.tag.r{background:rgba(228,85,58,.2);color:var(--red)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--ink3);font-weight:400;font-size:9px;letter-spacing:.09em;text-transform:uppercase;padding:5px 4px;border-bottom:1px solid var(--line)}
+td{padding:5px 4px;border-bottom:1px solid var(--line);color:var(--ink2)}
+td.n{font-family:var(--mono);text-align:right;color:var(--ink)}
+.pane{display:none;flex-direction:column;gap:11px}.pane.on{display:flex}
+canvas{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:9px}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/processing/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Ore Processing – Recovery, Mass Balance &amp; Grinding Energy | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Recovery and yield from three assays by exact mass balance, the grinding energy an ore will demand, and whether a density difference can be separated by gravity at all.">
+<meta property="og:url" content="https://drnorrie.org/processing/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>Ore processing</h1><span class="k">what comes out of the rock</span></div>
+<main>
+
+<div class="seg" id="tabs">
+  <button class="on" data-p="bal">Recovery</button>
+  <button data-p="curve">Grade and recovery</button>
+  <button data-p="grind">Grinding energy</button>
+  <button data-p="grav">Can gravity do it?</button>
+  <button data-p="route">Which route</button>
+</div>
+
+<!-- ============ MASS BALANCE ============ -->
+<div class="pane on" id="p-bal">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>three assays, no weighing</span>
+    <p class="teach">The oldest trick in the plant. <b>You do not need to weigh anything</b> — three
+    assays and conservation of mass give the split and the recovery exactly. Feed equals concentrate
+    plus tailing, in tonnes and in metal, and two equations in two unknowns close it.</p>
+    <div class="g3">
+      <label class="f"><span>feed grade f</span><input id="bF" inputmode="decimal" value="0.85"></label>
+      <label class="f"><span>concentrate grade c</span><input id="bC" inputmode="decimal" value="26.5"></label>
+      <label class="f"><span>tailing grade t</span><input id="bT" inputmode="decimal" value="0.08"></label>
+    </div>
+    <div class="g2">
+      <label class="f"><span>units</span>
+        <select id="bU"><option value="%">per cent</option><option value="g/t">g/t</option>
+        <option value="ppm">ppm</option></select></label>
+      <label class="f"><span>tonnes milled</span><input id="bM" inputmode="decimal" value="1000"></label>
+    </div>
+    <button class="btn sm" id="bGo">Close the balance</button>
+    <div id="bOut"></div>
+  </div>
+  <div class="card">
+    <p class="hint"><b>The tailing assay is the one that matters and the one nobody trusts.</b> It is
+    the smallest number, so it carries the largest relative error, and the recovery is more sensitive
+    to it than to either of the others. The calculation below shows how much.</p>
+    <div id="sensOut"></div>
+  </div>
+</div>
+
+<!-- ============ GRADE-RECOVERY ============ -->
+<div class="pane" id="p-curve">
+  <div class="card">
+    <p class="teach">You cannot have both. Push for a cleaner concentrate and you leave metal behind;
+    push for recovery and the concentrate carries waste. <b>The curve is a property of the ore and the
+    grind, not of the operator</b> — so it is measured, in a series of flotation tests, and never
+    assumed. Put your tests in and the panel finds the point on <b>your</b> curve that the smelter's
+    terms actually pay for.</p>
+    <label class="f"><span>your flotation tests — concentrate grade %, recovery % per line</span>
+      <textarea id="cData" rows="7">18, 94.5
+22, 93.2
+25, 91.6
+27, 89.0
+29, 84.5
+31, 76.0
+32.5, 62.0</textarea></label>
+    <div class="g2">
+      <label class="f"><span>feed grade %</span><input id="cF" inputmode="decimal" value="0.85"></label>
+      <label class="f"><span>metal price $/t</span><input id="cV" inputmode="decimal" value="9000"></label>
+    </div>
+    <div class="g3">
+      <label class="f"><span>smelter payable %</span><input id="cPay" inputmode="decimal" value="96.5"></label>
+      <label class="f"><span>treatment charge $/t conc</span><input id="cTC" inputmode="decimal" value="80"></label>
+      <label class="f"><span>freight $/t conc</span><input id="cFr" inputmode="decimal" value="45"></label>
+    </div>
+    <button class="btn sm" id="cGo">Where the money is</button>
+    <div id="cOut"></div>
+    <canvas id="ccv" width="720" height="320" style="margin-top:9px;display:none"></canvas>
+  </div>
+</div>
+
+<!-- ============ GRINDING ============ -->
+<div class="pane" id="p-grind">
+  <div class="card">
+    <p class="teach">Grinding is where the electricity goes — commonly more than half of a mine's
+    power bill. Bond's law says the energy needed depends on the inverse square roots of the sizes,
+    so <b>every halving of the product size costs more than the halving before it</b>.</p>
+    <div class="g3">
+      <label class="f"><span>work index Wi, kWh/t</span><input id="gWi" inputmode="decimal" value="14.6"></label>
+      <label class="f"><span>feed F80, µm</span><input id="gF" inputmode="decimal" value="12000"></label>
+      <label class="f"><span>product P80, µm</span><input id="gP" inputmode="decimal" value="106"></label>
+    </div>
+    <div class="g2">
+      <label class="f"><span>tonnes per hour</span><input id="gT" inputmode="decimal" value="250"></label>
+      <label class="f"><span>power price $/kWh</span><input id="gE" inputmode="decimal" value="0.12"></label>
+    </div>
+    <button class="btn sm" id="gGo">Energy and cost</button>
+    <div id="gOut"></div>
+  </div>
+  <div class="card">
+    <div class="k">Typical work indices</div>
+    <table><tr><th>ore</th><th>Wi kWh/t</th></tr><tbody id="wiT"></tbody></table>
+    <p class="hint">A work index is measured, not looked up — but the table says whether a measured
+    one is plausible. <b>Anything above about 20 is a hard ore</b> and the mill will be the
+    constraint on the whole operation.</p>
+  </div>
+</div>
+
+<!-- ============ GRAVITY ============ -->
+<div class="pane" id="p-grav">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>the pan, quantified</span>
+    <p class="teach">Before any equipment is bought, one number says whether a density difference can
+    be separated in water at all. The <b>concentration criterion</b> compares how much denser the
+    wanted mineral is than the fluid with how much denser the waste is — and it also says <b>how fine
+    you can go before it stops working</b>.</p>
+    <div class="g3">
+      <label class="f"><span>heavy mineral</span>
+        <select id="vH"></select></label>
+      <label class="f"><span>light mineral</span>
+        <select id="vL"></select></label>
+      <label class="f"><span>fluid</span>
+        <select id="vF">
+          <option value="1.0" selected>water — 1.0</option>
+          <option value="1.3">a heavy pulp — 1.3</option>
+          <option value="2.8">tetrabromoethane — 2.8</option>
+          <option value="0.0012">air — 0.0012</option>
+        </select></label>
+    </div>
+    <button class="btn sm" id="vGo">Concentration criterion</button>
+    <div id="vOut"></div>
+  </div>
+</div>
+
+<!-- ============ ROUTE ============ -->
+<div class="pane" id="p-route">
+  <div class="card">
+    <p class="teach">Which property of the mineral is being exploited. <b>Every separation needs a
+    contrast in something</b> — density, magnetism, conductivity, surface chemistry or colour — and
+    if there is no contrast there is no process.</p>
+    <table><tr><th>method</th><th>exploits</th><th>works down to</th></tr><tbody id="rtT"></tbody></table>
+  </div>
+  <div class="card warn">
+    <span class="tag o"><span class="dot"></span>liberation comes first</span>
+    <p class="teach">No separation can beat the grind. If a grain of ore mineral is still locked
+    inside a grain of quartz, <b>every process will treat the pair as one particle</b> with the
+    average density, the average surface and the average everything. The grind size that liberates is
+    a property of the ore's texture, and it is read under a microscope — see
+    <a href="/optics/">Thin section</a> — not guessed from a formula.</p>
+  </div>
+</div>
+
+<p class="hint" style="text-align:center"><a href="/">← all the instruments</a></p>
+</main>
+
+<script src="/share.js"></script>
+<script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/switcher.js"></script>
+<script src="/comment.js"></script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var num=function(id){var v=parseFloat($(id).value);return isFinite(v)?v:NaN;};
+function row(l,v,cls){return '<div class="row"><span class="l">'+l+'</span><span class="v'+
+  (cls?' '+cls:'')+'">'+v+'</span></div>';}
+
+document.querySelectorAll('#tabs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
+    document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.p);});
+  };
+});
+
+/* ---------- the two-product formula ----------
+   F = C + T and Ff = Cc + Tt. Eliminate and the mass split falls out:
+       yield Y = C/F = (f - t)/(c - t)
+       recovery R = Cc/Ff = c(f - t) / (f(c - t))
+   No approximation anywhere — it is conservation of mass twice over, which is
+   why the answer can be checked by simply adding the streams back up. */
+function twoProduct(f,c,t){
+  if(!(c>t)||!(f>=t)||!(c>=f)||!(f>0))return null;
+  var Y=(f-t)/(c-t);
+  var R=c*(f-t)/(f*(c-t));
+  return {yield:Y, recovery:R, ratioOfConcentration:1/Y, enrichment:c/f,
+          tailLoss:1-R};
+}
+/* the recovery's sensitivity to each assay, by perturbing each in turn */
+function assaySensitivity(f,c,t,rel){
+  var base=twoProduct(f,c,t);
+  if(!base)return null;
+  var out={};
+  [['f',f],['c',c],['t',t]].forEach(function(pair){
+    var k=pair[0], v=pair[1]*(1+rel);
+    var p=twoProduct(k==='f'?v:f, k==='c'?v:c, k==='t'?v:t);
+    out[k]=p?Math.abs(p.recovery-base.recovery)*100:null;
+  });
+  return out;
+}
+$('#bGo').onclick=function(){
+  var f=num('#bF'), c=num('#bC'), t=num('#bT'), u=$('#bU').value, M=num('#bM');
+  var r=twoProduct(f,c,t);
+  if(!r){$('#bOut').innerHTML='<p class="hint">The concentrate must be richer than the feed, and '+
+    'the feed richer than the tailing.</p>';return;}
+  var concT=M*r.yield, tailT=M-concT;
+  var scale=(u==='%')?0.01:1e-6;                  /* metal fraction per unit */
+  var metalIn=M*f*scale, metalOut=concT*c*scale, metalLost=tailT*t*scale;
+  var unitName=(u==='%')?'t':'g';
+  var mf=(u==='%')?1:1e6;                         /* g/t and ppm both give grams per tonne */
+  $('#bOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('<b>recovery</b>',(r.recovery*100).toFixed(2)+' %','hl big')+
+    row('mass pull — yield',(r.yield*100).toFixed(3)+' %','hl')+
+    row('ratio of concentration',r.ratioOfConcentration.toFixed(1)+' : 1')+
+    row('enrichment ratio',r.enrichment.toFixed(1)+'×')+
+    row('lost to tailing',(r.tailLoss*100).toFixed(2)+' %')+
+    '</div>'+
+    '<div class="card" style="gap:0;background:var(--lift);margin-top:9px">'+
+    row('from '+M+' t milled','')+
+    row('concentrate',concT.toFixed(2)+' t')+
+    row('tailing',tailT.toFixed(2)+' t')+
+    row('metal in the feed',(metalIn*mf).toFixed(2)+' '+unitName)+
+    row('metal in the concentrate',(metalOut*mf).toFixed(2)+' '+unitName,'hl')+
+    row('metal in the tailing',(metalLost*mf).toFixed(2)+' '+unitName)+
+    row('<b>the balance closes to</b>',
+        (Math.abs(metalIn-metalOut-metalLost)/metalIn*100).toFixed(6)+' %','hl')+
+    '</div>';
+  var s=assaySensitivity(f,c,t,0.10);
+  $('#sensOut').innerHTML=s?'<div class="card" style="gap:0;background:var(--lift)">'+
+    row('a 10 % error in the FEED assay moves recovery by',s.f.toFixed(2)+' points')+
+    row('a 10 % error in the CONCENTRATE assay',s.c.toFixed(2)+' points')+
+    row('<b>a 10 % error in the TAILING assay</b>',s.t.toFixed(2)+' points','hl')+
+    '</div>':'';
+};
+$('#bGo').click();
+
+/* ---------- the grade-recovery trade-off ----------
+   A concentrate cannot be richer than the mineral itself, and the closer it is
+   pushed to that ceiling the more metal is left in the tail. The shape used
+   here is the standard empirical one — recovery falling as the concentrate
+   approaches the pure mineral — and the point of the panel is the NET value,
+   because treatment and freight are charged on concentrate TONNES, so a low
+   grade is punished twice. */
+/* The curve is the DATA. Sort the tests by grade and interpolate between
+   them; refuse to extrapolate past either end, because the shape outside the
+   tested range is exactly what nobody knows. An assumed functional form is
+   what put a 12 % copper concentrate on this page. */
+function gradeRecoveryCurve(points){
+  var p=(points||[]).filter(function(q){
+    return isFinite(q[0])&&isFinite(q[1])&&q[0]>0&&q[1]>0&&q[1]<=100;
+  }).slice().sort(function(a,b){return a[0]-b[0];});
+  if(p.length<2)return null;
+  /* recovery must fall as grade rises — otherwise these are not one curve */
+  var monotone=true;
+  for(var i=1;i<p.length;i++)if(p[i][1]>p[i-1][1]+1e-9)monotone=false;
+  return {points:p, monotone:monotone,
+          minGrade:p[0][0], maxGrade:p[p.length-1][0]};
+}
+function recoveryAtGrade(concGrade,curve){
+  if(!curve||!(concGrade>=curve.minGrade)||!(concGrade<=curve.maxGrade))return null;
+  var p=curve.points;
+  for(var i=1;i<p.length;i++){
+    if(concGrade<=p[i][0]){
+      var f=(p[i][0]-p[i-1][0]);
+      var w=(f>1e-12)?(concGrade-p[i-1][0])/f:0;
+      return (p[i-1][1]+w*(p[i][1]-p[i-1][1]))/100;
+    }
+  }
+  return p[p.length-1][1]/100;
+}
+function netValue(feedGrade,concGrade,recovery,price,payablePct,tcPerT,freightPerT){
+  if(!(feedGrade>0)||!(concGrade>0))return null;
+  /* per tonne of ore milled */
+  var metalRecovered=feedGrade/100*recovery;                    /* t metal per t ore */
+  var concTonnes=metalRecovered/(concGrade/100);                /* t conc per t ore */
+  var gross=metalRecovered*price*(payablePct/100);
+  var charges=concTonnes*(tcPerT+freightPerT);
+  return {concTonnes:concTonnes, gross:gross, charges:charges, net:gross-charges,
+          recovery:recovery};
+}
+function bestGrade(feedGrade,tests,price,payablePct,tcPerT,freightPerT){
+  var c=gradeRecoveryCurve(tests);
+  if(!c)return {best:null, curve:[], measured:null};
+  var best=null, curve=[];
+  var span=c.maxGrade-c.minGrade, step=span/200;
+  for(var g=c.minGrade;g<=c.maxGrade+1e-9;g+=step){
+    var rec=recoveryAtGrade(Math.min(g,c.maxGrade),c);
+    if(rec==null||rec<=0)continue;
+    var v=netValue(feedGrade,Math.min(g,c.maxGrade),rec,price,payablePct,tcPerT,freightPerT);
+    if(!v)continue;
+    curve.push({grade:Math.min(g,c.maxGrade), recovery:rec, net:v.net, conc:v.concTonnes});
+    if(!best||v.net>best.net)
+      best={grade:Math.min(g,c.maxGrade), recovery:rec, net:v.net, conc:v.concTonnes};
+  }
+  /* an optimum sitting on an end of the tested range is not an optimum, it is
+     the edge of the evidence */
+  var onEdge=best&&(Math.abs(best.grade-c.minGrade)<step*1.5||
+                    Math.abs(best.grade-c.maxGrade)<step*1.5);
+  return {best:best, curve:curve, measured:c, onEdge:!!onEdge};
+}
+$('#cGo').onclick=function(){
+  var tests=$('#cData').value.split(/\n+/).map(function(l){
+    var m=String(l).match(/-?\d+(?:\.\d+)?/g);
+    return (m&&m.length>=2)?[parseFloat(m[0]),parseFloat(m[1])]:null;}).filter(Boolean);
+  var r=bestGrade(num('#cF'),tests,num('#cV'),num('#cPay'),num('#cTC'),num('#cFr'));
+  if(!r.best){$('#cOut').innerHTML='<p class="hint">Two flotation tests at least, each as a '+
+    'concentrate grade and the recovery that went with it.</p>';return;}
+  var b=r.best;
+  var high=r.curve[r.curve.length-1], low=r.curve[0];
+  $('#cOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('<b>the concentrate worth making</b>',b.grade.toFixed(1)+' %','hl big')+
+    row('at a recovery of',(b.recovery*100).toFixed(1)+' %','hl')+
+    row('net value per tonne milled','$'+b.net.toFixed(2),'hl')+
+    row('concentrate per tonne milled',(b.conc*1000).toFixed(1)+' kg')+
+    '</div>'+
+    '<div class="card" style="gap:0;background:var(--lift);margin-top:9px">'+
+    row('chasing the highest grade instead',high.grade.toFixed(1)+' % at '+
+        (high.recovery*100).toFixed(0)+' % recovery')+
+    row('would be worth','$'+high.net.toFixed(2)+' — $'+(b.net-high.net).toFixed(2)+' less','hl')+
+    row('a dirty concentrate at',low.grade.toFixed(1)+' %')+
+    row('would be worth','$'+low.net.toFixed(2))+
+    '</div>'+
+    (r.measured&&!r.measured.monotone?'<p class="hint" style="margin-top:7px"><b>These tests do not '+
+    'lie on one curve</b> — recovery rises somewhere as grade rises, which cannot happen on a single '+
+    'ore at a single grind. Check whether two different flowsheets have been mixed together.</p>':'')+
+    (r.onEdge?'<p class="hint" style="margin-top:7px"><b>The optimum is sitting on the end of what '+
+    'you tested</b>, which means it is the edge of the evidence rather than a real turning point. '+
+    'Run tests further in that direction before believing it.</p>':'')+
+    '<p class="hint" style="margin-top:7px"><b>Treatment and freight are charged per tonne of '+
+    'concentrate</b>, so a dirty concentrate pays to ship waste — and a very clean one throws metal '+
+    'into the tailing. The optimum is neither, and it moves every time the metal price does. '+
+    '<b>Most smelters also set a minimum grade below which they simply will not take it</b>, and no '+
+    'arithmetic on this page can see that clause.</p>';
+  drawCurve(r);
+};
+function drawCurve(r){
+  var cv=$('#ccv');cv.style.display='block';
+  var g=cv.getContext('2d'),W=cv.width,H=cv.height,m=52;
+  g.clearRect(0,0,W,H);
+  var gmax=Math.max.apply(null,r.curve.map(function(p){return p.grade;}));
+  var nmin=Math.min.apply(null,r.curve.map(function(p){return p.net;}));
+  var nmax=Math.max.apply(null,r.curve.map(function(p){return p.net;}));
+  var X=function(v){return m+v/gmax*(W-m-16);};
+  var Yr=function(v){return H-m+14-v*(H-m);};
+  var Yn=function(v){return H-m+14-(v-nmin)/((nmax-nmin)||1)*(H-m);};
+  g.strokeStyle='#2A3438';g.beginPath();g.moveTo(m,10);g.lineTo(m,H-m+14);g.lineTo(W-16,H-m+14);g.stroke();
+  g.strokeStyle='#5CAA86';g.lineWidth=2;g.beginPath();
+  r.curve.forEach(function(p,i){i?g.lineTo(X(p.grade),Yr(p.recovery)):g.moveTo(X(p.grade),Yr(p.recovery));});
+  g.stroke();
+  g.strokeStyle='#D9B65A';g.beginPath();
+  r.curve.forEach(function(p,i){i?g.lineTo(X(p.grade),Yn(p.net)):g.moveTo(X(p.grade),Yn(p.net));});
+  g.stroke();
+  g.strokeStyle='#E58B4E';g.setLineDash([4,4]);
+  g.beginPath();g.moveTo(X(r.best.grade),10);g.lineTo(X(r.best.grade),H-m+14);g.stroke();g.setLineDash([]);
+  g.fillStyle='#69736E';g.font='11px ui-monospace,monospace';
+  g.fillText('concentrate grade %',W-150,H-8);
+  g.fillStyle='#5CAA86';g.fillText('recovery',m+6,20);
+  g.fillStyle='#D9B65A';g.fillText('net value',m+70,20);
+  g.fillStyle='#E58B4E';g.fillText('optimum',X(r.best.grade)+5,H-32);
+}
+
+/* ---------- Bond ----------
+   W = 10 Wi (1/sqrt(P80) - 1/sqrt(F80)), kWh per tonne, sizes in microns. The
+   10 is not a fudge: the work index is DEFINED as the energy to go from
+   infinite size to 100 microns, and 10/sqrt(100) = 1. */
+function bondEnergy(Wi,F80,P80){
+  if(!(Wi>0)||!(F80>0)||!(P80>0)||!(F80>P80))return null;
+  return 10*Wi*(1/Math.sqrt(P80)-1/Math.sqrt(F80));
+}
+var WIT=[['gypsum','8.2'],['bauxite','9.4'],['limestone','11.6'],['dolomite','11.3'],
+ ['copper ore','13.1'],['iron ore, hematite','12.7'],['gold ore, typical','14.8'],
+ ['granite','14.4'],['quartzite','12.2'],['taconite','14.9'],
+ ['basalt','20.4'],['silicon carbide','26.2']];
+$('#wiT').innerHTML=WIT.map(function(r){
+  return '<tr><td>'+r[0]+'</td><td class="n">'+r[1]+'</td></tr>';}).join('');
+$('#gGo').onclick=function(){
+  var Wi=num('#gWi'), F=num('#gF'), P=num('#gP');
+  var W=bondEnergy(Wi,F,P);
+  if(W==null){$('#gOut').innerHTML='<p class="hint">The feed must be coarser than the product.</p>';return;}
+  var half=bondEnergy(Wi,F,P/2);
+  var tph=num('#gT'), price=num('#gE');
+  $('#gOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('<b>specific energy</b>',W.toFixed(2)+' kWh/t','hl big')+
+    row('mill power at '+tph+' t/h',(W*tph/1000).toFixed(2)+' MW','hl')+
+    row('power cost per tonne','$'+(W*price).toFixed(2))+
+    row('per year, at 90 % availability',
+        '$'+(W*price*tph*8760*0.9/1e6).toFixed(2)+' M')+
+    '</div>'+
+    '<div class="card" style="gap:0;background:var(--lift);margin-top:9px">'+
+    row('to grind to half that size — '+(P/2).toFixed(0)+' µm',half.toFixed(2)+' kWh/t')+
+    row('<b>which costs</b>',(half/W).toFixed(2)+'× as much','hl big')+
+    row('the extra power alone','$'+((half-W)*price*tph*8760*0.9/1e6).toFixed(2)+' M a year','hl')+
+    '</div><p class="hint" style="margin-top:7px"><b>Every extra micron of fineness has to be paid '+
+    'for in recovery.</b> Grinding finer only earns its keep if the ore is still locked at the '+
+    'coarser size — which is a question for a microscope, not for a spreadsheet.</p>';
+};
+
+/* ---------- gravity ----------
+   CC = (rho_heavy - rho_fluid)/(rho_light - rho_fluid). Above 2.5 a gravity
+   separation is easy down to fine sizes; below about 1.25 it is not commercial
+   at any size. The bands are Taggart's and they have held for a century. */
+var MINERALS=[['gold',19.3],['platinum',18.0],['silver',10.5],['galena',7.5],
+ ['cassiterite',6.95],['wolframite',7.3],['scheelite',6.0],['barite',4.5],
+ ['magnetite',5.15],['hematite',5.26],['pyrite',5.0],['chalcopyrite',4.2],
+ ['sphalerite',4.05],['ilmenite',4.7],['zircon',4.65],['rutile',4.25],
+ ['garnet',4.0],['monazite',5.15],['chromite',4.6],['corundum',4.0],
+ ['fluorite',3.18],['apatite',3.2],['diamond',3.52],['tourmaline',3.1],
+ ['muscovite',2.83],['dolomite',2.85],['calcite',2.71],['quartz',2.65],
+ ['feldspar',2.6],['kaolinite',2.6],['gypsum',2.32],['coal',1.35]];
+['#vH','#vL'].forEach(function(sel,i){
+  $(sel).innerHTML=MINERALS.map(function(m){
+    var on=(i===0&&m[0]==='gold')||(i===1&&m[0]==='quartz');
+    return '<option value="'+m[1]+'"'+(on?' selected':'')+'>'+m[0]+' — '+m[1]+'</option>';}).join('');
+});
+function concentrationCriterion(rhoHeavy,rhoLight,rhoFluid){
+  var den=rhoLight-rhoFluid;
+  if(!(rhoHeavy>rhoFluid)||Math.abs(den)<1e-9)return null;
+  return (rhoHeavy-rhoFluid)/den;
+}
+function gravityVerdict(cc){
+  if(cc==null)return null;
+  var a=Math.abs(cc);
+  if(a>=2.5)return {size:'down to 75 µm and finer', ease:'easy',
+    note:'A separation this easy is why gold has been panned for ten thousand years.'};
+  if(a>=1.75)return {size:'down to about 150 µm', ease:'straightforward',
+    note:'Jigs, spirals and shaking tables all work in this range.'};
+  if(a>=1.5)return {size:'down to about 1.5 mm', ease:'possible but careful',
+    note:'Needs close size control — a fine heavy grain settles like a coarse light one.'};
+  if(a>=1.25)return {size:'coarse only, above about 6 mm', ease:'difficult',
+    note:'Dense-medium separation rather than water alone, and only on coarse feed.'};
+  return {size:'not by gravity', ease:'not commercial',
+    note:'The density contrast is too small. Look to flotation, magnetism or chemistry instead.'};
+}
+$('#vGo').onclick=function(){
+  var h=parseFloat($('#vH').value), l=parseFloat($('#vL').value), f=parseFloat($('#vF').value);
+  var cc=concentrationCriterion(h,l,f);
+  var v=gravityVerdict(cc);
+  if(!v){$('#vOut').innerHTML='<p class="hint">The heavy mineral must be denser than the fluid.</p>';return;}
+  var hn=$('#vH').selectedOptions[0].textContent.split(' — ')[0];
+  var ln=$('#vL').selectedOptions[0].textContent.split(' — ')[0];
+  $('#vOut').innerHTML='<span class="tag '+(Math.abs(cc)>=1.75?'g':(Math.abs(cc)>=1.25?'o':'r'))+
+    '"><span class="dot"></span>'+v.ease+'</span>'+
+    '<div class="card" style="gap:0;background:var(--lift);margin-top:9px">'+
+    row('separating',hn+' from '+ln)+
+    row('<b>concentration criterion</b>',
+        (cc<0?cc.toFixed(2)+' — '+ln+' floats':cc.toFixed(2)),'hl big')+
+    row('<b>gravity works</b>',v.size,'hl')+
+    '</div><p class="teach" style="margin-top:9px">'+v.note+'</p>'+
+    (f<1.1&&f>0.5?(function(){
+      var cc2=concentrationCriterion(h,l,2.8);
+      if(cc2==null)return '';
+      return '<p class="hint" style="margin-top:7px">In a heavy liquid at 2.8 the same pair gives '+
+        (cc2<0?'a <b>negative</b> criterion, which means '+ln+' stops sinking and FLOATS while '+hn+
+              ' still goes down — a clean split rather than a race':
+              cc2.toFixed(2)+', a wider margin than water gives')+
+        '. <b>That is what a heavy-liquid separation buys you</b>, and why it is the standard '+
+        'laboratory method for heavy minerals.</p>';
+    })():'');
+};
+var ROUTES=[
+ ['Gravity','density','75 µm with a good contrast, 10 µm on a centrifugal concentrator'],
+ ['Dense medium','density, with a heavy fluid','6 mm and above, mostly coal and diamonds'],
+ ['Flotation','surface chemistry','10 to 150 µm — it fails on both coarse and very fine'],
+ ['Magnetic, low intensity','strong magnetism','magnetite and pyrrhotite only, any size'],
+ ['Magnetic, high intensity','weak magnetism','hematite, ilmenite, garnet, wolframite'],
+ ['Electrostatic','conductivity','dry, 75 µm to 1 mm — the beach-sand method'],
+ ['Optical sorting','colour and reflectance','above about 10 mm, one particle at a time'],
+ ['Leaching','solubility','any size, but the finer the faster'],
+ ['Amalgamation','wetting by mercury','abandoned — see the mercury instrument, and do not']
+];
+$('#rtT').innerHTML=ROUTES.map(function(r){
+  return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>';}).join('');
+$('#vGo').click();
+$('#gGo').click();
+$('#cGo').click();
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>

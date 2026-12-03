@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Today – Your Field Day at a Glance | Dr. Norrie's Geology App</title>
+<meta name="description" content="Where you are, what you have recorded today and what is left, with one tap to share the day by mail, Messages or WhatsApp. Free geology app.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+  display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:21px}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:10px 15px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+main{flex:1;overflow-y:auto;padding:6px 15px 96px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:13px;display:flex;flex-direction:column;gap:10px}
+.card.live{border-color:rgba(92,170,134,.5)}
+.card.warn{border-color:rgba(229,139,78,.5);background:rgba(229,139,78,.06)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:11px;background:var(--green);color:#08120D;font-family:var(--disp);
+  font-size:14.5px;width:100%;text-align:center;display:block;text-decoration:none}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:9px;font-size:12.5px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.stat{background:var(--lift);border-radius:10px;padding:11px}
+.stat .v{font-family:var(--disp);font-size:26px;line-height:1;color:var(--gold)}
+.stat .l{font-size:11px;color:var(--ink3);margin-top:3px;line-height:1.3}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:12.5px;text-align:right}
+.hint{font-size:11.5px;color:var(--ink3);line-height:1.5}.hint b{color:var(--ink2)}
+.teach{font-size:14.5px;line-height:1.55;color:var(--ink2)}.teach b{color:var(--ink)}
+.narr{font-size:16px;line-height:1.65;color:var(--ink)}
+.narr b{color:var(--gold);font-weight:600}
+.arc{display:flex;flex-direction:column;gap:0}
+.step{display:grid;grid-template-columns:26px 1fr;gap:11px;padding:7px 0}
+.step .dot{width:11px;height:11px;border-radius:50%;background:var(--lift);border:2px solid var(--line);
+  margin:5px auto 0;position:relative}
+.step.done .dot{background:var(--green);border-color:var(--green)}
+.step.now .dot{background:var(--gold);border-color:var(--gold);box-shadow:0 0 0 4px rgba(217,182,90,.18)}
+.step .bar{width:2px;background:var(--line);flex:1;margin:0 auto}
+.step .t{font-size:14.5px;line-height:1.4}
+.step .s{font-size:12px;color:var(--ink3);margin-top:1px}
+.step.pending .t{color:var(--ink3)}
+.nsItem{border-left:3px solid var(--line);padding-left:11px;margin:11px 0}
+.nsItem.warn{border-color:var(--oxide)}.nsItem.bad{border-color:var(--red)}
+.nsItem.good{border-color:var(--green)}.nsItem.info{border-color:var(--blue)}
+.nsItem .h{font-size:15px;line-height:1.4}
+.nsItem .e{font-size:12.5px;color:var(--ink2);line-height:1.5;margin-top:4px}
+canvas{width:100%;border-radius:9px;background:#0A0E10;display:block}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/today/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Today – Your Field Day at a Glance | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Where you are, what you have recorded today and what is left, with one tap to share the day by mail, Messages or WhatsApp. Free geology app.">
+<meta property="og:url" content="https://drnorrie.org/today/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>Today</h1><span class="k" id="clock"></span></div>
+<main>
+
+<div class="card live">
+  <span class="k" id="whereK">Where you are</span>
+  <p class="narr" id="narr">…</p>
+  <div id="ctxBox"></div>
+</div>
+
+<div class="card">
+  <div class="k">The day so far</div>
+  <div class="g3" id="stats"></div>
+  <canvas id="plot" height="170"></canvas>
+  <p class="hint" id="plotNote"></p>
+</div>
+
+<div class="card" id="noticeCard" style="display:none">
+  <div class="k">Worth saying</div>
+  <div id="notices"></div>
+  <p class="hint">Each one is worked out from what you have already recorded, and shows its evidence.
+  <b>Take it or leave it.</b></p>
+</div>
+
+<div class="card">
+  <div class="k">The shape of a field day</div>
+  <div class="arc" id="arc"></div>
+  <p class="hint">Not a checklist to obey — just the arc most days follow, so you can see at a glance
+  what has not happened yet.</p>
+</div>
+
+<div class="card">
+  <div class="k">Carry on where you left off</div>
+  <div class="g2" id="resume"></div>
+</div>
+
+<div class="card">
+  <div class="k">Take the day with you</div>
+  <button class="btn" id="shareDay">Share everything from today</button>
+  <p class="hint" id="shareNote">Mail, Messages, WhatsApp, Files — and <b>AirDrop, which needs no
+  signal</b>, so it passes straight to a colleague on the same outcrop.</p>
+</div>
+
+<p class="hint" style="text-align:center"><a href="/">all twenty-four instruments →</a></p>
+</main>
+<script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/share.js"></script>
+<script src="/switcher.js"></script>
+<script src="/sense.js"></script>
+<script src="/comment.js"></script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+function esc(s){return String(s==null?'':s).replace(/[<>&]/g,function(c){
+  return {'<':'&lt;','>':'&gt;','&':'&amp;'}[c];});}
+function fmtD(m){
+  if(m==null)return '—';
+  return m<1000?Math.round(m)+' m':(m/1000).toFixed(m<10000?2:1)+' km';
+}
+function hhmm(d){
+  if(!d)return '—';
+  return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+}
+
+/* ---------- the narrative ---------- */
+function narrate(d){
+  if(!d)return 'Starting up…';
+  var bits=[];
+  var p=d.pos;
+  if(!p)return 'No position yet. Everything still works — but the day cannot be told until the app knows where you are.';
+
+  if(d.context){
+    bits.push('You are standing on <b>'+esc(d.context.name)+'</b>'+
+      (d.context.lith?', mapped as '+esc(d.context.lith):'')+
+      ((d.context.bAge!=null&&d.context.tAge!=null)?' ('+d.context.bAge+'–'+d.context.tAge+' Ma)':'')+'.');
+  } else {
+    bits.push('You are at <b>'+p.lat.toFixed(4)+', '+p.lon.toFixed(4)+'</b>.');
+  }
+
+  if(d.walked>50){
+    var t=d.started?((Date.now()-d.started)/3600000):0;
+    bits.push('You have walked <b>'+fmtD(d.walked)+'</b>'+
+      (d.climb>30?' and climbed <b>'+Math.round(d.climb)+' m</b>':'')+
+      (t>0.25?' over '+(t<1?Math.round(t*60)+' minutes':t.toFixed(1)+' hours'):'')+'.');
+  }
+  var counts=[];
+  if(d.marksToday)counts.push('<b>'+d.marksToday+'</b> '+(d.marksToday===1?'station':'stations'));
+  if(d.planesToday)counts.push('<b>'+d.planesToday+'</b> structural '+(d.planesToday===1?'reading':'readings'));
+  if(d.labEntries)counts.push('<b>'+d.labEntries+'</b> notebook '+(d.labEntries===1?'entry':'entries'));
+  if(counts.length)bits.push('Recorded '+counts.join(', ')+'.');
+
+  if(d.anchors&&d.anchors.length&&p&&window.NMARK){
+    var near=d.anchors.map(function(a){return {a:a,d:NMARK.hav(p,a)};})
+                      .sort(function(x,y){return x.d-y.d;})[0];
+    bits.push('<b>'+esc(near.a.name)+'</b> is '+fmtD(near.d)+' away.');
+  }
+  if(d.sun&&d.sun.sunset){
+    var mins=(d.sun.sunset-Date.now())/60000;
+    if(mins>0)bits.push('The sun sets at <b>'+hhmm(d.sun.sunset)+'</b>, in '+
+      (mins<90?Math.round(mins)+' minutes':(mins/60).toFixed(1)+' hours')+'.');
+    else bits.push('The sun set at <b>'+hhmm(d.sun.sunset)+'</b>.');
+  } else if(d.sun&&d.sun.polar){
+    bits.push(d.sun.polar==='day'?'The sun does not set here today.':'The sun does not rise here today.');
+  }
+  if(!bits.length)return 'Nothing recorded yet today.';
+  return bits.join(' ');
+}
+
+/* ---------- the arc ---------- */
+function arc(d){
+  var p=d&&d.pos;
+  var steps=[
+    {t:'Anchor where you parked',
+     s:'one tap, before you walk anywhere',
+     done:!!(d&&d.anchors&&d.anchors.length), href:'/navigate/'},
+    {t:'Walk, with the trail recording',
+     s:'it lays itself; you never have to start it',
+     done:!!(d&&d.walked>150), href:'/navigate/'},
+    {t:'Mark the outcrops',
+     s:'position, elevation and the mapped unit, in one tap',
+     done:!!(d&&d.marksToday>0), href:'/journal/'},
+    {t:'Measure what is there',
+     s:'strike and dip, samples, photographs',
+     done:!!(d&&(d.planesToday>0||d.lines.length>0)), href:'/compass/'},
+    {t:'Make sense of it',
+     s:'stereonet, cross section, the map',
+     done:!!(d&&d.planes.length>=5), href:'/structure/'},
+    {t:'Get back',
+     s:'the way home, before the light goes',
+     done:false, href:'/navigate/'},
+    {t:'The bench',
+     s:'point counts, grain size, density — and the notebook',
+     done:!!(d&&d.labEntries>0), href:'/lab/'}
+  ];
+  var firstUndone=steps.findIndex(function(s){return !s.done;});
+  return steps.map(function(s,i){
+    var cls=s.done?'done':(i===firstUndone?'now':'pending');
+    return '<a class="step '+cls+'" href="'+s.href+'" style="text-decoration:none;color:inherit">'+
+      '<div><div class="dot"></div></div>'+
+      '<div><div class="t">'+esc(s.t)+'</div><div class="s">'+esc(s.s)+'</div></div></a>';
+  }).join('');
+}
+
+/* ---------- the plot ---------- */
+function plot(d){
+  var c=$('#plot'), g=c.getContext('2d');
+  var W=c.clientWidth||340, DPR=Math.min(2,window.devicePixelRatio||1), H=170;
+  c.width=W*DPR;c.height=H*DPR;g.setTransform(DPR,0,0,DPR,0,0);
+  g.fillStyle='#0A0E10';g.fillRect(0,0,W,H);
+  if(!window.NMARK){return;}
+  var T=NMARK.track()||[], A=NMARK.anchors()||[], M=NMARK.list()||[];
+  var pts=T.concat(A).concat(M).concat(NMARK.pos()?[NMARK.pos()]:[]);
+  if(pts.length<2){
+    g.fillStyle='#69736E';g.font='12px system-ui';
+    g.fillText('the day will draw itself as you walk',14,H/2);
+    $('#plotNote').textContent='';return;
+  }
+  var la=pts.map(function(p){return p.lat;}), lo=pts.map(function(p){return p.lon;});
+  var la0=Math.min.apply(null,la), la1=Math.max.apply(null,la);
+  var lo0=Math.min.apply(null,lo), lo1=Math.max.apply(null,lo);
+  var ml=(la0+la1)/2, D2R=Math.PI/180;
+  var mLat=111132.92-559.82*Math.cos(2*ml*D2R), mLon=111412.84*Math.cos(ml*D2R);
+  var w=Math.max(1,(lo1-lo0)*mLon), h=Math.max(1,(la1-la0)*mLat), pad=22;
+  var sc=Math.min((W-pad*2)/w,(H-pad*2)/h); if(!isFinite(sc)||sc<=0)sc=1;
+  function X(v){return W/2+(v-(lo0+lo1)/2)*mLon*sc;}
+  function Y(v){return H/2-(v-(la0+la1)/2)*mLat*sc;}
+  g.strokeStyle='#3F6E58';g.lineWidth=2;g.beginPath();
+  var started=false;
+  T.forEach(function(q){
+    if(q.gap){started=false;return;}
+    if(!started){g.moveTo(X(q.lon),Y(q.lat));started=true;}else g.lineTo(X(q.lon),Y(q.lat));
+  });
+  g.stroke();
+  T.forEach(function(q){ if(!q.gap)return;
+    g.strokeStyle='#E58B4E';g.lineWidth=1.5;
+    g.beginPath();g.arc(X(q.lon),Y(q.lat),5,0,6.284);g.stroke();});
+  M.forEach(function(m){
+    g.fillStyle='#D9B65A';g.beginPath();g.arc(X(m.lon),Y(m.lat),4,0,6.284);g.fill();});
+  A.forEach(function(a){
+    g.fillStyle='#E4553A';g.beginPath();g.arc(X(a.lon),Y(a.lat),5.5,0,6.284);g.fill();
+    g.fillStyle='#98A29C';g.font='10px ui-monospace,monospace';g.fillText(a.name,X(a.lon)+8,Y(a.lat)+3);});
+  var p=NMARK.pos();
+  if(p){
+    g.fillStyle='#7BA9D6';g.beginPath();g.arc(X(p.lon),Y(p.lat),6,0,6.284);g.fill();
+    g.strokeStyle='#0C1012';g.lineWidth=2;g.stroke();
+  }
+  var tgt=(W-pad*2)/3/sc, stp=Math.pow(10,Math.floor(Math.log10(Math.max(1,tgt))));
+  var bar=[1,2,5,10].map(function(m){return m*stp;}).filter(function(v){return v<=tgt*1.4;}).pop()||stp;
+  g.strokeStyle='#2A3438';g.lineWidth=1;
+  g.beginPath();g.moveTo(12,H-12);g.lineTo(12+bar*sc,H-12);g.stroke();
+  g.fillStyle='#69736E';g.font='10px ui-monospace,monospace';
+  g.fillText(bar>=1000?(bar/1000)+' km':bar+' m',14,H-17);
+  $('#plotNote').innerHTML='Green is the trail, gold the stations, red the anchors, blue you.'+
+    (d&&d.gaps?' <b style="color:var(--oxide)">Orange rings are breaks where recording stopped</b> — the line is not joined across them.':'');
+}
+
+/* ---------- render ---------- */
+function render(){
+  var d=window.NSENSE?NSENSE.day():null;
+  $('#clock').textContent=new Date().toTimeString().slice(0,5);
+  $('#narr').innerHTML=narrate(d);
+  if(!d){setTimeout(render,400);return;}
+
+  var p=window.NSENSE.priors();
+  $('#ctxBox').innerHTML=p
+    ? '<p class="hint" style="border-top:1px solid var(--line);padding-top:9px">'+
+      (p.surficial
+        ? '<b>That is surficial cover</b>, so it says nothing about the rock in your hand — the identification key is deliberately <b>not</b> weighted here.'
+        : '<b>The identification key is weighted toward this unit</b>, so it starts from where you are standing rather than from nowhere.')+
+      '</p>'
+    : '';
+
+  $('#stats').innerHTML=[
+    [fmtD(d.walked),'walked'],
+    [d.marksToday||0,'stations today'],
+    [d.planesToday||0,'readings today'],
+    [d.anchors.length,'anchors'],
+    [d.labEntries||0,'notebook entries'],
+    [d.climb>0?Math.round(d.climb)+' m':'—','climbed']
+  ].map(function(s){
+    return '<div class="stat"><div class="v">'+esc(s[0])+'</div><div class="l">'+esc(s[1])+'</div></div>';
+  }).join('');
+
+  var ns=window.NSENSE.notices();
+  if(ns.length){
+    $('#noticeCard').style.display='flex';
+    $('#notices').innerHTML=ns.map(function(n){
+      return '<div class="nsItem '+n.level+'">'+
+        '<div class="h">'+esc(n.text)+'</div>'+
+        '<div class="e">'+esc(n.evidence)+'</div>'+
+        (n.action?'<div style="margin-top:8px"><a class="btn ghost sm" href="'+n.action.href+
+          '" style="display:inline-block;width:auto;padding:7px 12px">'+esc(n.action.label)+'</a></div>':'')+
+        '</div>';
+    }).join('');
+  } else {
+    $('#noticeCard').style.display='none';
+  }
+
+  $('#arc').innerHTML=arc(d);
+
+  var last=[];
+  try{last=JSON.parse(localStorage.getItem('norrie.recent')||'[]');}catch(e){}
+  var suggest=[['/identify/','What is this rock?'],['/compass/','Clinometer'],
+               ['/journal/','The journal'],['/navigate/','The way home']];
+  $('#resume').innerHTML=suggest.map(function(s){
+    return '<a class="btn ghost sm" href="'+s[0]+'">'+esc(s[1])+'</a>';}).join('');
+
+  plot(d);
+}
+$('#shareDay').onclick=function(){
+  if(!window.NSHARE)return;
+  var b=$('#shareDay');
+  b.textContent='Gathering the day…';
+  NSHARE.everything().then(function(r){
+    if(r.state==='nothing'){
+      b.textContent='Nothing recorded yet';
+      $('#shareNote').textContent='There is nothing to share until you mark something.';
+    } else {
+      b.textContent=r.state==='shared'?'Shared ✓':(r.state==='downloaded'?'Saved ✓':'Share everything from today');
+      $('#shareNote').innerHTML=r.count+' files: '+esc(r.notes.join(' · '))+'.';
+    }
+    setTimeout(function(){b.textContent='Share everything from today';},2600);
+  });
+};
+window.addEventListener('resize',function(){var d=window.NSENSE?NSENSE.day():null;plot(d);});
+render();
+setInterval(render,20000);
+</script>
+</body>
+</html>

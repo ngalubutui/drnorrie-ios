@@ -1,0 +1,28 @@
+agate_0.jpg | Fossil coral | - 
+agate_1.jpg | Chalcedony | - 
+basalt_0.jpg | Basalt | - 
+basalt_1.jpg | Scoria | - 
+granite_0.jpg | Granite | - 
+granite_1.jpg | Quartz | - 
+jasper_0.jpg | Red Jasper | - 
+jasper_1.jpg | Red Jasper | - 
+limestone_0.jpg | Bone | - 
+limestone_1.jpg | Limestone | - 
+obsidian_0.jpg | Obsidian | - 
+obsidian_1.jpg | Obsidian | - 
+pumice_0.jpg | Pumice | - 
+pumice_1.jpg | Pumice | - 
+quartz_0.jpg | Quartz | - 
+quartz_1.jpg | Quartz | - 
+sandstone_0.jpg | Sandstone | - 
+sandstone_1.jpg | Sandstone | - 
+serpentinite_0.jpg | Serpentinite | - 
+serpentinite_1.jpg | Serpentinite | - 
+rad_autunite_0.jpg | Autunite | RAD Autunite is a hydrated calcium uranyl phosphate, and the vivid yellow-green square plates 
+rad_autunite_1.jpg | Autunite | RAD Autunite is a calcium uranyl phosphate, and the vivid lemon-yellow micaceous crust is the 
+rad_carnotite_0.jpg | Chalcopyrite | - 
+rad_carnotite_1.jpg | Carnotite sandstone | RAD The vivid canary-yellow powdery crust on sandstone matches carnotite or another secondary 
+rad_torbernite_0.jpg | Malachite | - 
+rad_torbernite_1.jpg | Torbernite | RAD Torbernite is a uranium phosphate, and the vivid green square plates on granite are its ty
+rad_uraninite_0.jpg | Basalt | - 
+rad_uraninite_1.jpg | Columbite | RAD Uraninite is a 20 percent candidate; its black, shiny crystals with a brown alteration cru

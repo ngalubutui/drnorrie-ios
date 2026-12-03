@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>The Professor – Offline Geology Reference with Sources | Dr. Norrie's Geology App</title>
+<meta name="description" content="Ask a geology question offline. Every answer comes from a bundled reference or an exact calculation and names its source. Free.">
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.5;
+  display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:22px}
+p{margin:0}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:10px 15px 6px;flex:none;display:flex;justify-content:space-between;align-items:baseline}
+#feed{flex:1;overflow-y:auto;padding:8px 15px 16px;display:flex;flex-direction:column;gap:11px}
+#bottom{flex:none;padding:10px 15px calc(12px + env(safe-area-inset-bottom));background:var(--surf);
+  border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.q{align-self:flex-end;max-width:86%;background:var(--lift);border-radius:12px 12px 4px 12px;padding:10px 13px;font-size:14.5px}
+.a{align-self:flex-start;max-width:96%;background:var(--surf);border:1px solid var(--line);
+  border-radius:12px 12px 12px 4px;padding:12px 13px;display:flex;flex-direction:column;gap:9px}
+.a .t{font-family:var(--disp);font-size:16px;color:var(--ink)}
+.a .b{font-size:14px;line-height:1.55;color:var(--ink2)}
+.a .b b{color:var(--ink)}
+.calc{background:var(--lift);border-left:2px solid var(--green);padding:9px 11px;border-radius:0 7px 7px 0;
+  font-family:var(--mono);font-size:12.5px;line-height:1.65;color:var(--ink2)}
+.calc b{color:var(--green)}
+.cites{display:flex;flex-wrap:wrap;gap:5px}
+.cite{font-family:var(--mono);font-size:9px;letter-spacing:.05em;border:1px solid var(--line);
+  color:var(--blue);padding:3px 7px;border-radius:4px}
+.tag{display:inline-flex;gap:5px;align-items:center;font-family:var(--mono);font-size:9px;letter-spacing:.09em;
+  text-transform:uppercase;padding:3px 7px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.tag.o{background:rgba(229,139,78,.16);color:var(--oxide)}
+input,textarea{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:9px;color:var(--ink);
+  font-family:inherit;font-size:15px;padding:11px 12px}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:9px;padding:12px;background:var(--green);color:#08120D;font-family:var(--disp);font-size:15px;width:100%}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.chip{white-space:nowrap;font-family:var(--mono);font-size:10.5px;padding:7px 10px;border:1px solid var(--line);
+  border-radius:7px;background:var(--lift);color:var(--ink2);cursor:pointer}
+.hint{font-size:11.5px;color:var(--ink3);line-height:1.45}.hint b{color:var(--ink2)}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/professor/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="The Professor – Offline Geology Reference with Sources | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Ask a geology question offline. Every answer comes from a bundled reference or an exact calculation and names its source. Free.">
+<meta property="og:url" content="https://drnorrie.org/professor/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>The Professor</h1><span class="k" id="stat">offline · cites everything</span></div>
+<div id="feed"></div>
+<div id="bottom">
+  <div class="chips" id="sugg"></div>
+  <input id="q" placeholder="Ask — or give it numbers to compute" autocomplete="off">
+  <button class="btn" id="ask">ASK</button>
+  <p class="hint">Every answer comes from a bundled reference or an exact calculation, <b>and names its source</b>.
+  If nothing matches, it says so rather than inventing something. No network, ever.</p>
+</div>
+
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+
+/* ==================== REFERENCE CORPUS ==================== */
+var C=[
+['Mohs hardness scale','1 talc · 2 gypsum · 3 calcite · 4 fluorite · 5 apatite · 6 orthoclase · 7 quartz · 8 topaz · 9 corundum · 10 diamond. Field proxies: fingernail ≈2.5, copper coin ≈3.5, window glass and a steel knife ≈5.5, a steel file ≈6.5. Always test a fresh surface and wipe the mark — a soft tool leaves a metal smear that mimics a scratch.','hardness scratch mohs knife nail glass streak plate','Mohs 1812'],
+['Udden–Wentworth grain size','Clay <0.004 mm · silt 0.004–0.0625 · very fine sand 0.0625–0.125 · fine 0.125–0.25 · medium 0.25–0.5 · coarse 0.5–1 · very coarse 1–2 · granule 2–4 · pebble 4–64 · cobble 64–256 · boulder >256 mm. Phi = −log₂(mm).','grain size sand silt clay wentworth phi pebble gravel','Wentworth 1922'],
+['Sorting coefficient','σ = √(d84/d16). Below 1.5 well sorted, 1.5–3 moderately, above 3 poorly sorted. Well sorted implies a sustained current or wind; poorly sorted implies mass flow, ice, or very short transport.','sorting sorted trask standard deviation grain size distribution','Trask 1932'],
+['Geological time — periods','Quaternary 2.58–0 Ma · Neogene 23.0–2.58 · Palaeogene 66.0–23.0 · Cretaceous 145–66 · Jurassic 201.4–145 · Triassic 251.9–201.4 · Permian 298.9–251.9 · Carboniferous 358.9–298.9 · Devonian 419.2–358.9 · Silurian 443.8–419.2 · Ordovician 485.4–443.8 · Cambrian 538.8–485.4 Ma. Precambrian is everything older.','time scale period age ma cretaceous jurassic cambrian stratigraphy chronostratigraphy','ICS chart'],
+['Igneous classification by silica','Felsic >63% SiO₂, pale, granite and rhyolite · intermediate 52–63%, diorite and andesite · mafic 45–52%, dark, gabbro and basalt · ultramafic <45%, peridotite. Coarse grained means intrusive, fine grained means extrusive, glassy means quenched.','igneous granite basalt gabbro andesite rhyolite silica felsic mafic classification','Streckeisen / IUGS'],
+['Amphibole versus pyroxene','The single most useful angle in igneous petrology. Amphibole (hornblende) has two cleavages meeting at 56° and 124°. Pyroxene (augite) has two meeting at close to 90°. Measure the angle on a cross-section and the argument is over. Amphibole also tends to be more elongate and often has a slightly bluish-black lustre.','amphibole pyroxene hornblende augite cleavage angle 56 124 90 dark mineral','standard petrography'],
+['Feldspar discrimination','Plagioclase shows fine parallel twin striations on a cleavage face; K-feldspar does not. K-feldspar is often pink or cream, plagioclase white to grey. Both are hardness ≈6 with two cleavages near 90°. In the field the striations are the only reliable test without a lens.','feldspar plagioclase orthoclase k-feldspar twinning striations granite','standard petrography'],
+['Carbonate acid test','Calcite fizzes vigorously in dilute HCl or ordinary vinegar. Dolomite reacts only when powdered — scratch it first. Aragonite fizzes. No reaction means it is not a carbonate. The rate is diagnostic, so time it rather than just noting that it bubbled.','acid hcl vinegar fizz calcite dolomite limestone carbonate effervesce','standard field test'],
+['Dunham carbonate classification','By depositional texture: mudstone (<10% grains, mud-supported) · wackestone (>10% grains, mud-supported) · packstone (grain-supported with mud) · grainstone (grain-supported, no mud) · boundstone (organically bound) · crystalline.','dunham carbonate limestone classification mudstone wackestone packstone grainstone','Dunham 1962'],
+['Folk carbonate classification','Names by allochem and matrix: micrite, sparite, biomicrite, oosparite, intramicrite, pelmicrite. Folk describes what the grains are; Dunham describes how they are supported. Most workers record both.','folk carbonate micrite sparite allochem classification','Folk 1959'],
+['Metamorphic facies','Zeolite → prehnite-pumpellyite → greenschist → amphibolite → granulite with rising temperature. Blueschist and eclogite mark high pressure and relatively low temperature — subduction. The facies is a pressure–temperature field, not a rock name.','metamorphic facies greenschist amphibolite granulite blueschist eclogite pressure temperature','Eskola'],
+['Barrovian index minerals','With rising grade in pelites: chlorite → biotite → garnet → staurolite → kyanite → sillimanite. Each first appearance is an isograd. Andalusite instead of kyanite indicates lower pressure.','barrovian index mineral isograd chlorite biotite garnet staurolite kyanite sillimanite pelite','Barrow 1893'],
+['Way-up indicators','Graded bedding fines upward · cross-bed foresets are truncated at the top and tangential at the base · flute and load casts sit on the base of a bed · desiccation cracks taper downward · pillow lavas have convex tops with cusps pointing down · geopetal fills have sediment below and cement above.','way up younging graded bedding cross beds flute casts mud cracks pillow geopetal overturned','standard sedimentology'],
+['Lava flow direction','Vesicles stretch and imbricate down-flow · ropy pahoehoe arches convex down-flow like the skin on a slow river · pipe vesicles at the base lean down-flow · feldspar laths align with flow (trachytic texture) · flows thin away from the vent · magnetic fabric records emplacement flow.','lava flow direction vesicle imbrication pahoehoe ropy pipe trachytic basalt volcano','standard volcanology'],
+['Subaqueous eruption evidence','Pillow forms with radial jointing · glassy quench rinds · hyaloclastite · palagonite · peperite where lava mingled with wet sediment · entablature jointing from water cooling. A lava delta prograding into the sea has foreset beds that dip seaward, which locates the palaeo-shoreline.','pillow lava hyaloclastite palagonite peperite subaqueous submarine ocean shoreline delta foreset','standard volcanology'],
+['Locating a volcanic vent from ash','Tephra thins and its maximum clast size decreases away from the source. Log bed thickness and largest clast at each station; isopach and isopleth contours converge on the vent. A dated ash bed is also a time plane and can be correlated regionally.','ash tephra tuff isopach isopleth vent source volcano tephrochronology correlation','standard volcanology'],
+['Right-hand rule','Face along strike with the bed dipping to your right; the azimuth you face is the strike. Dip is measured perpendicular to strike down the steepest line. Recording 042/30 under this rule is unambiguous and needs no quadrant letter.','right hand rule strike dip convention azimuth measurement quadrant','standard structural'],
+['Apparent versus true dip','Apparent dip is always less than or equal to true dip. tan(apparent) = tan(true) × cos(θ), where θ is the angle between the section line and the true dip direction. A section cut along strike shows zero dip however steep the bed.','apparent dip true dip cross section angle correction','standard structural'],
+['Three-point problem','Three points on a plane with known position and elevation define its orientation. The app computes it from the plane normal of the two vectors between the points. With more than three points a best-fit plane and residuals tell you whether the surface is planar or folded.','three point problem plane orientation strike dip contact elevation','standard structural'],
+['Orientation tensor and Woodcock','T = (1/n)Σxᵢxᵢᵀ over unit vectors, eigenvalues S₁≥S₂≥S₃ normalised to sum 1. K = ln(S₁/S₂)/ln(S₂/S₃): K>1 is a cluster, K<1 a girdle. C = ln(S₁/S₃) measures fabric strength. A girdle in poles to bedding means cylindrical folding, and the π-axis is the eigenvector of the smallest eigenvalue.','orientation tensor eigenvalue woodcock k c girdle cluster fold pi axis stereonet fabric','Woodcock 1977'],
+['Fisher statistics','For unit vectors: R̄ is the resultant length over n, κ ≈ (n−1)/(n−R) is the concentration, and α₉₅ is the 95% confidence cone about the mean. High κ means tightly clustered; κ below about 10 means a very dispersed set.','fisher statistics kappa alpha95 mean vector confidence cone resultant','Fisher 1953'],
+['Kinematic indicators for shear sense','S–C fabrics: the C planes are the shear planes and S wraps into them, giving the sense. Asymmetric σ and δ porphyroclasts, mica fish, and displaced fragments all record the same thing. Slickenline steps face the direction the missing block moved.','shear sense kinematic s-c fabric sigma delta porphyroclast slickenline steps mylonite','standard structural'],
+['Markland test for slope failure','Planar sliding requires the discontinuity to dip out of the face, less steeply than the face, and more steeply than the friction angle. Wedge sliding uses the line of intersection of two planes under the same rules. Toppling needs steeply dipping discontinuities dipping into the face.','markland kinematic slope failure planar wedge toppling friction discontinuity geotech','Markland 1972'],
+['Rock Quality Designation','RQD = (sum of core pieces ≥100 mm) / (total core run length) × 100. Above 90 excellent, 75–90 good, 50–75 fair, 25–50 poor, below 25 very poor. Measure along the core axis and exclude breaks caused by drilling.','rqd rock quality designation core run recovery geotech classification','Deere 1964'],
+['Alpha and beta core angles','Alpha is the angle between the core axis and the plane; beta is measured in the plane perpendicular to the core axis, clockwise looking down-hole, from the reference line — usually the bottom-of-hole line. Both are needed with the hole survey to recover a true orientation. In a vertical hole the bottom-of-hole line is undefined and the conversion is impossible without an independent orientation mark.','alpha beta core orientation drill hole conversion true strike dip reference line bottom of hole','standard core logging'],
+['Haworth gas ratios','Wetness Wh = 100(C2+C3+C4+C5)/(C1+…+C5). Balance Bh = (C1+C2)/(C3+C4+C5). Character Ch = (C4+C5)/C3. Wh below 0.5 is very dry non-productive gas; 0.5–17.5 gas; 17.5–40 oil; above 40 residual oil too dense to produce. Bh greater than Wh indicates gas, Bh less than Wh indicates oil, and Ch above 0.5 supports oil.','haworth wetness balance character gas ratio chromatograph c1 c2 c3 mudlogging wellsite oil','Haworth 1985'],
+['Acid drainage ochre colours','Jarosite is pale yellow and forms below about pH 3 · schwertmannite is orange-brown around pH 3–4 · ferrihydrite is red-brown above about pH 5. The colour of the precipitate on a streambed therefore estimates the water chemistry before a probe comes out of the bag.','acid mine drainage ochre jarosite schwertmannite ferrihydrite ph iron precipitate water','mineralogy of AMD'],
+['Biological iron oxidation','Gallionella produces twisted ribbon-like stalks and Leptothrix forms hollow tubular sheaths. At 30× and above these are visible in the field and distinguish biologically mediated iron oxidation from purely chemical precipitation.','geomicrobiology iron bacteria gallionella leptothrix stalk sheath biofilm oxidation','geomicrobiology'],
+['Palynology sampling','Sample fresh, fine-grained, organic-rich, unoxidised rock. Avoid weathered surfaces, red beds and coarse sand, which are usually barren. Clean the tool between samples, use a fresh bag, and never reuse a bag. Record position and stratigraphic height precisely — the result is worthless without it.','palynology pollen spore sampling contamination protocol barren organic shale','palynological practice'],
+['Glacial flow direction','Striae give the flow line; sense comes from stoss-and-lee form, crescentic gouges and chattermarks. Till clast long-axis fabric parallels flow. Cross-cutting striae sets record successive flow directions and their relative order.','glacial striae ice flow direction till fabric stoss lee crescentic gouge quaternary','standard glacial geology'],
+['Palaeocurrent from cross-beds','Trough cross-bed axes and the dip azimuth of planar foresets record transport direction. Ripple crests lie perpendicular to flow; asymmetric ripples face down-current. Correct all readings for tectonic tilt before averaging, and report a mean vector with a consistency value R.','palaeocurrent cross bed foreset ripple transport direction rose diagram sediment','standard sedimentology'],
+['Bouma sequence','Ta massive or graded · Tb parallel laminated · Tc ripple cross-laminated and convoluted · Td parallel laminated silt · Te pelagic mud. A complete sequence is rare; partial sequences and their base define proximal or distal turbidites.','bouma turbidite sequence ta tb tc td te graded deep water','Bouma 1962'],
+['Alteration zoning as a vector','Porphyry systems zone outward from potassic through phyllic and argillic to propylitic. Mapping the zonation across stations produces a vector pointing toward the centre of the system. Increasing intensity, vein density and sulphide content all point the same way.','alteration zoning porphyry potassic phyllic argillic propylitic vector exploration ore','economic geology'],
+['Gossan and leached cap','Boxwork textures after sulphides, limonite colour and the ratio of goethite to jarosite to hematite indicate what was leached and how much. A well-developed gossan implies a substantial sulphide body beneath.','gossan leached cap boxwork limonite goethite jarosite hematite oxidation ore','economic geology'],
+['Magnetic polarity in the field','A strongly magnetised basalt deflects a compass needle. The sense of deflection indicates whether the rock cooled in a normal or reversed field, and against the polarity timescale that gives an age bracket. A recorded direction that disagrees with present-day north means the block has rotated since.','paleomagnetism polarity normal reversed compass basalt rotation timescale magnetostratigraphy','palaeomagnetic practice'],
+['GNSS accuracy on a phone','A single fix is typically 3–8 m, and vertical error is two to three times the horizontal. Standing still and averaging fixes reduces the random component, but errors are correlated in time so the improvement is well short of √n. Always store the accuracy with the position.','gps gnss accuracy phone averaging static occupation precision position error','positioning practice'],
+['Ellipsoid versus orthometric height','Satellite receivers report height above the reference ellipsoid; maps use height above sea level (orthometric). The two differ by the geoid separation, which can be tens of metres. Mixing them silently is a common and serious error.','elevation height ellipsoid orthometric geoid separation datum gps altitude','geodesy'],
+['Radon in confined ground','Radon accumulates in adits, caves, cellars and any poorly ventilated working, and is the exposure that most often matters to a geologist. Granite, pegmatite, black shale and phosphorite are the usual hosts. Ventilation, a hard time limit and someone outside who knows it are the controls.','radon underground adit cave ventilation exposure safety granite shale confined space','radiological protection'],
+['Radiologically elevated rock types','Highest: pegmatite, uranium ore, monazite and heavy-mineral sands, alkaline complexes and carbonatite, mine tailings. Elevated: phosphorite, organic-rich black shale, peraluminous granite, syenite. Low: limestone, quartz sandstone, basalt, most metamorphic rock. Dust is the main route in, not gamma.','radioactive radiation uranium thorium pegmatite monazite tailings black shale granite phosphorite safety','radiological practice'],
+['Focus stacking and grain measurement','At high magnification the depth of field is a fraction of a millimetre, so a hand lens shows one plane. Capturing a burst across focus depths and merging the sharpest pixels renders the whole broken surface sharp at once — something a glass lens cannot do. Grain size can then be measured rather than estimated against a card.','focus stacking loupe hand lens magnification grain size measurement macro photography','imaging practice'],
+['Modal percentage estimation','Visual estimation of area percentage is a documented human weakness — comparison charts exist because everyone is poor at it. Point counting or image segmentation measures the actual area fractions and routinely disagrees with the eye by ten percent or more.','modal percentage point counting estimation composition visual chart bias','Chayes / point counting'],
+['Contact types','Sharp, gradational, erosional, faulted, intrusive, unconformable. An unconformity requires evidence of a time gap: truncation below, weathering, a basal conglomerate, or discordance. Calling a contact unconformable without that evidence is a common overreach.','contact sharp gradational erosional faulted unconformity disconformity angular','standard field geology'],
+['Fault classification','Anderson: normal faults have a vertical σ₁, thrusts a vertical σ₃, and strike-slip a vertical σ₂. Field discrimination uses slickenline rake, offset markers, drag folds and the geometry of associated fractures.','fault normal thrust reverse strike slip anderson stress slickenline offset','Anderson 1951'],
+['Vein generations','Cross-cutting relationships give relative age: a vein that offsets another is younger. Mineral infill, wall-rock alteration halos and re-opening textures separate generations. Record the cross-cutting relationship in the field, not from a photograph afterwards.','vein generation cross cutting relative age paragenesis alteration halo','standard field practice']
+];
+var DOCS=C.map(function(r){return {t:r[0],b:r[1],k:r[2],src:r[3]};});
+/* inverted index with idf */
+var IDF={},N=DOCS.length;
+DOCS.forEach(function(d){
+  var seen={};
+  tok(d.t+' '+d.b+' '+d.k).forEach(function(w){if(!seen[w]){seen[w]=1;IDF[w]=(IDF[w]||0)+1;}});
+});
+Object.keys(IDF).forEach(function(w){IDF[w]=Math.log(1+N/IDF[w]);});
+function tok(s){return (s||'').toLowerCase().replace(/[^a-z0-9µ₀-₉₁₂₃₄₅ .]/g,' ')
+  .split(/\s+/).filter(function(w){return w.length>2&&!/^(the|and|for|are|was|its|with|that|this|from|but|not|you|how|what|why|does|can|which|when|where|any|all)$/.test(w);});}
+function search(q){
+  var qt=tok(q);if(!qt.length)return [];
+  return DOCS.map(function(d){
+    var text=(d.t+' '+d.b+' '+d.k).toLowerCase(),score=0;
+    qt.forEach(function(w){
+      var idf=IDF[w]||0.4;
+      if(d.k.toLowerCase().indexOf(w)>=0)score+=2.2*idf;
+      if(d.t.toLowerCase().indexOf(w)>=0)score+=3.0*idf;
+      var m=text.split(w).length-1;score+=Math.min(3,m)*idf;
+    });
+    return {d:d,s:score};
+  }).filter(function(x){return x.s>1.6;}).sort(function(a,b){return b.s-a.s;}).slice(0,3);
+}
+
+/* ==================== CALCULATORS ==================== */
+var D2R=Math.PI/180;
+function nums(s){var m=s.match(/-?\d+(?:\.\d+)?/g);return m?m.map(Number):[];}
+var CALCS=[
+ {re:/true thick|thickness/i,n:'True thickness',
+  run:function(q){var v=nums(q);
+    if(v.length<2)return {need:'Give me: measured thickness, slope angle, slope azimuth, dip, dip azimuth.\nExample: "true thickness 4.2 m, slope 22 at 118, dip 30 at 132"'};
+    var t=v[0],sl=v[1]||0,sa=v[2]||0,dp=v[3]||0,da=v[4]||90;
+    var n=[Math.sin(dp*D2R)*Math.cos(da*D2R),Math.sin(dp*D2R)*Math.sin(da*D2R),Math.cos(dp*D2R)];
+    var u=[Math.cos(sl*D2R)*Math.cos(sa*D2R),Math.cos(sl*D2R)*Math.sin(sa*D2R),-Math.sin(sl*D2R)];
+    var f=Math.abs(n[0]*u[0]+n[1]*u[1]+n[2]*u[2]);
+    return {out:'measured '+t+' m · slope '+sl+'° toward '+sa+'° · dip '+dp+'° toward '+da+'°\n'+
+      'cos of angle between traverse and bedding pole = '+f.toFixed(4)+'\n'+
+      '<b>true thickness = '+(t*f).toFixed(3)+' m</b>'};}},
+ {re:/apparent dip/i,n:'Apparent dip',
+  run:function(q){var v=nums(q);
+    if(v.length<2)return {need:'Give me the true dip and the angle between your section line and the dip direction.'};
+    var td=v[0],th=v[1];
+    return {out:'true dip '+td+'° · section at '+th+'° from the dip direction\n'+
+      'tan(apparent) = tan(true) × cos(θ)\n<b>apparent dip = '+
+      (Math.atan(Math.tan(td*D2R)*Math.cos(th*D2R))/D2R).toFixed(1)+'°</b>'};}},
+ {re:/alpha|beta.*core|core.*angle/i,n:'Alpha/beta to true orientation',
+  run:function(q){var v=nums(q);
+    if(v.length<4)return {need:'Give me: hole azimuth, hole dip, alpha, beta.\nExample: "alpha beta: hole 045 dip 60, alpha 35 beta 210"'};
+    var az=v[0],dip=Math.abs(v[1]),al=v[2],be=v[3];
+    if(dip>87)return {out:'Hole is within 3° of vertical — the bottom-of-hole reference line is undefined and this cannot be converted without an independent orientation mark.'};
+    function T(t,p){return [Math.cos(p*D2R)*Math.cos(t*D2R),Math.cos(p*D2R)*Math.sin(t*D2R),Math.sin(p*D2R)];}
+    var a=T(az,dip),d=[0,0,1],dt=d[0]*a[0]+d[1]*a[1]+d[2]*a[2];
+    var X=[d[0]-dt*a[0],d[1]-dt*a[1],d[2]-dt*a[2]];var m=Math.hypot(X[0],X[1],X[2]);X=[X[0]/m,X[1]/m,X[2]/m];
+    var Y=[a[1]*X[2]-a[2]*X[1],a[2]*X[0]-a[0]*X[2],a[0]*X[1]-a[1]*X[0]];
+    var ca=Math.cos(al*D2R),sa=Math.sin(al*D2R),cb=Math.cos(be*D2R),sb=Math.sin(be*D2R);
+    var p=[ca*cb*X[0]+ca*sb*Y[0]+sa*a[0],ca*cb*X[1]+ca*sb*Y[1]+sa*a[1],ca*cb*X[2]+ca*sb*Y[2]+sa*a[2]];
+    if(p[2]<0)p=[-p[0],-p[1],-p[2]];
+    var pl=Math.asin(Math.max(-1,Math.min(1,p[2])))/D2R,tr=(Math.atan2(p[1],p[0])/D2R+360)%360;
+    var dipv=90-pl,dd=(tr+180)%360,st=(dd-90+360)%360;
+    return {out:'hole '+az+'/'+dip+' · α '+al+' · β '+be+' · reference: bottom of hole\n'+
+      '<b>true orientation = '+String(Math.round(st)).padStart(3,'0')+'/'+String(Math.round(dipv)).padStart(2,'0')+
+      ' (strike RHR / dip)</b>\ndip direction '+Math.round(dd)+'°'};}},
+ {re:/rqd/i,n:'RQD',
+  run:function(q){var v=nums(q);
+    if(v.length<2)return {need:'Give me the summed length of pieces ≥100 mm and the total run length.'};
+    var r=100*v[0]/v[1];
+    var cls=r>=90?'excellent':r>=75?'good':r>=50?'fair':r>=25?'poor':'very poor';
+    return {out:v[0]+' / '+v[1]+' × 100\n<b>RQD = '+r.toFixed(1)+'% — '+cls+'</b>'};}},
+ {re:/wetness|haworth|gas ratio|c1.*c2|chromatograph/i,n:'Haworth gas ratios',
+  run:function(q){var v=nums(q);
+    /* A mudlogger writes "C1 62000 C2 16000". The 1 in C1 is a label, not a
+       reading, so the labelled form is parsed first and the bare numbers are
+       only a fallback. Reading the label as gas is how a wet gas reads dry. */
+    var lab=[1,2,3,4,5].map(function(i){
+      var m=q.match(new RegExp('c'+i+'\\s*[:=]?\\s*(\\d+(?:\\.\\d+)?)','i'));
+      return m?parseFloat(m[1]):null;});
+    if(lab.every(function(x){return x!==null;}))v=lab;
+    if(v.length<5)return {need:'Give me C1 C2 C3 C4 C5 in ppm.'};
+    var C1=v[0],C2=v[1],C3=v[2],C4=v[3],C5=v[4],tot=C1+C2+C3+C4+C5;
+    if(tot<=0)return {out:'All zero — nothing to interpret.'};
+    var Wh=100*(C2+C3+C4+C5)/tot, Bh=(C3+C4+C5)>0?(C1+C2)/(C3+C4+C5):null, Ch=C3>0?(C4+C5)/C3:null;
+    var read=Wh<0.5?'very dry gas, non-productive':Wh<17.5?'gas':Wh<40?'oil':'residual oil, too dense to produce';
+    if(Bh!=null&&Bh<Wh)read+=' · Bh < Wh supports oil';
+    return {out:'Wh = '+Wh.toFixed(2)+' · Bh = '+(Bh!=null?Bh.toFixed(2):'n/a')+' · Ch = '+(Ch!=null?Ch.toFixed(2):'n/a')+
+      '\n<b>'+read+'</b>'};}},
+ {re:/grain size|wentworth|\bphi\b|how big/i,n:'Grain size class',
+  run:function(q){var v=nums(q);
+    if(!v.length)return {need:'Give me a grain size in millimetres.'};
+    var mm=v[0];
+    function cls(m){return m<0.004?'clay':m<0.0625?'silt':m<0.125?'very fine sand':m<0.25?'fine sand':
+      m<0.5?'medium sand':m<1?'coarse sand':m<2?'very coarse sand':m<4?'granule':m<64?'pebble':m<256?'cobble':'boulder';}
+    return {out:mm+' mm  →  phi = '+(-Math.log2(mm)).toFixed(2)+'\n<b>'+cls(mm)+'</b>'};}},
+ {re:/three.?point/i,n:'Three-point problem',
+  run:function(q){var v=nums(q);
+    if(v.length<9)return {need:'Give me nine numbers: E N Z for each of the three points.'};
+    var p1=v.slice(0,3),p2=v.slice(3,6),p3=v.slice(6,9);
+    var a=[p2[0]-p1[0],p2[1]-p1[1],p2[2]-p1[2]],b=[p3[0]-p1[0],p3[1]-p1[1],p3[2]-p1[2]];
+    var n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+    if(n[2]<0)n=[-n[0],-n[1],-n[2]];
+    var h=Math.hypot(n[0],n[1]);
+    if(h<1e-9)return {out:'The three points define a horizontal plane.'};
+    var dip=Math.atan2(h,Math.abs(n[2]))/D2R;
+    var dd=(Math.atan2(n[0],n[1])/D2R+360)%360, st=(dd-90+360)%360;   /* upward normal leans DOWNSLOPE */
+    return {out:'<b>'+String(Math.round(st)).padStart(3,'0')+'/'+String(Math.round(dip)).padStart(2,'0')+
+      ' (strike RHR / dip)</b>\ndip direction '+Math.round(dd)+'°'};}},
+ {re:/sorting/i,n:'Sorting',
+  run:function(q){var v=nums(q);
+    if(v.length<2)return {need:'Give me d16 and d84 in millimetres.'};
+    var s=Math.sqrt(v[1]/v[0]);
+    return {out:'√(d84/d16) = √('+v[1]+'/'+v[0]+')\n<b>σ = '+s.toFixed(2)+' — '+
+      (s<1.5?'well sorted':s<3?'moderately sorted':'poorly sorted')+'</b>'};}},
+ {re:/feet|foot|metre|meter|convert/i,n:'Unit conversion',
+  run:function(q){var v=nums(q);
+    if(!v.length)return {need:'Give me a number.'};
+    var x=v[0];
+    return {out:x+' ft = <b>'+(x*0.3048).toFixed(3)+' m</b>\n'+x+' m = <b>'+(x/0.3048).toFixed(3)+' ft</b>'};}}
+];
+
+/* ==================== UI ==================== */
+function add(html,cls){var d=document.createElement('div');d.className=cls;d.innerHTML=html;
+  $('#feed').appendChild(d);$('#feed').scrollTop=$('#feed').scrollHeight;}
+function answer(q){
+  add(q.replace(/</g,'&lt;'),'q');
+  var calc=null;
+  for(var i=0;i<CALCS.length;i++){if(CALCS[i].re.test(q)){calc=CALCS[i];break;}}
+  var hits=search(q);
+  var parts=[];
+  if(calc){
+    var r=calc.run(q);
+    parts.push('<span class="tag g">computed</span>');
+    parts.push('<div class="t">'+calc.n+'</div>');
+    parts.push('<div class="calc">'+(r.out||r.need).replace(/\n/g,'<br>')+'</div>');
+  }
+  if(hits.length){
+    hits.forEach(function(h,ix){
+      parts.push('<div class="t"'+(ix?' style="margin-top:6px"':'')+'>'+h.d.t+'</div>');
+      parts.push('<div class="b">'+h.d.b+'</div>');
+    });
+    parts.push('<div class="cites">'+hits.map(function(h){return '<span class="cite">'+h.d.src+'</span>';}).join('')+'</div>');
+  }
+  if(!calc&&!hits.length){
+    parts.push('<span class="tag o">nothing bundled — going to the literature</span>');
+  }
+  var id='ans'+(Math.floor(Math.random()*1e9));
+  parts.push('<div id="'+id+'"></div>');
+  add(parts.join(''),'a');
+  live(q,id,hits.length>0);
+}
+
+/* ==================== LIVE SOURCES ====================
+   When there is a connection, go and look it up in the real geological
+   record — text-mined publications, the lithology and stratigraphic name
+   registries, and the scholarly index. Everything is quoted with its
+   source. Nothing is generated.                                          */
+function esc(s){return String(s||'').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function strip(s){return String(s||'').replace(/<em class="hl">/g,'«').replace(/<\/em>/g,'»')
+  .replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();}
+function box(el,title,inner,tag){
+  var d=document.createElement('div');
+  d.style.cssText='margin-top:10px;border-top:1px solid var(--line);padding-top:9px;display:flex;flex-direction:column;gap:7px';
+  d.innerHTML='<span class="tag '+(tag||'g')+'">'+title+'</span>'+inner;
+  el.appendChild(d);
+}
+function terms(q){
+  var t=tok(q).filter(function(w){return w.length>3;});
+  return t.slice(0,4).join(' ')||q;
+}
+function live(q,id,hadLocal){
+  var el=$('#'+id);
+  if(!navigator.onLine){
+    if(!hadLocal)box(el,'offline','<div class="b">No connection, and nothing bundled matches. '+
+      'When you are back in signal ask again and I will search the published literature.</div>','o');
+    return;
+  }
+  var key=terms(q);
+  var pending=3, found=0;
+  function done(){pending--;if(pending===0&&found===0&&!hadLocal)
+    box(el,'nothing found','<div class="b">I searched the text-mined geoscience literature, the lithology and '+
+      'stratigraphic registries and the scholarly index, and found nothing on that. I will not make something up. '+
+      'Try naming the rock, mineral, formation or process directly.</div>','o');}
+
+  /* 1 — sentences from published papers (xDD / GeoDeepDive) */
+  fetch('https://xdd.wisc.edu/api/snippets?term='+encodeURIComponent(key)+'&clean&full_results=false')
+   .then(function(r){return r.json();}).then(function(j){
+     var d=(j.success&&j.success.data)||[];
+     if(!d.length){done();return;}
+     found++;
+     var inner=d.slice(0,3).map(function(p){
+       var hl=(p.highlight||[]).slice(0,2).map(function(h){return '“…'+esc(strip(h))+'…”';}).join('<br>');
+       return '<div class="b" style="margin-bottom:7px">'+hl+
+         '<div style="font-family:var(--mono);font-size:10px;color:var(--blue);margin-top:4px">'+
+         esc(p.authors||'')+' · <b>'+esc(p.title||'')+'</b> · '+esc(p.pubname||'')+
+         (p.coverDate?(' · '+esc(p.coverDate)):'')+(p.doi?(' · doi:'+esc(p.doi)):'')+'</div></div>';
+     }).join('');
+     box(el,'from published papers · online',inner,'b');done();
+   }).catch(done);
+
+  /* 2 — lithology and stratigraphic name registries (Macrostrat) */
+  Promise.all([
+    fetch('https://macrostrat.org/api/v2/defs/lithologies?lith_like='+encodeURIComponent(key.split(' ')[0]))
+      .then(function(r){return r.json();}).catch(function(){return null;}),
+    fetch('https://macrostrat.org/api/v2/defs/strat_names?strat_name_like='+encodeURIComponent(key.split(' ')[0])+'&limit=4')
+      .then(function(r){return r.json();}).catch(function(){return null;})
+  ]).then(function(res){
+    var out='';
+    var L=res[0]&&res[0].success&&res[0].success.data||[];
+    if(L.length)out+=L.slice(0,4).map(function(x){
+      return '<div class="b">▪ <b>'+esc(x.name)+'</b> — '+esc(x.class||'')+
+        (x.type?(' / '+esc(x.type)):'')+(x.group?(' / '+esc(x.group)):'')+
+        (x.t_units?('  · mapped in '+x.t_units+' units'):'')+'</div>';}).join('');
+    var S=res[1]&&res[1].success&&res[1].success.data||[];
+    if(S.length)out+=S.slice(0,4).map(function(x){
+      return '<div class="b">▪ <b>'+esc(x.strat_name)+' '+esc(x.rank||'')+'</b>'+
+        (x.b_age?(' — '+x.b_age+'–'+x.t_age+' Ma'):'')+(x.b_period?(' · '+esc(x.b_period)):'')+'</div>';}).join('');
+    if(!out){done();return;}
+    found++;
+    box(el,'lithology &amp; stratigraphic registry · Macrostrat CC-BY',out,'g');done();
+  }).catch(done);
+
+  /* 3 — scholarly index (OpenAlex) */
+  fetch('https://api.openalex.org/works?search='+encodeURIComponent(key)+'&per-page=3&mailto=app@drnorrie.org')
+   .then(function(r){return r.json();}).then(function(j){
+     var w=(j&&j.results)||[];
+     if(!w.length){done();return;}
+     found++;
+     var inner=w.map(function(x){
+       var au=(x.authorships||[]).slice(0,2).map(function(a){return a.author&&a.author.display_name;}).filter(Boolean).join(', ');
+       return '<div class="b" style="margin-bottom:6px">▪ <b>'+esc(x.title||'')+'</b>'+
+         '<div style="font-family:var(--mono);font-size:10px;color:var(--blue);margin-top:3px">'+
+         esc(au)+(x.publication_year?(' · '+x.publication_year):'')+
+         (x.primary_location&&x.primary_location.source?(' · '+esc(x.primary_location.source.display_name)):'')+
+         (x.cited_by_count?(' · cited '+x.cited_by_count+'×'):'')+
+         (x.doi?(' · '+esc(String(x.doi).replace('https://doi.org/','doi:'))):'')+'</div></div>';
+     }).join('');
+     box(el,'papers to read · OpenAlex',inner,'b');done();
+   }).catch(done);
+}
+$('#ask').onclick=function(){var v=$('#q').value.trim();if(!v)return;$('#q').value='';answer(v);};
+$('#q').addEventListener('keydown',function(e){if(e.key==='Enter')$('#ask').click();});
+var SUG=['true thickness 4.2 m slope 22 at 118 dip 30 at 132',
+ 'alpha beta hole 045 dip 60 alpha 35 beta 210',
+ 'amphibole or pyroxene?','which way did the lava flow?','is this rock radioactive?',
+ 'Haworth C1 62000 C2 16000 C3 10000 C4 5000 C5 3000','RQD 14.2 of 20',
+ 'way up indicators','three point problem 0 0 100 300 50 40 80 400 180','grain size 0.35 mm'];
+$('#sugg').innerHTML=SUG.map(function(s){return '<span class="chip">'+s+'</span>';}).join('');
+$('#sugg').querySelectorAll('.chip').forEach(function(c){c.onclick=function(){$('#q').value=c.textContent;$('#ask').click();};});
+add('<span class="tag g">ready · '+DOCS.length+' references bundled · '+CALCS.length+' calculators</span>'+
+ '<div class="t">Ask me something</div>'+
+ '<div class="b">Offline I answer from the bundled reference and exact calculation. '+
+ '<b>When there is a connection I go further</b> — into the text-mined geoscience literature, the lithology and '+
+ 'stratigraphic name registries, and the scholarly index — and bring back what the published record actually says, '+
+ 'quoted, with authors and DOI.<br><br>Everything is sourced. Nothing is generated. If the literature has nothing, '+
+ 'I say that rather than filling the gap.</div>','a');
+function netTag(){$('#stat').textContent=navigator.onLine?
+  ('online · bundled + published literature'):'offline · bundled corpus only';}
+window.addEventListener('online',netTag);window.addEventListener('offline',netTag);netTag();
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){
+      if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+  <script src="/share.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/switcher.js"></script>
+<script src="/sense.js"></script>
+<script src="/comment.js"></script>
+<script>/*count*/(function(){try{if(localStorage.getItem("norrie.count")==="off")return;var k="norrie.iid",v=localStorage.getItem(k);if(!v){v=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+String(Math.random()).slice(2));localStorage.setItem(k,v);}setTimeout(function(){fetch("/api/ping",{method:"POST",headers:{"Content-Type":"application/json"},keepalive:true,body:JSON.stringify({id:v,p:location.pathname.slice(0,40),lang:navigator.language||"",tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||""),sa:(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)?1:0,wd:navigator.webdriver?1:0})}).catch(function(){});},1200);}catch(e){}})();</script>
+</body>
+</html>

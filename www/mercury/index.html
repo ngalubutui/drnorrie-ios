@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Mercury Safety for Gold Miners – Amalgam Dangers | Dr. Norrie's Geology App</title>
+<meta name="description" content="What small-scale gold miners need to know about mercury: why the vapour from burning amalgam is the real danger, and how to protect yourself and your family.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+  display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:20px}
+h3{font-family:var(--disp);font-weight:600;margin:0;font-size:18px;line-height:1.2}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:9px 14px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+main{flex:1;overflow-y:auto;padding:6px 14px 96px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:14px;display:flex;flex-direction:column;gap:11px}
+.card.danger{border-color:rgba(228,85,58,.65);background:rgba(228,85,58,.07)}
+.card.do{border-color:rgba(92,170,134,.55);background:rgba(92,170,134,.06)}
+.card.warn{border-color:rgba(229,139,78,.55);background:rgba(229,139,78,.06)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:11px;background:var(--green);color:#08120D;font-family:var(--disp);
+  font-size:14.5px;width:100%;text-align:center;display:block}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:9px;font-size:12.5px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--gold)}
+.row .v.big{font-size:19px;color:var(--ink)}
+.hint{font-size:12px;color:var(--ink3);line-height:1.55}.hint b{color:var(--ink2)}
+.teach{font-size:15px;line-height:1.6;color:var(--ink2)}.teach b{color:var(--ink)}
+.lead{font-size:16.5px;line-height:1.6;color:var(--ink)}
+input,select{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+  font-family:var(--mono);font-size:14px;padding:9px 10px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+  text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.r{background:rgba(228,85,58,.2);color:var(--red)}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.tag.o{background:rgba(229,139,78,.16);color:var(--oxide)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+ul{margin:0;padding-left:19px}li{margin-bottom:7px;line-height:1.55}
+.step{display:grid;grid-template-columns:26px 1fr;gap:11px;margin-bottom:11px;font-size:15px;line-height:1.5}
+.step b{color:var(--ink)}
+.step .n{width:24px;height:24px;border-radius:50%;background:var(--green);color:#08120D;
+  font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:600}
+.step.bad .n{background:var(--red);color:#fff}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/mercury/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Mercury Safety for Gold Miners – Amalgam Dangers | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="What small-scale gold miners need to know about mercury: why the vapour from burning amalgam is the real danger, and how to protect yourself and your family.">
+<meta property="og:url" content="https://drnorrie.org/mercury/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>Gold without poisoning yourself</h1><span class="k">mercury</span></div>
+<main>
+
+<div class="card danger">
+  <span class="tag r"><span class="dot"></span>read this once, properly</span>
+  <p class="lead">Mercury does not hurt when it harms you. There is no burn, no
+  pain, no bad taste at the time. The damage is to your brain and your nerves, it
+  builds up over years, and <b>most of it does not come back.</b></p>
+  <p class="teach">The danger is not touching it. The danger is <b>breathing it</b>.
+  When you burn amalgam to drive off the mercury, it turns to a vapour you cannot
+  see or smell, and it goes straight from your lungs into your blood and into your
+  brain. Standing over the pan while it smokes is the worst thing a person can do
+  to themselves in this trade.</p>
+  <p class="teach">This page is not here to tell you to stop mining. It is here so
+  that you get the gold <b>and</b> keep your hands steady and your memory sharp.
+  There is a way to do both, and it also saves you money.</p>
+</div>
+
+<div class="card do">
+  <span class="tag g"><span class="dot"></span>the one thing that changes everything</span>
+  <h3>A retort</h3>
+  <p class="teach">A retort is a closed pot with a pipe out of it. You put the
+  amalgam inside, seal it, and heat it. The mercury boils off, travels up the pipe,
+  cools in water, and <b>drips back out as liquid mercury you can use again.</b>
+  The gold stays in the pot.</p>
+  <p class="teach"><b>It recovers around 95 per cent of your mercury.</b> Nothing is
+  breathed. Nothing goes in the river.</p>
+  <p class="teach">It can be made from ordinary steel pipe fittings — a threaded cap,
+  a nipple, an elbow, a length of tube, and a bucket of water. Any welder or
+  plumber can build one in an afternoon. Many mining associations give them away.</p>
+  <p class="hint"><b>The catch, honestly stated:</b> a retort takes a little longer
+  than an open pan, and the first time it feels like a nuisance. That is the whole
+  cost. Weigh it against the calculator below.</p>
+</div>
+
+<div class="card">
+  <div class="k">What you are throwing away</div>
+  <p class="teach">Every gram of mercury that leaves as smoke is a gram you must buy
+  again. Work out what that is costing you in a year.</p>
+  <div class="g3">
+    <label class="f"><span>Gold per month, grams</span><input id="mAu" type="number" inputmode="decimal" value="30"></label>
+    <label class="f"><span>Mercury used per g gold</span>
+      <select id="mRatio">
+        <option value="1.3">1.3 — amalgamating concentrate only</option>
+        <option value="3">3 — sloppy concentrate work</option>
+        <option value="15" selected>15 — whole ore in a ball mill</option>
+        <option value="30">30 — whole ore, badly run</option>
+      </select></label>
+    <label class="f"><span>Mercury price per kg</span><input id="mPrice" type="number" inputmode="decimal" value="60"></label>
+  </div>
+  <button class="btn ghost sm" id="mGo">Work it out</button>
+  <div class="row"><span class="l">Mercury used each month</span><span class="v" id="rUse">—</span></div>
+  <div class="row"><span class="l">Lost to the air with an open pan</span><span class="v" id="rLost">—</span></div>
+  <div class="row"><span class="l">Recovered with a retort</span><span class="v hl" id="rSaved">—</span></div>
+  <div class="row"><span class="l">Money saved in a year</span><span class="v big hl" id="rMoney">—</span></div>
+  <p class="teach" id="rWord"></p>
+</div>
+
+<div class="card warn">
+  <span class="tag o"><span class="dot"></span>if you have no retort today</span>
+  <p class="teach">Then do these, starting with the next burn. They cost nothing and
+  they matter enormously.</p>
+  <div class="step bad"><span class="n">1</span><span><b>Never burn indoors.</b> Not
+  in a house, not in a shed, not in a room where anyone sleeps or eats. The vapour
+  settles and stays for days.</span></div>
+  <div class="step bad"><span class="n">2</span><span><b>Never burn near children or
+  a pregnant woman.</b> Mercury crosses to an unborn child and does more harm to a
+  small brain than a grown one. This is the single most important line on this page.</span></div>
+  <div class="step bad"><span class="n">3</span><span><b>Stand upwind and step back.</b>
+  The vapour is heaviest right over the pan. Light it, walk away, come back when it
+  has finished. Never lean over it to watch.</span></div>
+  <div class="step bad"><span class="n">4</span><span><b>Amalgamate the concentrate,
+  never the whole ore.</b> Pan or sluice down to a clean heavy concentrate first.
+  Whole-ore amalgamation in a mill uses ten to thirty times more mercury for the same
+  gold, and all of it ends up in the tailings.</span></div>
+  <div class="step bad"><span class="n">5</span><span><b>Do not squeeze amalgam in
+  your bare hands</b>, and never hold mercury in your mouth. Skin absorbs it slowly;
+  the mouth absorbs it fast.</span></div>
+  <div class="step bad"><span class="n">6</span><span><b>Wash your hands and face
+  before eating</b>, and keep the burning place away from where food is prepared.</span></div>
+  <p class="hint">A cloth over your face does nothing against mercury vapour. Only
+  distance, air, and a closed vessel work.</p>
+</div>
+
+<div class="card do">
+  <span class="tag g"><span class="dot"></span>gold with no mercury at all</span>
+  <h3>Two methods that work</h3>
+  <p class="teach"><b>Gravity, properly done.</b> Gold is nineteen times heavier than
+  water and six times heavier than the sand around it. A well-set sluice, a shaking
+  table, a spiral or a centrifugal bowl will take you to a concentrate that is mostly
+  gold. Most mercury is used to make up for a sluice that is running too fast, too
+  steep, or with the wrong riffles. <b>Fixing the sluice is cheaper than buying
+  mercury.</b></p>
+  <p class="teach"><b>The borax method — direct smelting.</b> Take your clean
+  concentrate, mix it with borax, and melt it. Borax lowers the melting point and
+  takes the unwanted minerals into a glassy slag; the gold sinks as a bead. It needs
+  a good concentrate and a furnace that reaches proper heat, and it takes practice —
+  but it uses <b>no mercury whatsoever</b>, and miners in the Philippines have used
+  it for decades on fine gold.</p>
+  <p class="hint">Neither of these is free and neither is instant. But both end with
+  you keeping your hands steady, and neither leaves anything behind in the water.</p>
+</div>
+
+<div class="card">
+  <div class="k">What it does to a person</div>
+  <p class="teach">Watch for these in yourself and in the people you work beside.
+  They come on slowly, over months and years, which is why they are so often blamed
+  on something else.</p>
+  <ul class="teach">
+    <li><b>A tremor</b> — hands, eyelids, tongue. Worst when you try to hold something
+    steady. Often the first sign, and often noticed by somebody else before you.</li>
+    <li><b>Memory going</b> — names, where you put things, what you were saying.</li>
+    <li><b>Temper and nerves</b> — irritable, anxious, shy of company, sleeping badly.
+    Doctors call this erethism, and families usually notice it first.</li>
+    <li><b>A metallic taste</b>, sore gums, loosening teeth, more saliva than usual.</li>
+    <li><b>Clumsiness</b> — dropping things, stumbling, handwriting getting worse.</li>
+    <li><b>Numbness or tingling</b> in the hands, feet or around the mouth.</li>
+  </ul>
+  <p class="teach"><b>If several of these are true, the first and most important thing
+  is to get away from the vapour.</b> Stopping the exposure is the treatment that
+  works. There are medicines that pull metals out of the blood, but they must be given
+  by a doctor and they cannot undo nerve damage already done.</p>
+  <p class="hint">Tell the doctor plainly that you work with mercury. Many will not
+  think of it, and the tests are different.</p>
+</div>
+
+<div class="card">
+  <div class="k">And the river</div>
+  <p class="teach">Mercury that reaches water does not sit still. Bacteria in the mud
+  turn it into <b>methylmercury</b>, which builds up in fish — a little in the small
+  ones, far more in the big ones that eat them. People downstream who never went near
+  a mine eat it in their food.</p>
+  <p class="teach">It travels a long way and it lasts for decades. A pregnant woman
+  eating that fish passes it to her child. <b>This is how mining harms people who
+  never mined.</b></p>
+  <p class="hint">This is the reason the Minamata Convention exists, and the reason
+  most countries now restrict mercury. The <a href="/water/">water chemistry</a>
+  instrument will also tell you whether your tailings are turning the water acid,
+  which is a separate problem that travels just as far.</p>
+</div>
+
+<div class="card warn">
+  <span class="tag o"><span class="dot"></span>cyanide, since it is often the next question</span>
+  <p class="teach">Cyanide recovers more gold than mercury and does not accumulate in
+  people the way mercury does. <b>But it kills quickly rather than slowly</b>, and
+  the danger is different: a mouthful of solution, or acid meeting cyanide and giving
+  off hydrogen cyanide gas, can kill in minutes.</p>
+  <p class="teach">It also must never be used on tailings that already contain
+  mercury — cyanide dissolves the mercury and carries it further and faster than it
+  would ever have gone alone. <b>That combination is worse than either alone</b>, and
+  it is exactly what happens when someone reprocesses old amalgamation tailings.</p>
+  <p class="hint">Cyanide belongs in a properly built, licensed, contained operation
+  with trained people and an antidote on site. It is not a backyard substitute for a
+  retort.</p>
+</div>
+
+<div class="card">
+  <div class="k">Where this comes from</div>
+  <p class="hint">Written for the roughly fifteen million people who mine gold by
+  hand — the largest single source of mercury released by humans anywhere on earth,
+  and the group least often given anything useful to read about it.</p>
+  <p class="hint">Dr. Norrie's own research included the chemistry of drainage from
+  disturbed ground. This page is in her app for that reason.</p>
+  <div class="g2">
+    <button class="btn ghost sm" onclick="location.href='/identify/'">Is it gold or pyrite?</button>
+    <button class="btn ghost sm" onclick="location.href='/water/'">Test the water</button>
+  </div>
+</div>
+
+<p class="hint" style="text-align:center"><a href="/">← all the instruments</a></p>
+</main>
+<script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/share.js"></script>
+<script src="/switcher.js"></script>
+<script src="/sense.js"></script>
+<script src="/comment.js"></script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+$('#mGo').onclick=function(){
+  var au=parseFloat($('#mAu').value), r=parseFloat($('#mRatio').value),
+      price=parseFloat($('#mPrice').value);
+  if([au,r,price].some(isNaN)||au<=0){$('#rWord').textContent='Fill in the three boxes.';return;}
+  var usedKg=au*r/1000;                     /* grams of mercury -> kg */
+  var lostOpen=usedKg*0.95;                 /* an open pan loses essentially all of it */
+  var savedRetort=usedKg*0.95;              /* a retort recovers about 95 per cent */
+  var yearMoney=savedRetort*12*price;
+  $('#rUse').textContent=(usedKg*1000).toFixed(0)+' g  ·  '+usedKg.toFixed(2)+' kg';
+  $('#rLost').textContent=(lostOpen*1000).toFixed(0)+' g every month';
+  $('#rSaved').textContent=(savedRetort*1000).toFixed(0)+' g every month';
+  $('#rMoney').textContent=yearMoney.toFixed(0)+' a year';
+  var msg=yearMoney>0
+    ? 'A retort costs a few days of gold at most, and it pays for itself in <b>'+
+      Math.max(1,Math.round(30/(yearMoney/12)*30))+' days or less</b> at these numbers.'
+    : 'Put in what a kilogram of mercury costs you and this will show what a retort '+
+      'saves in a year. Whatever the price, the mercury you are not breathing is the '+
+      'part that matters.';
+  if(r>=15)msg='<b style="color:var(--oxide)">You are amalgamating whole ore.</b> '+
+    'That is where nearly all of this loss comes from. Panning or sluicing to a clean '+
+    'concentrate first would cut your mercury use by ten times before a retort saves you '+
+    'anything at all — and then the retort saves the rest. '+msg;
+  $('#rWord').innerHTML=msg+' <span class="hint">And the mercury you keep is mercury '+
+    'nobody breathes and nothing in the river carries downstream.</span>';
+};
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>

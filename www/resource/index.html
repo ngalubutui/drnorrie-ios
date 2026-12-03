@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Resource Estimation – Compositing, Top Cut &amp; Cut-off Grade | Dr. Norrie's Geology App</title>
+<meta name="description" content="Composite an intersection properly, cut the outliers, find the grade at which it pays, and see the tonnage and grade change together as the cut-off moves.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+ display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:20px}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:9px 14px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+main{flex:1;overflow-y:auto;padding:6px 14px 96px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:14px;display:flex;flex-direction:column;gap:11px}
+.card.warn{border-color:rgba(229,139,78,.55);background:rgba(229,139,78,.06)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:11px;background:var(--green);color:#08120D;font-family:var(--disp);
+ font-size:14.5px;width:100%;text-align:center;display:block}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:9px;font-size:12.5px}
+.seg{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;flex:none}
+.seg button{background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:8px 13px;
+ font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.seg button.on{background:var(--lift);border-color:var(--gold);color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--gold)}.row .v.big{font-size:20px;color:var(--ink)}
+.hint{font-size:12px;color:var(--ink3);line-height:1.55}.hint b{color:var(--ink2)}
+.teach{font-size:14.5px;line-height:1.6;color:var(--ink2)}.teach b{color:var(--ink)}
+input,select,textarea{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+ font-family:var(--mono);font-size:14px;padding:9px 10px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+ text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.tag.o{background:rgba(229,139,78,.16);color:var(--oxide)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--ink3);font-weight:400;font-size:9px;letter-spacing:.09em;text-transform:uppercase;padding:5px 4px;border-bottom:1px solid var(--line)}
+td{padding:5px 4px;border-bottom:1px solid var(--line);color:var(--ink2)}
+td.n{font-family:var(--mono);text-align:right;color:var(--ink)}
+.pane{display:none;flex-direction:column;gap:11px}.pane.on{display:flex}
+canvas{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:9px}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/resource/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Resource Estimation – Compositing, Top Cut &amp; Cut-off Grade | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Composite an intersection properly, cut the outliers, find the grade at which it pays, and see the tonnage and grade change together as the cut-off moves.">
+<meta property="og:url" content="https://drnorrie.org/resource/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>Resource estimation</h1><span class="k">tonnes and grade</span></div>
+<main>
+
+<div class="seg" id="tabs">
+  <button class="on" data-p="comp">Composite</button>
+  <button data-p="cut">Cut-off grade</button>
+  <button data-p="gt">Grade and tonnage</button>
+  <button data-p="ton">Tonnage</button>
+  <button data-p="class">What you may call it</button>
+</div>
+
+<!-- ============ COMPOSITE ============ -->
+<div class="pane on" id="p-comp">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>weight by length, always</span>
+    <p class="teach">Samples are not all the same length, so their grades cannot simply be averaged.
+    <b>A straight average of unequal samples is the single commonest arithmetic error in
+    exploration</b> — and it flatters short high-grade samples, which is the direction that
+    costs money.</p>
+    <label class="f"><span>from, to, grade — one sample per line</span>
+      <textarea id="cIn" rows="7">120.0, 121.0, 0.42
+121.0, 121.5, 8.60
+121.5, 123.0, 1.20
+123.0, 124.0, 0.95
+124.0, 126.0, 0.31
+126.0, 127.0, 2.10</textarea></label>
+    <div class="g2">
+      <label class="f"><span>top cut — cap grades above</span><input id="cCap" inputmode="decimal" value="0"></label>
+      <button class="btn sm" id="cGo" style="align-self:end">Composite</button>
+    </div>
+    <div id="cOut"></div>
+  </div>
+</div>
+
+<!-- ============ CUT-OFF ============ -->
+<div class="pane" id="p-cut">
+  <div class="card">
+    <p class="teach">The cut-off grade is not geology. It is <b>the grade at which the metal pays
+    for getting it out</b>, and it moves with the price, the cost and the recovery — which is why a
+    resource shrinks and grows without anybody drilling anything.</p>
+    <div class="g3">
+      <label class="f"><span>metal price, $/oz</span><input id="kP" inputmode="decimal" value="1900"></label>
+      <label class="f"><span>recovery, %</span><input id="kR" inputmode="decimal" value="91"></label>
+      <label class="f"><span>cost, $/t processed</span><input id="kC" inputmode="decimal" value="42"></label>
+    </div>
+    <button class="btn sm" id="kGo">Break-even</button>
+    <div id="kOut"></div>
+    <p class="hint">This is the <b>marginal</b> cut-off — it pays for processing a tonne already
+    broken. A tonne that must also be mined and hauled carries those costs too, and the difference
+    between the two cut-offs is what decides whether marginal material is mined or left.</p>
+  </div>
+</div>
+
+<!-- ============ GRADE-TONNAGE ============ -->
+<div class="pane" id="p-gt">
+  <div class="card">
+    <p class="teach">Raise the cut-off and the tonnage falls while the grade rises. The curve those
+    two trace is the most honest single picture of a deposit — <b>and it shows at a glance whether
+    the thing is a few rich blocks or a large mediocre mass</b>.</p>
+    <label class="f"><span>block grades, one per line or separated by spaces</span>
+      <textarea id="gIn" rows="5">0.12 0.31 0.44 0.52 0.61 0.68 0.75 0.83 0.91 1.02
+1.14 1.28 1.42 1.61 1.83 2.10 2.44 2.90 3.55 4.60
+0.08 0.19 0.26 0.35 0.48 0.55 0.64 0.72 0.80 0.88
+0.97 1.08 1.21 1.36 1.55 1.78 2.05 2.40 2.85 3.90</textarea></label>
+    <div class="g2">
+      <label class="f"><span>tonnes per block</span><input id="gT" inputmode="decimal" value="25000"></label>
+      <button class="btn sm" id="gGo" style="align-self:end">Curve</button>
+    </div>
+    <div id="gOut"></div>
+    <canvas id="gcv" width="720" height="340" style="margin-top:9px;display:none"></canvas>
+  </div>
+</div>
+
+<!-- ============ TONNAGE ============ -->
+<div class="pane" id="p-ton">
+  <div class="card">
+    <p class="teach">Volume times density. The density is measured, never assumed — <b>a sulphide
+    body and its host can differ by a third</b>, and using one figure for both moves the tonnage by
+    more than any geological argument in the report.</p>
+    <div class="g3">
+      <label class="f"><span>area, m²</span><input id="tA" inputmode="decimal" value="42000"></label>
+      <label class="f"><span>true thickness, m</span><input id="tT" inputmode="decimal" value="8.5"></label>
+      <label class="f"><span>bulk density, t/m³</span><input id="tD" inputmode="decimal" value="2.85"></label>
+    </div>
+    <div class="g3">
+      <label class="f"><span>grade, g/t</span><input id="tG" inputmode="decimal" value="2.40"></label>
+      <label class="f"><span>dilution, %</span><input id="tDil" inputmode="decimal" value="12"></label>
+      <label class="f"><span>mining recovery, %</span><input id="tRec" inputmode="decimal" value="92"></label>
+    </div>
+    <button class="btn sm" id="tGo">Tonnes and metal</button>
+    <div id="tOut"></div>
+  </div>
+</div>
+
+<!-- ============ CLASSIFICATION ============ -->
+<div class="pane" id="p-class">
+  <div class="card warn">
+    <span class="tag o"><span class="dot"></span>the words are regulated</span>
+    <p class="teach">Resource categories are not adjectives. Under JORC, NI 43-101 and the other
+    CRIRSCO codes they are <b>defined terms with legal weight</b>, and a competent person signs
+    their name against them. The distinction is entirely about confidence, and confidence comes
+    from spacing, from continuity, and from whether the assays can be trusted at all.</p>
+    <table>
+      <tr><th>category</th><th>what it requires</th></tr>
+      <tbody id="clT"></tbody>
+    </table>
+    <p class="hint"><b>Inferred material may not be used in a reserve</b>, and a resource is not a
+    reserve until modifying factors — mining, processing, permitting, economics — have been applied
+    and it still pays. Reporting a resource as though it were a reserve is the failure mode that
+    ends careers.</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="k">Next door</div>
+  <p class="hint">The intersection length that goes into a composite must be a
+  <a href="/hole/">true thickness</a>, not a down-hole length, and the assays behind it must have
+  survived <a href="/assay/">QA/QC</a>. Both come before any of this arithmetic means anything.</p>
+</div>
+
+<p class="hint" style="text-align:center"><a href="/">← all the instruments</a></p>
+</main>
+
+<script src="/share.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/switcher.js"></script>
+<script src="/comment.js"></script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var num=function(id){var v=parseFloat($(id).value);return isFinite(v)?v:NaN;};
+var TROY_OZ=31.1034768;
+function row(l,v,cls){return '<div class="row"><span class="l">'+l+'</span><span class="v'+
+  (cls?' '+cls:'')+'">'+v+'</span></div>';}
+function nums(l){var m=String(l||'').match(/-?\d+(?:\.\d+)?/g);return m?m.map(Number):[];}
+
+document.querySelectorAll('#tabs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
+    document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.p);});
+  };
+});
+
+/* ---------- compositing ----------
+   The length-weighted mean: sum(length x grade) / sum(length). It is the only
+   correct average of samples that are not the same size, and the difference
+   from a plain mean is largest exactly where it matters — a short, rich sample. */
+function parseSamples(text){
+  var out=[];
+  String(text||'').split(/\n+/).forEach(function(l){
+    var v=nums(l);
+    if(v.length>=3)out.push({from:v[0], to:v[1], length:v[1]-v[0], grade:v[2]});
+  });
+  return out;
+}
+function topCut(samples,cap){
+  if(!(cap>0))return {samples:samples, cut:0, lost:0};
+  var cut=0, lost=0;
+  var s=samples.map(function(x){
+    if(x.grade>cap){cut++;lost+=(x.grade-cap)*x.length;
+      return {from:x.from,to:x.to,length:x.length,grade:cap,capped:true};}
+    return x;
+  });
+  return {samples:s, cut:cut, lost:lost};
+}
+function composite(samples){
+  var L=0, G=0;
+  samples.forEach(function(s){
+    if(!(s.length>0))return;
+    L+=s.length; G+=s.length*s.grade;
+  });
+  if(!(L>0))return null;
+  var plain=samples.reduce(function(a,s){return a+s.grade;},0)/samples.length;
+  return {length:L, grade:G/L, metal:G, plain:plain, n:samples.length,
+          difference:100*((plain/(G/L))-1)};
+}
+$('#cGo').onclick=function(){
+  var raw=parseSamples($('#cIn').value);
+  if(!raw.length){$('#cOut').innerHTML='<p class="hint">Samples, as from, to, grade.</p>';return;}
+  var tc=topCut(raw,num('#cCap'));
+  var c=composite(tc.samples), rawC=composite(raw);
+  $('#cOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('samples',c.n)+
+    row('interval',raw[0].from.toFixed(1)+' – '+raw[raw.length-1].to.toFixed(1)+' m')+
+    row('total length',c.length.toFixed(2)+' m')+
+    row('<b>length-weighted grade</b>',c.grade.toFixed(3)+' g/t','hl big')+
+    row('a plain average would say',c.plain.toFixed(3)+' g/t')+
+    row('which is out by',(c.difference>=0?'+':'')+c.difference.toFixed(1)+' %','hl')+
+    (tc.cut?row('capped samples',tc.cut+' — grade before capping '+rawC.grade.toFixed(3)+' g/t'):'')+
+    (tc.cut?row('metal removed by the cap',(tc.lost).toFixed(2)+' g·m of '+rawC.metal.toFixed(2)):'')+
+    '</div><p class="hint" style="margin-top:7px">Top cutting throws away metal that is probably '+
+    'real, on the grounds that a single sample cannot represent the tonnage it would be given. '+
+    '<b>Say what the cap was and what it removed</b> — an uncapped and a capped estimate are '+
+    'different numbers and the reader is entitled to both.</p>';
+};
+
+/* ---------- cut-off ----------
+   Break-even: the grade whose recovered metal is worth the cost of treating a
+   tonne. Cut-off = cost / (price x recovery), with the units made to agree —
+   an ounce is 31.1034768 grams, so a gram is price/31.1034768 dollars. */
+function breakEven(pricePerOz,recoveryPct,costPerTonne){
+  var rec=recoveryPct/100;
+  var perGram=pricePerOz/TROY_OZ;
+  if(!(perGram>0)||!(rec>0))return null;
+  return costPerTonne/(perGram*rec);                /* g/t */
+}
+$('#kGo').onclick=function(){
+  var g=breakEven(num('#kP'),num('#kR'),num('#kC'));
+  if(g==null){$('#kOut').innerHTML='<p class="hint">A price, a recovery and a cost.</p>';return;}
+  var up=breakEven(num('#kP')*1.2,num('#kR'),num('#kC'));
+  var down=breakEven(num('#kP')*0.8,num('#kR'),num('#kC'));
+  $('#kOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('metal value per gram','$'+(num('#kP')/TROY_OZ).toFixed(2))+
+    row('recovered value per gram in the rock','$'+(num('#kP')/TROY_OZ*num('#kR')/100).toFixed(2))+
+    row('<b>break-even cut-off</b>',g.toFixed(3)+' g/t','hl big')+
+    row('if the price rose a fifth',up.toFixed(3)+' g/t')+
+    row('if it fell a fifth',down.toFixed(3)+' g/t','hl')+
+    '</div><p class="hint" style="margin-top:7px">A fifth off the price raises the cut-off by a '+
+    'quarter, and every block between the two cut-offs stops being ore without moving. <b>That is '+
+    'why a resource is always stated with the cut-off it was estimated at</b>, and why one quoted '+
+    'without it says nothing.</p>';
+};
+
+/* ---------- grade-tonnage ---------- */
+function gradeTonnage(grades,tonnesPerBlock,cutoffs){
+  return cutoffs.map(function(c){
+    var above=grades.filter(function(g){return g>=c;});
+    var t=above.length*tonnesPerBlock;
+    var mean=above.length?above.reduce(function(a,b){return a+b;},0)/above.length:0;
+    return {cutoff:c, blocks:above.length, tonnes:t, grade:mean, metal:t*mean};
+  });
+}
+$('#gGo').onclick=function(){
+  var grades=nums($('#gIn').value);
+  var tpb=num('#gT');
+  if(grades.length<5){$('#gOut').innerHTML='<p class="hint">A few block grades.</p>';return;}
+  var max=Math.max.apply(null,grades);
+  var cuts=[];
+  for(var i=0;i<=10;i++)cuts.push(+(max*i/12).toFixed(3));
+  var gt=gradeTonnage(grades,tpb,cuts);
+  var base=gt[0];
+  $('#gOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('blocks',grades.length)+
+    row('at zero cut-off',(base.tonnes/1e6).toFixed(2)+' Mt at '+base.grade.toFixed(2)+' g/t')+
+    row('contained metal',Math.round(base.metal/TROY_OZ).toLocaleString()+' oz')+
+    '</div>'+
+    '<table style="margin-top:9px"><tr><th>cut-off</th><th>tonnes</th><th>grade</th><th>metal oz</th>'+
+    '<th>of the metal</th></tr>'+
+    gt.map(function(r){
+      return '<tr><td class="n">'+r.cutoff.toFixed(2)+'</td><td class="n">'+
+        (r.tonnes/1e6).toFixed(2)+' Mt</td><td class="n">'+r.grade.toFixed(2)+
+        '</td><td class="n">'+Math.round(r.metal/TROY_OZ).toLocaleString()+
+        '</td><td class="n">'+(base.metal>0?(100*r.metal/base.metal).toFixed(0):'0')+'%</td></tr>';
+    }).join('')+'</table>'+
+    '<p class="hint" style="margin-top:7px">Watch the last two columns together. <b>A cut-off that '+
+    'halves the tonnage but keeps four fifths of the metal is a deposit worth mining selectively</b>; '+
+    'one that loses metal as fast as it loses tonnes is a bulk deposit and should be treated as one.</p>';
+  drawGT(gt);
+};
+function drawGT(gt){
+  var cv=$('#gcv');cv.style.display='block';
+  var g=cv.getContext('2d'),W=cv.width,H=cv.height,m=52;
+  g.clearRect(0,0,W,H);
+  var maxT=Math.max.apply(null,gt.map(function(r){return r.tonnes;}))||1;
+  var maxG=Math.max.apply(null,gt.map(function(r){return r.grade;}))||1;
+  var maxC=Math.max.apply(null,gt.map(function(r){return r.cutoff;}))||1;
+  var X=function(c){return m+c/maxC*(W-m-40);};
+  var YT=function(t){return H-m+14-t/maxT*(H-m);};
+  var YG=function(v){return H-m+14-v/maxG*(H-m);};
+  g.strokeStyle='#2A3438';g.beginPath();g.moveTo(m,10);g.lineTo(m,H-m+14);g.lineTo(W-30,H-m+14);g.stroke();
+  g.strokeStyle='#5CAA86';g.lineWidth=2.5;g.beginPath();
+  gt.forEach(function(r,i){i?g.lineTo(X(r.cutoff),YT(r.tonnes)):g.moveTo(X(r.cutoff),YT(r.tonnes));});
+  g.stroke();
+  g.strokeStyle='#D9B65A';g.beginPath();
+  gt.forEach(function(r,i){i?g.lineTo(X(r.cutoff),YG(r.grade)):g.moveTo(X(r.cutoff),YG(r.grade));});
+  g.stroke();
+  g.font='11px ui-monospace,monospace';
+  g.fillStyle='#5CAA86';g.fillText('tonnes',m+6,20);
+  g.fillStyle='#D9B65A';g.fillText('grade',m+62,20);
+  g.fillStyle='#69736E';g.fillText('cut-off grade',W-118,H-8);
+}
+
+/* ---------- tonnage ---------- */
+function tonnage(areaM2,thicknessM,densityTm3,gradeGt,dilutionPct,recoveryPct){
+  if(!(areaM2>0)||!(thicknessM>0)||!(densityTm3>0))return null;
+  var volume=areaM2*thicknessM;
+  var insitu=volume*densityTm3;
+  var d=(isFinite(dilutionPct)?dilutionPct:0)/100;
+  var r=(isFinite(recoveryPct)?recoveryPct:100)/100;
+  var diluted=insitu*(1+d);
+  var dilutedGrade=gradeGt/(1+d);                 /* the metal does not change */
+  var mined=diluted*r;
+  return {volume:volume, insitu:insitu, insituMetal:insitu*gradeGt,
+          diluted:diluted, dilutedGrade:dilutedGrade,
+          mined:mined, minedMetal:mined*dilutedGrade};
+}
+$('#tGo').onclick=function(){
+  var t=tonnage(num('#tA'),num('#tT'),num('#tD'),num('#tG'),num('#tDil'),num('#tRec'));
+  if(!t){$('#tOut').innerHTML='<p class="hint">Area, thickness and density.</p>';return;}
+  $('#tOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('volume',(t.volume/1000).toFixed(1)+' thousand m³')+
+    row('<b>in-situ tonnes</b>',(t.insitu/1e6).toFixed(3)+' Mt','hl big')+
+    row('in-situ metal',Math.round(t.insituMetal/TROY_OZ).toLocaleString()+' oz')+
+    row('after dilution',(t.diluted/1e6).toFixed(3)+' Mt at '+t.dilutedGrade.toFixed(2)+' g/t')+
+    row('after mining recovery',(t.mined/1e6).toFixed(3)+' Mt','hl')+
+    row('<b>recoverable metal</b>',Math.round(t.minedMetal/TROY_OZ).toLocaleString()+' oz','hl')+
+    row('lost to recovery',
+        Math.round((t.insituMetal-t.minedMetal)/TROY_OZ).toLocaleString()+' oz')+
+    '</div><p class="hint" style="margin-top:7px">Dilution adds tonnes and removes grade but '+
+    '<b>does not change the metal</b> — that is the check on any dilution calculation. Metal is '+
+    'only lost where the mining leaves it behind.</p>';
+};
+
+/* ---------- classification ---------- */
+var CLASSES=[
+ ['Inferred','Grade and tonnage estimated on limited evidence and sampling. Geological continuity is assumed, not demonstrated. It may NOT be converted to a reserve.'],
+ ['Indicated','Enough sampling, at close enough spacing, to assume geological and grade continuity. Sufficient for a preliminary feasibility study and conversion to a probable reserve.'],
+ ['Measured','Sampling close enough to confirm continuity, not merely assume it. Sufficient for a final feasibility study and conversion to a proved reserve.'],
+ ['Probable reserve','The economically mineable part of an indicated — or in some cases a measured — resource, after modifying factors.'],
+ ['Proved reserve','The economically mineable part of a measured resource, after modifying factors, at the highest level of confidence.']
+];
+$('#clT').innerHTML=CLASSES.map(function(r){
+  return '<tr><td class="n">'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('');
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+<script>/*count*/(function(){try{if(localStorage.getItem("norrie.count")==="off")return;var k="norrie.iid",v=localStorage.getItem(k);if(!v){v=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+String(Math.random()).slice(2));localStorage.setItem(k,v);}setTimeout(function(){fetch("/api/ping",{method:"POST",headers:{"Content-Type":"application/json"},keepalive:true,body:JSON.stringify({id:v,p:location.pathname.slice(0,40),lang:navigator.language||"",tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||""),sa:(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)?1:0,wd:navigator.webdriver?1:0})}).catch(function(){});},1200);}catch(e){}})();</script>
+</body>
+</html>

@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Acid Rock Drainage – Acid-Base Accounting | Dr. Norrie's Geology App</title>
+<meta name="description" content="Acid-base accounting from the sulphur itself, the neutralising ratio and what it means, the NAG test, and why a dump that is safe on paper can still turn a river orange.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+ display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:20px}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:9px 14px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+main{flex:1;overflow-y:auto;padding:6px 14px 96px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:14px;display:flex;flex-direction:column;gap:11px}
+.card.danger{border-color:rgba(228,85,58,.65);background:rgba(228,85,58,.07)}
+.card.warn{border-color:rgba(229,139,78,.55);background:rgba(229,139,78,.06)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:11px;background:var(--green);color:#08120D;font-family:var(--disp);
+ font-size:14.5px;width:100%;text-align:center;display:block}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:9px;font-size:12.5px}
+.seg{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;flex:none}
+.seg button{background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:8px 13px;
+ font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.seg button.on{background:var(--lift);border-color:var(--gold);color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--gold)}.row .v.big{font-size:20px;color:var(--ink)}
+.hint{font-size:12px;color:var(--ink3);line-height:1.55}.hint b{color:var(--ink2)}
+.teach{font-size:14.5px;line-height:1.6;color:var(--ink2)}.teach b{color:var(--ink)}
+input,select,textarea{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+ font-family:var(--mono);font-size:14px;padding:9px 10px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+ text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.tag.r{background:rgba(228,85,58,.2);color:var(--red)}
+.tag.o{background:rgba(229,139,78,.16);color:var(--oxide)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--ink3);font-weight:400;font-size:9px;letter-spacing:.09em;text-transform:uppercase;padding:5px 4px;border-bottom:1px solid var(--line)}
+td{padding:5px 4px;border-bottom:1px solid var(--line);color:var(--ink2)}
+td.n{font-family:var(--mono);text-align:right;color:var(--ink)}
+.pane{display:none;flex-direction:column;gap:11px}.pane.on{display:flex}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/drainage/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Acid Rock Drainage – Acid-Base Accounting | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Acid-base accounting from the sulphur itself, the neutralising ratio and what it means, the NAG test, and why a dump that is safe on paper can still turn a river orange.">
+<meta property="og:url" content="https://drnorrie.org/drainage/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>Acid rock drainage</h1><span class="k">mine waste</span></div>
+<main>
+
+<div class="seg" id="tabs">
+  <button class="on" data-p="aba">Acid-base accounting</button>
+  <button data-p="nag">The NAG test</button>
+  <button data-p="rate">How long</button>
+  <button data-p="field">Reading it in the field</button>
+</div>
+
+<!-- ============ ABA ============ -->
+<div class="pane on" id="p-aba">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>the acid comes from the sulphide, and nothing else</span>
+    <p class="teach">Pyrite oxidising makes sulphuric acid; carbonate neutralises it. Acid-base
+    accounting weighs the two against each other in the same unit — <b>kilograms of calcium carbonate
+    per tonne of rock</b> — and the whole calculation follows from the chemistry, not from a table.</p>
+    <div class="g3">
+      <label class="f"><span>total sulphur, %</span><input id="aS" inputmode="decimal" value="2.40"></label>
+      <label class="f"><span>sulphate sulphur, %</span><input id="aSO" inputmode="decimal" value="0.35"></label>
+      <label class="f"><span>measured NP, kg CaCO₃/t</span><input id="aNP" inputmode="decimal" value="38"></label>
+    </div>
+    <button class="btn sm" id="aGo">Account for it</button>
+    <div id="aOut"></div>
+  </div>
+  <div class="card warn">
+    <div class="k">Why sulphate must be taken off first</div>
+    <p class="hint">Sulphate sulphur is acid that has <b>already been generated and gone</b> — gypsum,
+    jarosite, a weathered rind. Including it in the acid potential counts the same acid twice and
+    makes a sample look far worse than it is. Sulphide sulphur is what has yet to react, and it is
+    the only sulphur that matters.</p>
+  </div>
+</div>
+
+<!-- ============ NAG ============ -->
+<div class="pane" id="p-nag">
+  <div class="card">
+    <p class="teach">Acid-base accounting is a balance sheet; it does not say who wins the race. The
+    <b>net acid generation test</b> settles it directly — hydrogen peroxide oxidises all the sulphide
+    at once, the carbonate neutralises what it can, and the pH at the end is the answer.</p>
+    <div class="g2">
+      <label class="f"><span>NAG pH</span><input id="nP" inputmode="decimal" value="3.2"></label>
+      <label class="f"><span>NAG capacity, kg H₂SO₄/t</span><input id="nC" inputmode="decimal" value="14"></label>
+    </div>
+    <div class="g2">
+      <label class="f"><span>NPR from the accounting</span><input id="nR" inputmode="decimal" value="0.79"></label>
+      <button class="btn sm" id="nGo" style="align-self:end">Classify</button>
+    </div>
+    <div id="nOut"></div>
+    <p class="hint">Where the two methods disagree, <b>believe the one that says acid</b> and test
+    again. Disagreement usually means slow-reacting carbonate, or sulphide locked in silicate that
+    the peroxide reached and the weather never will — or the reverse, which is worse.</p>
+  </div>
+</div>
+
+<!-- ============ RATE ============ -->
+<div class="pane" id="p-rate">
+  <div class="card">
+    <p class="teach">A static test says whether, never when. A dump can sit for years looking clean
+    while the carbonate is used up, and turn in a single season. <b>The lag time is the whole
+    management problem</b>, and it is measured by leaching a column, not by calculation.</p>
+    <div class="g3">
+      <label class="f"><span>NP remaining, kg CaCO₃/t</span><input id="rNP" inputmode="decimal" value="38"></label>
+      <label class="f"><span>acid rate, kg CaCO₃/t/yr</span><input id="rR" inputmode="decimal" value="2.6"></label>
+      <label class="f"><span>NP available, %</span><input id="rA" inputmode="decimal" value="40"></label>
+    </div>
+    <button class="btn sm" id="rGo">Lag time</button>
+    <div id="rOut"></div>
+  </div>
+  <div class="card danger">
+    <div class="k">The part that is not arithmetic</div>
+    <p class="teach">Once the pH falls below about 3.5, <b>iron-oxidising bacteria take over and the
+    reaction accelerates by orders of magnitude</b>. Before that the rate is chemical and slow; after
+    it, the same rock behaves like a different material. A prediction made from the slow phase and
+    applied to the fast one is not conservative — it is wrong by a factor nobody can afford.</p>
+  </div>
+</div>
+
+<!-- ============ FIELD ============ -->
+<div class="pane" id="p-field">
+  <div class="card">
+    <p class="teach">Before any laboratory, the ground tells you. <b>Colour, coating and the pH of a
+    puddle</b> place a seep on the scale better than most people expect, and they cost nothing.</p>
+    <div class="g2">
+      <label class="f"><span>field pH</span><input id="fP" inputmode="decimal" value="3.4"></label>
+      <label class="f"><span>ochre colour</span>
+        <select id="fC">
+          <option value="jarosite">pale yellow — jarosite</option>
+          <option value="schwert">orange-brown — schwertmannite</option>
+          <option value="ferri">red-brown — ferrihydrite</option>
+          <option value="none">no precipitate</option>
+        </select></label>
+    </div>
+    <button class="btn sm" id="fGo">Read it</button>
+    <div id="fOut"></div>
+    <table style="margin-top:4px">
+      <tr><th>what you see</th><th>what it means</th></tr>
+      <tbody id="fieldT"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="k">Next door</div>
+  <p class="hint">The chemistry of the water itself — hardness, saturation indices, whether it can be
+  drunk or irrigated with — is <a href="/water/">Water chemistry</a>; the ochre minerals that colour
+  it are in <a href="/identify/">What is this rock?</a>; and the sulphur assay behind all of this
+  has to have survived <a href="/assay/">QA/QC</a> first.</p>
+</div>
+
+<p class="hint" style="text-align:center"><a href="/">← all the instruments</a></p>
+</main>
+
+<script src="/share.js"></script>
+<script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/switcher.js"></script>
+<script src="/comment.js"></script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var num=function(id){var v=parseFloat($(id).value);return isFinite(v)?v:NaN;};
+function row(l,v,cls){return '<div class="row"><span class="l">'+l+'</span><span class="v'+
+  (cls?' '+cls:'')+'">'+v+'</span></div>';}
+
+document.querySelectorAll('#tabs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
+    document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.p);});
+  };
+});
+
+/* ---------- acid potential, from the stoichiometry ----------
+   Pyrite oxidises completely:
+       FeS2 + 15/4 O2 + 7/2 H2O  ->  Fe(OH)3 + 2 H2SO4
+   Two moles of sulphuric acid is four moles of H+, and calcite takes two H+
+   each, so TWO moles of CaCO3 per mole of pyrite — which is ONE mole of CaCO3
+   per mole of SULPHUR. One per cent sulphur is 10 kg in a tonne, and the rest
+   is atomic weights:
+       10/32.065 kmol S  x  100.0869 kg/kmol CaCO3  =  31.2 kg CaCO3 per tonne
+   That is where the familiar 31.25 comes from. It is derived here rather than
+   quoted, so it cannot be mistyped. */
+var S_ATOMIC=32.065, CACO3=100.0869;
+function acidPotentialFactor(){
+  return (10/S_ATOMIC)*CACO3;                    /* kg CaCO3/t per 1% sulphide S */
+}
+function acidPotential(sulphidePct){
+  if(!(sulphidePct>=0))return null;
+  return sulphidePct*acidPotentialFactor();
+}
+function sulphideSulphur(totalS,sulphateS){
+  if(!(totalS>=0))return null;
+  var s=totalS-(isFinite(sulphateS)?sulphateS:0);
+  return Math.max(0,s);
+}
+function aba(totalS,sulphateS,NP){
+  var sulphide=sulphideSulphur(totalS,sulphateS);
+  var AP=acidPotential(sulphide);
+  if(AP==null||!(NP>=0))return null;
+  var NNP=NP-AP;
+  var NPR=(AP>0)?NP/AP:Infinity;
+  var cls=NPR<1?'acid generating':
+          NPR<2?'uncertain — the commonest and the most dangerous answer':
+          NPR<3?'low risk, but not proven safe':
+          'non-acid forming';
+  return {sulphide:sulphide, AP:AP, NP:NP, NNP:NNP, NPR:NPR, cls:cls,
+          factor:acidPotentialFactor()};
+}
+$('#aGo').onclick=function(){
+  var r=aba(num('#aS'),num('#aSO'),num('#aNP'));
+  if(!r){$('#aOut').innerHTML='<p class="hint">A sulphur figure and a neutralising potential.</p>';return;}
+  var tagCls=r.NPR<1?'r':r.NPR<3?'o':'g';
+  var wrong=aba(num('#aS'),0,num('#aNP'));
+  $('#aOut').innerHTML='<span class="tag '+tagCls+'"><span class="dot"></span>'+r.cls+'</span>'+
+    '<div class="card" style="gap:0;background:var(--lift);margin-top:9px">'+
+    row('total sulphur',num('#aS').toFixed(2)+' %')+
+    row('less sulphate sulphur',num('#aSO').toFixed(2)+' %')+
+    row('<b>sulphide sulphur</b>',r.sulphide.toFixed(2)+' %','hl')+
+    row('conversion, derived from the reaction',r.factor.toFixed(2)+' kg CaCO₃/t per 1% S')+
+    row('acid potential AP',r.AP.toFixed(1)+' kg CaCO₃/t')+
+    row('neutralising potential NP',r.NP.toFixed(1)+' kg CaCO₃/t')+
+    row('<b>net NP = NP − AP</b>',r.NNP.toFixed(1)+' kg CaCO₃/t','hl big')+
+    row('<b>ratio NPR = NP/AP</b>',isFinite(r.NPR)?r.NPR.toFixed(2):'∞','hl')+
+    '</div><p class="hint" style="margin-top:7px">Had the sulphate not been taken off, the acid '+
+    'potential would have read '+wrong.AP.toFixed(1)+' and the ratio '+wrong.NPR.toFixed(2)+
+    ' — <b>the same rock, a different answer, and a different decision about a dump</b>.</p>'+
+    (r.NPR>=1&&r.NPR<2?'<p class="hint" style="margin-top:7px"><b>An NPR between 1 and 2 is not a '+
+    'pass.</b> It is the band where kinetic testing is not optional, because the carbonate may be '+
+    'the wrong mineral, too coarse, or armoured by iron before it is ever used.</p>':'');
+  if(window.NMARK&&NMARK.set)try{NMARK.set(null,{NPR:+r.NPR.toFixed(2),NNP:+r.NNP.toFixed(1)});}catch(e){}
+};
+
+/* ---------- NAG ---------- */
+function nagClass(pH,capacity){
+  if(!(pH>0))return null;
+  var acid=pH<4.5;
+  var strength=!acid?'none':capacity>10?'high capacity':capacity>5?'moderate':'low capacity';
+  return {acid:acid, strength:strength,
+          verdict:acid?('acid forming — '+strength):'not acid forming by this test'};
+}
+function reconcile(nagAcid,NPR){
+  if(!isFinite(NPR))return 'both agree: not acid forming';
+  var abaAcid=NPR<1;
+  if(nagAcid&&abaAcid)return 'both methods agree — acid forming';
+  if(!nagAcid&&!abaAcid)return 'both methods agree — not acid forming';
+  return 'THE TWO DISAGREE — treat as acid forming and test kinetically';
+}
+$('#nGo').onclick=function(){
+  var n=nagClass(num('#nP'),num('#nC'));
+  if(!n){$('#nOut').innerHTML='<p class="hint">A NAG pH.</p>';return;}
+  var rec=reconcile(n.acid,num('#nR'));
+  var disagree=/DISAGREE/.test(rec);
+  $('#nOut').innerHTML='<span class="tag '+(n.acid?'r':'g')+'"><span class="dot"></span>'+
+    n.verdict+'</span>'+
+    '<div class="card" style="gap:0;background:var(--lift);margin-top:9px">'+
+    row('NAG pH',num('#nP').toFixed(1)+(n.acid?' — below 4.5':' — above 4.5'))+
+    row('NAG capacity',num('#nC').toFixed(1)+' kg H₂SO₄/t')+
+    row('accounting says',num('#nR')<1?'acid generating':num('#nR')<2?'uncertain':'not acid forming')+
+    row('<b>together</b>',rec,disagree?'hl big':'hl')+
+    '</div>'+(disagree?'<p class="hint" style="margin-top:7px"><b>Disagreement is information, not '+
+    'noise.</b> The usual cause is neutralising minerals that the peroxide dissolved but rain never '+
+    'will — dolomite, or silicate alkalinity that reacts far too slowly to matter.</p>':'');
+};
+
+/* ---------- lag time ----------
+   How long the carbonate lasts: the NP that is actually available, divided by
+   the rate the acid is produced. It is arithmetic on two numbers that both come
+   from a column test — and the answer is a warning, never a schedule. */
+function lagTime(NP,ratePerYear,availablePct){
+  if(!(NP>=0)||!(ratePerYear>0))return null;
+  var usable=NP*(isFinite(availablePct)?availablePct:100)/100;
+  return {usable:usable, years:usable/ratePerYear};
+}
+$('#rGo').onclick=function(){
+  var l=lagTime(num('#rNP'),num('#rR'),num('#rA'));
+  if(!l){$('#rOut').innerHTML='<p class="hint">An NP and a rate greater than zero.</p>';return;}
+  var all=lagTime(num('#rNP'),num('#rR'),100);
+  $('#rOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('NP present',num('#rNP').toFixed(1)+' kg CaCO₃/t')+
+    row('of which actually available',l.usable.toFixed(1)+' kg CaCO₃/t')+
+    row('<b>lag before acid appears</b>',l.years.toFixed(1)+' years','hl big')+
+    row('if all of it were available',all.years.toFixed(1)+' years')+
+    row('the difference',(all.years-l.years).toFixed(1)+' years of false comfort','hl')+
+    '</div><p class="hint" style="margin-top:7px">Availability is the whole argument. <b>Calcite in '+
+    'a fracture wall is available; calcite locked inside a clast is not</b>, and iron hydroxide '+
+    'coating a grain takes it out of the account entirely while it still shows in the assay.</p>';
+};
+
+/* ---------- field reading ----------
+   The ochre minerals are pH meters that precipitated themselves. */
+var OCHRE={jarosite:{lo:0,hi:3.0,name:'jarosite'},
+           schwert:{lo:3.0,hi:4.5,name:'schwertmannite'},
+           ferri:{lo:5.0,hi:8.0,name:'ferrihydrite'},
+           none:{lo:0,hi:14,name:'no precipitate'}};
+function fieldRead(pH,colour){
+  var o=OCHRE[colour]||OCHRE.none;
+  var consistent=(colour==='none')||(pH>=o.lo&&pH<=o.hi);
+  var band=pH<3?'severe — bacterially catalysed, and self-sustaining':
+           pH<4.5?'acid drainage':
+           pH<5.5?'marginal — the carbonate is nearly gone':
+           pH<6.5?'weakly buffered':'buffered, for now';
+  return {mineral:o.name, expected:o.lo+' – '+o.hi, consistent:consistent, band:band};
+}
+var FIELDT=[
+ ['Pale yellow ochre','Jarosite — it only forms below about pH 3. The water is strongly acid whatever the meter says.'],
+ ['Orange-brown ochre','Schwertmannite, roughly pH 3 to 4.5. The commonest colour of acid mine drainage.'],
+ ['Red-brown ochre','Ferrihydrite, above about pH 5. Iron is being oxidised but the water is not strongly acid.'],
+ ['White or pale coating','Aluminium hydroxide near pH 5, or gypsum. Aluminium is more toxic to fish than the acid.'],
+ ['Clear water, orange bed','The acid is being neutralised downstream — the metals are dropping out onto the bed, which is where they will stay.'],
+ ['Rusty jelly, stringy','Iron bacteria — Gallionella stalks or Leptothrix sheaths. Oxidation is biological and fast.'],
+ ['No colour at all','Either no iron, or the pH is low enough that the iron is still in solution. Test it, do not assume.']
+];
+$('#fieldT').innerHTML=FIELDT.map(function(r){
+  return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('');
+$('#fGo').onclick=function(){
+  var f=fieldRead(num('#fP'),$('#fC').value);
+  $('#fOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('precipitate',f.mineral)+
+    row('which forms at pH',f.expected)+
+    row('measured pH',num('#fP').toFixed(1))+
+    row('<b>the two are</b>',f.consistent?'consistent':'NOT consistent','hl big')+
+    row('drainage is',f.band,'hl')+
+    '</div>'+(!f.consistent?'<p class="hint" style="margin-top:7px"><b>A mineral that formed at a '+
+    'different pH than you are measuring is telling you the water has changed.</b> Either the meter '+
+    'is wrong, or the seep is diluted now and was not when the ochre precipitated — and the ochre '+
+    'is the longer record.</p>':'');
+};
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>

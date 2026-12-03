@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>USDA Soil Texture Triangle &amp; Atterberg Limits | Dr. Norrie's Geology App</title>
+<meta name="description" content="Classify soil texture on the USDA triangle from sand, silt and clay, with Atterberg limits, phases and foundation checks. Free, offline.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+  display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:20px}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:9px 14px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+main{flex:1;overflow-y:auto;padding:6px 14px 90px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:13px;display:flex;flex-direction:column;gap:10px}
+.card.live{border-color:rgba(92,170,134,.5)}
+.card.warn{border-color:rgba(229,139,78,.5);background:rgba(229,139,78,.06)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:11px;background:var(--green);color:#08120D;font-family:var(--disp);
+  font-size:14.5px;width:100%;text-align:center;display:block}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:9px;font-size:12.5px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px}
+.seg{display:flex;background:var(--lift);border-radius:9px;padding:3px;gap:3px;overflow-x:auto}
+.seg button{flex:1;min-width:76px;padding:9px 6px;border-radius:7px;font-size:11.5px;color:var(--ink3);
+  background:transparent;white-space:nowrap}
+.seg button.on{background:var(--surf);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:4px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:12.5px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--gold)}
+.row .v.big{font-size:18px;color:var(--ink)}
+.hint{font-size:11.5px;color:var(--ink3);line-height:1.5}.hint b{color:var(--ink2)}
+.teach{font-size:14px;line-height:1.5;color:var(--ink2)}.teach b{color:var(--ink)}
+input,select{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+  font-family:var(--mono);font-size:13.5px;padding:8px 9px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+canvas{width:100%;border-radius:9px;background:#0A0E10;display:block}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+  text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.tag.o{background:rgba(229,139,78,.16);color:var(--oxide)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+.big{font-family:var(--disp);font-size:30px;line-height:1.1;color:var(--gold)}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/soil/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="USDA Soil Texture Triangle &amp; Atterberg Limits | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Classify soil texture on the USDA triangle from sand, silt and clay, with Atterberg limits, phases and foundation checks. Free, offline.">
+<meta property="og:url" content="https://drnorrie.org/soil/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>Soil</h1><span class="k" id="stat"></span></div>
+<main>
+
+<div class="seg" id="tab">
+  <button class="on" data-t="tex">Texture</button>
+  <button data-t="class">Classify</button>
+  <button data-t="phase">Phases</button>
+  <button data-t="found">Foundations</button>
+  <button data-t="field">In the field</button>
+</div>
+
+<!-- ================= TEXTURE ================= -->
+<div id="p-tex" style="display:flex;flex-direction:column;gap:11px">
+  <div class="card live">
+    <div class="k">USDA texture triangle</div>
+    <canvas id="tri" height="300"></canvas>
+    <div class="g3">
+      <label class="f"><span>Sand %</span><input id="tSand" type="number" value="40" inputmode="decimal"></label>
+      <label class="f"><span>Silt %</span><input id="tSilt" type="number" value="40" inputmode="decimal"></label>
+      <label class="f"><span>Clay %</span><input id="tClay" type="number" value="20" inputmode="decimal"></label>
+    </div>
+    <div class="row"><span class="l">Texture class</span><span class="v big hl" id="tName">—</span></div>
+    <div class="row"><span class="l">Normalised to</span><span class="v" id="tNorm">—</span></div>
+    <p class="teach" id="tWord"></p>
+    <p class="hint">Sand is 2–0.05 mm, silt 0.05–0.002 mm, clay under 0.002 mm — <b>the USDA limits,
+    not the engineering ones</b>, which put the silt–clay break at 0.075 mm. The same soil gets
+    different numbers in the two systems, and mixing them is a common and expensive mistake.</p>
+  </div>
+</div>
+
+<!-- ================= CLASSIFY ================= -->
+<div id="p-class" style="display:none;flex-direction:column;gap:11px">
+  <div class="card live">
+    <div class="k">Atterberg limits</div>
+    <div class="g4">
+      <label class="f"><span>LL</span><input id="aLL" type="number" inputmode="decimal" placeholder="45"></label>
+      <label class="f"><span>PL</span><input id="aPL" type="number" inputmode="decimal" placeholder="22"></label>
+      <label class="f"><span>w %</span><input id="aW" type="number" inputmode="decimal" placeholder="30"></label>
+      <label class="f"><span>clay %</span><input id="aC" type="number" inputmode="decimal" placeholder="28"></label>
+    </div>
+    <canvas id="pchart" height="230"></canvas>
+    <div class="row"><span class="l">Plasticity index</span><span class="v big hl" id="aPI">—</span></div>
+    <div class="row"><span class="l">A-line at this LL</span><span class="v" id="aAline">—</span></div>
+    <div class="row"><span class="l">Liquidity index</span><span class="v" id="aLI">—</span></div>
+    <div class="row"><span class="l">Activity</span><span class="v" id="aAct">—</span></div>
+    <p class="teach" id="aWord"></p>
+  </div>
+  <div class="card">
+    <div class="k">Unified Soil Classification (ASTM D2487)</div>
+    <div class="g3">
+      <label class="f"><span>% passing 0.075</span><input id="u200" type="number" inputmode="decimal" placeholder="35"></label>
+      <label class="f"><span>% passing 4.75</span><input id="u4" type="number" inputmode="decimal" value="95"></label>
+      <label class="f"><span>organic?</span>
+        <select id="uOrg"><option value="0">no</option><option value="1">yes</option></select></label>
+    </div>
+    <div class="g2">
+      <label class="f"><span>C<sub>u</sub> (sands and gravels)</span><input id="uCu" type="number" inputmode="decimal" placeholder="7"></label>
+      <label class="f"><span>C<sub>c</sub></span><input id="uCc" type="number" inputmode="decimal" placeholder="1.4"></label>
+    </div>
+    <button class="btn" id="uGo">Classify</button>
+    <div class="row"><span class="l">USCS group</span><span class="v big hl" id="uSym">—</span></div>
+    <div class="row"><span class="l">Name</span><span class="v" id="uName">—</span></div>
+    <div class="row"><span class="l">AASHTO group index</span><span class="v" id="uGI">—</span></div>
+    <p class="teach" id="uWord"></p>
+    <button class="btn ghost sm" id="uFromLab">Take the grading from the lab companion</button>
+  </div>
+</div>
+
+<!-- ================= PHASES ================= -->
+<div id="p-phase" style="display:none;flex-direction:column;gap:11px">
+  <div class="card live">
+    <div class="k">Phase relations — give any two and the rest follow</div>
+    <div class="g3">
+      <label class="f"><span>G<sub>s</sub></span><input id="pGs" type="number" step="0.01" value="2.65" inputmode="decimal"></label>
+      <label class="f"><span>void ratio e</span><input id="pE" type="number" step="0.01" inputmode="decimal" placeholder="0.72"></label>
+      <label class="f"><span>water content %</span><input id="pW" type="number" step="0.1" inputmode="decimal" placeholder="18"></label>
+    </div>
+    <div class="g2">
+      <label class="f"><span>or dry unit weight kN/m³</span><input id="pGd" type="number" step="0.01" inputmode="decimal"></label>
+      <label class="f"><span>or saturation %</span><input id="pS" type="number" step="1" inputmode="decimal"></label>
+    </div>
+    <button class="btn" id="pGo">Work them all out</button>
+    <div class="row"><span class="l">Void ratio e</span><span class="v big hl" id="rE">—</span></div>
+    <div class="row"><span class="l">Porosity n</span><span class="v" id="rN">—</span></div>
+    <div class="row"><span class="l">Saturation S</span><span class="v" id="rS">—</span></div>
+    <div class="row"><span class="l">Dry unit weight</span><span class="v" id="rGd">—</span></div>
+    <div class="row"><span class="l">Bulk unit weight</span><span class="v" id="rG">—</span></div>
+    <div class="row"><span class="l">Saturated unit weight</span><span class="v" id="rGs">—</span></div>
+    <div class="row"><span class="l">Submerged (effective)</span><span class="v hl" id="rGsub">—</span></div>
+    <p class="teach" id="pWord"></p>
+  </div>
+  <div class="card">
+    <div class="k">Compaction</div>
+    <p class="teach">Plot your Proctor points. The dashed line is <b>zero air voids</b> — no compaction
+    can ever cross it, so a point above it means an arithmetic error, not a record.</p>
+    <canvas id="proc" height="240"></canvas>
+    <label class="f"><span>points as "water% drydensity" — one per line</span>
+      <input id="procIn" placeholder="8 17.2, 11 18.4, 14 18.9, 17 18.1, 20 17.0"></label>
+    <button class="btn ghost sm" id="procGo">Plot</button>
+    <div class="row"><span class="l">Maximum dry density</span><span class="v hl" id="procMax">—</span></div>
+    <div class="row"><span class="l">Optimum water content</span><span class="v hl" id="procOpt">—</span></div>
+    <p class="hint" id="procNote"></p>
+  </div>
+</div>
+
+<!-- ================= FOUNDATIONS ================= -->
+<div id="p-found" style="display:none;flex-direction:column;gap:11px">
+  <div class="card live">
+    <div class="k">Bearing capacity — Terzaghi form, Vesic factors</div>
+    <div class="g3">
+      <label class="f"><span>c′ kPa</span><input id="bC" type="number" inputmode="decimal" value="10"></label>
+      <label class="f"><span>φ′ degrees</span><input id="bPhi" type="number" inputmode="decimal" value="30"></label>
+      <label class="f"><span>γ kN/m³</span><input id="bG" type="number" inputmode="decimal" value="18"></label>
+    </div>
+    <div class="g3">
+      <label class="f"><span>footing width B m</span><input id="bB" type="number" inputmode="decimal" value="2"></label>
+      <label class="f"><span>depth D m</span><input id="bD" type="number" inputmode="decimal" value="1.5"></label>
+      <label class="f"><span>factor of safety</span><input id="bFS" type="number" inputmode="decimal" value="3"></label>
+    </div>
+    <button class="btn" id="bGo">Compute</button>
+    <div class="row"><span class="l">N<sub>c</sub> · N<sub>q</sub> · N<sub>γ</sub></span><span class="v" id="bN">—</span></div>
+    <div class="row"><span class="l">Ultimate bearing capacity</span><span class="v big" id="bQu">—</span></div>
+    <div class="row"><span class="l">Allowable</span><span class="v big hl" id="bQa">—</span></div>
+    <p class="teach" id="bWord"></p>
+    <p class="hint">This is the <b>bearing capacity only</b>. Settlement usually governs a real footing
+    on sand long before capacity does, and this does not check it.</p>
+  </div>
+  <div class="card">
+    <div class="k">SPT corrections</div>
+    <div class="g3">
+      <label class="f"><span>field N</span><input id="sN" type="number" inputmode="numeric" placeholder="18"></label>
+      <label class="f"><span>σ′<sub>v</sub> kPa</span><input id="sSv" type="number" inputmode="decimal" placeholder="120"></label>
+      <label class="f"><span>hammer energy</span>
+        <select id="sCE"><option value="0.45">45% donut</option><option value="0.6" selected>60% safety</option>
+          <option value="0.8">80% automatic</option></select></label>
+    </div>
+    <button class="btn ghost sm" id="sGo">Correct it</button>
+    <div class="row"><span class="l">N<sub>60</sub></span><span class="v hl" id="sN60">—</span></div>
+    <div class="row"><span class="l">Overburden correction C<sub>N</sub></span><span class="v" id="sCN">—</span></div>
+    <div class="row"><span class="l">(N<sub>1</sub>)<sub>60</sub></span><span class="v big hl" id="sN160">—</span></div>
+    <div class="row"><span class="l">Relative density</span><span class="v" id="sDens">—</span></div>
+    <div class="row"><span class="l">φ′ estimated</span><span class="v" id="sPhi">—</span></div>
+    <p class="hint">An uncorrected blow count is not a soil property — <b>it is a property of the
+    hammer, the rod length and the depth</b>. Two rigs will give different N in the same ground.</p>
+  </div>
+  <div class="card">
+    <div class="k">Consolidation settlement</div>
+    <div class="g3">
+      <label class="f"><span>C<sub>c</sub></span><input id="cCc" type="number" step="0.01" inputmode="decimal" placeholder="0.3"></label>
+      <label class="f"><span>e₀</span><input id="cE0" type="number" step="0.01" inputmode="decimal" placeholder="0.9"></label>
+      <label class="f"><span>layer H mm</span><input id="cH" type="number" inputmode="decimal" placeholder="4000"></label>
+    </div>
+    <div class="g3">
+      <label class="f"><span>σ′₀ kPa</span><input id="cS0" type="number" inputmode="decimal" placeholder="100"></label>
+      <label class="f"><span>Δσ kPa</span><input id="cDs" type="number" inputmode="decimal" placeholder="80"></label>
+      <label class="f"><span>σ′<sub>p</sub> if OC</span><input id="cSp" type="number" inputmode="decimal" placeholder="250"></label>
+    </div>
+    <button class="btn ghost sm" id="cGo">Compute</button>
+    <div class="row"><span class="l">If normally consolidated</span><span class="v big" id="cNC">—</span></div>
+    <div class="row"><span class="l">If overconsolidated</span><span class="v big hl" id="cOC">—</span></div>
+    <p class="teach" id="cWord"></p>
+  </div>
+</div>
+
+<!-- ================= FIELD ================= -->
+<div id="p-field" style="display:none;flex-direction:column;gap:11px">
+  <div class="card live">
+    <div class="k">Texture by feel — no laboratory needed</div>
+    <p class="teach">Take a walnut of soil, wet it until it glistens and knead until it is uniform.
+    Then work down these questions. <b>A trained hand gets within one class of the laboratory</b>,
+    which is why the method has outlived every gadget meant to replace it.</p>
+    <div id="feelQ"></div>
+    <div class="row"><span class="l">Texture by feel</span><span class="v big hl" id="feelOut">—</span></div>
+    <button class="btn ghost sm" id="feelReset">Start again</button>
+  </div>
+  <div class="card">
+    <div class="k">Horizons — what you are looking at in the pit face</div>
+    <p class="teach">
+    <b>O</b> — leaf litter and peat, organic, sits on top.<br>
+    <b>A</b> — dark topsoil, mineral with organic matter mixed in, where roots and life are.<br>
+    <b>E</b> — pale, leached; the clay and iron have been washed downward out of it.<br>
+    <b>B</b> — subsoil, where that clay and iron accumulated. Often redder or blockier.<br>
+    <b>C</b> — weathered parent material, still recognisably the rock it came from.<br>
+    <b>R</b> — the bedrock itself.</p>
+    <p class="hint">Not every profile has every horizon. <b>An E horizon means water moves down through
+    this soil</b>, and a strongly developed B means it has been doing so for a very long time.</p>
+  </div>
+  <div class="card warn">
+    <span class="tag o"><span class="dot"></span>the field tests worth doing</span>
+    <p class="teach">
+    <b>Dilatancy</b> — pat a wet ball in your palm. Water appearing on the surface, then vanishing
+    when you squeeze, means <b>silt</b>. Clay does nothing.<br>
+    <b>Dry strength</b> — let a pat dry, then try to break it. Powders easily is silt; needs real
+    effort is clay.<br>
+    <b>Toughness</b> — roll a thread at the plastic limit. A tough thread means clay; a thread that
+    crumbles at 3 mm means silt or very lean clay.<br>
+    <b>Effervescence</b> — a drop of dilute HCl. Fizzing means carbonate, and that changes the pH,
+    the structure and what will grow.</p>
+  </div>
+</div>
+
+<p class="hint" style="text-align:center"><a href="/">← instruments</a> ·
+  <a href="/lab/">lab companion</a> · <a href="/geotech/">rock slopes</a> · <a href="/water/">water</a></p>
+</main>
+<script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/share.js"></script>
+<script src="/switcher.js"></script>
+<script src="/sense.js"></script>
+<script src="/comment.js"></script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var $$=function(s){return [].slice.call(document.querySelectorAll(s));};
+var D=Math.PI/180;
+
+/* ================= verified soil maths ================= */
+function usdaTexture(sand,silt,clay){
+  var t=sand+silt+clay;
+  if(t<=0)return null;
+  sand=100*sand/t; silt=100*silt/t; clay=100*clay/t;
+  var name;
+  if(silt+1.5*clay<15) name='sand';
+  else if(silt+1.5*clay>=15 && silt+2*clay<30) name='loamy sand';
+  else if((clay>=7&&clay<20&&sand>52&&silt+2*clay>=30)||(clay<7&&silt<50&&silt+2*clay>=30)) name='sandy loam';
+  else if(clay>=7&&clay<27&&silt>=28&&silt<50&&sand<=52) name='loam';
+  else if((silt>=50&&clay>=12&&clay<27)||(silt>=50&&silt<80&&clay<12)) name='silt loam';
+  else if(silt>=80&&clay<12) name='silt';
+  else if(clay>=20&&clay<35&&silt<28&&sand>45) name='sandy clay loam';
+  else if(clay>=27&&clay<40&&sand>20&&sand<=45) name='clay loam';
+  else if(clay>=27&&clay<40&&sand<=20) name='silty clay loam';
+  else if(clay>=35&&sand>45) name='sandy clay';
+  else if(clay>=40&&silt>=40) name='silty clay';
+  else if(clay>=40&&sand<=45&&silt<40) name='clay';
+  else name='loam';
+  return {sand:sand,silt:silt,clay:clay,name:name};
+}
+function atterberg(LL,PL,w,clayPct){
+  var PI=LL-PL;
+  return {LL:LL,PL:PL,PI:PI,
+    liquidityIndex:(w!=null&&!isNaN(w)&&PI>0)?(w-PL)/PI:null,
+    activity:(clayPct>0)?PI/clayPct:null,
+    aLine:0.73*(LL-20), uLine:0.9*(LL-8),
+    aboveA:PI>0.73*(LL-20), aboveU:PI>0.9*(LL-8)};
+}
+function activityWord(a){return a==null?null:(a<0.75?'inactive':a<=1.25?'normal':'active');}
+function uscs(o){
+  var f=o.passing200, PI=o.LL-o.PL, aboveA=PI>0.73*(o.LL-20);
+  if(f>50){
+    if(o.organic)return {symbol:o.LL>=50?'OH':'OL',
+      name:'organic '+(o.LL>=50?'clay or silt of high plasticity':'silt or clay of low plasticity')};
+    if(o.LL<50){
+      if(PI<4)return {symbol:'ML',name:'silt of low plasticity'};
+      if(PI>7&&aboveA)return {symbol:'CL',name:'lean clay'};
+      if(PI>=4&&PI<=7&&aboveA)return {symbol:'CL-ML',name:'silty clay'};
+      return {symbol:'ML',name:'silt of low plasticity'};
+    }
+    return aboveA?{symbol:'CH',name:'fat clay'}:{symbol:'MH',name:'elastic silt'};
+  }
+  var coarse=100-f, gravel=100-o.passing4, isGravel=gravel>coarse/2, G=isGravel?'G':'S';
+  var wg=isGravel?(o.Cu>=4&&o.Cc>=1&&o.Cc<=3):(o.Cu>=6&&o.Cc>=1&&o.Cc<=3);
+  if(f<5)return {symbol:G+(wg?'W':'P'),
+    name:(isGravel?'gravel':'sand')+', '+(wg?'well':'poorly')+' graded'};
+  if(f>12){
+    var fine=aboveA&&PI>7?'C':'M';
+    return {symbol:G+fine,name:(isGravel?'gravel':'sand')+' with '+(fine==='C'?'clay':'silt')};
+  }
+  var f2=aboveA&&PI>7?'C':'M';
+  return {symbol:G+(wg?'W':'P')+'-'+G+f2,
+    name:(isGravel?'gravel':'sand')+', '+(wg?'well':'poorly')+' graded with '+(f2==='C'?'clay':'silt')};
+}
+function groupIndex(F,LL,PL){
+  var PI=LL-PL;
+  var a=Math.max(0,Math.min(40,F-35)), b=Math.max(0,Math.min(40,F-15));
+  var c=Math.max(0,Math.min(20,LL-40)), d=Math.max(0,Math.min(20,PI-10));
+  return Math.max(0,Math.round(0.2*a+0.005*a*c+0.01*b*d));
+}
+function phases(o){
+  var gw=9.81, Gs=o.Gs||2.65, e=o.e, w=o.w, S=o.S;
+  if(e==null&&o.gammaDry)e=Gs*gw/o.gammaDry-1;
+  if(e==null&&w!=null&&S!=null&&S>0)e=w*Gs/S;
+  if(e==null)return null;
+  var out={Gs:Gs,e:e,n:e/(1+e)};
+  if(w==null&&S!=null)w=S*e/Gs;
+  if(S==null&&w!=null)S=w*Gs/e;
+  out.w=w; out.S=S;
+  out.gammaDry=Gs*gw/(1+e);
+  out.gamma=(w!=null)?out.gammaDry*(1+w):null;
+  out.gammaSat=(Gs+e)*gw/(1+e);
+  out.gammaSub=out.gammaSat-gw;
+  return out;
+}
+function zav(w,Gs){return Gs*9.81/(1+w*Gs);}
+function bearing(o){
+  var phi=o.phi*D, c=o.c||0, q=o.q||0, gamma=o.gamma||18, B=o.B||1;
+  var Nq=Math.exp(Math.PI*Math.tan(phi))*Math.pow(Math.tan(Math.PI/4+phi/2),2);
+  var Nc=(Math.abs(o.phi)<1e-9)?5.14:(Nq-1)/Math.tan(phi);
+  var Ng=2*(Nq+1)*Math.tan(phi);
+  var qu=c*Nc+q*Nq+0.5*gamma*B*Ng;
+  return {Nc:Nc,Nq:Nq,Ngamma:Ng,qu:qu,qAllow:qu/(o.FS||3)};
+}
+function spt(o){
+  var N60=o.N*(o.CE||0.6)/0.6;
+  var CN=(o.sigmaV>0)?Math.min(1.7,Math.sqrt(100/o.sigmaV)):1;
+  var N160=N60*CN;
+  return {N60:N60,CN:CN,N160:N160,
+    phi:27.1+0.3*N60-0.00054*N60*N60,
+    density:N160<4?'very loose':N160<10?'loose':N160<30?'medium dense':N160<50?'dense':'very dense'};
+}
+function settlement(o){
+  var s=o.Cc/(1+o.e0)*o.H*Math.log10((o.sigma0+o.dSigma)/o.sigma0), over=null;
+  if(o.sigmaP&&o.sigmaP>o.sigma0){
+    var Cr=o.Cr||o.Cc/6;
+    over=(o.sigma0+o.dSigma<=o.sigmaP)
+      ? Cr/(1+o.e0)*o.H*Math.log10((o.sigma0+o.dSigma)/o.sigma0)
+      : Cr/(1+o.e0)*o.H*Math.log10(o.sigmaP/o.sigma0)
+        + o.Cc/(1+o.e0)*o.H*Math.log10((o.sigma0+o.dSigma)/o.sigmaP);
+  }
+  return {nc:s,oc:over};
+}
+
+/* ================= texture triangle ================= */
+function triXY(sand,silt,clay,W,H,pad){
+  /* standard USDA layout: clay at the apex, sand along the bottom-left */
+  var side=Math.min(W-2*pad,(H-2*pad)/Math.sin(60*D));
+  var ox=(W-side)/2, oy=H-pad;
+  var x=ox+side*(silt/100+0.5*clay/100);
+  var y=oy-side*Math.sin(60*D)*(clay/100);
+  return {x:x,y:y,side:side,ox:ox,oy:oy};
+}
+function drawTri(){
+  var c=$('#tri'), g=c.getContext('2d');
+  var W=c.clientWidth||340, DPR=Math.min(2,window.devicePixelRatio||1), H=300;
+  c.width=W*DPR;c.height=H*DPR;g.setTransform(DPR,0,0,DPR,0,0);
+  g.fillStyle='#0A0E10';g.fillRect(0,0,W,H);
+  var pad=26;
+  var A=triXY(100,0,0,W,H,pad), B=triXY(0,100,0,W,H,pad), C=triXY(0,0,100,W,H,pad);
+  /* fill every class by testing a fine lattice — the boundaries then come from
+     the same rules the classifier uses, so the picture cannot disagree with it */
+  var cols={'sand':'#E3D9A8','loamy sand':'#DCCE96','sandy loam':'#CDBE85','loam':'#B9A87A',
+    'silt loam':'#A9B79A','silt':'#9FC0A6','sandy clay loam':'#C2A487','clay loam':'#AE9382',
+    'silty clay loam':'#9AA492','sandy clay':'#B98C7E','silty clay':'#8E9A9C','clay':'#9C8478'};
+  var step=1.0;
+  for(var cl=0;cl<=100;cl+=step){
+    for(var si=0;si<=100-cl;si+=step){
+      var sa=100-cl-si;
+      var t=usdaTexture(sa,si,cl);
+      var p=triXY(sa,si,cl,W,H,pad);
+      g.fillStyle=cols[t.name]||'#666';
+      g.globalAlpha=0.85;
+      g.fillRect(p.x-2.2,p.y-2.2,4.4,4.4);
+    }
+  }
+  g.globalAlpha=1;
+  /* outline and ticks */
+  g.strokeStyle='#2A3438';g.lineWidth=1.4;
+  g.beginPath();g.moveTo(A.x,A.y);g.lineTo(B.x,B.y);g.lineTo(C.x,C.y);g.closePath();g.stroke();
+  g.fillStyle='#98A29C';g.font='10px ui-monospace,monospace';
+  g.fillText('100% sand',A.x-14,A.y+14);
+  g.fillText('100% silt',B.x-30,B.y+14);
+  g.fillText('100% clay',C.x-24,C.y-8);
+  /* the sample */
+  var s=parseFloat($('#tSand').value)||0, si2=parseFloat($('#tSilt').value)||0, cl2=parseFloat($('#tClay').value)||0;
+  var t2=usdaTexture(s,si2,cl2);
+  if(t2){
+    var p2=triXY(t2.sand,t2.silt,t2.clay,W,H,pad);
+    g.strokeStyle='#0C1012';g.lineWidth=3;
+    g.beginPath();g.arc(p2.x,p2.y,7,0,6.284);g.stroke();
+    g.fillStyle='#D9B65A';g.beginPath();g.arc(p2.x,p2.y,6,0,6.284);g.fill();
+  }
+}
+function texGo(){
+  var s=parseFloat($('#tSand').value)||0, si=parseFloat($('#tSilt').value)||0, cl=parseFloat($('#tClay').value)||0;
+  var t=usdaTexture(s,si,cl);
+  if(!t){$('#tName').textContent='—';return;}
+  $('#tName').textContent=t.name;
+  $('#tNorm').textContent=t.sand.toFixed(1)+' / '+t.silt.toFixed(1)+' / '+t.clay.toFixed(1)+' %';
+  var w;
+  if(t.clay>=35)w='A heavy soil. It holds water and nutrients well, shrinks and swells, drains slowly, and is hard to work when wet and harder when dry.';
+  else if(t.sand>=70)w='A light soil. It drains fast, warms early, holds little water and few nutrients, and needs organic matter to hold either.';
+  else if(t.name==='loam'||t.name==='silt loam')w='<b>The agricultural ideal.</b> Enough clay to hold water and nutrients, enough sand to drain and be worked.';
+  else w='A medium soil, between the extremes of drainage and retention.';
+  $('#tWord').innerHTML=w+(Math.abs(s+si+cl-100)>1?' <b style="color:var(--oxide)">Your three fractions total '+
+    (s+si+cl).toFixed(0)+'%, so they have been normalised to 100.</b>':'');
+  drawTri();
+}
+['#tSand','#tSilt','#tClay'].forEach(function(id){$(id).oninput=texGo;});
+
+/* ================= plasticity chart ================= */
+function drawPlast(){
+  var c=$('#pchart'), g=c.getContext('2d');
+  var W=c.clientWidth||340, DPR=Math.min(2,window.devicePixelRatio||1), H=230;
+  c.width=W*DPR;c.height=H*DPR;g.setTransform(DPR,0,0,DPR,0,0);
+  g.fillStyle='#0A0E10';g.fillRect(0,0,W,H);
+  var padL=34,padB=24,padT=10,padR=10;
+  var LLmax=100, PImax=60;
+  function X(ll){return padL+(W-padL-padR)*ll/LLmax;}
+  function Y(pi){return H-padB-(H-padT-padB)*pi/PImax;}
+  g.strokeStyle='#1A2225';g.lineWidth=1;g.fillStyle='#69736E';g.font='9px ui-monospace,monospace';
+  for(var ll=0;ll<=LLmax;ll+=20){g.beginPath();g.moveTo(X(ll),padT);g.lineTo(X(ll),H-padB);g.stroke();
+    g.fillText(String(ll),X(ll)-5,H-padB+12);}
+  for(var pi=0;pi<=PImax;pi+=10){g.beginPath();g.moveTo(padL,Y(pi));g.lineTo(W-padR,Y(pi));g.stroke();
+    g.fillText(String(pi),8,Y(pi)+3);}
+  /* A-line and U-line */
+  g.strokeStyle='#5CAA86';g.lineWidth=2;g.beginPath();
+  g.moveTo(X(20),Y(0));g.lineTo(X(LLmax),Y(0.73*(LLmax-20)));g.stroke();
+  g.fillStyle='#5CAA86';g.fillText('A-line',X(72),Y(0.73*52)-5);
+  g.strokeStyle='#E58B4E';g.setLineDash([4,3]);g.beginPath();
+  g.moveTo(X(8),Y(0));g.lineTo(X(72),Y(0.9*64));g.stroke();g.setLineDash([]);
+  g.fillStyle='#E58B4E';g.fillText('U-line',X(52),Y(0.9*44)-5);
+  /* LL = 50 divider */
+  g.strokeStyle='#2A3438';g.beginPath();g.moveTo(X(50),padT);g.lineTo(X(50),H-padB);g.stroke();
+  g.fillStyle='#69736E';
+  ['CL','CH','ML','MH'].forEach(function(s,i){
+    var pos=[[32,26],[70,42],[32,6],[70,14]][i];
+    g.fillText(s,X(pos[0]),Y(pos[1]));
+  });
+  var LL=parseFloat($('#aLL').value), PL=parseFloat($('#aPL').value);
+  if(!isNaN(LL)&&!isNaN(PL)){
+    var a=atterberg(LL,PL,parseFloat($('#aW').value),parseFloat($('#aC').value));
+    if(a.PI>=0&&LL<=LLmax&&a.PI<=PImax){
+      g.fillStyle='#D9B65A';g.beginPath();g.arc(X(LL),Y(a.PI),6,0,6.284);g.fill();
+      g.strokeStyle='#0C1012';g.lineWidth=2;g.stroke();
+    }
+  }
+}
+function attGo(){
+  var LL=parseFloat($('#aLL').value), PL=parseFloat($('#aPL').value);
+  if(isNaN(LL)||isNaN(PL)){$('#aPI').textContent='—';drawPlast();return;}
+  var a=atterberg(LL,PL,parseFloat($('#aW').value),parseFloat($('#aC').value));
+  $('#aPI').textContent=a.PI.toFixed(1);
+  $('#aAline').textContent=a.aLine.toFixed(1)+(a.aboveA?'  — above it':'  — below it');
+  $('#aLI').textContent=a.liquidityIndex!=null?a.liquidityIndex.toFixed(2):'—';
+  $('#aAct').textContent=a.activity!=null?a.activity.toFixed(2)+'  '+activityWord(a.activity):'—';
+  var msg=[];
+  if(a.PI<0)msg.push('<b style="color:var(--red)">A negative plasticity index is impossible.</b> The plastic limit cannot exceed the liquid limit — check which is which.');
+  if(a.aboveU)msg.push('<b style="color:var(--oxide)">This point sits above the U-line</b>, which is the empirical upper bound for real soils. Re-run the test before believing it.');
+  if(a.liquidityIndex!=null&&a.liquidityIndex>1)msg.push('Liquidity index above 1: <b>the soil is wetter than its liquid limit</b> and will behave as a viscous fluid if remoulded. Sensitive clays do this.');
+  if(a.liquidityIndex!=null&&a.liquidityIndex<0)msg.push('Liquidity index below 0: drier than the plastic limit, so it is stiff and brittle.');
+  if(a.activity!=null&&a.activity>1.25)msg.push('<b>Active clay</b> — smectite or montmorillonite is likely, which means real shrink–swell. Founding on it without allowing for that is how houses crack.');
+  $('#aWord').innerHTML=msg.join(' ');
+  drawPlast();
+}
+['#aLL','#aPL','#aW','#aC'].forEach(function(id){$(id).oninput=attGo;});
+
+$('#uGo').onclick=function(){
+  var o={passing200:parseFloat($('#u200').value), passing4:parseFloat($('#u4').value),
+    LL:parseFloat($('#aLL').value)||0, PL:parseFloat($('#aPL').value)||0,
+    Cu:parseFloat($('#uCu').value)||0, Cc:parseFloat($('#uCc').value)||0,
+    organic:$('#uOrg').value==='1'};
+  if(isNaN(o.passing200)){$('#uWord').textContent='The percentage passing 0.075 mm is needed.';return;}
+  var r=uscs(o);
+  $('#uSym').textContent=r.symbol;
+  $('#uName').textContent=r.name;
+  $('#uGI').textContent=groupIndex(o.passing200,o.LL,o.PL);
+  var notes=[];
+  if(o.passing200<=50&&(!o.Cu||!o.Cc))notes.push('<b style="color:var(--oxide)">A coarse soil needs C<sub>u</sub> and C<sub>c</sub></b> to separate well graded from poorly graded — the lab companion computes both from a sieve analysis.');
+  if(o.passing200>50&&(!o.LL||!o.PL))notes.push('<b style="color:var(--oxide)">A fine soil needs the Atterberg limits</b>, which is what decides silt from clay. Fill them in above.');
+  if(o.passing200>5&&o.passing200<=12)notes.push('Between 5 and 12% fines the standard requires a <b>dual symbol</b>, which is what is shown.');
+  $('#uWord').innerHTML=notes.join(' ');
+};
+$('#uFromLab').onclick=function(){
+  var L=null;try{L=JSON.parse(localStorage.getItem('norrie.lastGrain')||'null');}catch(e){}
+  if(!L){$('#uWord').innerHTML='Nothing from the lab yet — run a sieve analysis in <a href="/lab/">the lab companion</a> first.';return;}
+  if(L.cu)$('#uCu').value=L.cu.toFixed(2);
+  if(L.cc)$('#uCc').value=L.cc.toFixed(2);
+  if(L.passing200!=null)$('#u200').value=L.passing200.toFixed(1);
+  $('#uWord').innerHTML='<b style="color:var(--green)">Grading brought over from the lab companion.</b>';
+};
+
+/* ================= phases ================= */
+$('#pGo').onclick=function(){
+  var o={Gs:parseFloat($('#pGs').value)||2.65};
+  var e=parseFloat($('#pE').value), w=parseFloat($('#pW').value);
+  var gd=parseFloat($('#pGd').value), S=parseFloat($('#pS').value);
+  if(!isNaN(e))o.e=e;
+  if(!isNaN(w))o.w=w/100;
+  if(!isNaN(gd))o.gammaDry=gd;
+  if(!isNaN(S))o.S=S/100;
+  var r=phases(o);
+  if(!r){$('#pWord').innerHTML='<b style="color:var(--oxide)">Not enough to go on.</b> Give the void ratio, or the dry unit weight, or both water content and saturation.';return;}
+  $('#rE').textContent=r.e.toFixed(3);
+  $('#rN').textContent=(r.n*100).toFixed(1)+' %';
+  $('#rS').textContent=r.S!=null?(r.S*100).toFixed(1)+' %':'—';
+  $('#rGd').textContent=r.gammaDry.toFixed(2)+' kN/m³';
+  $('#rG').textContent=r.gamma!=null?r.gamma.toFixed(2)+' kN/m³':'—';
+  $('#rGs').textContent=r.gammaSat.toFixed(2)+' kN/m³';
+  $('#rGsub').textContent=r.gammaSub.toFixed(2)+' kN/m³';
+  var m=[];
+  if(r.S!=null&&r.S>1.001)m.push('<b style="color:var(--red)">Saturation above 100% is impossible.</b> Either the void ratio is too small for that much water, or G<sub>s</sub> is wrong.');
+  if(r.e>2)m.push('A void ratio above 2 is very high — peat, a quick clay, or a loose fill.');
+  if(r.e<0.3)m.push('A void ratio below 0.3 is dense — a well compacted fill or a deep dense sand.');
+  m.push('The <b>submerged unit weight is what drives effective stress below the water table</b>, and it is roughly half the saturated value — which is why a rising water table can halve the strength of a soil.');
+  $('#pWord').innerHTML=m.join(' ');
+};
+$('#procGo').onclick=function(){
+  var txt=$('#procIn').value.trim();
+  var pts=txt.split(/[,;\n]+/).map(function(s){
+    var m=s.trim().split(/[\s\/]+/).map(parseFloat);
+    return (m.length>=2&&!isNaN(m[0])&&!isNaN(m[1]))?{w:m[0],d:m[1]}:null;}).filter(Boolean);
+  if(pts.length<3){$('#procNote').textContent='At least three points are needed.';drawProc([]);return;}
+  var Gs=parseFloat($('#pGs').value)||2.65;
+  /* fit a parabola to find the peak, which is what a compaction curve is */
+  var n=pts.length,sx=0,sy=0,sx2=0,sx3=0,sx4=0,sxy=0,sx2y=0;
+  pts.forEach(function(p){var x=p.w,y=p.d;
+    sx+=x;sy+=y;sx2+=x*x;sx3+=x*x*x;sx4+=x*x*x*x;sxy+=x*y;sx2y+=x*x*y;});
+  var A=[[sx4,sx3,sx2],[sx3,sx2,sx],[sx2,sx,n]], B=[sx2y,sxy,sy];
+  function solve(M,b){
+    var m=M.map(function(r){return r.slice();}), y=b.slice();
+    for(var i=0;i<3;i++){
+      var p=i;for(var r=i+1;r<3;r++)if(Math.abs(m[r][i])>Math.abs(m[p][i]))p=r;
+      var t=m[i];m[i]=m[p];m[p]=t;var ty=y[i];y[i]=y[p];y[p]=ty;
+      if(Math.abs(m[i][i])<1e-12)return null;
+      for(var r2=i+1;r2<3;r2++){var f=m[r2][i]/m[i][i];
+        for(var c=i;c<3;c++)m[r2][c]-=f*m[i][c];y[r2]-=f*y[i];}
+    }
+    var x=[0,0,0];
+    for(var i2=2;i2>=0;i2--){var s=y[i2];
+      for(var j=i2+1;j<3;j++)s-=m[i2][j]*x[j];x[i2]=s/m[i2][i2];}
+    return x;
+  }
+  var co=solve(A,B), best=null;
+  if(co&&co[0]<0){
+    var wopt=-co[1]/(2*co[0]);
+    var dmax=co[0]*wopt*wopt+co[1]*wopt+co[2];
+    best={w:wopt,d:dmax,fitted:true};
+  } else {
+    best=pts.reduce(function(a,b){return b.d>a.d?b:a;});
+    best.fitted=false;
+  }
+  $('#procMax').textContent=best.d.toFixed(2)+' kN/m³';
+  $('#procOpt').textContent=best.w.toFixed(1)+' %';
+  var above=pts.filter(function(p){return p.d>zav(p.w/100,Gs)+0.01;});
+  $('#procNote').innerHTML=(best.fitted
+      ? 'Peak from a parabola fitted through your points, which is how the optimum is normally read.'
+      : '<b style="color:var(--oxide)">The points do not form a peak</b>, so the highest measured point is shown instead. Compact wetter and drier to bracket it.')+
+    (above.length?' <b style="color:var(--red)">'+above.length+' point'+(above.length>1?'s lie':' lies')+
+      ' above the zero air voids line, which is physically impossible.</b> Check the water contents and G<sub>s</sub>.':'');
+  drawProc(pts,best,Gs);
+};
+function drawProc(pts,best,Gs){
+  var c=$('#proc'), g=c.getContext('2d');
+  var W=c.clientWidth||340, DPR=Math.min(2,window.devicePixelRatio||1), H=240;
+  c.width=W*DPR;c.height=H*DPR;g.setTransform(DPR,0,0,DPR,0,0);
+  g.fillStyle='#0A0E10';g.fillRect(0,0,W,H);
+  Gs=Gs||2.65;
+  var padL=38,padB=26,padT=12,padR=10;
+  var w0=0,w1=32,d0=13,d1=23;
+  if(pts&&pts.length){
+    var ws=pts.map(function(p){return p.w;}), ds=pts.map(function(p){return p.d;});
+    w0=Math.max(0,Math.min.apply(null,ws)-4); w1=Math.max.apply(null,ws)+4;
+    d0=Math.min.apply(null,ds)-1.5; d1=Math.max.apply(null,ds)+1.5;
+  }
+  function X(w){return padL+(W-padL-padR)*(w-w0)/(w1-w0);}
+  function Y(d){return H-padB-(H-padT-padB)*(d-d0)/(d1-d0);}
+  g.strokeStyle='#1A2225';g.fillStyle='#69736E';g.font='9px ui-monospace,monospace';g.lineWidth=1;
+  for(var w=Math.ceil(w0/5)*5;w<=w1;w+=5){g.beginPath();g.moveTo(X(w),padT);g.lineTo(X(w),H-padB);g.stroke();
+    g.fillText(String(w)+'%',X(w)-8,H-padB+12);}
+  for(var d=Math.ceil(d0);d<=d1;d+=1){g.beginPath();g.moveTo(padL,Y(d));g.lineTo(W-padR,Y(d));g.stroke();
+    g.fillText(d.toFixed(0),10,Y(d)+3);}
+  /* zero air voids */
+  g.strokeStyle='#E4553A';g.setLineDash([5,4]);g.lineWidth=1.8;g.beginPath();
+  var first=true;
+  for(var ww=w0;ww<=w1;ww+=0.5){
+    var z=zav(ww/100,Gs);
+    if(z<d0-2||z>d1+2){first=true;continue;}
+    if(first){g.moveTo(X(ww),Y(z));first=false;}else g.lineTo(X(ww),Y(z));
+  }
+  g.stroke();g.setLineDash([]);
+  g.fillStyle='#E4553A';g.fillText('zero air voids',W-92,padT+12);
+  if(pts&&pts.length){
+    var sorted=pts.slice().sort(function(a,b){return a.w-b.w;});
+    g.strokeStyle='#5CAA86';g.lineWidth=2;g.beginPath();
+    sorted.forEach(function(p,i){i?g.lineTo(X(p.w),Y(p.d)):g.moveTo(X(p.w),Y(p.d));});
+    g.stroke();
+    sorted.forEach(function(p){
+      var bad=p.d>zav(p.w/100,Gs)+0.01;
+      g.fillStyle=bad?'#E4553A':'#5CAA86';
+      g.beginPath();g.arc(X(p.w),Y(p.d),4,0,6.284);g.fill();});
+  }
+  if(best){
+    g.fillStyle='#D9B65A';g.beginPath();g.arc(X(best.w),Y(best.d),6,0,6.284);g.fill();
+    g.strokeStyle='#0C1012';g.lineWidth=2;g.stroke();
+  }
+  g.fillStyle='#98A29C';g.font='10px system-ui';
+  g.save();g.translate(11,H/2+34);g.rotate(-Math.PI/2);g.fillText('dry unit weight',0,0);g.restore();
+}
+
+/* ================= foundations ================= */
+$('#bGo').onclick=function(){
+  var gamma=parseFloat($('#bG').value)||18, Dm=parseFloat($('#bD').value)||0;
+  var o={c:parseFloat($('#bC').value)||0, phi:parseFloat($('#bPhi').value)||0,
+    gamma:gamma, B:parseFloat($('#bB').value)||1, q:gamma*Dm, FS:parseFloat($('#bFS').value)||3};
+  var r=bearing(o);
+  $('#bN').textContent=r.Nc.toFixed(2)+' · '+r.Nq.toFixed(2)+' · '+r.Ngamma.toFixed(2);
+  $('#bQu').textContent=r.qu.toFixed(0)+' kPa';
+  $('#bQa').textContent=r.qAllow.toFixed(0)+' kPa';
+  var m=[];
+  if(o.phi===0)m.push('At φ = 0 this is the undrained case and N<sub>c</sub> is <b>5.14</b>, the classic value for a strip footing on clay.');
+  if(o.phi>=38)m.push('<b style="color:var(--oxide)">Above about 38° the bearing factors climb very steeply</b>, so a small error in φ becomes a large error in capacity. Be sure of the friction angle before trusting the number.');
+  if(o.FS<2.5)m.push('<b style="color:var(--oxide)">A factor of safety below 2.5 is unusually low</b> for a shallow foundation.');
+  m.push('These are the <b>Vesic</b> bearing capacity factors and a strip footing; a square or circular footing needs shape factors this does not apply.');
+  $('#bWord').innerHTML=m.join(' ');
+};
+$('#sGo').onclick=function(){
+  var N=parseFloat($('#sN').value), sv=parseFloat($('#sSv').value);
+  if(isNaN(N)){return;}
+  var r=spt({N:N,sigmaV:sv,CE:parseFloat($('#sCE').value)});
+  $('#sN60').textContent=r.N60.toFixed(1);
+  $('#sCN').textContent=r.CN.toFixed(3)+(r.CN>=1.7?'  (capped)':'');
+  $('#sN160').textContent=r.N160.toFixed(1);
+  $('#sDens').textContent=r.density;
+  $('#sPhi').textContent=r.phi.toFixed(1)+'°';
+};
+$('#cGo').onclick=function(){
+  var o={Cc:parseFloat($('#cCc').value), e0:parseFloat($('#cE0').value), H:parseFloat($('#cH').value),
+    sigma0:parseFloat($('#cS0').value), dSigma:parseFloat($('#cDs').value), sigmaP:parseFloat($('#cSp').value)};
+  if([o.Cc,o.e0,o.H,o.sigma0,o.dSigma].some(isNaN)||o.sigma0<=0){
+    $('#cWord').textContent='Cc, e0, H, sigma0 and the stress increase are all needed.';return;}
+  var r=settlement(o);
+  $('#cNC').textContent=r.nc.toFixed(1)+' mm';
+  $('#cOC').textContent=r.oc!=null?r.oc.toFixed(1)+' mm':'—';
+  var m=[];
+  if(r.oc!=null)m.push('The overconsolidated case assumes a recompression index C<sub>r</sub> of C<sub>c</sub>/6 unless you know better — that ratio is a rule of thumb, not a measurement.');
+  m.push('This is <b>primary consolidation only</b>. Secondary compression continues afterwards and is not included, and on an organic soil it can dominate.');
+  if(r.nc>100)m.push('<b style="color:var(--oxide)">Over 100 mm is a lot of settlement</b> — the question then becomes how much of it is differential across the structure, which matters more than the total.');
+  $('#cWord').innerHTML=m.join(' ');
+};
+
+/* ================= texture by feel ================= */
+var FEEL=[
+ {q:'Does the wet soil form a ball that holds together?',a:['Yes','No — it falls apart'],
+  no:'sand'},
+ {q:'Push it between thumb and forefinger to make a ribbon. How long before it breaks?',
+  a:['No ribbon at all','Under 2.5 cm','2.5 to 5 cm','Over 5 cm']},
+ {q:'Now wet a pinch in your palm and rub it. How does it feel?',
+  a:['Gritty','Smooth and floury','Neither — equally both']}
+];
+var feelState=[];
+function feelPaint(){
+  var i=feelState.length;
+  if(i>=FEEL.length||(i===1&&feelState[0]===1)){feelResult();return;}
+  var q=FEEL[i];
+  $('#feelQ').innerHTML='<div class="k" style="margin-bottom:6px">Question '+(i+1)+'</div>'+
+    '<p class="teach" style="margin-bottom:9px">'+q.q+'</p>'+
+    q.a.map(function(a,j){return '<button class="btn ghost sm" data-f="'+j+'" style="margin-bottom:6px">'+a+'</button>';}).join('');
+  $$('#feelQ [data-f]').forEach(function(b){b.onclick=function(){
+    feelState.push(+b.dataset.f);feelPaint();};});
+}
+function feelResult(){
+  var ribbon=feelState[1], grit=feelState[2];
+  var name;
+  if(feelState[0]===1)name='sand';
+  else if(ribbon===0)name=(grit===0)?'loamy sand':'silt loam';
+  else if(ribbon===1)name=(grit===0)?'sandy loam':(grit===1?'silt loam':'loam');
+  else if(ribbon===2)name=(grit===0)?'sandy clay loam':(grit===1?'silty clay loam':'clay loam');
+  else name=(grit===0)?'sandy clay':(grit===1?'silty clay':'clay');
+  $('#feelOut').textContent=name;
+  $('#feelQ').innerHTML='<p class="teach">Ribbon length is the clay, and grit against floury is the '+
+    'sand against silt. <b>That is the whole method</b>, and it works because clay is what makes a soil '+
+    'ribbon at all.</p>';
+}
+$('#feelReset').onclick=function(){feelState=[];$('#feelOut').textContent='—';feelPaint();};
+
+/* ================= tabs ================= */
+$$('#tab button').forEach(function(b){b.onclick=function(){
+  $$('#tab button').forEach(function(x){x.classList.toggle('on',x===b);});
+  ['tex','class','phase','found','field'].forEach(function(t){
+    var el=$('#p-'+t);if(el)el.style.display=(t===b.dataset.t)?'flex':'none';
+    if(el)el.style.flexDirection='column';});
+  if(b.dataset.t==='tex')drawTri();
+  if(b.dataset.t==='class')drawPlast();
+  if(b.dataset.t==='phase')drawProc([]);
+};});
+window.addEventListener('resize',function(){drawTri();drawPlast();});
+texGo();attGo();feelPaint();drawProc([]);
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>

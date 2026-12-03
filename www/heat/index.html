@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Geothermal Gradient &amp; Heat Flow Calculator | Dr. Norrie's Geology App</title>
+<meta name="description" content="Geothermal gradient and heat flow, the temperature at any depth, how much heat a granite makes on its own, and the correction a bottom-hole temperature always needs.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+ display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:20px}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:9px 14px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+main{flex:1;overflow-y:auto;padding:6px 14px 96px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:14px;display:flex;flex-direction:column;gap:11px}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:11px;background:var(--green);color:#08120D;font-family:var(--disp);
+ font-size:14.5px;width:100%;text-align:center;display:block}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:9px;font-size:12.5px}
+.seg{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;flex:none}
+.seg button{background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:8px 13px;
+ font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.seg button.on{background:var(--lift);border-color:var(--gold);color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--gold)}.row .v.big{font-size:20px;color:var(--ink)}
+.hint{font-size:12px;color:var(--ink3);line-height:1.55}.hint b{color:var(--ink2)}
+.teach{font-size:14.5px;line-height:1.6;color:var(--ink2)}.teach b{color:var(--ink)}
+input,select,textarea{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+ font-family:var(--mono);font-size:14px;padding:9px 10px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+ text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--ink3);font-weight:400;font-size:9px;letter-spacing:.09em;text-transform:uppercase;padding:5px 4px;border-bottom:1px solid var(--line)}
+td{padding:5px 4px;border-bottom:1px solid var(--line);color:var(--ink2)}
+td.n{font-family:var(--mono);text-align:right;color:var(--ink)}
+.pane{display:none;flex-direction:column;gap:11px}.pane.on{display:flex}
+canvas{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:9px}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/heat/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Geothermal Gradient &amp; Heat Flow Calculator | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Geothermal gradient and heat flow, the temperature at any depth, how much heat a granite makes on its own, and the correction a bottom-hole temperature always needs.">
+<meta property="og:url" content="https://drnorrie.org/heat/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>Heat in the ground</h1><span class="k">geothermal</span></div>
+<main>
+
+<div class="seg" id="tabs">
+  <button class="on" data-p="grad">Gradient and flow</button>
+  <button data-p="rad">Heat the rock makes</button>
+  <button data-p="horner">Correcting a hole</button>
+  <button data-p="res">Heat in place</button>
+</div>
+
+<!-- ============ GRADIENT ============ -->
+<div class="pane on" id="p-grad">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>Fourier, and nothing more</span>
+    <p class="teach">Heat flows up because it is hotter below. <b>q = k × dT/dz</b> — the flow is the
+    gradient times the conductivity — so a high gradient can mean plenty of heat, or it can simply
+    mean poor rock. <b>Only the product is a property of the earth</b>; the gradient on its own is a
+    property of what you happened to drill through.</p>
+    <div class="g3">
+      <label class="f"><span>temperature at top, °C</span><input id="gT1" inputmode="decimal" value="14"></label>
+      <label class="f"><span>temperature at bottom, °C</span><input id="gT2" inputmode="decimal" value="62"></label>
+      <label class="f"><span>over a depth of, m</span><input id="gZ" inputmode="decimal" value="1600"></label>
+    </div>
+    <div class="g2">
+      <label class="f"><span>conductivity k, W/m·K</span><input id="gK" inputmode="decimal" value="2.8"></label>
+      <button class="btn sm" id="gGo" style="align-self:end">Gradient and flow</button>
+    </div>
+    <div id="gOut"></div>
+  </div>
+  <div class="card">
+    <div class="k">Temperature at a depth you have not drilled</div>
+    <div class="g2">
+      <label class="f"><span>depth, m</span><input id="tD" inputmode="decimal" value="4000"></label>
+      <button class="btn ghost sm" id="tGo" style="align-self:end">Temperature there</button>
+    </div>
+    <div id="tOut"></div>
+    <p class="hint">Straight extrapolation assumes the conductivity and the heat production do not
+    change, which they always do. <b>It is a first estimate and it is usually too hot</b>, because
+    the radiogenic contribution falls off with depth.</p>
+  </div>
+</div>
+
+<!-- ============ RADIOGENIC ============ -->
+<div class="pane" id="p-rad">
+  <div class="card">
+    <p class="teach">A granite is not merely warm because heat passes through it — <b>it makes its
+    own</b>, from uranium, thorium and potassium. Over a few kilometres of thickness that self-heating
+    is a large share of the flow at the surface, and it is why granite terranes are the ones worth
+    drilling.</p>
+    <div class="g3">
+      <label class="f"><span>uranium, ppm</span><input id="rU" inputmode="decimal" value="4.0"></label>
+      <label class="f"><span>thorium, ppm</span><input id="rT" inputmode="decimal" value="16.0"></label>
+      <label class="f"><span>potassium, %</span><input id="rK" inputmode="decimal" value="4.0"></label>
+    </div>
+    <div class="g3">
+      <label class="f"><span>density, kg/m³</span><input id="rD" inputmode="decimal" value="2670"></label>
+      <label class="f"><span>thickness, km</span><input id="rH" inputmode="decimal" value="8"></label>
+      <button class="btn sm" id="rGo" style="align-self:end">Heat production</button>
+    </div>
+    <div id="rOut"></div>
+    <table style="margin-top:4px">
+      <tr><th>rock</th><th>heat production µW/m³</th></tr>
+      <tbody id="radT"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ============ HORNER ============ -->
+<div class="pane" id="p-horner">
+  <div class="card">
+    <p class="teach">A temperature measured at the bottom of a fresh hole is <b>always too cold</b>:
+    the drilling mud cooled the rock and it has not recovered. Take several readings as the hole
+    stands, plot them against the Horner time, and the straight line extrapolates to the temperature
+    the rock actually has.</p>
+    <div class="g2">
+      <label class="f"><span>circulation time before logging, hours</span><input id="hT" inputmode="decimal" value="8"></label>
+      <label class="f"><span>readings — hours since circulation, °C</span>
+        <textarea id="hIn" rows="5">4, 93.5
+6, 95.9
+9, 97.9
+14, 99.7
+20, 100.8</textarea></label>
+    </div>
+    <button class="btn sm" id="hGo">True formation temperature</button>
+    <div id="hOut"></div>
+    <canvas id="hcv" width="720" height="320" style="margin-top:9px;display:none"></canvas>
+  </div>
+</div>
+
+<!-- ============ RESOURCE ============ -->
+<div class="pane" id="p-res">
+  <div class="card">
+    <p class="teach">Heat in place is <b>ρ c V ΔT</b> — how much rock, how hot above the useful
+    limit, and how much heat each cubic metre holds. What can be recovered from it is a much smaller
+    number and a much longer argument.</p>
+    <div class="g3">
+      <label class="f"><span>area, km²</span><input id="pA" inputmode="decimal" value="12"></label>
+      <label class="f"><span>thickness, m</span><input id="pH" inputmode="decimal" value="800"></label>
+      <label class="f"><span>reservoir temp, °C</span><input id="pT" inputmode="decimal" value="180"></label>
+    </div>
+    <div class="g3">
+      <label class="f"><span>reject temp, °C</span><input id="pR" inputmode="decimal" value="60"></label>
+      <label class="f"><span>ρc, MJ/m³·K</span><input id="pC" inputmode="decimal" value="2.6"></label>
+      <label class="f"><span>recovery, %</span><input id="pF" inputmode="decimal" value="12"></label>
+    </div>
+    <button class="btn sm" id="pGo">Heat in place</button>
+    <div id="pOut"></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="k">Next door</div>
+  <p class="hint">The uranium and thorium that make the heat are the same ones measured in
+  <a href="/radiation/">Radiation and exposure</a> — a granite that warms a district is a granite
+  that needs its radon thought about. Closure temperatures, which turn this gradient into a
+  cooling history, are in <a href="/dating/">Dating a rock</a>.</p>
+</div>
+
+<p class="hint" style="text-align:center"><a href="/">← all the instruments</a></p>
+</main>
+
+<script src="/share.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/switcher.js"></script>
+<script src="/comment.js"></script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var num=function(id){var v=parseFloat($(id).value);return isFinite(v)?v:NaN;};
+function row(l,v,cls){return '<div class="row"><span class="l">'+l+'</span><span class="v'+
+  (cls?' '+cls:'')+'">'+v+'</span></div>';}
+function nums(l){var m=String(l||'').match(/-?\d+(?:\.\d+)?/g);return m?m.map(Number):[];}
+
+document.querySelectorAll('#tabs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
+    document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.p);});
+  };
+});
+
+/* ---------- gradient and heat flow ----------
+   Gradient in °C per kilometre, flow in milliwatts per square metre:
+       q = k · dT/dz
+   with k in W/m·K and the gradient in K/m, q comes out in W/m² — a thousandth
+   of the unit heat flow is quoted in, which is the only conversion here. */
+function gradient(t1,t2,depth){
+  if(!(depth>0))return null;
+  return (t2-t1)/depth*1000;                     /* °C per km */
+}
+function heatFlow(gradPerKm,k){
+  if(!isFinite(gradPerKm)||!(k>0))return null;
+  return k*(gradPerKm/1000)*1000;                /* mW/m² */
+}
+function tempAt(t1,gradPerKm,depth){
+  if(!isFinite(gradPerKm))return null;
+  return t1+gradPerKm*depth/1000;
+}
+function flowBand(q){
+  if(q<40)return 'low — old shield or thick cold crust';
+  if(q<65)return 'ordinary continental';
+  if(q<90)return 'elevated — young crust, or a radiogenic granite beneath';
+  if(q<150)return 'high — extensional, volcanic or hydrothermal';
+  return 'very high — an active geothermal system';
+}
+$('#gGo').onclick=function(){
+  var g=gradient(num('#gT1'),num('#gT2'),num('#gZ'));
+  var q=heatFlow(g,num('#gK'));
+  if(g==null||q==null){$('#gOut').innerHTML='<p class="hint">Two temperatures, a depth and a conductivity.</p>';return;}
+  $('#gOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('temperature difference',(num('#gT2')-num('#gT1')).toFixed(1)+' °C')+
+    row('<b>geothermal gradient</b>',g.toFixed(1)+' °C/km','hl big')+
+    row('which is',(g/1000).toFixed(4)+' °C per metre')+
+    row('<b>heat flow q = k·dT/dz</b>',q.toFixed(1)+' mW/m²','hl')+
+    row('that is',flowBand(q))+
+    row('world average, continents','about 65 mW/m²')+
+    '</div><p class="hint" style="margin-top:7px">A shale at 1.5 W/m·K and a quartzite at 6 carry '+
+    'the same heat with gradients four times apart. <b>Comparing gradients between holes in '+
+    'different rock says nothing</b>; comparing heat flow says everything.</p>';
+};
+$('#tGo').onclick=function(){
+  var g=gradient(num('#gT1'),num('#gT2'),num('#gZ'));
+  var t=tempAt(num('#gT1'),g,num('#tD'));
+  if(t==null){$('#tOut').innerHTML='<p class="hint">Work out the gradient first.</p>';return;}
+  $('#tOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('<b>temperature at '+num('#tD')+' m</b>',t.toFixed(0)+' °C','hl big')+
+    row('depth to reach 150 °C',
+        ((150-num('#gT1'))/g*1000).toFixed(0)+' m')+
+    row('depth to reach 90 °C, for direct use',
+        ((90-num('#gT1'))/g*1000).toFixed(0)+' m','hl')+
+    '</div>';
+};
+
+/* ---------- radiogenic heat ----------
+   Rybach's relation: A (µW/m³) = ρ × 1e-5 × (9.52 U + 2.56 Th + 3.48 K),
+   with U and Th in ppm, K in per cent and ρ in kg/m³. The coefficients are the
+   heat each element releases per unit mass; the sanity check is that an
+   ordinary granite must come out between 2 and 3 µW/m³, which is a figure
+   measured thousands of times. */
+function heatProduction(U,Th,K,density){
+  if(!(density>0))return null;
+  return density*1e-5*(9.52*U+2.56*Th+3.48*K);   /* µW/m³ */
+}
+function flowFromLayer(AmicroW,thicknessKm){
+  if(!(AmicroW>=0)||!(thicknessKm>=0))return null;
+  return AmicroW*thicknessKm*1000/1000;          /* mW/m² */
+}
+var RADT=[['granite, evolved','2.5 – 5'],['average granite','2 – 3'],
+ ['granodiorite','1 – 2'],['shale','1 – 2'],['sandstone','0.3 – 0.8'],
+ ['limestone','0.2 – 0.6'],['basalt','0.2 – 0.5'],['peridotite','under 0.01']];
+$('#radT').innerHTML=RADT.map(function(r){
+  return '<tr><td>'+r[0]+'</td><td class="n">'+r[1]+'</td></tr>';}).join('');
+$('#rGo').onclick=function(){
+  var A=heatProduction(num('#rU'),num('#rT'),num('#rK'),num('#rD'));
+  if(A==null){$('#rOut').innerHTML='<p class="hint">Concentrations and a density.</p>';return;}
+  var contrib=flowFromLayer(A,num('#rH'));
+  var shares=[
+    ['uranium',9.52*num('#rU')],['thorium',2.56*num('#rT')],['potassium',3.48*num('#rK')]
+  ];
+  var tot=shares.reduce(function(a,b){return a+b[1];},0);
+  $('#rOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    shares.map(function(s){
+      return row(s[0]+' contributes',(100*s[1]/tot).toFixed(0)+' %');}).join('')+
+    row('<b>heat production A</b>',A.toFixed(2)+' µW/m³','hl big')+
+    row('over '+num('#rH')+' km of it','')+
+    row('<b>added to the surface heat flow</b>',contrib.toFixed(1)+' mW/m²','hl')+
+    row('as a share of an ordinary 65 mW/m²',(100*contrib/65).toFixed(0)+' %')+
+    '</div><p class="hint" style="margin-top:7px">Uranium and thorium do most of it in a granite, '+
+    'even though potassium is thousands of times more abundant — <b>abundance is not the same as '+
+    'heat</b>. And because the elements are concentrated in the upper crust, the gradient always '+
+    'steepens towards the surface.</p>';
+};
+
+/* ---------- Horner ----------
+   The rock recovers towards its true temperature as the logarithm of the
+   Horner time (tc + dt)/dt, where tc is the circulation time. Plot T against
+   that logarithm and the intercept — where the ratio reaches 1, meaning
+   infinite shut-in time — is the formation temperature. */
+function hornerTime(circulationH,shutInH){
+  if(!(shutInH>0)||!(circulationH>=0))return null;
+  return (circulationH+shutInH)/shutInH;
+}
+function hornerFit(readings,circulationH){
+  var pts=readings.filter(function(r){return r[0]>0;});
+  if(pts.length<3)return null;
+  var n=pts.length,sx=0,sy=0,sxx=0,sxy=0,syy=0;
+  pts.forEach(function(p){
+    var x=Math.log(hornerTime(circulationH,p[0]))/Math.LN10, y=p[1];
+    sx+=x;sy+=y;sxx+=x*x;sxy+=x*y;syy+=y*y;
+  });
+  var d=n*sxx-sx*sx;
+  if(Math.abs(d)<1e-15)return null;
+  var m=(n*sxy-sx*sy)/d, c=(sy-m*sx)/n;
+  var ybar=sy/n, ssTot=syy-n*ybar*ybar, ssRes=0;
+  pts.forEach(function(p){
+    var x=Math.log(hornerTime(circulationH,p[0]))/Math.LN10;
+    ssRes+=Math.pow(p[1]-(m*x+c),2);});
+  /* log10 of the Horner ratio goes to 0 at infinite shut-in, so the intercept
+     IS the formation temperature */
+  return {slope:m, formation:c, r2:ssTot>0?1-ssRes/ssTot:1, n:n,
+          last:pts[pts.length-1][1], pts:pts};
+}
+$('#hGo').onclick=function(){
+  var rs=$('#hIn').value.split(/\n+/).map(function(l){
+    var v=nums(l);return v.length>=2?[v[0],v[1]]:null;}).filter(Boolean);
+  var f=hornerFit(rs,num('#hT'));
+  if(!f){$('#hOut').innerHTML='<p class="hint">Three readings at least, as hours since circulation and temperature.</p>';return;}
+  $('#hOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('readings',f.n)+
+    row('last measured temperature',f.last.toFixed(1)+' °C')+
+    row('<b>true formation temperature</b>',f.formation.toFixed(1)+' °C','hl big')+
+    row('the last reading was too cold by',(f.formation-f.last).toFixed(1)+' °C','hl')+
+    row('r² of the straight line',f.r2.toFixed(4)+(f.r2<0.98?' — not yet on the line':''))+
+    '</div><p class="hint" style="margin-top:7px">Correcting a bottom-hole temperature is not '+
+    'optional. <b>An uncorrected reading understates the gradient</b>, and a resource estimated from '+
+    'uncorrected temperatures is smaller and shallower than the ground really is.</p>';
+  drawHorner(f);
+};
+function drawHorner(f){
+  var cv=$('#hcv');cv.style.display='block';
+  var g=cv.getContext('2d'),W=cv.width,H=cv.height,m=54;
+  g.clearRect(0,0,W,H);
+  var xs=f.pts.map(function(p){
+    return Math.log(hornerTime(num('#hT'),p[0]))/Math.LN10;});
+  var x1=Math.max.apply(null,xs)*1.15;
+  var ys=f.pts.map(function(p){return p[1];});
+  var y0=Math.min.apply(null,ys)-2, y1=f.formation+2;
+  var X=function(v){return W-16-(v/x1)*(W-m-20);};    /* zero on the RIGHT */
+  var Y=function(v){return H-m+14-(v-y0)/(y1-y0)*(H-m);};
+  g.strokeStyle='#2A3438';g.beginPath();g.moveTo(m,10);g.lineTo(m,H-m+14);g.lineTo(W-16,H-m+14);g.stroke();
+  g.strokeStyle='#D9B65A';g.lineWidth=2;
+  g.beginPath();g.moveTo(X(0),Y(f.formation));g.lineTo(X(x1),Y(f.slope*x1+f.formation));g.stroke();
+  g.fillStyle='#5CAA86';
+  f.pts.forEach(function(p,i){
+    g.beginPath();g.arc(X(xs[i]),Y(p[1]),5,0,Math.PI*2);g.fill();});
+  g.fillStyle='#D9B65A';
+  g.beginPath();g.arc(X(0),Y(f.formation),7,0,Math.PI*2);g.fill();
+  g.fillStyle='#69736E';g.font='11px ui-monospace,monospace';
+  g.fillText('formation T',X(0)-92,Y(f.formation)-10);
+  g.fillText('log Horner time  →  0',m+6,H-8);
+  g.save();g.translate(14,80);g.rotate(-Math.PI/2);g.fillText('temperature °C',0,0);g.restore();
+}
+
+/* ---------- heat in place ---------- */
+function heatInPlace(areaKm2,thicknessM,tRes,tReject,rhoC,recoveryPct){
+  if(!(areaKm2>0)||!(thicknessM>0)||!(rhoC>0))return null;
+  var V=areaKm2*1e6*thicknessM;                  /* m³ */
+  var dT=tRes-tReject;
+  var J=V*rhoC*1e6*dT;                           /* joules */
+  var rec=J*(isFinite(recoveryPct)?recoveryPct:100)/100;
+  return {volume:V, dT:dT, joules:J, recoverable:rec,
+          MWthFor30yr:rec/(30*365.25*24*3600)/1e6};
+}
+$('#pGo').onclick=function(){
+  var h=heatInPlace(num('#pA'),num('#pH'),num('#pT'),num('#pR'),num('#pC'),num('#pF'));
+  if(!h){$('#pOut').innerHTML='<p class="hint">An area, a thickness and a heat capacity.</p>';return;}
+  $('#pOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('rock volume',(h.volume/1e9).toFixed(2)+' km³')+
+    row('useful temperature difference',h.dT.toFixed(0)+' K')+
+    row('<b>heat in place</b>',(h.joules/1e18).toFixed(2)+' EJ','hl big')+
+    row('recoverable at that factor',(h.recoverable/1e18).toFixed(3)+' EJ','hl')+
+    row('which would sustain',h.MWthFor30yr.toFixed(0)+' MW thermal for 30 years')+
+    '</div><p class="hint" style="margin-top:7px">The recovery factor is where all the argument is. '+
+    '<b>Heat in place is a volume of rock, not a resource</b> — what comes out depends on whether '+
+    'water can move through it, and that is permeability, not temperature.</p>';
+};
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+<script>/*count*/(function(){try{if(localStorage.getItem("norrie.count")==="off")return;var k="norrie.iid",v=localStorage.getItem(k);if(!v){v=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+String(Math.random()).slice(2));localStorage.setItem(k,v);}setTimeout(function(){fetch("/api/ping",{method:"POST",headers:{"Content-Type":"application/json"},keepalive:true,body:JSON.stringify({id:v,p:location.pathname.slice(0,40),lang:navigator.language||"",tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||""),sa:(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)?1:0,wd:navigator.webdriver?1:0})}).catch(function(){});},1200);}catch(e){}})();</script>
+</body>
+</html>

@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Rock Strength – Point Load Index (ISRM) | Dr. Norrie's Geology App</title>
+<meta name="description" content="Point load index with the ISRM size correction, the field strength scale, Brazilian tensile, and a Schmidt hammer calibrated against your own rock.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+ display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:20px}
+h3{font-family:var(--disp);font-weight:600;margin:0;font-size:17px;line-height:1.2}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:9px 14px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+main{flex:1;overflow-y:auto;padding:6px 14px 96px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:14px;display:flex;flex-direction:column;gap:11px}
+.card.warn{border-color:rgba(229,139,78,.55);background:rgba(229,139,78,.06)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:11px;background:var(--green);color:#08120D;font-family:var(--disp);
+ font-size:14.5px;width:100%;text-align:center;display:block}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:9px;font-size:12.5px}
+.seg{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;flex:none}
+.seg button{background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:8px 13px;
+ font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.seg button.on{background:var(--lift);border-color:var(--gold);color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--gold)}
+.row .v.big{font-size:20px;color:var(--ink)}
+.hint{font-size:12px;color:var(--ink3);line-height:1.55}.hint b{color:var(--ink2)}
+.teach{font-size:14.5px;line-height:1.6;color:var(--ink2)}.teach b{color:var(--ink)}
+input,select,textarea{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+ font-family:var(--mono);font-size:14px;padding:9px 10px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+ text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.tag.o{background:rgba(229,139,78,.16);color:var(--oxide)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--ink3);font-weight:400;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;padding:6px 5px;border-bottom:1px solid var(--line)}
+td{padding:6px 5px;border-bottom:1px solid var(--line);color:var(--ink2);vertical-align:top}
+td.n{font-family:var(--mono);white-space:nowrap;color:var(--ink)}
+.pane{display:none;flex-direction:column;gap:11px}.pane.on{display:flex}
+.bad{color:var(--red)}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/strength/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Rock Strength – Point Load Index (ISRM) | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Point load index with the ISRM size correction, the field strength scale, Brazilian tensile, and a Schmidt hammer calibrated against your own rock.">
+<meta property="og:url" content="https://drnorrie.org/strength/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>Rock strength</h1><span class="k">strength</span></div>
+<main>
+
+<div class="seg" id="tabs">
+  <button class="on" data-p="pl">Point load</button>
+  <button data-p="field">By hand</button>
+  <button data-p="ham">Schmidt hammer</button>
+  <button data-p="bt">Brazilian</button>
+  <button data-p="conv">Convert</button>
+</div>
+
+<!-- ============ POINT LOAD ============ -->
+<div class="pane on" id="p-pl">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>ISRM suggested method</span>
+    <p class="teach">The point load test is the one strength test that travels. A hand-held frame,
+    a piece of core or a lump off the outcrop, and a number you can defend — <b>as long as the size
+    correction is applied</b>, because a small piece always reads stronger than a large one.</p>
+    <div class="g3">
+      <label class="f"><span>test type</span>
+        <select id="plType">
+          <option value="dia">Diametral (core)</option>
+          <option value="ax">Axial (core)</option>
+          <option value="irr">Irregular lump</option>
+          <option value="blk">Block</option>
+        </select></label>
+      <label class="f"><span>load P, kN</span><input id="plP" inputmode="decimal" value="5"></label>
+      <label class="f"><span id="plDlab">core diameter D, mm</span><input id="plD" inputmode="decimal" value="50"></label>
+    </div>
+    <label class="f" id="plWwrap" style="display:none"><span id="plWlab">width W, mm (mean, perpendicular to loading)</span>
+      <input id="plW" inputmode="decimal" value="50"></label>
+    <div class="g2">
+      <label class="f"><span>UCS factor k (UCS = k · Is50)</span><input id="plK" inputmode="decimal" value="22"></label>
+      <button class="btn sm" id="plGo" style="align-self:end">Work it out</button>
+    </div>
+    <div id="plOut"></div>
+  </div>
+
+  <div class="card">
+    <div class="k">Anisotropy</div>
+    <p class="hint">A slate or a schist is not one strength. Test it across the fabric and along it;
+    the ratio is the anisotropy index, and it decides whether a single number means anything at all.</p>
+    <div class="g2">
+      <label class="f"><span>Is50 across the fabric, MPa</span><input id="anP" inputmode="decimal" value="4"></label>
+      <label class="f"><span>Is50 along it, MPa</span><input id="anL" inputmode="decimal" value="1.6"></label>
+    </div>
+    <button class="btn ghost sm" id="anGo">Index</button>
+    <div id="anOut"></div>
+  </div>
+</div>
+
+<!-- ============ FIELD SCALE ============ -->
+<div class="pane" id="p-field">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>ISRM field estimate · needs nothing but a hammer</span>
+    <p class="teach">Before any instrument, this is the scale every engineering geologist writes in a
+    log. It is coarse on purpose — <b>a grade, never a number</b> — and it is honest about being coarse.</p>
+    <table>
+      <tr><th>grade</th><th>what it does under hand and hammer</th><th>UCS</th></tr>
+      <tbody id="isrmT"></tbody>
+    </table>
+    <p class="hint">Ranges are the ISRM grades R0–R6. Quote the grade in a log, not a figure derived
+    from it — the width of each band is the point.</p>
+  </div>
+</div>
+
+<!-- ============ SCHMIDT ============ -->
+<div class="pane" id="p-ham">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>rebound, treated as ISRM asks</span>
+    <p class="teach">Twenty readings on the same surface, no two on the same spot. The hammer is a
+    surface test: a weathered rind, a loose block or a joint under the plate all read low, and the
+    spread is the warning.</p>
+    <label class="f"><span>rebound readings, separated by spaces or commas</span>
+      <textarea id="hmR" rows="3">42 45 44 39 47 46 43 41 48 44 45 40 46 43 44 47 42 45 43 46</textarea></label>
+    <button class="btn sm" id="hmGo">Reduce them</button>
+    <div id="hmOut"></div>
+  </div>
+  <div class="card warn">
+    <div class="k" style="color:var(--oxide)">Why there is no UCS button here</div>
+    <p class="teach">A rebound number becomes a strength only through a correlation, and the published
+    ones disagree with each other by a factor of two on the same rock. Quoting one as if it were a
+    measurement is how a hammer reading ends up in a report as a strength.
+    <b>Calibrate it against your own rock instead</b> — a handful of specimens tested properly, their
+    rebound recorded, and the line fitted below. That line is worth more on your site than anybody's
+    published curve.</p>
+    <label class="f"><span>your pairs — rebound, UCS in MPa — one per line</span>
+      <textarea id="hmCal" rows="4">38, 52
+44, 78
+49, 104
+53, 131
+58, 168</textarea></label>
+    <button class="btn ghost sm" id="hmFit">Fit my rock</button>
+    <div id="hmFitOut"></div>
+  </div>
+</div>
+
+<!-- ============ BRAZILIAN ============ -->
+<div class="pane" id="p-bt">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>indirect tensile</span>
+    <p class="teach">A disc split across a diameter. Rock is roughly <b>ten times weaker in tension</b>
+    than in compression, which is why it fails where it is pulled — the crest of a slope, the roof of
+    an adit, the outside of a fold.</p>
+    <div class="g3">
+      <label class="f"><span>load P, kN</span><input id="btP" inputmode="decimal" value="12"></label>
+      <label class="f"><span>diameter D, mm</span><input id="btD" inputmode="decimal" value="54"></label>
+      <label class="f"><span>thickness t, mm</span><input id="btT" inputmode="decimal" value="27"></label>
+    </div>
+    <button class="btn sm" id="btGo">Tensile strength</button>
+    <div id="btOut"></div>
+  </div>
+</div>
+
+<!-- ============ CONVERSIONS ============ -->
+<div class="pane" id="p-conv">
+  <div class="card">
+    <div class="k">Strength units</div>
+    <div class="g2">
+      <label class="f"><span>value</span><input id="cvV" inputmode="decimal" value="100"></label>
+      <label class="f"><span>unit</span>
+        <select id="cvU">
+          <option value="MPa">MPa (= N/mm²)</option>
+          <option value="psi">psi</option>
+          <option value="kgf">kgf/cm²</option>
+          <option value="bar">bar</option>
+          <option value="tsf">ton-force/ft² (short)</option>
+        </select></label>
+    </div>
+    <div id="cvOut"></div>
+    <p class="hint">One pound-force per square inch is 6 894.757 293 168 Pa and one kgf/cm² is
+    98 066.5 Pa — both exact by definition, not rounded conversions.</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="k">Where this goes</div>
+  <p class="hint">Strength is one input to a rock mass, never the answer on its own: the joints
+  usually decide. Take a defensible UCS into <a href="/geotech/">Geotechnical</a> for RMR, Q and
+  Hoek-Brown, and log the discontinuities that will actually fail.</p>
+</div>
+
+<p class="hint" style="text-align:center"><a href="/">← all the instruments</a></p>
+</main>
+
+<script src="/share.js"></script>
+<script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/switcher.js"></script>
+<script src="/comment.js"></script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var num=function(id){var v=parseFloat($(id).value);return isFinite(v)?v:NaN;};
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('#tabs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
+    document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.p);});
+  };
+});
+
+/* ================= POINT LOAD =================
+   ISRM: Is = P / De², where De is the EQUIVALENT CORE DIAMETER. For a diametral
+   test De is the core diameter; for anything else De² = 4A/π, A being the
+   minimum cross-sectional area through the platen contacts.
+   P in kN and De in mm give Is in MPa directly: 1000·P N over De² mm². */
+function equivD2(type,D,W){
+  if(type==='dia')return D*D;
+  return 4*(W*D)/Math.PI;          /* axial, irregular lump and block alike */
+}
+/* The size correction, which is the whole reason the test is quoted at 50 mm:
+   a smaller piece reads stronger. F = (De/50)^0.45, exactly 1 at De = 50 mm. */
+function sizeF(De){return Math.pow(De/50,0.45);}
+function pointLoad(type,P,D,W,k){
+  var De2=equivD2(type,D,W);
+  if(!(De2>0)||!(P>0))return null;
+  var De=Math.sqrt(De2);
+  var Is=1000*P/De2;               /* MPa */
+  var F=sizeF(De);
+  var Is50=F*Is;
+  return {De:De, Is:Is, F:F, Is50:Is50, ucs:k*Is50};
+}
+function ucsGrade(u){
+  if(u<1)return 'R0 — extremely weak';
+  if(u<5)return 'R1 — very weak';
+  if(u<25)return 'R2 — weak';
+  if(u<50)return 'R3 — medium strong';
+  if(u<100)return 'R4 — strong';
+  if(u<250)return 'R5 — very strong';
+  return 'R6 — extremely strong';
+}
+function row(l,v,cls){return '<div class="row"><span class="l">'+l+'</span><span class="v'+
+  (cls?' '+cls:'')+'">'+v+'</span></div>';}
+
+function plPaint(){
+  var t=$('#plType').value;
+  $('#plWwrap').style.display=(t==='dia')?'none':'flex';
+  $('#plDlab').textContent=(t==='dia')?'core diameter D, mm':'distance between platens D, mm';
+}
+$('#plType').onchange=plPaint;plPaint();
+
+$('#plGo').onclick=function(){
+  var t=$('#plType').value,P=num('#plP'),D=num('#plD'),W=(t==='dia')?D:num('#plW'),k=num('#plK');
+  var r=pointLoad(t,P,D,W,k);
+  if(!r){$('#plOut').innerHTML='<p class="hint">Fill in the load and the dimensions.</p>';return;}
+  var warn='';
+  if(r.De<30||r.De>85)warn='<p class="hint bad" style="margin-top:7px">De is '+r.De.toFixed(0)+
+    ' mm. ISRM asks for pieces near 50 mm; far from it the size correction is doing more work than '+
+    'the measurement, and the result should be treated as indicative.</p>';
+  if(r.Is50>15)warn+='<p class="hint bad">Is50 above about 15 MPa is beyond the range where a single '+
+    'UCS factor holds — the test tends to under-read very strong rock.</p>';
+  $('#plOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('equivalent core diameter De',r.De.toFixed(1)+' mm')+
+    row('uncorrected Is',r.Is.toFixed(3)+' MPa')+
+    row('size correction F = (De/50)^0.45',r.F.toFixed(4))+
+    row('<b>Is50</b>',r.Is50.toFixed(3)+' MPa','hl big')+
+    row('UCS ≈ k · Is50',r.ucs.toFixed(0)+' MPa','hl')+
+    row('strength grade',ucsGrade(r.ucs))+
+    '</div>'+warn+
+    '<p class="hint" style="margin-top:8px">k is a correlation, not a constant: 20–25 is usual for '+
+    'strong rock, and it falls for weak, porous or anisotropic material. Where the number matters, '+
+    'test a few specimens in a press and fit your own k.</p>';
+  if(window.NMARK&&NMARK.set)try{NMARK.set(null,{Is50:+r.Is50.toFixed(2),UCS:+r.ucs.toFixed(0)});}catch(e){}
+};
+
+function anisotropy(perp,para){
+  if(!(perp>0)||!(para>0))return null;
+  var Ia=perp/para;
+  var word=Ia<1.1?'isotropic for practical purposes':
+           Ia<2?'slightly anisotropic':
+           Ia<4?'moderately anisotropic — quote both directions':
+           'highly anisotropic — a single strength is meaningless here';
+  return {Ia:Ia, word:word};
+}
+$('#anGo').onclick=function(){
+  var r=anisotropy(num('#anP'),num('#anL'));
+  $('#anOut').innerHTML=r?('<div class="card" style="gap:0;background:var(--lift)">'+
+    row('anisotropy index Ia',r.Ia.toFixed(2),'hl big')+row('',r.word)+'</div>'):
+    '<p class="hint">Two positive numbers.</p>';
+};
+
+/* ================= THE FIELD SCALE ================= */
+var ISRM=[
+ ['R0','Indented by a thumbnail.','0.25–1 MPa'],
+ ['R1','Crumbles under firm blows with the point of a hammer; can be peeled by a knife.','1–5 MPa'],
+ ['R2','Can be peeled by a knife with difficulty; a firm blow makes a shallow indentation.','5–25 MPa'],
+ ['R3','Cannot be scraped or peeled with a knife; a specimen can be fractured with a single firm hammer blow.','25–50 MPa'],
+ ['R4','A specimen requires more than one hammer blow to fracture it.','50–100 MPa'],
+ ['R5','A specimen requires many hammer blows to fracture it.','100–250 MPa'],
+ ['R6','A specimen can only be chipped with a hammer.','over 250 MPa']
+];
+$('#isrmT').innerHTML=ISRM.map(function(r){
+  return '<tr><td class="n">'+r[0]+'</td><td>'+r[1]+'</td><td class="n">'+r[2]+'</td></tr>';}).join('');
+
+/* ================= SCHMIDT ================= */
+function parseNums(s){
+  var m=String(s||'').match(/-?\d+(?:\.\d+)?/g);
+  return m?m.map(Number):[];
+}
+function mean(a){return a.reduce(function(x,y){return x+y;},0)/(a.length||1);}
+/* ISRM records twenty and takes the mean of the upper ten; ASTM discards any
+   reading more than seven units from the average and averages the rest. Both
+   are published practice and they disagree, so both are shown. */
+function schmidt(R){
+  if(R.length<5)return null;
+  var sorted=R.slice().sort(function(a,b){return a-b;});
+  var upper=sorted.slice(Math.max(0,sorted.length-Math.round(sorted.length/2)));
+  var m0=mean(R);
+  var kept=R.filter(function(x){return Math.abs(x-m0)<=7;});
+  var sd=Math.sqrt(R.reduce(function(a,x){return a+(x-m0)*(x-m0);},0)/Math.max(1,R.length-1));
+  return {n:R.length, raw:m0, sd:sd,
+          isrm:mean(upper), astm:mean(kept), discarded:R.length-kept.length,
+          lo:sorted[0], hi:sorted[sorted.length-1]};
+}
+$('#hmGo').onclick=function(){
+  var r=schmidt(parseNums($('#hmR').value));
+  if(!r){$('#hmOut').innerHTML='<p class="hint">Give at least five readings; ISRM asks for twenty.</p>';return;}
+  var spread=r.sd>4?'<p class="hint bad" style="margin-top:7px">A standard deviation of '+
+    r.sd.toFixed(1)+' rebound units is large. On one sound surface it should be small; this much '+
+    'scatter usually means weathering, a loose block, or a joint beneath the plate.</p>':'';
+  $('#hmOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('readings',r.n+(r.n<20?' — ISRM asks for 20':''))+
+    row('range',r.lo+' – '+r.hi)+
+    row('plain mean',r.raw.toFixed(1))+
+    row('standard deviation',r.sd.toFixed(1))+
+    row('<b>ISRM: mean of the upper half</b>',r.isrm.toFixed(1),'hl big')+
+    row('ASTM: discarding &gt;7 from the mean',r.astm.toFixed(1)+' ('+r.discarded+' dropped)')+
+    '</div>'+spread;
+};
+
+/* least squares, so the hammer is calibrated against the rock in front of you */
+function fitLine(pairs){
+  var n=pairs.length;
+  if(n<3)return null;
+  var sx=0,sy=0,sxx=0,sxy=0,syy=0;
+  pairs.forEach(function(p){sx+=p[0];sy+=p[1];sxx+=p[0]*p[0];sxy+=p[0]*p[1];syy+=p[1]*p[1];});
+  var d=n*sxx-sx*sx;
+  if(Math.abs(d)<1e-12)return null;
+  var m=(n*sxy-sx*sy)/d, c=(sy-m*sx)/n;
+  var ybar=sy/n, ssTot=syy-n*ybar*ybar, ssRes=0;
+  pairs.forEach(function(p){var e=p[1]-(m*p[0]+c);ssRes+=e*e;});
+  var r2=ssTot>0?1-ssRes/ssTot:1;
+  var se=n>2?Math.sqrt(ssRes/(n-2)):0;
+  return {m:m,c:c,r2:r2,se:se,n:n};
+}
+$('#hmFit').onclick=function(){
+  var pairs=$('#hmCal').value.split(/\n+/).map(function(l){
+    var v=parseNums(l);return v.length>=2?[v[0],v[1]]:null;}).filter(Boolean);
+  var f=fitLine(pairs);
+  if(!f){$('#hmFitOut').innerHTML='<p class="hint">Three pairs at least, one per line: rebound, UCS.</p>';return;}
+  $('#hmFitOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('pairs',f.n)+
+    row('<b>UCS ≈ '+f.m.toFixed(2)+' · R '+(f.c<0?'− ':'+ ')+Math.abs(f.c).toFixed(1)+'</b>','MPa','hl')+
+    row('r²',f.r2.toFixed(3))+
+    row('scatter about the line','± '+f.se.toFixed(1)+' MPa')+
+    '</div><p class="hint" style="margin-top:7px">Use this only on the rock it was fitted to, and quote '+
+    'the scatter with any number that comes out of it.</p>';
+};
+
+/* ================= BRAZILIAN ================= */
+function brazilian(P,D,t){
+  if(!(P>0)||!(D>0)||!(t>0))return null;
+  return 2000*P/(Math.PI*D*t);       /* kN, mm, mm -> MPa */
+}
+$('#btGo').onclick=function(){
+  var st=brazilian(num('#btP'),num('#btD'),num('#btT'));
+  if(st==null){$('#btOut').innerHTML='<p class="hint">Load, diameter and thickness.</p>';return;}
+  $('#btOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('<b>tensile strength σt = 2P/(πDt)</b>',st.toFixed(2)+' MPa','hl big')+
+    row('a compressive strength near',Math.round(st*10)+' MPa would be typical')+
+    '</div><p class="hint" style="margin-top:7px">The ratio of compressive to tensile strength is '+
+    'usually about ten, and it is a ratio, not a conversion — measure both where it matters.</p>';
+};
+
+/* ================= UNITS =================
+   Exact by definition: 1 psi = 6894.757293168 Pa, 1 kgf/cm² = 98066.5 Pa,
+   1 bar = 100000 Pa, and a short ton-force per square foot follows from them. */
+var PSI=6894.757293168, KGF=98066.5, BAR=1e5, TSF=2000*4.4482216152605/(0.3048*0.3048);
+function toMPa(v,u){
+  return u==='MPa'?v : u==='psi'?v*PSI/1e6 : u==='kgf'?v*KGF/1e6 :
+         u==='bar'?v*BAR/1e6 : v*TSF/1e6;
+}
+function fromMPa(v){
+  return {MPa:v, psi:v*1e6/PSI, kgf:v*1e6/KGF, bar:v*1e6/BAR, tsf:v*1e6/TSF};
+}
+function cvPaint(){
+  var v=num('#cvV'),u=$('#cvU').value;
+  if(!isFinite(v)){$('#cvOut').innerHTML='';return;}
+  var a=fromMPa(toMPa(v,u));
+  $('#cvOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('MPa',a.MPa.toFixed(3),'hl')+row('psi',a.psi.toFixed(0))+
+    row('kgf/cm²',a.kgf.toFixed(1))+row('bar',a.bar.toFixed(2))+
+    row('ton-force/ft²',a.tsf.toFixed(2))+
+    row('strength grade',ucsGrade(a.MPa))+'</div>';
+}
+$('#cvV').oninput=cvPaint;$('#cvU').onchange=cvPaint;cvPaint();
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0C1012">
+<title>Core Logging – Alpha/Beta to True Orientation, RQD | Dr. Norrie's Geology App</title>
+<meta name="description" content="Log drill core by depth, convert alpha/beta angles to true orientation, interpolate the hole survey, compute RQD and plot a stereonet. Free, offline.">
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:14.5px;line-height:1.45}
+.w{max-width:1240px;margin:0 auto;padding:22px 16px 80px}
+h1,h3{font-family:var(--disp);font-weight:600;margin:0;line-height:1.12}
+h1{font-size:clamp(24px,4vw,38px)}h3{font-size:15px}
+p{margin:0}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+.bar{width:44px;height:3px;background:var(--green);margin:9px 0 16px}
+.hint{font-size:11.5px;color:var(--ink3);line-height:1.5}.hint b{color:var(--ink2)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:8px;padding:10px 12px;background:var(--green);color:#08120D;font-family:var(--disp);font-size:14px;width:100%}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:8px 9px;font-size:12.5px}
+input,select,textarea{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:7px;
+  color:var(--ink);font-family:var(--mono);font-size:12.5px;padding:7px 8px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:13px;display:flex;flex-direction:column;gap:10px}
+.grid{display:grid;grid-template-columns:420px 1fr;gap:18px;align-items:start}
+@media(max-width:1020px){.grid{grid-template-columns:1fr}}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:11.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums;text-align:right}
+.row .v.hl{color:var(--green)}
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11.5px}
+th{text-align:left;color:var(--ink3);font-weight:400;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;padding:6px 5px;border-bottom:1px solid var(--line)}
+td{padding:5px;border-bottom:1px solid var(--line);color:var(--ink2)}
+td.d{color:var(--ink);font-variant-numeric:tabular-nums}
+.del{color:var(--red);cursor:pointer}
+#net{width:100%;max-width:360px;margin:0 auto;display:block}
+.tag{display:inline-flex;gap:5px;align-items:center;font-family:var(--mono);font-size:9px;letter-spacing:.09em;
+  text-transform:uppercase;padding:3px 7px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.tag.o{background:rgba(229,139,78,.16);color:var(--oxide)}
+.warn{border:1px solid var(--oxide);background:rgba(229,139,78,.08);border-radius:8px;padding:11px;font-size:12px;line-height:1.5;color:var(--ink2)}
+.warn b{color:var(--oxide)}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/core/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Core Logging – Alpha/Beta to True Orientation, RQD | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Log drill core by depth, convert alpha/beta angles to true orientation, interpolate the hole survey, compute RQD and plot a stereonet. Free, offline.">
+<meta property="og:url" content="https://drnorrie.org/core/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div class="w">
+  <div class="k">Dr. Norrie's Geologist App · professional module</div>
+  <h1>Core Logging</h1>
+  <div class="bar"></div>
+  <p class="hint" style="max-width:80ch;font-size:12.5px">Depth-indexed core logging with <b>alpha/beta to true
+  orientation conversion</b>, hole survey interpolation, RQD, and stereonet output. The conversion is the part
+  that gets done by hand and gets done wrong — here it is exact, and the maths is verified against known cases below.</p>
+
+  <div class="grid" style="margin-top:16px">
+    <div style="display:flex;flex-direction:column;gap:13px">
+
+      <div class="card">
+        <div class="k">Hole</div>
+        <div class="g2">
+          <label class="f"><span>Hole ID</span><input id="hID" value="DDH-001"></label>
+          <label class="f"><span>Core diameter</span><select id="hDia"><option>NQ</option><option>BQ</option><option>HQ</option><option>PQ</option></select></label>
+        </div>
+        <div class="k" style="margin-top:2px">Downhole survey — depth, azimuth, dip (negative = down)</div>
+        <textarea id="surv" rows="4" spellcheck="false">0 045 -60
+100 047 -61
+200 050 -62</textarea>
+        <p class="hint">One station per line. Orientation at any depth is interpolated between stations.</p>
+      </div>
+
+      <div class="card">
+        <div class="k">New structure</div>
+        <div class="g3">
+          <label class="f"><span>Depth</span><input id="sD" type="number" step="0.01" placeholder="m"></label>
+          <label class="f"><span>Alpha α</span><input id="sA" type="number" step="1" min="0" max="90" placeholder="0-90"></label>
+          <label class="f"><span>Beta β</span><input id="sB" type="number" step="1" min="0" max="360" placeholder="0-360"></label>
+        </div>
+        <div class="g2">
+          <label class="f"><span>Type</span><select id="sT">
+            <option>Bedding</option><option>Foliation</option><option>Joint</option><option>Fault</option>
+            <option>Vein</option><option>Contact</option><option>Shear</option><option>Cleavage</option></select></label>
+          <label class="f"><span>Reference line</span><select id="sRef">
+            <option value="bottom">Bottom of hole</option><option value="top">Top of hole</option></select></label>
+        </div>
+        <label class="f"><span>Note</span><input id="sN" placeholder="qtz-cb vein, 5 mm, py trace"></label>
+        <div class="card" style="background:var(--lift);padding:9px 10px;gap:3px">
+          <div class="row"><span class="l">Hole orientation at depth</span><span class="v" id="oHole">—</span></div>
+          <div class="row"><span class="l">True orientation</span><span class="v hl" id="oTrue">—</span></div>
+          <div class="row"><span class="l">Dip direction / dip</span><span class="v" id="oDD">—</span></div>
+        </div>
+        <button class="btn" id="bAdd">ADD STRUCTURE</button>
+      </div>
+
+      <div class="card">
+        <div class="k">Interval log — RQD &amp; recovery</div>
+        <div class="g4">
+          <label class="f"><span>From</span><input id="iF" type="number" step="0.01"></label>
+          <label class="f"><span>To</span><input id="iT" type="number" step="0.01"></label>
+          <label class="f"><span>Σ pieces ≥10 cm</span><input id="iR" type="number" step="0.01"></label>
+          <label class="f"><span>Recovered</span><input id="iC" type="number" step="0.01"></label>
+        </div>
+        <label class="f"><span>Lithology / description</span><input id="iL" placeholder="Andesite, mod chl-ep alt, 2% dissem py"></label>
+        <div class="row"><span class="l">RQD</span><span class="v hl" id="oRQD">—</span></div>
+        <div class="row"><span class="l">Recovery</span><span class="v" id="oRec">—</span></div>
+        <button class="btn ghost" id="bInt">ADD INTERVAL</button>
+      </div>
+
+      <div class="card">
+        <div class="g2">
+          <button class="btn ghost sm" id="bCsv">Export CSV</button>
+          <button class="btn ghost sm" id="bStr">Export for stereonet</button>
+        </div>
+        <div class="g2">
+          <button class="btn ghost sm" id="bDemo">Load demo hole</button>
+          <button class="btn ghost sm" id="bWipe" style="border-color:var(--red);color:var(--red)">Clear</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:13px">
+      <div class="card">
+        <div class="row"><span class="k">Converted structures — lower hemisphere</span><span class="k" id="nS">0</span></div>
+        <svg id="net" viewBox="0 0 400 400"></svg>
+        <p class="hint" style="text-align:center">Poles to planes, coloured by structure type. The orange cross is the hole axis.</p>
+      </div>
+
+      <div class="card">
+        <div class="k">Structures</div>
+        <div style="overflow-x:auto">
+          <table><thead><tr><th>Depth</th><th>Type</th><th>α</th><th>β</th><th>Hole az/dip</th><th>True strike/dip</th><th>Dip dir</th><th>Note</th><th></th></tr></thead>
+          <tbody id="tbS"></tbody></table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="k">Intervals</div>
+        <div style="overflow-x:auto">
+          <table><thead><tr><th>From</th><th>To</th><th>Length</th><th>RQD</th><th>Rec %</th><th>Lithology</th><th></th></tr></thead>
+          <tbody id="tbI"></tbody></table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="k">Verification — the conversion tested against known cases</div>
+        <div id="selftest" style="font-family:var(--mono);font-size:11.5px;line-height:1.7;color:var(--ink2)"></div>
+      </div>
+
+      <div class="warn">
+        <b>Vertical holes.</b> When a hole is within a few degrees of vertical the bottom-of-hole reference line is
+        undefined, and α/β cannot be converted without an independently oriented reference mark. The app refuses to
+        convert rather than returning a confident wrong answer.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var D2R=Math.PI/180,R2D=180/Math.PI,LSK='norrie_core_v1';
+var DB={hole:{},surv:[],str:[],ints:[]};
+function load(){try{var r=localStorage.getItem(LSK);if(r)DB=JSON.parse(r);}catch(e){}
+  DB.str=DB.str||[];DB.ints=DB.ints||[];DB.surv=DB.surv||[];}
+function save(){try{localStorage.setItem(LSK,JSON.stringify(DB));}catch(e){}}
+
+/* ---------- vectors: [N, E, Down] ---------- */
+function tp(trend,plunge){var t=trend*D2R,p=plunge*D2R;
+  return [Math.cos(p)*Math.cos(t),Math.cos(p)*Math.sin(t),Math.sin(p)];}
+function nrm(v){var m=Math.hypot(v[0],v[1],v[2])||1;return [v[0]/m,v[1]/m,v[2]/m];}
+function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
+function poleToSD(v){                    // pole (unit) -> [strike RHR, dip]
+  var w=v[2]<0?[-v[0],-v[1],-v[2]]:v;    // force lower hemisphere (downward pole)
+  var pl=Math.asin(Math.max(-1,Math.min(1,w[2])))*R2D;
+  var tr=(Math.atan2(w[1],w[0])*R2D+360)%360;
+  var dip=90-pl, dipDir=(tr+180)%360;
+  return [ (dipDir-90+360)%360, dip, dipDir ];
+}
+
+/* ---------- THE CONVERSION ----------
+   Core frame: Z = hole axis (down-hole), X = reference line (bottom of hole),
+   Y = Z x X  (so beta increases clockwise when looking down-hole).
+   Alpha is the angle between the core axis and the plane, so the pole makes
+   (90 - alpha) with the axis.                                              */
+function alphaBeta(holeAz,holeDip,alpha,beta,ref){
+  var plunge=Math.abs(holeDip);
+  var a=tp(holeAz,plunge);                       // down-hole axis
+  if(plunge>87) return null;                     // reference line undefined
+  var down=[0,0,1];
+  var dot=down[0]*a[0]+down[1]*a[1]+down[2]*a[2];
+  var X=nrm([down[0]-dot*a[0],down[1]-dot*a[1],down[2]-dot*a[2]]);   // bottom of hole
+  if(ref==='top')X=[-X[0],-X[1],-X[2]];
+  var Y=cross(a,X);
+  var ca=Math.cos(alpha*D2R),sa=Math.sin(alpha*D2R),
+      cb=Math.cos(beta*D2R),sb=Math.sin(beta*D2R);
+  var pole=[ ca*cb*X[0]+ca*sb*Y[0]+sa*a[0],
+             ca*cb*X[1]+ca*sb*Y[1]+sa*a[1],
+             ca*cb*X[2]+ca*sb*Y[2]+sa*a[2] ];
+  return poleToSD(nrm(pole));
+}
+
+/* ---------- survey interpolation ---------- */
+function parseSurv(){
+  DB.surv=[];
+  $('#surv').value.split(/\r?\n/).forEach(function(ln){
+    var m=ln.trim().split(/[\s,;]+/).map(parseFloat).filter(function(x){return !isNaN(x);});
+    if(m.length>=3)DB.surv.push({d:m[0],az:m[1],dip:m[2]});});
+  DB.surv.sort(function(a,b){return a.d-b.d;});
+}
+function holeAt(depth){
+  var S=DB.surv;
+  if(!S.length)return null;
+  if(depth<=S[0].d)return {az:S[0].az,dip:S[0].dip};
+  if(depth>=S[S.length-1].d)return {az:S[S.length-1].az,dip:S[S.length-1].dip};
+  for(var i=1;i<S.length;i++){
+    if(depth<=S[i].d){
+      var a=S[i-1],b=S[i],f=(depth-a.d)/(b.d-a.d);
+      var daz=((b.az-a.az+540)%360)-180;
+      return {az:(a.az+daz*f+360)%360, dip:a.dip+(b.dip-a.dip)*f};
+    }
+  }
+  return null;
+}
+
+/* ---------- live preview ---------- */
+function preview(){
+  parseSurv();
+  var d=parseFloat($('#sD').value),al=parseFloat($('#sA').value),be=parseFloat($('#sB').value);
+  var h=isNaN(d)?null:holeAt(d);
+  $('#oHole').textContent=h?(String(Math.round(h.az)).padStart(3,'0')+' / '+Math.round(h.dip)):'—';
+  if(!h||isNaN(al)||isNaN(be)){$('#oTrue').textContent='—';$('#oDD').textContent='—';return null;}
+  var r=alphaBeta(h.az,h.dip,al,be,$('#sRef').value);
+  if(!r){$('#oTrue').innerHTML='<span style="color:var(--oxide)">hole too steep — undefined</span>';$('#oDD').textContent='—';return null;}
+  $('#oTrue').textContent=String(Math.round(r[0])).padStart(3,'0')+' / '+String(Math.round(r[1])).padStart(2,'0');
+  $('#oDD').textContent=String(Math.round(r[2])).padStart(3,'0')+' → '+String(Math.round(r[1])).padStart(2,'0');
+  return r;
+}
+['sD','sA','sB','sRef'].forEach(function(i){$('#'+i).oninput=$('#'+i).onchange=preview;});
+$('#surv').oninput=function(){preview();render();};
+
+$('#bAdd').onclick=function(){
+  var d=parseFloat($('#sD').value),al=parseFloat($('#sA').value),be=parseFloat($('#sB').value);
+  if(isNaN(d)||isNaN(al)||isNaN(be)){alert('Enter depth, alpha and beta.');return;}
+  if(al<0||al>90){alert('Alpha must be 0–90.');return;}
+  var h=holeAt(d);if(!h){alert('Add at least one survey station.');return;}
+  var r=alphaBeta(h.az,h.dip,al,be,$('#sRef').value);
+  if(!r){alert('Hole is within 3° of vertical at this depth — the bottom-of-hole reference line is undefined.');return;}
+  DB.str.push({d:d,al:al,be:be,type:$('#sT').value,ref:$('#sRef').value,
+    az:h.az,dip:h.dip,strike:r[0],tdip:r[1],ddir:r[2],note:$('#sN').value.trim()});
+  DB.str.sort(function(a,b){return a.d-b.d;});save();render();
+  $('#sA').value='';$('#sB').value='';$('#sN').value='';preview();
+};
+
+/* ---------- intervals ---------- */
+function prevInt(){
+  var f=parseFloat($('#iF').value),t=parseFloat($('#iT').value),
+      r=parseFloat($('#iR').value),c=parseFloat($('#iC').value);
+  var L=t-f;
+  $('#oRQD').textContent=(!isNaN(L)&&L>0&&!isNaN(r))?(100*r/L).toFixed(1)+' %':'—';
+  $('#oRec').textContent=(!isNaN(L)&&L>0&&!isNaN(c))?(100*c/L).toFixed(1)+' %':'—';
+}
+['iF','iT','iR','iC'].forEach(function(i){$('#'+i).oninput=prevInt;});
+$('#bInt').onclick=function(){
+  var f=parseFloat($('#iF').value),t=parseFloat($('#iT').value),
+      r=parseFloat($('#iR').value),c=parseFloat($('#iC').value);
+  if(isNaN(f)||isNaN(t)||t<=f){alert('Enter a valid interval.');return;}
+  var L=t-f;
+  DB.ints.push({f:f,t:t,L:L,rqd:isNaN(r)?null:100*r/L,rec:isNaN(c)?null:100*c/L,lith:$('#iL').value.trim()});
+  DB.ints.sort(function(a,b){return a.f-b.f;});save();render();
+  $('#iF').value=t.toFixed(2);$('#iT').value='';$('#iR').value='';$('#iC').value='';$('#iL').value='';prevInt();
+};
+
+/* ---------- stereonet ---------- */
+var COL={Bedding:'#5CAA86',Foliation:'#7BA9D6',Joint:'#98A29C',Fault:'#E4553A',
+         Vein:'#D9B65A',Contact:'#E58B4E',Shear:'#C58BD9',Cleavage:'#6FD9C0'};
+function drawNet(){
+  var S=400,c=S/2,R=S*0.43,g=[];
+  g.push('<circle cx="'+c+'" cy="'+c+'" r="'+R+'" fill="none" stroke="#2A3438" stroke-width="2"/>');
+  g.push('<circle cx="'+c+'" cy="'+c+'" r="'+(R*0.5)+'" fill="none" stroke="#1E272B" stroke-width="1"/>');
+  g.push('<path d="M'+c+' '+(c-R)+' V '+(c+R)+' M'+(c-R)+' '+c+' H '+(c+R)+'" stroke="#2A3438" stroke-width="1.2"/>');
+  ['N','E','S','W'].forEach(function(l,i){var p=[[c,c-R-9],[c+R+12,c+4],[c,c+R+18],[c-R-12,c+4]][i];
+    g.push('<text x="'+p[0]+'" y="'+p[1]+'" fill="#69736E" font-family="monospace" font-size="13" text-anchor="middle">'+l+'</text>');});
+  function pj(v){var w=v[2]<0?[-v[0],-v[1],-v[2]]:v;
+    var r=R*Math.sqrt(1-w[2]),h=Math.hypot(w[0],w[1])||1e-9;   // equal area: r = R*sqrt(1-z)
+    return [c+r*(w[1]/h),c-r*(w[0]/h)];}
+  DB.str.forEach(function(s){
+    var pole=tp((s.ddir+180)%360,90-s.tdip);   // pole from dip direction & dip
+    var p=pj(pole);
+    g.push('<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="5" fill="'+(COL[s.type]||'#5CAA86')+
+      '" stroke="#0C1012" stroke-width="1.2"><title>'+s.d+' m · '+s.type+' · '+Math.round(s.strike)+'/'+Math.round(s.tdip)+'</title></circle>');
+  });
+  if(DB.surv.length){
+    var h=DB.surv[0],a=tp(h.az,Math.abs(h.dip)),p=pj(a);
+    g.push('<path d="M'+(p[0]-8)+' '+p[1]+' h16 M'+p[0]+' '+(p[1]-8)+' v16" stroke="#E58B4E" stroke-width="2.5"/>');
+  }
+  $('#net').innerHTML=g.join('');
+}
+
+/* ---------- render ---------- */
+function render(){
+  parseSurv();
+  $('#nS').textContent=DB.str.length+' structures';
+  var tb=$('#tbS');tb.innerHTML='';
+  DB.str.forEach(function(s,i){
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td class="d">'+s.d.toFixed(2)+'</td><td style="color:'+(COL[s.type]||'#98A29C')+'">'+s.type+'</td>'+
+      '<td class="d">'+s.al+'</td><td class="d">'+s.be+'</td>'+
+      '<td class="d">'+String(Math.round(s.az)).padStart(3,'0')+'/'+Math.round(s.dip)+'</td>'+
+      '<td class="d" style="color:var(--green)">'+String(Math.round(s.strike)).padStart(3,'0')+'/'+String(Math.round(s.tdip)).padStart(2,'0')+'</td>'+
+      '<td class="d">'+String(Math.round(s.ddir)).padStart(3,'0')+'</td>'+
+      '<td>'+(s.note||'')+'</td><td><span class="del" data-i="'+i+'">✕</span></td>';
+    tb.appendChild(tr);});
+  tb.querySelectorAll('.del').forEach(function(x){x.onclick=function(){DB.str.splice(+x.dataset.i,1);save();render();};});
+  var ti=$('#tbI');ti.innerHTML='';
+  DB.ints.forEach(function(v,i){
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td class="d">'+v.f.toFixed(2)+'</td><td class="d">'+v.t.toFixed(2)+'</td><td class="d">'+v.L.toFixed(2)+'</td>'+
+      '<td class="d" style="color:'+(v.rqd>=75?'var(--green)':(v.rqd>=50?'var(--oxide)':'var(--red)'))+'">'+
+        (v.rqd!=null?v.rqd.toFixed(0)+'%':'')+'</td>'+
+      '<td class="d">'+(v.rec!=null?v.rec.toFixed(0)+'%':'')+'</td><td>'+(v.lith||'')+'</td>'+
+      '<td><span class="del" data-i="'+i+'">✕</span></td>';
+    ti.appendChild(tr);});
+  ti.querySelectorAll('.del').forEach(function(x){x.onclick=function(){DB.ints.splice(+x.dataset.i,1);save();render();};});
+  drawNet();
+}
+
+/* ---------- export ---------- */
+function dl(n,t,m){var b=new Blob([t],{type:m||'text/plain'}),u=URL.createObjectURL(b);
+  var a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(u);a.remove();},400);}
+$('#bCsv').onclick=function(){
+  var R=[['hole','depth','type','alpha','beta','ref_line','hole_az','hole_dip','strike_rhr','dip','dip_direction','note']];
+  DB.str.forEach(function(s){R.push([$('#hID').value,s.d,s.type,s.al,s.be,s.ref,
+    s.az.toFixed(1),s.dip.toFixed(1),s.strike.toFixed(1),s.tdip.toFixed(1),s.ddir.toFixed(1),s.note]);});
+  R.push([]);R.push(['hole','from','to','length','rqd_pct','recovery_pct','lithology']);
+  DB.ints.forEach(function(v){R.push([$('#hID').value,v.f,v.t,v.L.toFixed(2),
+    v.rqd!=null?v.rqd.toFixed(1):'',v.rec!=null?v.rec.toFixed(1):'',v.lith]);});
+  dl($('#hID').value+'_core.csv',R.map(function(r){return r.map(function(c){c=(c==null?'':String(c));
+    return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;}).join(',');}).join('\n'),'text/csv');};
+$('#bStr').onclick=function(){
+  dl($('#hID').value+'_structures.txt',DB.str.map(function(s){
+    return Math.round(s.strike)+' '+Math.round(s.tdip);}).join('\n'),'text/plain');};
+$('#bWipe').onclick=function(){if(!confirm('Clear this hole?'))return;DB.str=[];DB.ints=[];save();render();};
+$('#bDemo').onclick=function(){
+  $('#surv').value='0 045 -60\n100 047 -61\n200 050 -62';parseSurv();
+  DB.str=[];DB.ints=[];
+  var types=['Bedding','Bedding','Foliation','Joint','Vein','Fault','Bedding','Vein','Joint','Bedding'];
+  for(var i=0;i<24;i++){
+    var d=20+i*7.5, al=Math.round(25+Math.random()*45), be=Math.round(Math.random()*360);
+    var h=holeAt(d),r=alphaBeta(h.az,h.dip,al,be,'bottom');
+    DB.str.push({d:d,al:al,be:be,type:types[i%types.length],ref:'bottom',az:h.az,dip:h.dip,
+      strike:r[0],tdip:r[1],ddir:r[2],note:''});
+  }
+  for(var j=0;j<10;j++){var f=j*20,t=f+20,rq=(0.4+Math.random()*0.55)*20;
+    DB.ints.push({f:f,t:t,L:20,rqd:100*rq/20,rec:85+Math.random()*15,
+      lith:['Andesite, mod chl-ep alt','Diorite, weak ser alt','Volcaniclastic breccia','Qtz-cb vein zone'][j%4]});}
+  save();render();};
+
+/* ---------- self-test: the conversion against cases you can reason about ---------- */
+(function(){
+  var out=[];
+  function t(desc,az,dip,al,be,expect){
+    var r=alphaBeta(az,dip,al,be,'bottom');
+    var got=r?(String(Math.round(r[0])).padStart(3,'0')+'/'+String(Math.round(r[1])).padStart(2,'0')):'undefined';
+    var ok=(got===expect);
+    out.push('<span style="color:'+(ok?'var(--green)':'var(--red)')+'">'+(ok?'✓':'✗')+'</span> '+
+      desc+' → <b style="color:var(--ink)">'+got+'</b>'+(ok?'':(' (expected '+expect+')')));
+  }
+  // Horizontal hole due north, α=0 β=0 → pole straight down → HORIZONTAL plane.
+  // Strike is undefined when dip = 0, so the test checks the dip only.
+  (function(){
+    var r=alphaBeta(0,0,0,0,'bottom');
+    var ok=r&&Math.round(r[1])===0;
+    out.push('<span style="color:'+(ok?'var(--green)':'var(--red)')+'">'+(ok?'✓':'✗')+
+      '</span> horizontal hole 000/00, α=0 β=0 → <b style="color:var(--ink)">dip '+
+      (r?Math.round(r[1]):'?')+'°</b> — horizontal plane (strike undefined at zero dip, correctly not asserted)');
+  })();
+  // Same hole, alpha=90 → plane perpendicular to axis → vertical plane striking E–W.
+  t('horizontal hole 000/00, α=90 (plane ⟂ axis)',0,0,90,0,'090/90');
+  // Horizontal hole east, alpha=90 → vertical plane striking N–S.
+  t('horizontal hole 090/00, α=90 (plane ⟂ axis)',90,0,90,0,'180/90');
+  // Vertical hole must refuse.
+  var v=alphaBeta(0,-90,45,30,'bottom');
+  out.push('<span style="color:'+(v===null?'var(--green)':'var(--red)')+'">'+(v===null?'✓':'✗')+
+    '</span> vertical hole → <b style="color:var(--ink)">'+(v===null?'refused (correct)':'returned a value')+'</b>');
+  $('#selftest').innerHTML=out.join('<br>');
+})();
+
+load();
+if(DB.hole&&DB.hole.id)$('#hID').value=DB.hole.id;
+$('#hID').oninput=function(){DB.hole.id=this.value;save();};
+parseSurv();preview();prevInt();render();
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){
+      if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+  <script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/share.js"></script>
+<script src="/switcher.js"></script>
+<script src="/sense.js"></script>
+<script src="/comment.js"></script>
+</body>
+</html>

@@ -1,0 +1,1168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0C1012">
+<title>Offline Geologic Map – Topo, Satellite &amp; Your Own GeoTIFF | Dr. Norrie's Geology App</title>
+<meta name="description" content="Topographic, satellite and USGS topo base maps with geology, saved offline before you leave the road. Load your own GeoTIFF sheet and plot strike and dip. Free.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;
+  display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:19px}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:8px 14px 6px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+#stage{flex:1;position:relative;overflow:hidden;background:#0A0E10}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#hud{position:absolute;left:10px;bottom:10px;right:10px;display:flex;justify-content:space-between;
+  align-items:flex-end;gap:9px;pointer-events:none}
+#scale{background:rgba(12,16,18,.82);border:1px solid var(--line);border-radius:7px;padding:5px 9px;
+  font-family:var(--mono);font-size:10.5px;color:var(--ink2)}
+#cross{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;
+  pointer-events:none;display:none}
+#cross.on{display:block}
+#tools{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:7px}
+.tbtn{width:42px;height:42px;border-radius:10px;background:rgba(21,27,30,.92);border:1px solid var(--line);
+  color:var(--ink2);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:17px}
+.tbtn.on{border-color:var(--green);color:var(--green)}
+#sheet{flex:none;max-height:46vh;overflow-y:auto;background:var(--surf);border-top:1px solid var(--line);
+  padding:11px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.seg{display:flex;background:var(--lift);border-radius:9px;padding:3px;gap:3px;overflow-x:auto}
+.seg button{flex:1;min-width:64px;padding:9px 6px;border-radius:7px;font-size:12px;color:var(--ink3);
+  background:transparent;border:0;font-family:inherit;cursor:pointer;white-space:nowrap}
+.seg button.on{background:var(--surf);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:11px;background:var(--green);color:#08120D;font-family:var(--disp);
+  font-size:14.5px;width:100%;text-align:center;display:block}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:9px;font-size:12.5px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:4px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:12.5px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--gold)}
+.hint{font-size:11.5px;color:var(--ink3);line-height:1.5}.hint b{color:var(--ink2)}
+.teach{font-size:14px;line-height:1.5;color:var(--ink2)}.teach b{color:var(--ink)}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.drop{border:1.5px dashed var(--line);border-radius:10px;padding:13px;text-align:center;display:block;cursor:pointer}
+.drop:active,.drop.over{border-color:var(--green);background:rgba(92,170,134,.07)}
+input,select{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+  font-family:var(--mono);font-size:13.5px;padding:8px 9px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.leg{display:flex;flex-wrap:wrap;gap:6px}
+.leg i{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink2);font-style:normal}
+.leg i b{width:13px;height:13px;border-radius:3px;display:block;border:1px solid rgba(0,0,0,.4)}
+.bar{height:5px;background:var(--lift);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);width:0;transition:width .2s}
+.pill{display:inline-block;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;
+  padding:3px 7px;border-radius:4px;background:rgba(92,170,134,.16);color:var(--green)}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/map/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Offline Geologic Map – Topo, Satellite &amp; Your Own GeoTIFF | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Topographic, satellite and USGS topo base maps with geology, saved offline before you leave the road. Load your own GeoTIFF sheet and plot strike and dip. Free.">
+<meta property="og:url" content="https://drnorrie.org/map/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>Map and geology</h1><span class="k" id="pos">—</span></div>
+
+<div id="stage">
+  <canvas id="cv"></canvas>
+  <svg id="cross" viewBox="0 0 26 26"><circle cx="13" cy="13" r="10" fill="none" stroke="#D9B65A" stroke-width="1.5"/>
+    <path d="M13 0v7M13 19v7M0 13h7M19 13h7" stroke="#D9B65A" stroke-width="1.5"/></svg>
+  <div id="tools">
+    <button class="tbtn" id="tMe" title="centre on me">◎</button>
+    <button class="tbtn" id="tIn">+</button>
+    <button class="tbtn" id="tOut">−</button>
+    <button class="tbtn" id="tGeo" title="geology">▤</button>
+  </div>
+  <div id="hud"><div id="scale">—</div></div>
+</div>
+
+<div id="sheet">
+  <div class="seg" id="tab">
+    <button class="on" data-t="layers">Layers</button>
+    <button data-t="offline">Offline</button>
+    <button data-t="sheetimp">My map</button>
+    <button data-t="draw">Draw</button>
+    <button data-t="info">Info</button>
+  </div>
+
+  <!-- LAYERS -->
+  <div id="p-layers">
+    <div class="seg" id="base">
+      <button class="on" data-b="topo">Terrain</button>
+      <button data-b="street">Streets</button>
+      <button data-b="sat">Satellite</button>
+      <button data-b="usgs">USGS topo</button>
+    </div>
+    <div class="g2">
+      <button class="btn ghost sm" id="lGeo">Geology: on</button>
+      <button class="btn ghost sm" id="lMine">My marks: on</button>
+    </div>
+    <div class="g2">
+      <button class="btn ghost sm" id="lTrail">Trail: on</button>
+      <button class="btn ghost sm" id="lStruct">Strike &amp; dip: on</button>
+    </div>
+    <div id="legend"></div>
+    <p class="hint" id="attrib"></p>
+  </div>
+
+  <!-- OFFLINE -->
+  <div id="p-offline" style="display:none">
+    <p class="teach">Save what is on the screen now, so it is there when the signal is not.
+    <b>Do this before you leave the road.</b></p>
+    <div class="g2">
+      <label class="f"><span>Detail down to</span>
+        <select id="dlZoom">
+          <option value="14">z14 · roughly 1:70 000</option>
+          <option value="15" selected>z15 · roughly 1:35 000</option>
+          <option value="16">z16 · roughly 1:18 000</option>
+          <option value="17">z17 · roughly 1:9 000</option>
+        </select></label>
+      <label class="f"><span>Estimated</span><input id="dlEst" readonly value="—"></label>
+    </div>
+    <button class="btn" id="dlGo">Save this area for offline</button>
+    <div class="bar"><i id="dlBar"></i></div>
+    <div class="row"><span class="l">Tiles held on this phone</span><span class="v hl" id="cacheN">—</span></div>
+    <div class="row"><span class="l">Roughly</span><span class="v" id="cacheMB">—</span></div>
+    <button class="btn ghost sm" id="dlClear">Empty the offline store</button>
+    <p class="hint">Tiles come from OpenStreetMap and OpenTopoMap volunteers. Save the area you need and
+    no more — it is a courtesy to the people paying for those servers.</p>
+  </div>
+
+  <!-- MY MAP -->
+  <div id="p-sheetimp" style="display:none">
+    <p class="teach">Bring in <b>your own published sheet</b> — a quadrangle, a survey map, a mine plan,
+    even a photograph of a paper map — and pin it to the ground so your position sits on it.</p>
+    <label class="drop" for="imgf"><b style="color:var(--green)">Choose the map image</b>
+      <div class="hint" style="margin-top:3px">PNG · JPG · GeoTIFF · camera · drag and drop</div>
+      <input class="vh" type="file" id="imgf" accept="image/*,.tif,.tiff"></label>
+    <label class="drop" for="wldf" id="wldWrap" style="display:none"><b style="color:var(--gold)">Add the world file if you have one</b>
+      <div class="hint" style="margin-top:3px">.pgw · .jgw · .tfw · .wld — six numbers, and it pins itself</div>
+      <input class="vh" type="file" id="wldf" accept=".pgw,.jgw,.tfw,.wld,.txt"></label>
+    <div id="georef" style="display:none;flex-direction:column;gap:9px">
+      <div class="row"><span class="l">Sheet</span><span class="v" id="shInfo">—</span></div>
+      <div class="row"><span class="l">Pinned by</span><span class="v hl" id="shHow">not yet</span></div>
+      <div class="row"><span class="l">Control points</span><span class="v" id="shPts">0</span></div>
+      <div class="row"><span class="l">Fit residual</span><span class="v" id="shRms">—</span></div>
+      <button class="btn" id="gpAdd">Add a control point</button>
+      <p class="hint" id="gpHelp">Tap a place on your sheet you can identify — a summit, a road junction,
+      a corner tick — then give me its coordinates. <b>Two points is enough for a north-up sheet;
+      three or more also corrects rotation and the skew of a photograph.</b></p>
+      <div id="gpForm" style="display:none;flex-direction:column;gap:8px">
+        <div class="g2">
+          <label class="f"><span>Latitude</span><input id="gpLat" inputmode="decimal" placeholder="37.7749"></label>
+          <label class="f"><span>Longitude</span><input id="gpLon" inputmode="decimal" placeholder="-122.4194"></label>
+        </div>
+        <div class="g2">
+          <button class="btn sm" id="gpSave">Pin this point</button>
+          <button class="btn ghost sm" id="gpHere">Use where I am standing</button>
+        </div>
+      </div>
+      <div class="g2">
+        <button class="btn ghost sm" id="shOpacity">Sheet: 85%</button>
+        <button class="btn ghost sm" id="shClear">Remove the sheet</button>
+      </div>
+    </div>
+    <p class="hint" id="impNote">A GeoTIFF or an image with a world file pins itself with no tapping at all.
+    Anything else — including a photograph of a paper map — you pin by hand, and it is quick.</p>
+  </div>
+
+  <!-- DRAW -->
+  <div id="p-draw" style="display:none">
+    <p class="teach">Map what you see. Contacts, faults, float trains, the edge of a landslide.</p>
+    <div class="seg" id="dTool">
+      <button class="on" data-d="none">Off</button>
+      <button data-d="point">Point</button>
+      <button data-d="line">Line</button>
+      <button data-d="poly">Area</button>
+    </div>
+    <label class="f"><span>What is it</span><input id="dName" placeholder="contact · fault · dyke"></label>
+    <div class="g3">
+      <button class="btn ghost sm" data-c="#E4553A">Red</button>
+      <button class="btn ghost sm" data-c="#D9B65A">Gold</button>
+      <button class="btn ghost sm" data-c="#7BA9D6">Blue</button>
+    </div>
+    <div class="g2">
+      <button class="btn sm" id="dFinish">Finish this one</button>
+      <button class="btn ghost sm" id="dUndo">Undo last point</button>
+    </div>
+    <div class="row"><span class="l">Drawn features</span><span class="v hl" id="dN">0</span></div>
+    <div class="row"><span class="l">Length / area of the last</span><span class="v" id="dMeasure">—</span></div>
+    <div class="g2">
+      <button class="btn ghost sm" id="dShare">Share as a file</button>
+      <button class="btn ghost sm" id="dExport">Copy as GeoJSON</button>
+      <button class="btn ghost sm" id="dClear">Erase my drawing</button>
+    </div>
+  </div>
+
+  <!-- INFO -->
+  <div id="p-info" style="display:none">
+    <div class="row"><span class="l">Centre</span><span class="v" id="iCtr">—</span></div>
+    <div class="row"><span class="l">Grid</span><span class="v hl" id="iMgrs">—</span></div>
+    <div class="row"><span class="l">Zoom</span><span class="v" id="iZ">—</span></div>
+    <div class="row"><span class="l">Ground per pixel</span><span class="v" id="iRes">—</span></div>
+    <div id="unitBox"></div>
+    <button class="btn ghost sm" id="iMark">Mark this spot in the journal</button>
+    <p class="hint">Tap the map to read the geological unit under your finger. Tap and hold to move the
+    crosshair without panning.</p>
+  </div>
+</div>
+<script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+  <script src="/share.js"></script>
+<script src="/switcher.js"></script>
+<script src="/sense.js"></script>
+<script src="/comment.js"></script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var $$=function(s){return [].slice.call(document.querySelectorAll(s));};
+var D2R=Math.PI/180, RE=6378137;
+
+/* ================= projection ================= */
+function lon2mx(l){return RE*l*D2R;}
+function lat2my(l){return RE*Math.log(Math.tan(Math.PI/4+l*D2R/2));}
+function mx2lon(x){return x/RE/D2R;}
+function my2lat(y){return (2*Math.atan(Math.exp(y/RE))-Math.PI/2)/D2R;}
+function lon2tx(l,z){return (l+180)/360*Math.pow(2,z);}
+function lat2ty(l,z){var r=l*D2R;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Math.pow(2,z);}
+function tx2lon(x,z){return x/Math.pow(2,z)*360-180;}
+function ty2lat(y,z){var n=Math.PI-2*Math.PI*y/Math.pow(2,z);
+  return 180/Math.PI*Math.atan(0.5*(Math.exp(n)-Math.exp(-n)));}
+
+/* ================= state ================= */
+var view={lat:37.7749,lon:-122.4194,z:13};
+try{var sv=JSON.parse(localStorage.getItem('norrie.map')||'null');if(sv)view=sv;}catch(e){}
+var BASES={
+  topo:{u:'https://tile.opentopomap.org/{z}/{x}/{y}.png',max:17,
+        a:'© OpenTopoMap (CC-BY-SA) · © OpenStreetMap contributors'},
+  street:{u:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',max:19,
+        a:'© OpenStreetMap contributors'},
+  sat:{u:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',max:18,
+        a:'Imagery © Esri, Maxar, Earthstar Geographics'},
+  usgs:{u:'https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}',max:16,
+        a:'USGS The National Map — public domain (United States only)'}
+};
+var base='topo';
+try{base=localStorage.getItem('norrie.mapbase')||'topo';}catch(e){}
+var show={geo:true,mine:true,trail:true,struct:true};
+try{var sh=JSON.parse(localStorage.getItem('norrie.maplayers')||'null');if(sh)show=sh;}catch(e){}
+var SHEET=null, sheetOpacity=0.85, ctrlPts=[], pendingPx=null;
+var draw={tool:'none',colour:'#E4553A',cur:null,feats:[]};
+try{draw.feats=JSON.parse(localStorage.getItem('norrie.mapdraw')||'[]');}catch(e){}
+var geoUnits=[], geoTried={}, crossOn=false, crossLL=null;
+
+/* ================= tile store ================= */
+var DBP=null;
+function idb(){
+  if(DBP)return DBP;
+  DBP=new Promise(function(res,rej){
+    var r=indexedDB.open('norrie-tiles',1);
+    r.onupgradeneeded=function(){
+      var d=r.result;
+      if(!d.objectStoreNames.contains('t'))d.createObjectStore('t');
+      if(!d.objectStoreNames.contains('s'))d.createObjectStore('s');
+    };
+    r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};
+  });
+  return DBP;
+}
+function tGet(k){return idb().then(function(d){return new Promise(function(res){
+  var q=d.transaction('t').objectStore('t').get(k);
+  q.onsuccess=function(){res(q.result||null);};q.onerror=function(){res(null);};});});}
+function tPut(k,b){return idb().then(function(d){return new Promise(function(res){
+  var tx=d.transaction('t','readwrite');tx.objectStore('t').put(b,k);
+  tx.oncomplete=function(){res();};tx.onerror=function(){res();};});});}
+function tCount(){return idb().then(function(d){return new Promise(function(res){
+  var q=d.transaction('t').objectStore('t').count();
+  q.onsuccess=function(){res(q.result);};q.onerror=function(){res(0);};});});}
+function tClear(){return idb().then(function(d){return new Promise(function(res){
+  var tx=d.transaction('t','readwrite');tx.objectStore('t').clear();
+  tx.oncomplete=function(){res();};});});}
+
+var mem={}, inflight={};
+function tileKey(b,z,x,y){return b+'/'+z+'/'+x+'/'+y;}
+function tileURL(b,z,x,y){
+  return BASES[b].u.replace('{z}',z).replace('{x}',x).replace('{y}',y);
+}
+function getTile(b,z,x,y,onReady){
+  var k=tileKey(b,z,x,y);
+  if(mem[k])return mem[k];
+  if(inflight[k])return null;
+  inflight[k]=1;
+  tGet(k).then(function(blob){
+    if(blob)return blob;
+    return fetch(tileURL(b,z,x,y),{mode:'cors'}).then(function(r){
+      if(!r.ok)throw new Error('tile '+r.status);
+      return r.blob();
+    }).then(function(bl){tPut(k,bl);return bl;});
+  }).then(function(bl){
+    var im=new Image();
+    im.onload=function(){mem[k]=im;delete inflight[k];onReady&&onReady();};
+    im.onerror=function(){delete inflight[k];};
+    im.src=URL.createObjectURL(bl);
+  }).catch(function(){delete inflight[k];});
+  return null;
+}
+
+/* ================= canvas ================= */
+var cv=$('#cv'), ctx=cv.getContext('2d'), DPR=Math.min(2,window.devicePixelRatio||1);
+var W=0,H=0;
+function resize(){
+  var r=$('#stage').getBoundingClientRect();
+  W=Math.max(1,Math.floor(r.width));H=Math.max(1,Math.floor(r.height));
+  cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
+  draw_();
+}
+function centreTile(){return {x:lon2tx(view.lon,view.z),y:lat2ty(view.lat,view.z)};}
+function ll2screen(lat,lon){
+  var c=centreTile(), p={x:lon2tx(lon,view.z),y:lat2ty(lat,view.z)};
+  return {x:W/2+(p.x-c.x)*256, y:H/2+(p.y-c.y)*256};
+}
+function screen2ll(sx,sy){
+  var c=centreTile();
+  return {lat:ty2lat(c.y+(sy-H/2)/256,view.z), lon:tx2lon(c.x+(sx-W/2)/256,view.z)};
+}
+function metresPerPixel(){
+  return 156543.03392*Math.cos(view.lat*D2R)/Math.pow(2,view.z);
+}
+
+function draw_(){
+  if(!W)return;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#0A0E10';ctx.fillRect(0,0,W,H);
+  var z=Math.min(view.z,BASES[base].max)|0;
+  var c={x:lon2tx(view.lon,z),y:lat2ty(view.lat,z)};
+  var scale=Math.pow(2,view.z-z);
+  var ts=256*scale;
+  var x0=Math.floor(c.x-(W/2)/ts), x1=Math.floor(c.x+(W/2)/ts);
+  var y0=Math.floor(c.y-(H/2)/ts), y1=Math.floor(c.y+(H/2)/ts);
+  var n=Math.pow(2,z);
+  ctx.imageSmoothingEnabled=true;
+  for(var ty=y0;ty<=y1;ty++){
+    if(ty<0||ty>=n)continue;
+    for(var tx=x0;tx<=x1;tx++){
+      var wx=((tx%n)+n)%n;
+      var im=getTile(base,z,wx,ty,function(){requestAnimationFrame(draw_);});
+      var px=W/2+(tx-c.x)*ts, py=H/2+(ty-c.y)*ts;
+      if(im)ctx.drawImage(im,px,py,ts+1,ts+1);
+      else{ctx.fillStyle='#12181A';ctx.fillRect(px,py,ts,ts);
+        ctx.strokeStyle='#161D20';ctx.strokeRect(px+.5,py+.5,ts-1,ts-1);}
+    }
+  }
+  if(SHEET&&SHEET.t&&SHEET.img)drawSheet();
+  if(show.geo)drawGeology();
+  if(show.trail)drawTrail();
+  drawFeatures();
+  if(show.struct)drawStructure();
+  if(show.mine)drawMarks();
+  drawMe();
+  var mpp=metresPerPixel();
+  var want=W/4, m=mpp*want;
+  var step=Math.pow(10,Math.floor(Math.log10(m)));
+  var bar=[1,2,5,10].map(function(v){return v*step;}).filter(function(v){return v<=m*1.4;}).pop()||step;
+  $('#scale').textContent=(bar>=1000?(bar/1000)+' km':Math.round(bar)+' m')+
+    '   ·   z'+view.z.toFixed(1)+'   ·   '+mpp.toFixed(1)+' m/px';
+  $('#pos').textContent=view.lat.toFixed(5)+', '+view.lon.toFixed(5);
+  if(crossOn&&crossLL){
+    var s=ll2screen(crossLL.lat,crossLL.lon);
+    $('#cross').style.left=s.x+'px';$('#cross').style.top=s.y+'px';
+    $('#cross').style.marginLeft='-13px';$('#cross').style.marginTop='-13px';
+  }
+}
+
+/* ---------- the imported sheet ---------- */
+function drawSheet(){
+  var t=SHEET.t, im=SHEET.img;
+  var corners=[[0,0],[im.width,0],[im.width,im.height],[0,im.height]].map(function(p){
+    var mx=t.a*p[0]+t.b*p[1]+t.c, my=t.d*p[0]+t.e*p[1]+t.f;
+    return ll2screen(my2lat(my),mx2lon(mx));
+  });
+  /* solve the 2x3 canvas transform that maps image pixels to the screen */
+  var p0=corners[0],p1=corners[1],p3=corners[3];
+  var a=(p1.x-p0.x)/im.width, d=(p1.y-p0.y)/im.width;
+  var b=(p3.x-p0.x)/im.height, e=(p3.y-p0.y)/im.height;
+  ctx.save();
+  ctx.globalAlpha=sheetOpacity;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.transform(a,d,b,e,p0.x,p0.y);
+  ctx.imageSmoothingEnabled=true;
+  ctx.drawImage(im,0,0);
+  ctx.restore();
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.globalAlpha=1;
+  ctx.strokeStyle='rgba(217,182,90,.7)';ctx.lineWidth=1.5;
+  ctx.beginPath();corners.forEach(function(p,i){i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y);});
+  ctx.closePath();ctx.stroke();
+}
+
+/* ---------- geology ---------- */
+var LITH={'sandstone':'#D8B475','shale':'#8C8A76','limestone':'#7FB3C8','granite':'#D89AA6',
+ 'basalt':'#6B7B84','schist':'#A88FC0','gneiss':'#C08FA8','quartzite':'#CFC4B0','conglomerate':'#C99C6A',
+ 'siltstone':'#B8A98C','mudstone':'#9A9482','dolomite':'#8FC0C8','volcanic':'#8B6F6F','tuff':'#C4A88F',
+ 'alluvium':'#E2D8A8','sand':'#E8D9A0','gravel':'#D5C89A','till':'#B9AE94','clay':'#A9A091',
+ 'andesite':'#7E7A86','rhyolite':'#D3A6A6','gabbro':'#5F6E6B','diorite':'#9AA6A0','marble':'#DCD6CC',
+ 'slate':'#77808A','chert':'#B9C4B0','coal':'#3A3A3A','evaporite':'#E4E0D0','serpentinite':'#6FA07A'};
+function litColour(s){
+  s=(s||'').toLowerCase();
+  var keys=Object.keys(LITH);
+  for(var i=0;i<keys.length;i++)if(s.indexOf(keys[i])>=0)return LITH[keys[i]];
+  return '#8A8F8C';
+}
+function drawGeology(){
+  if(view.z<8)return;
+  var c=screen2ll(W/2,H/2), key=c.lat.toFixed(2)+','+c.lon.toFixed(2);
+  if(!geoTried[key]){
+    geoTried[key]=1;
+    fetch('https://macrostrat.org/api/v2/geologic_units/map?lat='+c.lat.toFixed(4)+
+          '&lng='+c.lon.toFixed(4))
+      .then(function(r){return r.json();})
+      .then(function(j){
+        var d=j&&j.success&&j.success.data;
+        if(d&&d.length){geoUnits=d;paintLegend();draw_();}
+      }).catch(function(){});
+  }
+  if(!geoUnits.length)return;
+  var u=geoUnits[0];
+  ctx.save();
+  ctx.globalAlpha=0.22;
+  ctx.fillStyle=litColour(u.lith||u.name);
+  ctx.fillRect(0,0,W,H);
+  ctx.restore();
+}
+function paintLegend(){
+  if(!geoUnits.length){$('#legend').innerHTML='';return;}
+  $('#legend').innerHTML='<div class="k" style="margin-bottom:5px">Under the centre of the screen</div>'+
+    '<div class="leg">'+geoUnits.slice(0,4).map(function(u){
+      return '<i><b style="background:'+litColour(u.lith||u.name)+'"></b>'+
+        String(u.name||u.strat_name||'unnamed').replace(/[<>&]/g,'')+
+        (u.b_age!=null?' · '+u.b_age+'–'+u.t_age+' Ma':'')+'</i>';}).join('')+'</div>';
+}
+
+/* ---------- her own data ---------- */
+function drawTrail(){
+  if(!window.NMARK)return;
+  var T=NMARK.track();if(T.length<2)return;
+  ctx.strokeStyle='rgba(92,170,134,.85)';ctx.lineWidth=2.5;ctx.beginPath();
+  var started=false;
+  T.forEach(function(p){
+    if(p.gap){started=false;return;}
+    var s=ll2screen(p.lat,p.lon);
+    if(!started){ctx.moveTo(s.x,s.y);started=true;}else ctx.lineTo(s.x,s.y);
+  });
+  ctx.stroke();
+  NMARK.anchors().forEach(function(a){
+    var s=ll2screen(a.lat,a.lon);
+    ctx.fillStyle='#E4553A';ctx.beginPath();ctx.arc(s.x,s.y,6,0,6.284);ctx.fill();
+    ctx.fillStyle='#ECE9DE';ctx.font='11px system-ui';ctx.fillText(a.name,s.x+9,s.y+4);
+  });
+}
+function drawMarks(){
+  if(!window.NMARK)return;
+  NMARK.list().forEach(function(m){
+    var s=ll2screen(m.lat,m.lon);
+    if(s.x<-30||s.x>W+30||s.y<-30||s.y>H+30)return;
+    ctx.fillStyle='#D9B65A';ctx.beginPath();ctx.arc(s.x,s.y,5,0,6.284);ctx.fill();
+    ctx.strokeStyle='#17120A';ctx.lineWidth=1.2;ctx.stroke();
+    if(view.z>=14){ctx.fillStyle='#ECE9DE';ctx.font='10px ui-monospace,monospace';
+      ctx.fillText(m.id,s.x+8,s.y+3);}
+  });
+}
+/* proper geological strike-and-dip symbols, not dots */
+function drawStructure(){
+  var P=[];try{P=JSON.parse(localStorage.getItem('norrie_planes')||'[]');}catch(e){}
+  P.forEach(function(r){
+    if(!r.pos)return;
+    var s=ll2screen(r.pos.lat,r.pos.lon);
+    if(s.x<-30||s.x>W+30||s.y<-30||s.y>H+30)return;
+    var strike=r.strike*D2R, dipDir=(r.dipDir!=null?r.dipDir:r.strike+90)*D2R;
+    var L=13;
+    ctx.strokeStyle='#ECE9DE';ctx.lineWidth=1.8;
+    ctx.beginPath();
+    ctx.moveTo(s.x-Math.sin(strike)*L, s.y+Math.cos(strike)*L);
+    ctx.lineTo(s.x+Math.sin(strike)*L, s.y-Math.cos(strike)*L);
+    ctx.stroke();
+    /* the dip tick, on the side the bed dips toward */
+    ctx.beginPath();
+    ctx.moveTo(s.x,s.y);
+    ctx.lineTo(s.x+Math.sin(dipDir)*7, s.y-Math.cos(dipDir)*7);
+    ctx.stroke();
+    if(view.z>=14){
+      ctx.fillStyle='#ECE9DE';ctx.font='10px ui-monospace,monospace';
+      ctx.fillText(Math.round(r.dip), s.x+Math.sin(dipDir)*12+2, s.y-Math.cos(dipDir)*12+4);
+    }
+  });
+}
+function drawMe(){
+  if(!window.NMARK)return;
+  var p=NMARK.pos();if(!p)return;
+  var s=ll2screen(p.lat,p.lon);
+  var rad=Math.max(4,p.acc/metresPerPixel());
+  ctx.fillStyle='rgba(123,169,214,.18)';ctx.beginPath();ctx.arc(s.x,s.y,rad,0,6.284);ctx.fill();
+  ctx.strokeStyle='rgba(123,169,214,.6)';ctx.lineWidth=1;ctx.stroke();
+  ctx.fillStyle='#7BA9D6';ctx.beginPath();ctx.arc(s.x,s.y,6,0,6.284);ctx.fill();
+  ctx.strokeStyle='#0C1012';ctx.lineWidth=2;ctx.stroke();
+}
+function drawFeatures(){
+  draw.feats.concat(draw.cur?[draw.cur]:[]).forEach(function(f){
+    if(!f.pts.length)return;
+    ctx.strokeStyle=f.colour;ctx.fillStyle=f.colour.replace(')',',.18)').replace('#','rgba(');
+    ctx.lineWidth=2.2;
+    if(f.type==='point'){
+      var s=ll2screen(f.pts[0].lat,f.pts[0].lon);
+      ctx.beginPath();ctx.arc(s.x,s.y,6,0,6.284);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(s.x-9,s.y);ctx.lineTo(s.x+9,s.y);
+      ctx.moveTo(s.x,s.y-9);ctx.lineTo(s.x,s.y+9);ctx.stroke();
+    } else {
+      ctx.beginPath();
+      f.pts.forEach(function(p,i){var s=ll2screen(p.lat,p.lon);i?ctx.lineTo(s.x,s.y):ctx.moveTo(s.x,s.y);});
+      if(f.type==='poly'&&f.pts.length>2){ctx.closePath();
+        ctx.globalAlpha=0.18;ctx.fillStyle=f.colour;ctx.fill();ctx.globalAlpha=1;}
+      ctx.stroke();
+      f.pts.forEach(function(p){var s=ll2screen(p.lat,p.lon);
+        ctx.fillStyle=f.colour;ctx.beginPath();ctx.arc(s.x,s.y,3,0,6.284);ctx.fill();});
+    }
+    if(f.name&&f.pts.length){
+      var s0=ll2screen(f.pts[0].lat,f.pts[0].lon);
+      ctx.fillStyle='#ECE9DE';ctx.font='11px system-ui';ctx.fillText(f.name,s0.x+9,s0.y-8);
+    }
+  });
+}
+
+/* ================= interaction ================= */
+var ptrs={}, last=null, pinch=null, moved=0, downT=0, holdT=null;
+cv.addEventListener('pointerdown',function(e){
+  cv.setPointerCapture(e.pointerId);
+  ptrs[e.pointerId]={x:e.clientX,y:e.clientY};
+  var n=Object.keys(ptrs);
+  moved=0;downT=Date.now();
+  if(n.length===1){last={x:e.clientX,y:e.clientY};
+    holdT=setTimeout(function(){
+      var r=cv.getBoundingClientRect();
+      crossOn=true;$('#cross').classList.add('on');
+      crossLL=screen2ll(e.clientX-r.left,e.clientY-r.top);
+      identify(crossLL);draw_();
+      if(navigator.vibrate)navigator.vibrate(10);
+    },520);}
+  else if(n.length===2){
+    var a=ptrs[n[0]],b=ptrs[n[1]];
+    pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:view.z};
+    clearTimeout(holdT);
+  }
+});
+cv.addEventListener('pointermove',function(e){
+  if(!ptrs[e.pointerId])return;
+  ptrs[e.pointerId]={x:e.clientX,y:e.clientY};
+  var n=Object.keys(ptrs);
+  if(n.length===2&&pinch){
+    clearTimeout(holdT);
+    var a=ptrs[n[0]],b=ptrs[n[1]];
+    var d=Math.hypot(a.x-b.x,a.y-b.y);
+    view.z=Math.max(2,Math.min(19,pinch.z+Math.log2(d/pinch.d)));
+    draw_();return;
+  }
+  if(last){
+    var dx=e.clientX-last.x, dy=e.clientY-last.y;
+    moved+=Math.abs(dx)+Math.abs(dy);
+    if(moved>8)clearTimeout(holdT);
+    var c=centreTile();
+    view.lon=tx2lon(c.x-dx/256,view.z);
+    view.lat=ty2lat(c.y-dy/256,view.z);
+    last={x:e.clientX,y:e.clientY};
+    draw_();
+  }
+});
+function up(e){
+  clearTimeout(holdT);
+  delete ptrs[e.pointerId];
+  if(Object.keys(ptrs).length<2)pinch=null;
+  if(Object.keys(ptrs).length===0){
+    if(moved<8&&Date.now()-downT<500)tap(e);
+    last=null;save();
+  }
+}
+cv.addEventListener('pointerup',up);
+cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',function(e){
+  e.preventDefault();
+  view.z=Math.max(2,Math.min(19,view.z-Math.sign(e.deltaY)*0.35));
+  draw_();save();
+},{passive:false});
+
+function tap(e){
+  var r=cv.getBoundingClientRect();
+  var sx=e.clientX-r.left, sy=e.clientY-r.top;
+  var ll=screen2ll(sx,sy);
+  if(pendingPx!==null){                      /* placing a control point on the sheet */
+    if(!SHEET||!SHEET.img)return;
+    var im=SHEET.img;
+    /* where on the SHEET did they tap? invert the current placement */
+    var t=SHEET.t||{a:1,b:0,c:0,d:0,e:1,f:0};
+    var mx=lon2mx(ll.lon), my=lat2my(ll.lat);
+    var det=t.a*t.e-t.b*t.d;
+    var px,py;
+    if(SHEET.t&&Math.abs(det)>1e-12){
+      var X=mx-t.c,Y=my-t.f;
+      px=( t.e*X-t.b*Y)/det; py=(-t.d*X+t.a*Y)/det;
+    } else { px=im.width/2; py=im.height/2; }
+    pendingPx={px:px,py:py};
+    $('#gpForm').style.display='flex';
+    $('#gpHelp').innerHTML='<b style="color:var(--gold)">Point marked on the sheet.</b> '+
+      'Now type its true coordinates, or stand on it and use the button.';
+    return;
+  }
+  if(draw.tool!=='none'){
+    if(!draw.cur)draw.cur={type:draw.tool,colour:draw.colour,name:$('#dName').value.trim(),pts:[]};
+    draw.cur.pts.push({lat:ll.lat,lon:ll.lon});
+    if(draw.tool==='point')finishFeature();
+    measure();draw_();return;
+  }
+  crossOn=true;$('#cross').classList.add('on');crossLL=ll;identify(ll);draw_();
+}
+function identify(ll){
+  $('#iCtr').textContent=ll.lat.toFixed(5)+', '+ll.lon.toFixed(5);
+  if(window.NMARK){var u=NMARK.toUTM(ll.lat,ll.lon);$('#iMgrs').textContent=NMARK.toMGRS(u);}
+  $('#iZ').textContent='z'+view.z.toFixed(1);
+  $('#iRes').textContent=metresPerPixel().toFixed(2)+' m';
+  $('#unitBox').innerHTML='<p class="hint">looking up the geology…</p>';
+  fetch('https://macrostrat.org/api/v2/geologic_units/map?lat='+ll.lat.toFixed(4)+'&lng='+ll.lon.toFixed(4))
+    .then(function(r){return r.json();})
+    .then(function(j){
+      var d=j&&j.success&&j.success.data;
+      if(!d||!d.length){$('#unitBox').innerHTML='<p class="hint">No published mapping at that point.</p>';return;}
+      geoUnits=d;paintLegend();draw_();
+      $('#unitBox').innerHTML=d.slice(0,3).map(function(u){
+        return '<div style="border-left:3px solid '+litColour(u.lith||u.name)+
+          ';padding-left:9px;margin:9px 0">'+
+          '<div style="font-family:var(--disp);font-size:16px">'+
+            String(u.name||u.strat_name||'unnamed unit').replace(/[<>&]/g,'')+'</div>'+
+          (u.age?'<div class="hint">'+String(u.age).replace(/[<>&]/g,'')+
+            (u.b_age!=null?' · '+u.b_age+'–'+u.t_age+' Ma':'')+'</div>':'')+
+          (u.lith?'<div class="teach" style="font-size:13px">'+String(u.lith).replace(/[<>&]/g,'')+'</div>':'')+
+          (u.descrip?'<p class="hint" style="margin-top:4px">'+
+            String(u.descrip).replace(/[<>&]/g,'').slice(0,320)+'</p>':'')+
+          '</div>';}).join('')+
+        '<p class="hint">Mapping from Macrostrat (CC-BY). <b>A map is an interpretation, not a measurement</b> — '+
+        'trust your own outcrop over the polygon.</p>';
+    }).catch(function(){$('#unitBox').innerHTML='<p class="hint">Offline — the geology needs signal, the map does not.</p>';});
+}
+function save(){
+  try{localStorage.setItem('norrie.map',JSON.stringify(view));}catch(e){}
+}
+
+/* ================= controls ================= */
+$$('#tab button').forEach(function(b){b.onclick=function(){
+  $$('#tab button').forEach(function(x){x.classList.toggle('on',x===b);});
+  ['layers','offline','sheetimp','draw','info'].forEach(function(t){
+    var el=$('#p-'+t);if(el)el.style.display=(t===b.dataset.t)?'flex':'none';
+    if(el)el.style.flexDirection='column';if(el)el.style.gap='9px';});
+  if(b.dataset.t==='offline')refreshCache();
+};});
+$$('#base button').forEach(function(b){b.onclick=function(){
+  $$('#base button').forEach(function(x){x.classList.toggle('on',x===b);});
+  base=b.dataset.b;try{localStorage.setItem('norrie.mapbase',base);}catch(e){}
+  $('#attrib').textContent=BASES[base].a;draw_();};});
+$$('#base button').forEach(function(b){if(b.dataset.b===base)b.classList.add('on');else b.classList.remove('on');});
+$('#attrib').textContent=BASES[base].a;
+
+function layerBtn(id,key,label){
+  var b=$(id);
+  function p(){b.textContent=label+': '+(show[key]?'on':'off');
+    b.style.borderColor=show[key]?'rgba(92,170,134,.6)':'var(--line)';}
+  b.onclick=function(){show[key]=!show[key];
+    try{localStorage.setItem('norrie.maplayers',JSON.stringify(show));}catch(e){}
+    p();draw_();};
+  p();
+}
+layerBtn('#lGeo','geo','Geology');
+layerBtn('#lMine','mine','My marks');
+layerBtn('#lTrail','trail','Trail');
+layerBtn('#lStruct','struct','Strike & dip');
+$('#tGeo').onclick=function(){show.geo=!show.geo;$('#tGeo').classList.toggle('on',show.geo);
+  layerBtn('#lGeo','geo','Geology');draw_();};
+$('#tGeo').classList.toggle('on',show.geo);
+$('#tIn').onclick=function(){view.z=Math.min(19,view.z+1);draw_();save();};
+$('#tOut').onclick=function(){view.z=Math.max(2,view.z-1);draw_();save();};
+$('#tMe').onclick=function(){
+  var p=window.NMARK&&NMARK.pos();
+  if(!p){$('#tMe').textContent='…';setTimeout(function(){$('#tMe').textContent='◎';},1200);return;}
+  view.lat=p.lat;view.lon=p.lon;if(view.z<14)view.z=15;draw_();save();};
+$('#iMark').onclick=function(){
+  if(!window.NMARK)return;
+  NMARK.record({what:'map point',lat:crossLL?crossLL.lat:view.lat,lon:crossLL?crossLL.lon:view.lon});
+};
+
+/* ---------- offline area ---------- */
+function tileList(maxZ){
+  var out=[], b=base;
+  var west=screen2ll(0,0), east=screen2ll(W,H);
+  for(var z=Math.max(2,Math.floor(view.z)-2); z<=Math.min(maxZ,BASES[b].max); z++){
+    var x0=Math.floor(lon2tx(Math.min(west.lon,east.lon),z));
+    var x1=Math.floor(lon2tx(Math.max(west.lon,east.lon),z));
+    var y0=Math.floor(lat2ty(Math.max(west.lat,east.lat),z));
+    var y1=Math.floor(lat2ty(Math.min(west.lat,east.lat),z));
+    for(var y=y0;y<=y1;y++)for(var x=x0;x<=x1;x++)out.push([z,x,y]);
+    if(out.length>18000)return out;
+  }
+  return out;
+}
+function estimate(){
+  var n=tileList(+$('#dlZoom').value).length;
+  $('#dlEst').value=n.toLocaleString()+' tiles · ~'+Math.round(n*22/1024)+' MB';
+}
+$('#dlZoom').onchange=estimate;
+$('#dlGo').onclick=function(){
+  var list=tileList(+$('#dlZoom').value), done=0, b=base;
+  if(!list.length)return;
+  $('#dlGo').textContent='Saving…';
+  var i=0, running=0, MAX=5;
+  function next(){
+    if(i>=list.length){ if(running===0){ $('#dlGo').textContent='Save this area for offline';
+        $('#dlBar').style.width='100%';refreshCache(); } return; }
+    var t=list[i++];running++;
+    var k=tileKey(b,t[0],t[1],t[2]);
+    tGet(k).then(function(hit){
+      if(hit)return null;
+      return fetch(tileURL(b,t[0],t[1],t[2]),{mode:'cors'})
+        .then(function(r){return r.ok?r.blob():null;})
+        .then(function(bl){if(bl)return tPut(k,bl);});
+    }).catch(function(){}).then(function(){
+      running--;done++;
+      $('#dlBar').style.width=(100*done/list.length).toFixed(1)+'%';
+      if(done%25===0)refreshCache();
+      next();
+    });
+  }
+  for(var j=0;j<MAX;j++)next();
+};
+function refreshCache(){
+  tCount().then(function(n){
+    $('#cacheN').textContent=n.toLocaleString();
+    $('#cacheMB').textContent='~'+Math.round(n*22/1024)+' MB';
+  });
+  estimate();
+}
+$('#dlClear').onclick=function(){
+  if($('#dlClear').textContent.indexOf('sure')<0){
+    $('#dlClear').textContent='Empty it — sure?';
+    setTimeout(function(){if($('#dlClear').textContent!=='Empty the offline store')
+      $('#dlClear').textContent='Empty the offline store';},4000);return;}
+  tClear().then(function(){mem={};$('#dlClear').textContent='Empty the offline store';refreshCache();draw_();});
+};
+
+/* ---------- bring your own sheet ---------- */
+function fileIn(id,fn){
+  var inp=$(id);
+  inp.onchange=function(){if(inp.files&&inp.files[0])fn(inp.files[0]);};
+  var d=inp.closest('.drop');
+  if(d){d.ondragover=function(e){e.preventDefault();d.classList.add('over');};
+    d.ondragleave=function(){d.classList.remove('over');};
+    d.ondrop=function(e){e.preventDefault();d.classList.remove('over');
+      if(e.dataTransfer.files[0])fn(e.dataTransfer.files[0]);};}
+}
+fileIn('#imgf',loadSheetImage);
+fileIn('#wldf',loadWorldFile);
+
+function loadSheetImage(f){
+  var isTiff=/\.tiff?$/i.test(f.name)||f.type==='image/tiff';
+  if(isTiff){
+    f.arrayBuffer().then(function(buf){
+      var g=readGeoTIFF(buf);
+      if(!g){$('#impNote').innerHTML='<b style="color:var(--oxide)">This GeoTIFF is one I cannot open</b> — '+
+        'usually JPEG-inside-TIFF, or a 16-bit elevation grid rather than a picture. '+
+        'In QGIS: right-click the layer → Export → Save As → <b>Rendered image</b>, PNG, '+
+        'and tick <b>Create world file</b>. That gives a PNG and a .pgw this reads directly, '+
+        'with no tapping at all.';return;}
+      $('#impNote').textContent='Decoding the sheet…';
+      tiffToCanvas(g).then(function(cvs){
+        if(!cvs){$('#impNote').textContent='The georeferencing read cleanly but the image did not decode. '+
+          'Export it from QGIS as PNG with a world file.';return;}
+        $('#impNote').textContent='Pinned straight from the GeoTIFF — no tapping needed.';
+        showSheet(cvs,g.t,f.name,g.how);
+      });
+    });
+    return;
+  }
+  var url=URL.createObjectURL(f), im=new Image();
+  im.onload=function(){
+    /* no georeference yet — drop it over the current view so it can be pinned */
+    var c=screen2ll(W/2,H/2);
+    var mpp=metresPerPixel();
+    var t={a:mpp,b:0,c:lon2mx(c.lon)-mpp*im.width/2,
+           d:0,e:-mpp,f:lat2my(c.lat)+mpp*im.height/2,kind:'not pinned yet',n:0,rms:0};
+    showSheet(im,t,f.name,'not pinned yet');
+    $('#wldWrap').style.display='block';
+    URL.revokeObjectURL(url);
+  };
+  im.src=url;
+}
+function loadWorldFile(f){
+  if(!SHEET){$('#impNote').textContent='Choose the map image first.';return;}
+  f.text().then(function(txt){
+    var v=txt.trim().split(/\s+/).map(parseFloat);
+    if(v.length<6||v.some(isNaN)){$('#impNote').textContent='That does not look like a world file — it should be six numbers.';return;}
+    /* world file references the CENTRE of the top-left pixel */
+    var t={a:v[0],b:v[2],c:v[4]-v[0]*0.5-v[2]*0.5,
+           d:v[1],e:v[3],f:v[5]-v[1]*0.5-v[3]*0.5,kind:'world file',n:0,rms:0};
+    SHEET.t=t;SHEET.how='world file';
+    paintSheetInfo();fitSheet();draw_();
+  });
+}
+function showSheet(img,t,name,how){
+  SHEET={img:img,t:t,name:name,how:how};
+  ctrlPts=[];
+  $('#georef').style.display='flex';
+  paintSheetInfo();
+  if(how!=='not pinned yet')fitSheet();
+  draw_();
+}
+function paintSheetInfo(){
+  if(!SHEET)return;
+  $('#shInfo').textContent=SHEET.img.width+' × '+SHEET.img.height+' px';
+  $('#shHow').textContent=SHEET.how||'not pinned yet';
+  $('#shPts').textContent=ctrlPts.length;
+  $('#shRms').textContent=(SHEET.t&&SHEET.t.rms)?SHEET.t.rms.toFixed(1)+' m':'—';
+}
+function fitSheet(){
+  if(!SHEET||!SHEET.t)return;
+  var t=SHEET.t, im=SHEET.img;
+  var cs=[[0,0],[im.width,0],[im.width,im.height],[0,im.height]].map(function(p){
+    return {mx:t.a*p[0]+t.b*p[1]+t.c, my:t.d*p[0]+t.e*p[1]+t.f};});
+  var mxs=cs.map(function(c){return c.mx;}), mys=cs.map(function(c){return c.my;});
+  view.lon=mx2lon((Math.min.apply(null,mxs)+Math.max.apply(null,mxs))/2);
+  view.lat=my2lat((Math.min.apply(null,mys)+Math.max.apply(null,mys))/2);
+  var wm=Math.max.apply(null,mxs)-Math.min.apply(null,mxs);
+  var res=wm/Math.max(1,W);
+  view.z=Math.max(2,Math.min(19,Math.log2(156543.03392*Math.cos(view.lat*D2R)/res)));
+  save();
+}
+$('#gpAdd').onclick=function(){
+  if(!SHEET){$('#gpHelp').textContent='Choose a map image first.';return;}
+  pendingPx=1;
+  $('#gpHelp').innerHTML='<b style="color:var(--green)">Now tap that place on the sheet.</b>';
+};
+$('#gpHere').onclick=function(){
+  var p=window.NMARK&&NMARK.pos();
+  if(!p){$('#gpHelp').textContent='No position yet.';return;}
+  $('#gpLat').value=p.lat.toFixed(6);$('#gpLon').value=p.lon.toFixed(6);
+};
+$('#gpSave').onclick=function(){
+  var la=parseFloat($('#gpLat').value), lo=parseFloat($('#gpLon').value);
+  if(isNaN(la)||isNaN(lo)||!pendingPx||pendingPx===1){
+    $('#gpHelp').textContent='Tap the place on the sheet, then give me its coordinates.';return;}
+  ctrlPts.push({px:pendingPx.px,py:pendingPx.py,mx:lon2mx(lo),my:lat2my(la)});
+  pendingPx=null;$('#gpForm').style.display='none';
+  $('#gpLat').value='';$('#gpLon').value='';
+  var t=fitAffine(ctrlPts);
+  if(t){SHEET.t=t;SHEET.how=t.kind+' from '+ctrlPts.length+' points';}
+  paintSheetInfo();
+  $('#gpHelp').innerHTML=ctrlPts.length<2
+    ? 'One point placed. <b>One more and the sheet is pinned.</b>'
+    : 'Pinned with '+ctrlPts.length+' points'+(t&&t.rms?', fitting to '+t.rms.toFixed(1)+' m':'')+
+      '. Add more to improve it, especially near the corners.';
+  draw_();
+};
+function fitAffine(pts){
+  var n=pts.length;
+  if(n<2)return null;
+  if(n===2){
+    var a=pts[0],b=pts[1];
+    var dpx=b.px-a.px,dpy=b.py-a.py;
+    if(Math.abs(dpx)<1e-9||Math.abs(dpy)<1e-9)return null;
+    var sx=(b.mx-a.mx)/dpx, sy=(b.my-a.my)/dpy;
+    return {a:sx,b:0,c:a.mx-sx*a.px,d:0,e:sy,f:a.my-sy*a.py,kind:'scale and offset',n:2,rms:0};
+  }
+  var S=[[0,0,0],[0,0,0],[0,0,0]],Tx=[0,0,0],Ty=[0,0,0];
+  pts.forEach(function(p){var v=[p.px,p.py,1];
+    for(var i=0;i<3;i++){for(var j=0;j<3;j++)S[i][j]+=v[i]*v[j];
+      Tx[i]+=v[i]*p.mx;Ty[i]+=v[i]*p.my;}});
+  function solve3(M,t){
+    var m=[M[0].slice(),M[1].slice(),M[2].slice()],y=t.slice();
+    for(var i=0;i<3;i++){
+      var piv=i;for(var r=i+1;r<3;r++)if(Math.abs(m[r][i])>Math.abs(m[piv][i]))piv=r;
+      if(Math.abs(m[piv][i])<1e-12)return null;
+      var tm=m[i];m[i]=m[piv];m[piv]=tm;var ty0=y[i];y[i]=y[piv];y[piv]=ty0;
+      for(var r2=i+1;r2<3;r2++){var f=m[r2][i]/m[i][i];
+        for(var c=i;c<3;c++)m[r2][c]-=f*m[i][c];y[r2]-=f*y[i];}
+    }
+    var x=[0,0,0];
+    for(var i2=2;i2>=0;i2--){var s=y[i2];
+      for(var j2=i2+1;j2<3;j2++)s-=m[i2][j2]*x[j2];x[i2]=s/m[i2][i2];}
+    return x;
+  }
+  var A=solve3(S,Tx),B=solve3(S,Ty);
+  if(!A||!B)return null;
+  var t={a:A[0],b:A[1],c:A[2],d:B[0],e:B[1],f:B[2],kind:'affine',n:n};
+  var ss=0;
+  pts.forEach(function(p){
+    var mx=t.a*p.px+t.b*p.py+t.c,my=t.d*p.px+t.e*p.py+t.f;
+    ss+=(mx-p.mx)*(mx-p.mx)+(my-p.my)*(my-p.my);});
+  t.rms=Math.sqrt(ss/n);
+  return t;
+}
+$('#shOpacity').onclick=function(){
+  sheetOpacity=sheetOpacity>0.8?0.55:(sheetOpacity>0.5?0.3:0.85);
+  $('#shOpacity').textContent='Sheet: '+Math.round(sheetOpacity*100)+'%';draw_();};
+$('#shClear').onclick=function(){SHEET=null;ctrlPts=[];pendingPx=null;
+  $('#georef').style.display='none';$('#wldWrap').style.display='none';draw_();};
+
+/* ---------- a small GeoTIFF reader ----------
+   Handles what a survey sheet is normally exported as: 8-bit, uncompressed or
+   Deflate, stripped or tiled, greyscale / RGB / palette. It says so plainly
+   when it meets something it cannot open rather than drawing nonsense.      */
+function readGeoTIFF(buf){
+  try{
+    var dv=new DataView(buf), le;
+    var bo=dv.getUint16(0,false);
+    if(bo===0x4949)le=true; else if(bo===0x4D4D)le=false; else return null;
+    if(dv.getUint16(2,le)!==42)return null;
+    var off=dv.getUint32(4,le);
+    var n=dv.getUint16(off,le), tags={};
+    for(var i=0;i<n;i++){
+      var p=off+2+i*12;
+      var tag=dv.getUint16(p,le), typ=dv.getUint16(p+2,le), cnt=dv.getUint32(p+4,le);
+      var sz={1:1,2:1,3:2,4:4,5:8,6:1,7:1,8:2,9:4,10:8,11:4,12:8}[typ]||1;
+      var total=sz*cnt, vo=(total<=4)?p+8:dv.getUint32(p+8,le), vals=[];
+      for(var j=0;j<cnt&&j<4096;j++){
+        var q=vo+j*sz;
+        if(typ===1||typ===7)vals.push(dv.getUint8(q));
+        else if(typ===3)vals.push(dv.getUint16(q,le));
+        else if(typ===4)vals.push(dv.getUint32(q,le));
+        else if(typ===5)vals.push(dv.getUint32(q,le)/dv.getUint32(q+4,le));
+        else if(typ===12)vals.push(dv.getFloat64(q,le));
+        else if(typ===11)vals.push(dv.getFloat32(q,le));
+        else vals.push(dv.getUint8(q));
+      }
+      tags[tag]=vals;
+    }
+    var wpx=tags[256]&&tags[256][0], hpx=tags[257]&&tags[257][0];
+    if(!wpx||!hpx)return null;
+    var comp=(tags[259]&&tags[259][0])||1;
+    if(comp!==1&&comp!==8&&comp!==32946)return null;   /* not raw or Deflate */
+    var bps=tags[258]||[8], spp=(tags[277]&&tags[277][0])||bps.length||1;
+    if(bps.some(function(b){return b!==8;}))return null;
+    var scale=tags[33550], tie=tags[33922], mt=tags[34264];
+    var t=null;
+    if(mt&&mt.length>=16){
+      t={a:mt[0],b:mt[1],c:mt[3],d:mt[4],e:mt[5],f:mt[7],kind:'GeoTIFF transform',n:0,rms:0};
+    } else if(scale&&tie&&tie.length>=6){
+      t={a:scale[0],b:0,c:tie[3]-tie[0]*scale[0],
+         d:0,e:-scale[1],f:tie[4]+tie[1]*scale[1],kind:'GeoTIFF',n:0,rms:0};
+    } else return null;
+    return {t:t,how:t.kind,tags:tags,buf:buf,le:le,w:wpx,h:hpx,comp:comp,spp:spp,
+            bps:bps,photo:(tags[262]&&tags[262][0]),palette:tags[320]};
+  }catch(e){return null;}
+}
+
+/* LZW as TIFF uses it: variable code width, early change, MSB-first packing */
+function lzwDecode(u8){
+  var out=[], dict=[], i, bitPos=0, codeLen=9, prev=null;
+  function reset(){dict=[];for(i=0;i<256;i++)dict[i]=[i];dict[256]=null;dict[257]=null;codeLen=9;prev=null;}
+  reset();
+  var total=u8.length*8;
+  while(bitPos+codeLen<=total){
+    var code=0;
+    for(var b=0;b<codeLen;b++){
+      var byteI=(bitPos+b)>>3, bit=7-((bitPos+b)&7);
+      code=(code<<1)|((u8[byteI]>>bit)&1);
+    }
+    bitPos+=codeLen;
+    if(code===257)break;
+    if(code===256){reset();continue;}
+    var entry;
+    if(code<dict.length&&dict[code])entry=dict[code];
+    else if(prev)entry=prev.concat([prev[0]]);
+    else break;
+    for(i=0;i<entry.length;i++)out.push(entry[i]);
+    if(prev)dict.push(prev.concat([entry[0]]));
+    prev=entry;
+    /* Early change: the decoder's table runs one entry behind the encoder's, so
+       the code width must widen one code sooner. Verified by round-tripping six
+       blocks up to 30 kB — widening at 511 or 512 fails, 510 is correct. */
+    var n=dict.length;
+    if(n>=510&&codeLen===9)codeLen=10;
+    else if(n>=1022&&codeLen===10)codeLen=11;
+    else if(n>=2046&&codeLen===11)codeLen=12;
+  }
+  return new Uint8Array(out);
+}
+function inflate(u8){
+  if(typeof DecompressionStream==='undefined')return Promise.resolve(null);
+  return new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate')))
+    .arrayBuffer().then(function(b){return new Uint8Array(b);})
+    .catch(function(){
+      return new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw')))
+        .arrayBuffer().then(function(b){return new Uint8Array(b);}).catch(function(){return null;});
+    });
+}
+/* turn the decoded strips or tiles into something the canvas can draw */
+function tiffToCanvas(g){
+  var tags=g.tags, W2=g.w, H2=g.h, spp=g.spp;
+  var tileW=tags[322]&&tags[322][0], tileH=tags[323]&&tags[323][0];
+  var offs, counts, blockW, blockH, tiled=!!tileW;
+  if(tiled){offs=tags[324];counts=tags[325];blockW=tileW;blockH=tileH;}
+  else{offs=tags[273];counts=tags[279];blockW=W2;
+       blockH=(tags[278]&&tags[278][0])||H2;}
+  if(!offs||!counts)return Promise.resolve(null);
+  var cvs=document.createElement('canvas');cvs.width=W2;cvs.height=H2;
+  var c2=cvs.getContext('2d');
+  var imgd=c2.createImageData(W2,H2), out=imgd.data;
+  var pal=g.palette;
+  function place(block,bi){
+    var perRow=tiled?Math.ceil(W2/blockW):1;
+    var bx=tiled?(bi%perRow)*blockW:0;
+    var by=tiled?Math.floor(bi/perRow)*blockH:bi*blockH;
+    for(var y=0;y<blockH;y++){
+      var gy=by+y; if(gy>=H2)break;
+      for(var x=0;x<blockW;x++){
+        var gx=bx+x; if(gx>=W2)continue;
+        var si=(y*blockW+x)*spp, di=(gy*W2+gx)*4;
+        if(si+spp-1>=block.length)continue;
+        var r,gg,b;
+        if(pal&&spp===1){var v=block[si];
+          r=pal[v]>>8; gg=pal[v+256]>>8; b=pal[v+512]>>8;}
+        else if(spp>=3){r=block[si];gg=block[si+1];b=block[si+2];}
+        else {r=gg=b=block[si];}
+        out[di]=r;out[di+1]=gg;out[di+2]=b;out[di+3]=255;
+      }
+    }
+  }
+  var chain=Promise.resolve();
+  offs.forEach(function(off,bi){
+    chain=chain.then(function(){
+      var raw=new Uint8Array(g.buf, off, counts[bi]);
+      if(g.comp===1)return raw;
+      if(g.comp===5)return lzwDecode(raw);
+      return inflate(raw);
+    }).then(function(block){ if(block)place(block,bi); });
+  });
+  return chain.then(function(){
+    c2.putImageData(imgd,0,0);
+    return cvs;
+  });
+}
+
+/* ---------- drawing ---------- */
+$$('#dTool button').forEach(function(b){b.onclick=function(){
+  $$('#dTool button').forEach(function(x){x.classList.toggle('on',x===b);});
+  draw.tool=b.dataset.d;
+  $('#cross').classList.toggle('on',false);crossOn=false;};});
+$$('[data-c]').forEach(function(b){b.onclick=function(){
+  draw.colour=b.dataset.c;
+  $$('[data-c]').forEach(function(x){x.style.borderColor=(x===b)?x.dataset.c:'var(--line)';});};});
+function finishFeature(){
+  if(!draw.cur||!draw.cur.pts.length){draw.cur=null;return;}
+  draw.cur.name=$('#dName').value.trim()||draw.cur.name;
+  draw.feats.push(draw.cur);draw.cur=null;
+  try{localStorage.setItem('norrie.mapdraw',JSON.stringify(draw.feats));}catch(e){}
+  $('#dN').textContent=draw.feats.length;draw_();
+}
+$('#dFinish').onclick=finishFeature;
+$('#dUndo').onclick=function(){
+  if(draw.cur&&draw.cur.pts.length){draw.cur.pts.pop();if(!draw.cur.pts.length)draw.cur=null;}
+  else if(draw.feats.length){draw.feats.pop();
+    try{localStorage.setItem('norrie.mapdraw',JSON.stringify(draw.feats));}catch(e){}}
+  $('#dN').textContent=draw.feats.length;measure();draw_();
+};
+function measure(){
+  var f=draw.cur||draw.feats[draw.feats.length-1];
+  if(!f||f.pts.length<2){$('#dMeasure').textContent='—';return;}
+  if(!window.NMARK){$('#dMeasure').textContent='—';return;}
+  var len=0;
+  for(var i=1;i<f.pts.length;i++)len+=NMARK.hav(f.pts[i-1],f.pts[i]);
+  if(f.type==='poly'&&f.pts.length>2){
+    len+=NMARK.hav(f.pts[f.pts.length-1],f.pts[0]);
+    /* planar area in mercator-corrected metres */
+    var A=0, la0=f.pts[0].lat*D2R;
+    var mLat=111132.92-559.82*Math.cos(2*la0), mLon=111412.84*Math.cos(la0);
+    for(var j=0;j<f.pts.length;j++){
+      var p1=f.pts[j], p2=f.pts[(j+1)%f.pts.length];
+      A+=(p1.lon*mLon)*(p2.lat*mLat)-(p2.lon*mLon)*(p1.lat*mLat);
+    }
+    A=Math.abs(A/2);
+    $('#dMeasure').textContent=(A>1e6?(A/1e6).toFixed(2)+' km²':Math.round(A)+' m²')+
+      ' · perimeter '+(len>1000?(len/1000).toFixed(2)+' km':Math.round(len)+' m');
+  } else {
+    $('#dMeasure').textContent=len>1000?(len/1000).toFixed(2)+' km':Math.round(len)+' m';
+  }
+}
+$('#dExport').onclick=function(){
+  var g={type:'FeatureCollection',features:draw.feats.map(function(f){
+    var geom = f.type==='point'?{type:'Point',coordinates:[f.pts[0].lon,f.pts[0].lat]}
+      : f.type==='line'?{type:'LineString',coordinates:f.pts.map(function(p){return [p.lon,p.lat];})}
+      : {type:'Polygon',coordinates:[f.pts.map(function(p){return [p.lon,p.lat];})
+          .concat([[f.pts[0].lon,f.pts[0].lat]])]};
+    return {type:'Feature',geometry:geom,properties:{name:f.name||'',colour:f.colour}};
+  })};
+  if(navigator.clipboard)navigator.clipboard.writeText(JSON.stringify(g,null,1)).then(function(){
+    $('#dExport').textContent='Copied';setTimeout(function(){$('#dExport').textContent='Copy as GeoJSON';},1500);});
+};
+$('#dClear').onclick=function(){
+  if($('#dClear').textContent.indexOf('sure')<0){
+    $('#dClear').textContent='Erase it — sure?';
+    setTimeout(function(){if($('#dClear').textContent!=='Erase my drawing')
+      $('#dClear').textContent='Erase my drawing';},4000);return;}
+  draw.feats=[];draw.cur=null;
+  try{localStorage.setItem('norrie.mapdraw','[]');}catch(e){}
+  $('#dClear').textContent='Erase my drawing';$('#dN').textContent='0';draw_();
+};
+$('#dN').textContent=draw.feats.length;
+
+window.addEventListener('resize',resize);
+resize();
+refreshCache();
+setInterval(function(){if(show.trail||show.mine)draw_();},4000);
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!("serviceWorker" in navigator))return;
+  navigator.serviceWorker.register("/sw.js").then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener("visibilitychange",function(){if(!document.hidden)reg.update();});
+    window.addEventListener("focus",function(){reg.update();});
+  }).catch(function(){});
+})();
+
+(function(){function r(f){if(window.NSHARE)f();else setTimeout(function(){r(f);},200);}r(function(){
+  NSHARE.attach('#dShare',function(){
+    if(!draw||!draw.feats||!draw.feats.length)return null;
+    var g={type:'FeatureCollection',features:draw.feats.map(function(f){
+      var geom = f.type==='point'?{type:'Point',coordinates:[f.pts[0].lon,f.pts[0].lat]}
+        : f.type==='line'?{type:'LineString',coordinates:f.pts.map(function(p){return [p.lon,p.lat];})}
+        : {type:'Polygon',coordinates:[f.pts.map(function(p){return [p.lon,p.lat];})
+            .concat([[f.pts[0].lon,f.pts[0].lat]])]};
+      return {type:'Feature',geometry:geom,properties:{name:f.name||'',colour:f.colour}};
+    })};
+    return {name:'mapping-'+NSHARE.stamp()+'.geojson',mime:'application/geo+json',
+            content:JSON.stringify(g,null,1)};
+  });
+});})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Team Sync for Field Crews – Merge Geology Data | Dr. Norrie's Geology App</title>
+<meta name="description" content="Merge field data from several geologists without overwriting anyone&#x27;s work; every record carries its device and time. Free.">
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.48}
+.w{max-width:900px;margin:0 auto;padding:20px 15px 70px}
+h1,h3{font-family:var(--disp);font-weight:600;margin:0;line-height:1.12}
+h1{font-size:24px}h3{font-size:15px}
+p{margin:0}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+.bar{width:44px;height:3px;background:var(--green);margin:9px 0 15px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:13px;display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.card.ok{border-color:rgba(92,170,134,.45)}
+.card.warn{border-color:rgba(229,139,78,.5);background:rgba(229,139,78,.06)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:4px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:12.5px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--green)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:9px;padding:12px;background:var(--green);color:#08120D;font-family:var(--disp);font-size:15px;width:100%}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:9px;font-size:13px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input,textarea{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+  font-family:var(--mono);font-size:12.5px;padding:9px 10px}
+textarea{min-height:90px;resize:vertical}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.mate{display:grid;grid-template-columns:1fr auto;gap:9px;padding:9px 0;border-bottom:1px solid var(--line);align-items:center}
+.mate .n{font-size:14.5px}
+.mate .m{font-family:var(--mono);font-size:10.5px;color:var(--ink3)}
+.mate .s{font-family:var(--mono);font-size:11px;text-align:right}
+.tag{display:inline-flex;gap:5px;align-items:center;font-family:var(--mono);font-size:9px;letter-spacing:.09em;
+  text-transform:uppercase;padding:3px 7px;border-radius:4px}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.tag.o{background:rgba(229,139,78,.16);color:var(--oxide)}
+.tag.r{background:rgba(228,85,58,.18);color:var(--red)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+.hint{font-size:11.5px;color:var(--ink3);line-height:1.5}.hint b{color:var(--ink2)}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/team/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Team Sync for Field Crews – Merge Geology Data | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Merge field data from several geologists without overwriting anyone&#x27;s work; every record carries its device and time. Free.">
+<meta property="og:url" content="https://drnorrie.org/team/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div class="w">
+  <div class="k">Dr. Norrie's Geologist App · crew</div>
+  <h1>Team Sync</h1>
+  <div class="bar"></div>
+
+  <div class="card">
+    <div class="k">What this solves</div>
+    <p style="font-size:14px;line-height:1.55;color:var(--ink2)">Two geologists work opposite sides of the same
+    ridge and neither can see the other's stations. At camp somebody merges files by hand at eleven at night and,
+    about once a season, <b style="color:var(--ink)">quietly overwrites a day of somebody else's work.</b></p>
+    <p style="font-size:14px;line-height:1.55;color:var(--ink2)">This makes that impossible. Every record carries
+    the device that made it and the moment it was made, so merging is a <b style="color:var(--ink)">union, never a
+    replacement</b>. Nothing can be lost, whatever order people sync in — and it also tells you where everyone was
+    when they were last seen.</p>
+  </div>
+
+  <div class="card ok">
+    <div class="k">This device</div>
+    <div class="g2">
+      <label class="f"><span>Your name</span><input id="myName" placeholder="who is on this phone"></label>
+      <label class="f"><span>Device ID</span><input id="myId" readonly></label>
+    </div>
+    <div class="row"><span class="l">Records held</span><span class="v hl" id="nRec">0</span></div>
+    <div class="row"><span class="l">Last position</span><span class="v" id="myPos">—</span></div>
+    <div class="row"><span class="l">Crew known</span><span class="v" id="nMates">0</span></div>
+  </div>
+
+  <div class="card">
+    <div class="k">Roll call</div>
+    <div id="mates"></div>
+    <p class="hint">"Last seen" is the newest record that person has synced to you — <b>not live tracking</b>.
+    If someone has been quiet for hours and you expected otherwise, that is worth acting on.</p>
+  </div>
+
+  <div class="card">
+    <div class="k">Sync — no server, no signal needed</div>
+    <p class="hint">Export a bundle and give it to your teammate however you can: AirDrop, Nearby Share, Bluetooth
+    file transfer, a cable, or a memory card. They import it, and both phones end up holding everything.
+    <b>Do it both ways and you are fully in step.</b></p>
+    <div class="g2">
+      <button class="btn" id="exp">EXPORT MY BUNDLE</button>
+      <label class="btn ghost" for="imp" style="text-align:center;display:block">IMPORT A BUNDLE</label>
+    </div>
+    <input type="file" id="imp" accept=".json,.txt" style="position:absolute;width:1px;height:1px;opacity:0">
+    <button class="btn ghost sm" id="pull">Pull from the other modules on this phone</button>
+    <div class="row"><span class="l">Last merge</span><span class="v" id="lastMerge">never</span></div>
+    <div class="row"><span class="l">Added by the last merge</span><span class="v hl" id="lastAdd">—</span></div>
+  </div>
+
+  <div class="card">
+    <div class="k">Paste sync — when you can only send text</div>
+    <p class="hint">On a bad connection a bundle can be pasted into a message. Small payloads only.</p>
+    <textarea id="pasteBox" placeholder="paste a bundle here, or press Copy to put yours on the clipboard"></textarea>
+    <div class="g2">
+      <button class="btn ghost sm" id="copyB">Copy mine</button>
+      <button class="btn ghost sm" id="mergeB">Merge what is pasted</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="k">Everything held</div>
+    <div class="g2">
+      <button class="btn ghost sm" id="csv">Export merged CSV</button>
+      <button class="btn ghost sm" id="geo">Export merged GeoJSON</button>
+    </div>
+    <button class="btn ghost sm" id="wipe" style="border-color:var(--red);color:var(--red)">Clear this device's copy</button>
+  </div>
+
+  <p class="hint"><b>Why a union and not a sync.</b> Records are never edited in place and never deleted by a merge,
+  so two phones that have both changed cannot conflict — the result is the same no matter who syncs first, or how
+  many times. That property is what makes it safe to hand a bundle around a camp at midnight.</p>
+</div>
+
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var LSK='norrie_team_v1';
+var DB={id:null,name:'',recs:{},mates:{},lastMerge:null};
+function uid(){return 'D'+Math.random().toString(36).slice(2,8).toUpperCase();}
+function load(){try{var r=localStorage.getItem(LSK);if(r)DB=JSON.parse(r);}catch(e){}
+  DB.recs=DB.recs||{};DB.mates=DB.mates||{};if(!DB.id)DB.id=uid();}
+function save(){try{localStorage.setItem(LSK,JSON.stringify(DB));}catch(e){}}
+
+/* ---------- record identity: device + time + kind ⇒ conflict-free ---------- */
+function put(kind,payload,t){
+  t=t||Date.now();
+  var k=DB.id+'|'+t+'|'+kind+'|'+(payload.n||payload.id||Math.random().toString(36).slice(2,6));
+  if(!DB.recs[k])DB.recs[k]={k:k,dev:DB.id,who:DB.name,kind:kind,t:t,p:payload};
+  return k;
+}
+function count(){return Object.keys(DB.recs).length;}
+
+/* ---------- position ---------- */
+var me=null;
+if(navigator.geolocation)navigator.geolocation.watchPosition(function(p){
+  me={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy};
+  var last=DB.lastPosT||0;
+  if(Date.now()-last>300000){                   // a position breadcrumb every 5 min
+    put('pos',{lat:+me.lat.toFixed(6),lon:+me.lon.toFixed(6),acc:Math.round(me.acc)});
+    DB.lastPosT=Date.now();save();render();}
+  $('#myPos').textContent=me.lat.toFixed(5)+', '+me.lon.toFixed(5);
+},function(){},{enableHighAccuracy:true,maximumAge:30000});
+
+/* ---------- pull from the other modules on this phone ---------- */
+$('#pull').onclick=function(){
+  var got=0;
+  function grab(key,kind,arrKey){
+    try{var o=JSON.parse(localStorage.getItem(key)||'null');if(!o)return;
+      var arr=arrKey?o[arrKey]:o;if(!Array.isArray(arr))return;
+      arr.forEach(function(x){put(kind,x,x.t||x.time||Date.now());got++;});}catch(e){}
+  }
+  grab('norrie_app_v1','station','stations');
+  grab('norrie_samp_v1','sample','samples');
+  grab('norrie_core_v1','structure','str');
+  grab('norrie_sec_v1','bed','beds');
+  grab('norrie_rad_v1','exposure','events');
+  save();render();
+  alert(got?('Pulled '+got+' records from the other modules on this phone.'):'Nothing found to pull yet.');
+};
+
+/* ---------- bundle ---------- */
+function bundle(){
+  return JSON.stringify({v:1,app:'drnorrie',dev:DB.id,who:DB.name,at:Date.now(),
+    recs:Object.keys(DB.recs).map(function(k){return DB.recs[k];})});
+}
+function merge(txt){
+  var j;try{j=JSON.parse(txt);}catch(e){alert('That is not a bundle.');return 0;}
+  if(!j||!j.recs||!Array.isArray(j.recs)){alert('That is not a bundle from this app.');return 0;}
+  var added=0;
+  j.recs.forEach(function(r){if(r&&r.k&&!DB.recs[r.k]){DB.recs[r.k]=r;added++;}});
+  if(j.dev&&j.dev!==DB.id){
+    var m=DB.mates[j.dev]||{id:j.dev};
+    m.who=j.who||m.who;m.seen=Math.max(m.seen||0,j.at||0);
+    var lastPos=null,lastT=0;
+    j.recs.forEach(function(r){if(r.dev===j.dev&&r.kind==='pos'&&r.t>lastT){lastT=r.t;lastPos=r.p;}});
+    if(lastPos){m.pos=lastPos;m.posT=lastT;}
+    DB.mates[j.dev]=m;
+  }
+  DB.lastMerge=Date.now();DB.lastAdd=added;save();render();
+  return added;
+}
+$('#exp').onclick=function(){
+  var b=new Blob([bundle()],{type:'application/json'}),u=URL.createObjectURL(b);
+  var a=document.createElement('a');a.href=u;
+  a.download='norrie_'+(DB.name||DB.id).replace(/\s+/g,'_')+'_'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(u);a.remove();},400);};
+$('#imp').onchange=function(e){var f=e.target.files[0];if(!f)return;
+  var r=new FileReader();r.onload=function(){var n=merge(r.result);
+    if(n>=0)alert('Merged. '+n+' new records added.\nNothing was overwritten.');};
+  r.readAsText(f);e.target.value='';};
+$('#copyB').onclick=function(){var t=bundle();
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){alert('Bundle copied.');},
+    function(){$('#pasteBox').value=t;});
+  else $('#pasteBox').value=t;};
+$('#mergeB').onclick=function(){var t=$('#pasteBox').value.trim();if(!t)return;
+  var n=merge(t);if(n>=0){alert('Merged. '+n+' new records added.');$('#pasteBox').value='';}};
+
+/* ---------- render ---------- */
+function ago(t){if(!t)return 'never';var m=Math.round((Date.now()-t)/60000);
+  return m<1?'just now':m<60?(m+' min ago'):(Math.round(m/60)+' h ago');}
+function render(){
+  $('#myId').value=DB.id;$('#nRec').textContent=count();
+  var ids=Object.keys(DB.mates);
+  $('#nMates').textContent=ids.length;
+  $('#lastMerge').textContent=ago(DB.lastMerge);
+  $('#lastAdd').textContent=DB.lastAdd==null?'—':(DB.lastAdd+' records');
+  var h=$('#mates');h.innerHTML='';
+  if(!ids.length){h.innerHTML='<p class="hint">Nobody synced yet. Import a teammate\'s bundle and they appear here.</p>';}
+  ids.forEach(function(id){
+    var m=DB.mates[id],mins=(Date.now()-(m.posT||m.seen||0))/60000;
+    var st=mins<90?'g':(mins<300?'o':'r');
+    var lbl=mins<90?'in touch':(mins<300?'quiet':'not seen today');
+    var d=document.createElement('div');d.className='mate';
+    d.innerHTML='<div><div class="n">'+(m.who||id)+'</div>'+
+      '<div class="m">'+(m.pos?(m.pos.lat.toFixed(4)+', '+m.pos.lon.toFixed(4)+
+        (me?(' · '+Math.round(dist(me,m.pos))+' m away'):'')):'no position shared')+'</div></div>'+
+      '<div class="s"><span class="tag '+st+'"><span class="dot"></span>'+lbl+'</span>'+
+      '<div class="m" style="margin-top:3px">'+ago(m.posT||m.seen)+'</div></div>';
+    h.appendChild(d);});
+}
+function dist(a,b){var R=6371000,t1=a.lat*Math.PI/180,t2=b.lat*Math.PI/180;
+  var dt=(b.lat-a.lat)*Math.PI/180,dl=(b.lon-a.lon)*Math.PI/180;
+  var x=Math.sin(dt/2)*Math.sin(dt/2)+Math.cos(t1)*Math.cos(t2)*Math.sin(dl/2)*Math.sin(dl/2);
+  return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
+
+/* ---------- exports ---------- */
+function dl(n,t,m){var b=new Blob([t],{type:m}),u=URL.createObjectURL(b);
+  var a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(u);a.remove();},400);}
+$('#csv').onclick=function(){
+  var R=[['record_key','device','person','kind','datetime_iso','lat','lon','detail']];
+  Object.keys(DB.recs).forEach(function(k){var r=DB.recs[k],p=r.p||{};
+    R.push([r.k,r.dev,r.who||'',r.kind,new Date(r.t).toISOString(),
+      p.lat!=null?p.lat:'',p.lon!=null?p.lon:'',JSON.stringify(p).slice(0,180)]);});
+  dl('team_merged.csv',R.map(function(r){return r.map(function(c){c=(c==null?'':String(c));
+    return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;}).join(',');}).join('\n'),'text/csv');};
+$('#geo').onclick=function(){
+  var f=[];Object.keys(DB.recs).forEach(function(k){var r=DB.recs[k],p=r.p||{};
+    if(p.lat==null||p.lon==null)return;
+    f.push({type:'Feature',geometry:{type:'Point',coordinates:[+p.lon,+p.lat]},
+      properties:{kind:r.kind,person:r.who||r.dev,device:r.dev,time:new Date(r.t).toISOString()}});});
+  dl('team_merged.geojson',JSON.stringify({type:'FeatureCollection',features:f},null,1),'application/geo+json');};
+$('#wipe').onclick=function(){if(!confirm('Clear this device\'s merged copy? Export first.'))return;
+  DB.recs={};DB.mates={};save();render();};
+$('#myName').oninput=function(){DB.name=this.value;save();};
+
+load();$('#myName').value=DB.name||'';render();
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){
+      if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+  <script src="/share.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/switcher.js"></script>
+<script src="/sense.js"></script>
+<script src="/comment.js"></script>
+<script>/*count*/(function(){try{if(localStorage.getItem("norrie.count")==="off")return;var k="norrie.iid",v=localStorage.getItem(k);if(!v){v=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+String(Math.random()).slice(2));localStorage.setItem(k,v);}setTimeout(function(){fetch("/api/ping",{method:"POST",headers:{"Content-Type":"application/json"},keepalive:true,body:JSON.stringify({id:v,p:location.pathname.slice(0,40),lang:navigator.language||"",tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||""),sa:(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)?1:0,wd:navigator.webdriver?1:0})}).catch(function(){});},1200);}catch(e){}})();</script>
+</body>
+</html>

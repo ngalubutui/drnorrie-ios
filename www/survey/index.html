@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Measure a Cliff from Your Phone – Height &amp; Size | Dr. Norrie's Geology App</title>
+<meta name="description" content="Measure a cliff you cannot reach: height from an angle, size from a photograph, depth from two viewpoints, and how to plan a set of photographs that will actually reconstruct.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+ display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:20px}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:9px 14px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+main{flex:1;overflow-y:auto;padding:6px 14px 96px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:14px;display:flex;flex-direction:column;gap:11px}
+.card.warn{border-color:rgba(229,139,78,.55);background:rgba(229,139,78,.06)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:11px;background:var(--green);color:#08120D;font-family:var(--disp);
+ font-size:14.5px;width:100%;text-align:center;display:block}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:9px;font-size:12.5px}
+.seg{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;flex:none}
+.seg button{background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:8px 13px;
+ font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.seg button.on{background:var(--lift);border-color:var(--gold);color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--gold)}.row .v.big{font-size:20px;color:var(--ink)}
+.hint{font-size:12px;color:var(--ink3);line-height:1.55}.hint b{color:var(--ink2)}
+.teach{font-size:14.5px;line-height:1.6;color:var(--ink2)}.teach b{color:var(--ink)}
+input,select,textarea{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+ font-family:var(--mono);font-size:14px;padding:9px 10px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+ text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.tag.o{background:rgba(229,139,78,.16);color:var(--oxide)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--ink3);font-weight:400;font-size:9px;letter-spacing:.09em;text-transform:uppercase;padding:5px 4px;border-bottom:1px solid var(--line)}
+td{padding:5px 4px;border-bottom:1px solid var(--line);color:var(--ink2)}
+td.n{font-family:var(--mono);text-align:right;color:var(--ink)}
+.pane{display:none;flex-direction:column;gap:11px}.pane.on{display:flex}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/survey/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Measure a Cliff from Your Phone – Height &amp; Size | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Measure a cliff you cannot reach: height from an angle, size from a photograph, depth from two viewpoints, and how to plan a set of photographs that will actually reconstruct.">
+<meta property="og:url" content="https://drnorrie.org/survey/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>Measuring a face</h1><span class="k">from a distance</span></div>
+<main>
+
+<div class="seg" id="tabs">
+  <button class="on" data-p="ang">Height by angle</button>
+  <button data-p="photo">Size from a photograph</button>
+  <button data-p="stereo">Depth from two views</button>
+  <button data-p="plan">Planning the photographs</button>
+</div>
+
+<!-- ============ ANGLE ============ -->
+<div class="pane on" id="p-ang">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>a clinometer and a tape beat everything</span>
+    <p class="teach">Stand back a measured distance, read the angle to the top and the angle to the
+    base, and the height follows. <b>It needs no camera, no calibration and no software</b>, and on a
+    cliff you cannot climb it is still the most accurate thing available.</p>
+    <div class="g3">
+      <label class="f"><span>horizontal distance, m</span><input id="aD" inputmode="decimal" value="85"></label>
+      <label class="f"><span>angle to the top, °</span><input id="aT" inputmode="decimal" value="34"></label>
+      <label class="f"><span>angle to the base, °</span><input id="aB" inputmode="decimal" value="-6"></label>
+    </div>
+    <div class="g2">
+      <label class="f"><span>error in the angle, °</span><input id="aE" inputmode="decimal" value="1"></label>
+      <button class="btn sm" id="aGo" style="align-self:end">Height</button>
+    </div>
+    <div id="aOut"></div>
+  </div>
+  <div class="card">
+    <div class="k">If you cannot measure the distance either</div>
+    <p class="hint">Take the angle from two points on the same line, a measured baseline apart. The
+    height follows from the two angles alone — <b>the baseline is the only length you need</b>, and
+    it can be paced along ground you can walk.</p>
+    <div class="g3">
+      <label class="f"><span>baseline, m</span><input id="bB" inputmode="decimal" value="40"></label>
+      <label class="f"><span>near angle, °</span><input id="bN" inputmode="decimal" value="34"></label>
+      <label class="f"><span>far angle, °</span><input id="bF" inputmode="decimal" value="23"></label>
+    </div>
+    <button class="btn ghost sm" id="bGo">Height and distance</button>
+    <div id="bOut"></div>
+  </div>
+</div>
+
+<!-- ============ PHOTO ============ -->
+<div class="pane" id="p-photo">
+  <div class="card">
+    <p class="teach">A photograph on its own has <b>no scale at all</b> — a model and a mountain
+    make the same picture. Give it one known length, or the distance and the lens, and every pixel
+    becomes a measurement.</p>
+    <div class="g3">
+      <label class="f"><span>distance to the face, m</span><input id="pD" inputmode="decimal" value="85"></label>
+      <label class="f"><span>focal length, mm (35 mm equiv.)</span><input id="pF" inputmode="decimal" value="26"></label>
+      <label class="f"><span>image width, pixels</span><input id="pW" inputmode="decimal" value="4032"></label>
+    </div>
+    <div class="g2">
+      <label class="f"><span>length measured on the image, pixels</span><input id="pL" inputmode="decimal" value="1180"></label>
+      <button class="btn sm" id="pGo" style="align-self:end">Real size</button>
+    </div>
+    <div id="pOut"></div>
+    <p class="hint">This assumes the face is <b>flat and square to the camera</b>. Anything oblique
+    is foreshortened, and anything nearer the lens than the rest is magnified — which is why a scale
+    bar has to be <b>on the face itself</b>, not leaning at the bottom of it.</p>
+  </div>
+</div>
+
+<!-- ============ STEREO ============ -->
+<div class="pane" id="p-stereo">
+  <div class="card">
+    <p class="teach">Two photographs from a measured distance apart give depth, because a near point
+    shifts more between them than a far one. That shift is the <b>parallax</b>, and the depth is
+    <b>Z = f·B/d</b> — focal length times baseline over the shift. It is how every stereo pair, every
+    drone survey and both your eyes work.</p>
+    <div class="g3">
+      <label class="f"><span>baseline between shots, m</span><input id="sB" inputmode="decimal" value="6"></label>
+      <label class="f"><span>focal length, pixels</span><input id="sF" inputmode="decimal" value="3200"></label>
+      <label class="f"><span>parallax shift, pixels</span><input id="sP" inputmode="decimal" value="226"></label>
+    </div>
+    <button class="btn sm" id="sGo">Distance to the point</button>
+    <div id="sOut"></div>
+    <p class="hint">Focal length in <b>pixels</b>, not millimetres: it is the image width divided by
+    twice the tangent of half the field of view. The conversion is done for you on the planning tab.</p>
+  </div>
+</div>
+
+<!-- ============ PLANNING ============ -->
+<div class="pane" id="p-plan">
+  <div class="card">
+    <span class="tag o"><span class="dot"></span>the part people get wrong before they leave</span>
+    <p class="teach">A reconstruction fails in the field, not in the software. It needs
+    <b>overlap, convergence and a scale bar</b> — and no amount of processing recovers a set of
+    photographs that lacks them.</p>
+    <div class="g3">
+      <label class="f"><span>face width, m</span><input id="nW" inputmode="decimal" value="120"></label>
+      <label class="f"><span>distance, m</span><input id="nD" inputmode="decimal" value="40"></label>
+      <label class="f"><span>field of view, °</span><input id="nF" inputmode="decimal" value="55"></label>
+    </div>
+    <div class="g3">
+      <label class="f"><span>overlap, %</span><input id="nO" inputmode="decimal" value="80"></label>
+      <label class="f"><span>image width, pixels</span><input id="nP" inputmode="decimal" value="4032"></label>
+      <button class="btn sm" id="nGo" style="align-self:end">Plan it</button>
+    </div>
+    <div id="nOut"></div>
+    <table style="margin-top:4px">
+      <tr><th>rule</th><th>why</th></tr>
+      <tbody id="ruleT"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="k">Next door</div>
+  <p class="hint">Once the face is measured, the planes on it are read in
+  <a href="/structure/">Structural analysis</a> and their stability in
+  <a href="/geotech/">Geotechnical</a>. Measuring grains rather than a cliff — the same idea at a
+  hand-lens scale, with a coin for the scale bar — is in <a href="/loupe/">the Loupe</a>.</p>
+</div>
+
+<p class="hint" style="text-align:center"><a href="/">← all the instruments</a></p>
+</main>
+
+<script src="/share.js"></script>
+<script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/switcher.js"></script>
+<script src="/comment.js"></script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var num=function(id){var v=parseFloat($(id).value);return isFinite(v)?v:NaN;};
+var D2R=Math.PI/180, R2D=180/Math.PI;
+function row(l,v,cls){return '<div class="row"><span class="l">'+l+'</span><span class="v'+
+  (cls?' '+cls:'')+'">'+v+'</span></div>';}
+
+document.querySelectorAll('#tabs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
+    document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.p);});
+  };
+});
+
+/* ---------- height from two angles at a known distance ----------
+   h = d(tan(top) − tan(base)). Signs take care of themselves: a base below the
+   horizontal has a negative angle and its tangent is subtracted, which ADDS to
+   the height — the commonest slip when this is done on paper. */
+function heightFromAngles(distance,topDeg,baseDeg){
+  if(!(distance>0))return null;
+  return distance*(Math.tan(topDeg*D2R)-Math.tan(baseDeg*D2R));
+}
+function heightError(distance,topDeg,baseDeg,errDeg){
+  var h=heightFromAngles(distance,topDeg,baseDeg);
+  if(h==null)return null;
+  var hi=heightFromAngles(distance,topDeg+errDeg,baseDeg-errDeg);
+  var lo=heightFromAngles(distance,topDeg-errDeg,baseDeg+errDeg);
+  return {h:h, plus:hi-h, minus:h-lo};
+}
+$('#aGo').onclick=function(){
+  var e=heightError(num('#aD'),num('#aT'),num('#aB'),num('#aE'));
+  if(!e){$('#aOut').innerHTML='<p class="hint">A distance greater than zero.</p>';return;}
+  var above=num('#aD')*Math.tan(num('#aT')*D2R);
+  var below=-num('#aD')*Math.tan(num('#aB')*D2R);
+  $('#aOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('above eye level',above.toFixed(2)+' m')+
+    row('below eye level',below.toFixed(2)+' m')+
+    row('<b>total height</b>',e.h.toFixed(2)+' m','hl big')+
+    row('with ±'+num('#aE')+'° of angle error','+'+e.plus.toFixed(2)+' / −'+e.minus.toFixed(2)+' m','hl')+
+    row('as a percentage','± '+(100*Math.max(e.plus,e.minus)/e.h).toFixed(1)+' %')+
+    '</div><p class="hint" style="margin-top:7px">The absolute error goes as sec²θ, so a degree at '+
+    '60° costs three times what it costs at 30°. But the error <b>as a fraction of the height</b> '+
+    'goes as 2/sin2θ, which is symmetric about 45° and smallest there — so <b>aim for about 45°</b>, '+
+    'and the same instrument does its best work.</p>';
+  if(window.NMARK&&NMARK.set)try{NMARK.set(null,{faceHeight_m:+e.h.toFixed(1)});}catch(e2){}
+};
+/* two angles from a measured baseline, no distance needed:
+   d = B / (cot(near) − cot(far)) — then the height is d·tan(near). */
+function heightFromBaseline(baseline,nearDeg,farDeg){
+  /* B = h(cot far - cot near), because the two stations are h·cot(angle) from
+     the face. So B/(cot far - cot near) is the HEIGHT, and the distance follows
+     from it: d = h·cot(near). These two were the wrong way round, and on a 40 m
+     face 100 m away it reported 40 m and 16 m — both wrong, neither absurd. */
+  var cn=1/Math.tan(nearDeg*D2R), cf=1/Math.tan(farDeg*D2R);
+  var denom=cf-cn;
+  if(!(baseline>0)||!(denom>0))return null;
+  var h=baseline/denom;
+  return {height:h, distance:h*cn};
+}
+$('#bGo').onclick=function(){
+  var r=heightFromBaseline(num('#bB'),num('#bN'),num('#bF'));
+  if(!r){$('#bOut').innerHTML='<p class="hint">The far angle must be smaller than the near one.</p>';return;}
+  $('#bOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('<b>height above eye level</b>',r.height.toFixed(2)+' m','hl big')+
+    row('distance to the face',r.distance.toFixed(1)+' m','hl')+
+    '</div><p class="hint" style="margin-top:7px">The two angles must be taken along <b>the same '+
+    'line to the same point</b>. Drift sideways between them and the answer is wrong in a way '+
+    'nothing in the arithmetic will reveal.</p>';
+};
+
+/* ---------- size from a photograph ----------
+   The field of view at a distance follows from the focal length: a 35 mm frame
+   is 36 mm wide, so the angle is 2·atan(18/f) and the width covered at distance
+   D is 2·D·tan(half angle). Divide by the pixels across and every pixel has a
+   length. */
+var FRAME_MM=36;
+function fieldOfView(focal35mm){
+  if(!(focal35mm>0))return null;
+  return 2*Math.atan((FRAME_MM/2)/focal35mm)*R2D;
+}
+function groundWidth(distance,focal35mm){
+  var fov=fieldOfView(focal35mm);
+  if(fov==null||!(distance>0))return null;
+  return 2*distance*Math.tan(fov/2*D2R);
+}
+function metresPerPixel(distance,focal35mm,pixelsWide){
+  var w=groundWidth(distance,focal35mm);
+  if(w==null||!(pixelsWide>0))return null;
+  return w/pixelsWide;
+}
+function focalInPixels(focal35mm,pixelsWide){
+  if(!(focal35mm>0)||!(pixelsWide>0))return null;
+  return pixelsWide*focal35mm/FRAME_MM;
+}
+$('#pGo').onclick=function(){
+  var mpp=metresPerPixel(num('#pD'),num('#pF'),num('#pW'));
+  if(mpp==null){$('#pOut').innerHTML='<p class="hint">A distance, a focal length and an image width.</p>';return;}
+  var len=num('#pL')*mpp;
+  $('#pOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('field of view',fieldOfView(num('#pF')).toFixed(1)+'°')+
+    row('width of face in frame',groundWidth(num('#pD'),num('#pF')).toFixed(1)+' m')+
+    row('<b>ground sample distance</b>',(mpp*1000).toFixed(1)+' mm per pixel','hl')+
+    row('<b>the measured length is</b>',len.toFixed(2)+' m','hl big')+
+    row('smallest feature resolvable',(mpp*3*1000).toFixed(0)+' mm — about three pixels')+
+    row('focal length in pixels',focalInPixels(num('#pF'),num('#pW')).toFixed(0))+
+    '</div><p class="hint" style="margin-top:7px">Ten per cent wrong about the distance is ten per '+
+    'cent wrong about every length in the photograph. <b>A scale bar on the face removes that '+
+    'entirely</b> and costs nothing to carry.</p>';
+};
+
+/* ---------- stereo depth ----------
+   Z = f B / d, with f and the parallax d in the same units — pixels — and B in
+   metres. The depth error goes as Z², which is why doubling the distance
+   quadruples the uncertainty and why the baseline has to grow with the range. */
+function stereoDepth(baseline,focalPx,parallaxPx){
+  if(!(baseline>0)||!(focalPx>0)||!(parallaxPx>0))return null;
+  return focalPx*baseline/parallaxPx;
+}
+function depthError(baseline,focalPx,parallaxPx,matchErrPx){
+  var Z=stereoDepth(baseline,focalPx,parallaxPx);
+  if(Z==null)return null;
+  var e=(isFinite(matchErrPx)?matchErrPx:0.5);
+  return {Z:Z, err:Z*Z*e/(focalPx*baseline), ratio:baseline/Z};
+}
+$('#sGo').onclick=function(){
+  var d=depthError(num('#sB'),num('#sF'),num('#sP'),0.5);
+  if(!d){$('#sOut').innerHTML='<p class="hint">A baseline, a focal length in pixels and a parallax.</p>';return;}
+  var far=depthError(num('#sB'),num('#sF'),num('#sP')/2,0.5);
+  $('#sOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('<b>distance to the point</b>',d.Z.toFixed(1)+' m','hl big')+
+    row('base to distance ratio','1 : '+(1/d.ratio).toFixed(0))+
+    row('depth uncertainty at half a pixel','± '+d.err.toFixed(2)+' m','hl')+
+    row('a point at twice that distance',far.Z.toFixed(1)+' m ± '+far.err.toFixed(2)+' m')+
+    row('so the error grew by',(far.err/d.err).toFixed(1)+'× — the square')+
+    '</div><p class="hint" style="margin-top:7px">A base-to-distance ratio between about 1:4 and 1:10 is '+
+    'what practice aims at. <b>Too short a baseline and the depth is guesswork; too long and the two photographs '+
+    'no longer match each other</b> — the software fails to find the same point twice.</p>';
+};
+
+/* ---------- planning ---------- */
+var RULES=[
+ ['60 to 80 per cent overlap','Every point must appear in at least three photographs, or it has no depth and no check.'],
+ ['Walk the face, do not pivot','Turning on the spot gives a panorama with no parallax at all — and no reconstruction.'],
+ ['Convergent shots at the ends','Photographs all parallel bend the model like a banana. Angled shots at each end pin it flat.'],
+ ['A scale bar IN the scene','Two marks a measured distance apart, on the face. Without one the model has shape but no size.'],
+ ['Two of them, far apart','One scale bar sets the size; the second checks it, and catches the error the first cannot show.'],
+ ['Even light, no sun angle changes','Shadows that move between photographs are treated as texture, and they move the surface.'],
+ ['Fixed focus and zoom','Every change of focal length is a new camera the software has to solve for again.'],
+ ['Shoot more than you need','A photograph costs nothing on site and a return visit costs a day.']
+];
+$('#ruleT').innerHTML=RULES.map(function(r){
+  return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('');
+function planShots(faceWidth,distance,fovDeg,overlapPct,pixelsWide){
+  if(!(faceWidth>0)||!(distance>0)||!(fovDeg>0))return null;
+  var frame=2*distance*Math.tan(fovDeg/2*D2R);
+  var advance=frame*(1-overlapPct/100);
+  if(!(advance>0))return null;
+  var shots=Math.ceil(faceWidth/advance)+1;
+  var gsd=(pixelsWide>0)?frame/pixelsWide:null;
+  return {frame:frame, advance:advance, shots:shots, gsd:gsd,
+          baseline:advance, ratio:advance/distance};
+}
+$('#nGo').onclick=function(){
+  var p=planShots(num('#nW'),num('#nD'),num('#nF'),num('#nO'),num('#nP'));
+  if(!p){$('#nOut').innerHTML='<p class="hint">A face, a distance and a field of view.</p>';return;}
+  $('#nOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('each frame covers',p.frame.toFixed(1)+' m of face')+
+    row('so step between shots',p.advance.toFixed(1)+' m','hl')+
+    row('<b>photographs needed</b>',p.shots,'hl big')+
+    (p.gsd!=null?row('ground sample distance',(p.gsd*1000).toFixed(1)+' mm/pixel'):'')+
+    row('base to distance ratio','1 : '+(1/p.ratio).toFixed(0)+
+        (p.ratio<0.05?' — too small, step further':p.ratio>0.25?' — too large, matching may fail':' — good'))+
+    row('add convergent shots','2 at each end')+
+    row('total to take',(p.shots+4)+', and more if the face is not flat')+
+    '</div><p class="hint" style="margin-top:7px">Walking '+p.advance.toFixed(1)+' m between '+
+    'photographs at '+num('#nD')+' m gives both the overlap and the parallax. <b>Standing still and '+
+    'zooming gives neither</b>, however many photographs are taken.</p>';
+};
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>

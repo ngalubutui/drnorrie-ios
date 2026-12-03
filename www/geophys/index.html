@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Seismic Refraction &amp; Resistivity Calculator | Dr. Norrie's Geology App</title>
+<meta name="description" content="Depth to rockhead from a refraction line by two methods that must agree, apparent resistivity from a Wenner or Schlumberger array, and the layers each method cannot see.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+ display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:20px}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:9px 14px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+main{flex:1;overflow-y:auto;padding:6px 14px 96px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:14px;display:flex;flex-direction:column;gap:11px}
+.card.warn{border-color:rgba(229,139,78,.55);background:rgba(229,139,78,.06)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:11px;background:var(--green);color:#08120D;font-family:var(--disp);
+ font-size:14.5px;width:100%;text-align:center;display:block}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:9px;font-size:12.5px}
+.seg{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;flex:none}
+.seg button{background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:8px 13px;
+ font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.seg button.on{background:var(--lift);border-color:var(--gold);color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--gold)}.row .v.big{font-size:20px;color:var(--ink)}
+.hint{font-size:12px;color:var(--ink3);line-height:1.55}.hint b{color:var(--ink2)}
+.teach{font-size:14.5px;line-height:1.6;color:var(--ink2)}.teach b{color:var(--ink)}
+input,select,textarea{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+ font-family:var(--mono);font-size:14px;padding:9px 10px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+ text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.tag.o{background:rgba(229,139,78,.16);color:var(--oxide)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--ink3);font-weight:400;font-size:9px;letter-spacing:.09em;text-transform:uppercase;padding:5px 4px;border-bottom:1px solid var(--line)}
+td{padding:5px 4px;border-bottom:1px solid var(--line);color:var(--ink2)}
+td.n{font-family:var(--mono);text-align:right;color:var(--ink)}
+.pane{display:none;flex-direction:column;gap:11px}.pane.on{display:flex}
+canvas{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:9px}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/geophys/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Seismic Refraction &amp; Resistivity Calculator | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Depth to rockhead from a refraction line by two methods that must agree, apparent resistivity from a Wenner or Schlumberger array, and the layers each method cannot see.">
+<meta property="og:url" content="https://drnorrie.org/geophys/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>Shallow geophysics</h1><span class="k">refraction and resistivity</span></div>
+<main>
+
+<div class="seg" id="tabs">
+  <button class="on" data-p="ref">Refraction</button>
+  <button data-p="res">Resistivity</button>
+  <button data-p="archie">Archie</button>
+  <button data-p="blind">What it cannot see</button>
+</div>
+
+<!-- ============ REFRACTION ============ -->
+<div class="pane on" id="p-ref">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>two methods that must agree</span>
+    <p class="teach">Hit the ground, time the first arrival at each geophone, and plot time against
+    distance. Near the shot the direct wave wins; further out the wave that dived into faster rock
+    arrives first. <b>The two slopes are the two velocities</b>, and the depth follows — by the
+    crossover distance, and again by the intercept time. If the two disagree, the model is wrong.</p>
+    <label class="f"><span>distance m, first-arrival time ms — one geophone per line</span>
+      <textarea id="rIn" rows="8">3, 6.0
+6, 12.0
+9, 18.0
+12, 24.0
+18, 30.7
+24, 34.7
+36, 42.7
+48, 50.7</textarea></label>
+    <button class="btn sm" id="rGo">Interpret the line</button>
+    <div id="rOut"></div>
+    <canvas id="rcv" width="720" height="330" style="margin-top:9px;display:none"></canvas>
+  </div>
+  <div class="card">
+    <div class="k">What the velocities mean</div>
+    <table>
+      <tr><th>material</th><th>P velocity m/s</th></tr>
+      <tbody id="velT"></tbody>
+    </table>
+    <p class="hint">Water is <b>1450 to 1500 m/s whatever it is in</b>, so saturated sand and
+    weathered rock can look identical. A refraction line across a water table finds the water table,
+    not the rockhead — which is the commonest misreading of the method.</p>
+  </div>
+</div>
+
+<!-- ============ RESISTIVITY ============ -->
+<div class="pane" id="p-res">
+  <div class="card">
+    <p class="teach">Push current into the ground through two electrodes, measure the voltage across
+    two others, and the ratio is a resistance. <b>The geometry turns it into a resistivity</b> — and
+    for a Wenner array the geometry is as simple as it gets: ρ = 2πa·R.</p>
+    <div class="g3">
+      <label class="f"><span>array</span>
+        <select id="eArr">
+          <option value="wenner" selected>Wenner — equal spacing a</option>
+          <option value="schlum">Schlumberger — L and b</option>
+        </select></label>
+      <label class="f"><span id="eL1">spacing a, m</span><input id="eA" inputmode="decimal" value="5"></label>
+      <label class="f" id="eBwrap" style="display:none"><span>b, m</span><input id="eB" inputmode="decimal" value="0.5"></label>
+    </div>
+    <div class="g3">
+      <label class="f"><span>voltage, mV</span><input id="eV" inputmode="decimal" value="42"></label>
+      <label class="f"><span>current, mA</span><input id="eI" inputmode="decimal" value="18"></label>
+      <button class="btn sm" id="eGo" style="align-self:end">Apparent resistivity</button>
+    </div>
+    <div id="eOut"></div>
+    <table style="margin-top:4px">
+      <tr><th>material</th><th>resistivity Ω·m</th></tr>
+      <tbody id="resT"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ============ ARCHIE ============ -->
+<div class="pane" id="p-archie">
+  <div class="card">
+    <p class="teach">In a clean rock the electricity goes through the water, not the grains. Archie's
+    law puts that into numbers — <b>resistivity depends on porosity, on saturation, and on how salty
+    the water is</b>, and on nothing else. Which is why the same rock reads differently above and
+    below the water table, and why clay breaks the law entirely.</p>
+    <div class="g3">
+      <label class="f"><span>porosity</span><input id="aP" inputmode="decimal" value="0.25"></label>
+      <label class="f"><span>water resistivity Ω·m</span><input id="aW" inputmode="decimal" value="20"></label>
+      <label class="f"><span>saturation</span><input id="aS" inputmode="decimal" value="1.0"></label>
+    </div>
+    <div class="g3">
+      <label class="f"><span>a — tortuosity</span><input id="aA" inputmode="decimal" value="1.0"></label>
+      <label class="f"><span>m — cementation</span><input id="aM" inputmode="decimal" value="2.0"></label>
+      <label class="f"><span>n — saturation exponent</span><input id="aN" inputmode="decimal" value="2.0"></label>
+    </div>
+    <button class="btn sm" id="aGo">Formation resistivity</button>
+    <div id="aOut"></div>
+  </div>
+</div>
+
+<!-- ============ BLIND ============ -->
+<div class="pane" id="p-blind">
+  <div class="card warn">
+    <span class="tag o"><span class="dot"></span>the honest limits</span>
+    <p class="teach">Every geophysical method is blind to something, and <b>the blindness does not
+    announce itself</b> — the data look perfectly good and the interpretation is simply wrong.</p>
+    <table>
+      <tr><th>the trap</th><th>what happens</th></tr>
+      <tbody id="blindT"></tbody>
+    </table>
+  </div>
+  <div class="card">
+    <div class="k">The hidden layer</div>
+    <p class="teach">A layer thin enough never to overtake the layers around it never appears as a
+    first arrival — and the depth to everything below it comes out too shallow. This is how thick a
+    layer must be before refraction can see it at all.</p>
+    <div class="g3">
+      <label class="f"><span>V1, m/s</span><input id="hV1" inputmode="decimal" value="500"></label>
+      <label class="f"><span>V2, m/s — the hidden layer</span><input id="hV2" inputmode="decimal" value="1200"></label>
+      <label class="f"><span>V3, m/s</span><input id="hV3" inputmode="decimal" value="3000"></label>
+    </div>
+    <div class="g2">
+      <label class="f"><span>depth to the top of V2, m</span><input id="hZ" inputmode="decimal" value="4"></label>
+      <button class="btn sm" id="hGo" style="align-self:end">Can it be seen?</button>
+    </div>
+    <div id="hOut"></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="k">Next door</div>
+  <p class="hint">A velocity is also a statement about whether ground can be dug —
+  <a href="/ground/">Foundations and tunnels</a> reads the same number that way. And where these
+  methods are being used to look for a cavity, <a href="/karst/">Karst and sinkholes</a> is the
+  instrument that says what to do about one.</p>
+</div>
+
+<p class="hint" style="text-align:center"><a href="/">← all the instruments</a></p>
+</main>
+
+<script src="/share.js"></script>
+<script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/switcher.js"></script>
+<script src="/comment.js"></script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var num=function(id){var v=parseFloat($(id).value);return isFinite(v)?v:NaN;};
+function row(l,v,cls){return '<div class="row"><span class="l">'+l+'</span><span class="v'+
+  (cls?' '+cls:'')+'">'+v+'</span></div>';}
+function nums(l){var m=String(l||'').match(/-?\d+(?:\.\d+)?/g);return m?m.map(Number):[];}
+
+document.querySelectorAll('#tabs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
+    document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.p);});
+  };
+});
+
+/* ---------- refraction ----------
+   Two straight segments on a time-distance plot. Their slopes are 1/V1 and
+   1/V2; the second segment's intercept on the time axis is ti. Then
+
+       depth by intercept:  z = (ti/2) · V1 V2 / sqrt(V2² − V1²)
+       depth by crossover:  z = (xc/2) · sqrt((V2 − V1)/(V2 + V1))
+
+   Those are two different routes to the same number, so making the app compute
+   both is a check the user can see. */
+function fitSegment(pts){
+  var n=pts.length;
+  if(n<2)return null;
+  var sx=0,sy=0,sxx=0,sxy=0;
+  pts.forEach(function(p){sx+=p[0];sy+=p[1];sxx+=p[0]*p[0];sxy+=p[0]*p[1];});
+  var d=n*sxx-sx*sx;
+  if(Math.abs(d)<1e-12)return null;
+  var m=(n*sxy-sx*sy)/d;
+  return {slope:m, intercept:(sy-m*sx)/n, n:n};
+}
+/* split the picks where two lines fit best — the crossover is not known in
+   advance and guessing it is what makes refraction look subjective */
+function bestSplit(pts){
+  if(pts.length<5)return null;
+  var best=null;
+  for(var k=2;k<=pts.length-2;k++){
+    var a=fitSegment(pts.slice(0,k)), b=fitSegment(pts.slice(k));
+    if(!a||!b||!(a.slope>0)||!(b.slope>0))continue;
+    if(b.slope>=a.slope)continue;                 /* the far layer must be faster */
+    var err=0;
+    pts.slice(0,k).forEach(function(p){err+=Math.pow(p[1]-(a.slope*p[0]+a.intercept),2);});
+    pts.slice(k).forEach(function(p){err+=Math.pow(p[1]-(b.slope*p[0]+b.intercept),2);});
+    if(!best||err<best.err)best={k:k, a:a, b:b, err:err};
+  }
+  return best;
+}
+function refraction(pts){
+  var s=bestSplit(pts);
+  if(!s)return null;
+  var V1=1000/s.a.slope;                          /* m per ms -> m/s */
+  var V2=1000/s.b.slope;
+  var ti=s.b.intercept;                           /* ms */
+  if(!(V2>V1))return null;
+  var zi=(ti/1000/2)*V1*V2/Math.sqrt(V2*V2-V1*V1);
+  var xc=(s.b.intercept-s.a.intercept)/(s.a.slope-s.b.slope);
+  var zc=(xc/2)*Math.sqrt((V2-V1)/(V2+V1));
+  return {V1:V1, V2:V2, ti:ti, crossover:xc, depthIntercept:zi, depthCrossover:zc,
+          agree:Math.abs(zi-zc)/Math.max(zi,zc), split:s};
+}
+var VELT=[['dry loose soil','180 – 500'],['damp soil, loose sand','300 – 800'],
+ ['saturated sand or gravel','1450 – 1900'],['water','1450 – 1500'],
+ ['clay','1000 – 2500'],['weathered rock','600 – 2500'],
+ ['shale','1800 – 3600'],['sandstone','1800 – 4500'],
+ ['limestone','2500 – 6000'],['granite','4000 – 6000'],['fresh basalt','4500 – 6500']];
+$('#velT').innerHTML=VELT.map(function(r){
+  return '<tr><td>'+r[0]+'</td><td class="n">'+r[1]+'</td></tr>';}).join('');
+$('#rGo').onclick=function(){
+  var pts=$('#rIn').value.split(/\n+/).map(function(l){
+    var v=nums(l);return v.length>=2?[v[0],v[1]]:null;}).filter(Boolean);
+  var r=refraction(pts);
+  if(!r){$('#rOut').innerHTML='<p class="hint">Five picks at least, and the far arrivals must be '+
+    'faster than the near ones.</p>';return;}
+  var ok=r.agree<0.1;
+  $('#rOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('picks on the direct wave',r.split.k)+
+    row('<b>V1 — the layer you are standing on</b>',Math.round(r.V1)+' m/s','hl')+
+    row('<b>V2 — the refractor</b>',Math.round(r.V2)+' m/s','hl')+
+    row('crossover distance',r.crossover.toFixed(1)+' m')+
+    row('intercept time',r.ti.toFixed(2)+' ms')+
+    row('depth, by intercept time',r.depthIntercept.toFixed(2)+' m','hl')+
+    row('depth, by crossover distance',r.depthCrossover.toFixed(2)+' m','hl')+
+    row('<b>the two agree to</b>',(r.agree*100).toFixed(1)+' %',ok?'hl big':'big')+
+    '</div>'+(ok?'<p class="hint" style="margin-top:7px">Two independent routes to the same depth. '+
+    '<b>When they agree, the two-layer model is defensible</b>; the number to quote is the average, '+
+    'and the difference is a fair error bar.</p>':
+    '<p class="hint" style="margin-top:7px"><b>The two methods disagree.</b> Usually that means the '+
+    'refractor is dipping, or there are three layers rather than two. Shoot the line from the other '+
+    'end — a dipping interface gives different apparent velocities in each direction, and the true '+
+    'velocity is the harmonic mean of the two.</p>');
+  drawRefraction(pts,r);
+};
+function drawRefraction(pts,r){
+  var cv=$('#rcv');cv.style.display='block';
+  var g=cv.getContext('2d'),W=cv.width,H=cv.height,m=52;
+  g.clearRect(0,0,W,H);
+  var x1=Math.max.apply(null,pts.map(function(p){return p[0];}))*1.08;
+  var y1=Math.max.apply(null,pts.map(function(p){return p[1];}))*1.12;
+  var X=function(v){return m+v/x1*(W-m-16);};
+  var Y=function(v){return H-m+14-v/y1*(H-m);};
+  g.strokeStyle='#2A3438';g.beginPath();g.moveTo(m,10);g.lineTo(m,H-m+14);g.lineTo(W-16,H-m+14);g.stroke();
+  var s=r.split;
+  g.strokeStyle='#5CAA86';g.lineWidth=2;
+  g.beginPath();g.moveTo(X(0),Y(s.a.intercept));
+  g.lineTo(X(r.crossover*1.1),Y(s.a.slope*r.crossover*1.1+s.a.intercept));g.stroke();
+  g.strokeStyle='#D9B65A';
+  g.beginPath();g.moveTo(X(r.crossover*0.6),Y(s.b.slope*r.crossover*0.6+s.b.intercept));
+  g.lineTo(X(x1),Y(s.b.slope*x1+s.b.intercept));g.stroke();
+  g.strokeStyle='#E58B4E';g.setLineDash([4,4]);
+  g.beginPath();g.moveTo(X(r.crossover),Y(0));g.lineTo(X(r.crossover),Y(y1));g.stroke();g.setLineDash([]);
+  g.fillStyle='#ECE9DE';
+  pts.forEach(function(p){g.beginPath();g.arc(X(p[0]),Y(p[1]),4.5,0,Math.PI*2);g.fill();});
+  g.fillStyle='#69736E';g.font='11px ui-monospace,monospace';
+  g.fillText('time, ms',8,20);g.fillText('distance, m',W-90,H-8);
+  g.fillStyle='#E58B4E';g.fillText('crossover',X(r.crossover)+5,22);
+}
+
+/* ---------- resistivity ----------
+   Wenner: rho = 2 pi a R, with all four electrodes equally spaced.
+   Schlumberger: rho = pi (L² − b²) R / (2b), with L the current half-spacing
+   and b the potential half-spacing. Both are pure geometry — the K factor —
+   multiplied by a resistance. */
+function wennerK(a){return (a>0)?2*Math.PI*a:null;}
+function schlumbergerK(L,b){
+  if(!(L>b)||!(b>0))return null;
+  return Math.PI*(L*L-b*b)/(2*b);
+}
+function resistance(voltageMV,currentMA){
+  if(!(currentMA>0))return null;
+  return (voltageMV/1000)/(currentMA/1000);       /* volts over amps */
+}
+function apparentResistivity(K,R){
+  return (K!=null&&R!=null)?K*R:null;
+}
+function medianDepth(isSchlumberger,spacing){
+  if(!(spacing>0))return null;
+  return isSchlumberger?0.38*spacing:0.519*spacing;
+}
+var REST=[['sea water','0.2'],['saline groundwater','0.5 – 5'],['clay','1 – 100'],
+ ['silt, marl','10 – 100'],['fresh groundwater','10 – 300'],['sand','100 – 1000'],
+ ['gravel, dry','600 – 10 000'],['weathered rock','100 – 1000'],
+ ['sandstone','50 – 5 000'],['limestone','100 – 10 000'],
+ ['crystalline rock','1 000 – 100 000'],['air-filled cavity','effectively infinite']];
+$('#resT').innerHTML=REST.map(function(r){
+  return '<tr><td>'+r[0]+'</td><td class="n">'+r[1]+'</td></tr>';}).join('');
+$('#eArr').onchange=function(){
+  var sch=this.value==='schlum';
+  $('#eBwrap').style.display=sch?'flex':'none';
+  $('#eL1').textContent=sch?'L — current half-spacing, m':'spacing a, m';
+};
+$('#eGo').onclick=function(){
+  var sch=$('#eArr').value==='schlum';
+  var K=sch?schlumbergerK(num('#eA'),num('#eB')):wennerK(num('#eA'));
+  var R=resistance(num('#eV'),num('#eI'));
+  var rho=apparentResistivity(K,R);
+  if(rho==null){$('#eOut').innerHTML='<p class="hint">Check the geometry and the current.</p>';return;}
+  /* The MEDIAN depth of investigation — the depth above which half the
+     measured signal comes from — after Roy and Apparao. Wenner alpha is
+     0.519a; Schlumberger is about 0.19 of the whole current spacing AB, which
+     for a half-spacing L is 0.38L. The optimistic field rule "Wenner reaches a"
+     is nearly twice this, and quoting the two on different footings in one
+     panel would make a Wenner line look deeper than it is. */
+  var depth=medianDepth(sch,num('#eA'));
+  $('#eOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('geometric factor K',K.toFixed(2)+' m')+
+    row('resistance V/I',R.toFixed(4)+' Ω')+
+    row('<b>apparent resistivity</b>',rho.toFixed(1)+' Ω·m','hl big')+
+    row('median depth of investigation',depth.toFixed(1)+' m','hl')+
+    row('conductivity',(1000/rho).toFixed(2)+' mS/m')+
+    '</div><p class="hint" style="margin-top:7px">Half the signal comes from above that depth and '+
+    'half from below it — <b>it is a median, not a floor</b>, and the deeper half is what makes a '+
+    'sounding curve interpretable at all. <b>Apparent</b> resistivity is what a uniform '+
+    'ground would have to be to give that reading. Real ground is layered, so a sounding is a set of '+
+    'these at increasing spacing, and the layers come out of the shape of that curve rather than out '+
+    'of any single reading.</p>';
+};
+
+/* ---------- Archie ----------
+   F = a / phi^m is the formation factor; rho = F rho_w / Sw^n. Both are
+   empirical in their exponents and exact in their form, and the exponents are
+   on screen because they are properties of the rock, not constants. */
+function formationFactor(porosity,a,m){
+  if(!(porosity>0)||!(porosity<=1))return null;
+  return a/Math.pow(porosity,m);
+}
+function archieResistivity(porosity,rhoW,Sw,a,m,n){
+  var F=formationFactor(porosity,a,m);
+  if(F==null||!(rhoW>0)||!(Sw>0)||!(Sw<=1))return null;
+  return F*rhoW/Math.pow(Sw,n);
+}
+$('#aGo').onclick=function(){
+  var F=formationFactor(num('#aP'),num('#aA'),num('#aM'));
+  var rho=archieResistivity(num('#aP'),num('#aW'),num('#aS'),num('#aA'),num('#aM'),num('#aN'));
+  if(rho==null){$('#aOut').innerHTML='<p class="hint">A porosity and a saturation between 0 and 1.</p>';return;}
+  var half=archieResistivity(num('#aP'),num('#aW'),0.5,num('#aA'),num('#aM'),num('#aN'));
+  var salty=archieResistivity(num('#aP'),1,num('#aS'),num('#aA'),num('#aM'),num('#aN'));
+  $('#aOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('formation factor F = a/φ^m',F.toFixed(1))+
+    row('<b>formation resistivity</b>',rho.toFixed(1)+' Ω·m','hl big')+
+    row('at half saturation',half.toFixed(0)+' Ω·m — '+(half/rho).toFixed(1)+'× higher','hl')+
+    row('if the water were saline at 1 Ω·m',salty.toFixed(1)+' Ω·m')+
+    row('doubling the porosity would give',
+        archieResistivity(num('#aP')*2,num('#aW'),num('#aS'),num('#aA'),num('#aM'),num('#aN')).toFixed(1)+' Ω·m')+
+    '</div><p class="hint" style="margin-top:7px"><b>Clay breaks this law.</b> Clay conducts through '+
+    'its own surface as well as through the water in it, so a clayey formation reads far more '+
+    'conductive than Archie predicts — and reading that as high porosity or salty water is the '+
+    'classic mistake.</p>';
+};
+
+/* ---------- the blind spots ---------- */
+var BLIND=[
+ ['A low-velocity layer','Refraction only ever sees layers that are FASTER than the one above. A soft layer beneath a stiff one is invisible, and everything below it is placed too shallow.'],
+ ['A thin layer','If a layer is too thin, its refracted wave never overtakes the others and never becomes a first arrival — the hidden-layer problem below.'],
+ ['The water table','Saturated soil is 1450 to 1500 m/s, close to weathered rock. A line across the water table often finds the water table and is reported as rockhead.'],
+ ['A dipping interface','Shooting one way gives an apparent velocity, and the other way a different one. One-ended lines on dipping ground are wrong in both depth and velocity.'],
+ ['Clay, for resistivity','Clay conducts through its surface, not only through its water, so Archie fails and low resistivity is misread as salt or as porosity.'],
+ ['A cavity, for resistivity','An air-filled void is nearly infinitely resistive and a water-filled one is conductive — the SAME void can read either way depending on what is in it.'],
+ ['Metal, fences and pipes','A buried pipe or a wire fence beside the line dominates a resistivity survey and can invent a structure that does not exist.']
+];
+$('#blindT').innerHTML=BLIND.map(function(r){
+  return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('');
+/* the hidden layer: how thick must V2 be before it is ever a first arrival?
+   The critical distance for V3 through V1 alone must exceed the point where a
+   V2 head wave would have overtaken — below a certain thickness it never does. */
+function hiddenLayer(V1,V2,V3,z1){
+  if(!(V2>V1)||!(V3>V2)||!(z1>0))return null;
+  /* the V2 refraction becomes a first arrival only beyond its crossover with
+     the direct wave, and it must do so before the V3 refraction overtakes it */
+  var xc12=2*z1*Math.sqrt((V2+V1)/(V2-V1));
+  /* thickness of layer 2 needed for its head wave to appear before layer 3's */
+  var t1=2*z1*Math.sqrt(V3*V3-V1*V1)/(V1*V3);
+  var t2=2*z1*Math.sqrt(V2*V2-V1*V1)/(V1*V2);
+  return {crossover12:xc12, visible:xc12>0,
+          interceptV2:t2*1000, interceptV3:t1*1000,
+          note:(V2-V1)/(V2)<0.15?'V2 is barely faster than V1 — its segment will be short and easily missed':''};
+}
+$('#hGo').onclick=function(){
+  var h=hiddenLayer(num('#hV1'),num('#hV2'),num('#hV3'),num('#hZ'));
+  if(!h){$('#hOut').innerHTML='<p class="hint">Each velocity must be faster than the one above it.</p>';return;}
+  $('#hOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('crossover, direct against V2',h.crossover12.toFixed(1)+' m')+
+    row('intercept time V2 would show',h.interceptV2.toFixed(2)+' ms')+
+    row('<b>the geophone spread must reach past</b>',h.crossover12.toFixed(0)+' m','hl big')+
+    row('or the layer is never a first arrival','and will be missed entirely','hl')+
+    '</div>'+(h.note?'<p class="hint" style="margin-top:7px">'+h.note+'</p>':'')+
+    '<p class="hint" style="margin-top:7px">A rule that has saved many surveys: <b>lay the spread at '+
+    'least four to five times the depth you are looking for</b>. Short lines find shallow layers and '+
+    'miss the one you came for.</p>';
+};
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>

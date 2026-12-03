@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Hydrology – Stream Discharge, Manning &amp; Darcy Flow | Dr. Norrie's Geology App</title>
+<meta name="description" content="Discharge by the mid-section method, Manning's equation, Darcy flow through the ground, and a pumping test read by Cooper and Jacob's straight line.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+ display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:20px}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:9px 14px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+main{flex:1;overflow-y:auto;padding:6px 14px 96px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:14px;display:flex;flex-direction:column;gap:11px}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:11px;background:var(--green);color:#08120D;font-family:var(--disp);
+ font-size:14.5px;width:100%;text-align:center;display:block}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:9px;font-size:12.5px}
+.seg{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;flex:none}
+.seg button{background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:8px 13px;
+ font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.seg button.on{background:var(--lift);border-color:var(--gold);color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--gold)}.row .v.big{font-size:20px;color:var(--ink)}
+.hint{font-size:12px;color:var(--ink3);line-height:1.55}.hint b{color:var(--ink2)}
+.teach{font-size:14.5px;line-height:1.6;color:var(--ink2)}.teach b{color:var(--ink)}
+input,select,textarea{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+ font-family:var(--mono);font-size:14px;padding:9px 10px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+ text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--ink3);font-weight:400;font-size:9px;letter-spacing:.09em;text-transform:uppercase;padding:5px 4px;border-bottom:1px solid var(--line)}
+td{padding:5px 4px;border-bottom:1px solid var(--line);color:var(--ink2)}
+td.n{font-family:var(--mono);text-align:right;color:var(--ink)}
+.pane{display:none;flex-direction:column;gap:11px}.pane.on{display:flex}
+.bad{color:var(--red)}
+canvas{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:9px}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/hydro/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Hydrology – Stream Discharge, Manning &amp; Darcy Flow | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Discharge by the mid-section method, Manning&#x27;s equation, Darcy flow through the ground, and a pumping test read by Cooper and Jacob&#x27;s straight line.">
+<meta property="og:url" content="https://drnorrie.org/hydro/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>Water moving</h1><span class="k">flow</span></div>
+<main>
+
+<div class="seg" id="tabs">
+  <button class="on" data-p="q">Stream discharge</button>
+  <button data-p="man">Manning</button>
+  <button data-p="darcy">Through the ground</button>
+  <button data-p="pump">Pumping test</button>
+</div>
+
+<!-- ============ DISCHARGE ============ -->
+<div class="pane on" id="p-q">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>mid-section method</span>
+    <p class="teach">Wade the section, and at each vertical record how far across you are, how deep it
+    is, and how fast it is going. Each vertical owns <b>half the distance to its neighbour on each
+    side</b> — that is the mid-section method, and it is what a gauging station does.</p>
+    <label class="f"><span>distance across, depth, velocity — one vertical per line (m, m, m/s)</span>
+      <textarea id="qT" rows="7">0.0, 0.00, 0.00
+0.5, 0.18, 0.21
+1.0, 0.34, 0.46
+1.5, 0.41, 0.58
+2.0, 0.36, 0.52
+2.5, 0.22, 0.30
+3.0, 0.00, 0.00</textarea></label>
+    <button class="btn sm" id="qGo">Discharge</button>
+    <div id="qOut"></div>
+  </div>
+  <div class="card">
+    <div class="k">Where to hold the meter</div>
+    <p class="hint">In water shallower than about 0.75 m, one reading at <b>six tenths of the depth
+    below the surface</b> is taken as the mean for that vertical. Deeper than that, read at two tenths
+    and eight tenths and average them. Both rules exist because the velocity profile through a natural
+    channel is roughly logarithmic, and those are the depths where the local velocity equals the mean.</p>
+    <div class="g3">
+      <label class="f"><span>v at 0.2 depth</span><input id="v2" inputmode="decimal" value="0.62"></label>
+      <label class="f"><span>v at 0.8 depth</span><input id="v8" inputmode="decimal" value="0.34"></label>
+      <button class="btn ghost sm" id="vGo" style="align-self:end">Mean</button>
+    </div>
+    <div id="vOut"></div>
+  </div>
+</div>
+
+<!-- ============ MANNING ============ -->
+<div class="pane" id="p-man">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>when you cannot wade it</span>
+    <p class="teach">A flood you did not see can still be measured: the slope of the water surface, the
+    shape of the channel and how rough it is. <b>Manning's n is the weak link</b> and everybody knows
+    it — the answer is as good as that guess and no better.</p>
+    <div class="g3">
+      <label class="f"><span>bed width b, m</span><input id="mB" inputmode="decimal" value="5"></label>
+      <label class="f"><span>depth d, m</span><input id="mD" inputmode="decimal" value="1.2"></label>
+      <label class="f"><span>side slope z (h:1v)</span><input id="mZ" inputmode="decimal" value="1.5"></label>
+    </div>
+    <div class="g3">
+      <label class="f"><span>water-surface slope S</span><input id="mS" inputmode="decimal" value="0.004"></label>
+      <label class="f"><span>roughness n</span><input id="mN" inputmode="decimal" value="0.035"></label>
+      <button class="btn sm" id="mGo" style="align-self:end">Discharge</button>
+    </div>
+    <div id="mOut"></div>
+    <table style="margin-top:4px">
+      <tr><th>channel</th><th>n</th></tr>
+      <tbody id="nT"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ============ DARCY ============ -->
+<div class="pane" id="p-darcy">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>Darcy 1856</span>
+    <p class="teach">Groundwater moves because the head falls, and how fast depends on the rock.
+    <b>Darcy velocity is not the speed of the water</b> — it is the flow spread over the whole cross
+    section, rock included. Divide by the porosity that actually connects and you get the speed a
+    contaminant travels, which is several times higher and the number that matters.</p>
+    <div class="g3">
+      <label class="f"><span>K, m/day</span><input id="dK" inputmode="decimal" value="12"></label>
+      <label class="f"><span>head drop, m</span><input id="dH" inputmode="decimal" value="3"></label>
+      <label class="f"><span>over a distance of, m</span><input id="dL" inputmode="decimal" value="500"></label>
+    </div>
+    <div class="g3">
+      <label class="f"><span>saturated thickness, m</span><input id="dB" inputmode="decimal" value="20"></label>
+      <label class="f"><span>width of the section, m</span><input id="dW" inputmode="decimal" value="1000"></label>
+      <label class="f"><span>effective porosity</span><input id="dN" inputmode="decimal" value="0.2"></label>
+    </div>
+    <button class="btn sm" id="dGo">Flow and travel time</button>
+    <div id="dOut"></div>
+    <table style="margin-top:4px">
+      <tr><th>material</th><th>K, m/day</th></tr>
+      <tbody id="kT"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ============ PUMPING ============ -->
+<div class="pane" id="p-pump">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>Cooper and Jacob's straight line</span>
+    <p class="teach">Pump a well at a steady rate, watch the drawdown in an observation well, and plot
+    it against the logarithm of time. After the early minutes it becomes <b>a straight line</b>, and
+    the line is the aquifer: its slope gives transmissivity, where it crosses zero gives storage.</p>
+    <div class="g2">
+      <label class="f"><span>pumping rate Q, m³/day</span><input id="pQ" inputmode="decimal" value="500"></label>
+      <label class="f"><span>distance to the observation well r, m</span><input id="pR" inputmode="decimal" value="30"></label>
+    </div>
+    <label class="f"><span>time in minutes, drawdown in metres — one per line</span>
+      <textarea id="pT" rows="6">10, 0.28
+30, 0.50
+100, 0.79
+300, 1.05
+1000, 1.34
+3000, 1.60</textarea></label>
+    <button class="btn sm" id="pGo">Read the line</button>
+    <div id="pOut"></div>
+    <canvas id="pcv" width="700" height="360" style="margin-top:9px;display:none"></canvas>
+  </div>
+</div>
+
+<div class="card">
+  <div class="k">Next door</div>
+  <p class="hint">What is <i>in</i> the water is a separate question with its own instrument —
+  <a href="/water/">Water chemistry</a> for the ions, hardness, saturation and whether it can be
+  drunk or irrigated with. This one only deals with how much of it moves and how fast.</p>
+</div>
+
+<p class="hint" style="text-align:center"><a href="/pumping/">the full pumping-test instrument →</a> · <a href="/">all the instruments</a></p>
+</main>
+
+<script src="/share.js"></script>
+<script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/switcher.js"></script>
+<script src="/comment.js"></script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var num=function(id){var v=parseFloat($(id).value);return isFinite(v)?v:NaN;};
+function row(l,v,cls){return '<div class="row"><span class="l">'+l+'</span><span class="v'+
+  (cls?' '+cls:'')+'">'+v+'</span></div>';}
+function nums(l){var m=String(l||'').match(/-?\d+(?:\.\d+)?/g);return m?m.map(Number):[];}
+
+document.querySelectorAll('#tabs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
+    document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.p);});
+  };
+});
+
+/* ================= MID-SECTION DISCHARGE =================
+   Each vertical carries the water in a panel reaching half way to the vertical
+   on either side, so its width is (b[i+1] - b[i-1])/2. The two banks carry
+   nothing. Summing v·d·w over the verticals is the whole method. */
+function parseVerticals(text){
+  var out=[];
+  String(text||'').split(/\n+/).forEach(function(l){
+    var v=nums(l); if(v.length>=3)out.push({b:v[0],d:v[1],v:v[2]});
+  });
+  out.sort(function(a,b){return a.b-b.b;});
+  return out;
+}
+function midSection(V){
+  if(V.length<3)return null;
+  var Q=0,A=0,panels=[];
+  for(var i=0;i<V.length;i++){
+    var prev=(i===0)?V[0].b:V[i-1].b, next=(i===V.length-1)?V[i].b:V[i+1].b;
+    var w=(next-prev)/2;
+    var a=w*V[i].d, q=a*V[i].v;
+    Q+=q; A+=a;
+    panels.push({b:V[i].b,w:w,a:a,q:q});
+  }
+  return {Q:Q, area:A, width:V[V.length-1].b-V[0].b,
+          meanV:A>0?Q/A:0, panels:panels,
+          maxShare:A>0?Math.max.apply(null,panels.map(function(p){return p.q;}))/Q:0};
+}
+$('#qGo').onclick=function(){
+  var V=parseVerticals($('#qT').value), r=midSection(V);
+  if(!r){$('#qOut').innerHTML='<p class="hint">At least three verticals, as distance, depth, velocity.</p>';return;}
+  var warn=r.maxShare>0.1?'<p class="hint bad" style="margin-top:7px">One panel carries '+
+    (r.maxShare*100).toFixed(0)+'% of the flow. Standard practice keeps every panel under about a '+
+    'tenth — add verticals through the fast water.</p>':'';
+  $('#qOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('verticals',V.length)+
+    row('water width',r.width.toFixed(2)+' m')+
+    row('cross-sectional area',r.area.toFixed(3)+' m²')+
+    row('mean velocity',r.meanV.toFixed(3)+' m/s')+
+    row('<b>discharge</b>',r.Q.toFixed(3)+' m³/s','hl big')+
+    row('in litres per second',(r.Q*1000).toFixed(0)+' L/s')+
+    row('in cubic feet per second',(r.Q/0.028316846592).toFixed(1)+' cfs')+
+    row('in a day',(r.Q*86400).toFixed(0)+' m³')+
+    '</div>'+warn;
+  if(window.NMARK&&NMARK.set)try{NMARK.set(null,{discharge_m3s:+r.Q.toFixed(3)});}catch(e){}
+};
+function twoPoint(v2,v8){return (v2+v8)/2;}
+$('#vGo').onclick=function(){
+  var m=twoPoint(num('#v2'),num('#v8'));
+  $('#vOut').innerHTML=isFinite(m)?('<div class="card" style="gap:0;background:var(--lift)">'+
+    row('<b>mean velocity for that vertical</b>',m.toFixed(3)+' m/s','hl')+'</div>'):
+    '<p class="hint">Two velocities.</p>';
+};
+
+/* ================= MANNING ================= */
+function trapezoid(b,d,z){
+  if(!(b>=0)||!(d>0)||!(z>=0))return null;
+  var A=(b+z*d)*d;                       /* area of a trapezoid */
+  var P=b+2*d*Math.sqrt(1+z*z);          /* wetted perimeter */
+  return {A:A,P:P,R:A/P,T:b+2*z*d};
+}
+function manning(A,R,S,n){
+  if(!(A>0)||!(R>0)||!(S>0)||!(n>0))return null;
+  return (1/n)*A*Math.pow(R,2/3)*Math.sqrt(S);
+}
+var NTAB=[['smooth concrete',0.013],['earth, clean and straight',0.022],
+ ['gravel bed, some weed',0.030],['cobbles and large stones',0.040],
+ ['boulders, irregular',0.050],['heavy weed or brush',0.080],['flood plain, timbered',0.100]];
+$('#nT').innerHTML=NTAB.map(function(r){
+  return '<tr><td>'+r[0]+'</td><td class="n">'+r[1].toFixed(3)+'</td></tr>';}).join('');
+$('#mGo').onclick=function(){
+  var g=trapezoid(num('#mB'),num('#mD'),num('#mZ'));
+  if(!g){$('#mOut').innerHTML='<p class="hint">Width, depth and side slope.</p>';return;}
+  var S=num('#mS'), n=num('#mN'), Q=manning(g.A,g.R,S,n);
+  if(Q==null){$('#mOut').innerHTML='<p class="hint">Slope and roughness must be positive.</p>';return;}
+  var V=Q/g.A;
+  var Fr=V/Math.sqrt(9.80665*g.A/g.T);
+  $('#mOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('area',g.A.toFixed(3)+' m²')+
+    row('wetted perimeter',g.P.toFixed(3)+' m')+
+    row('hydraulic radius R = A/P',g.R.toFixed(4)+' m')+
+    row('mean velocity',V.toFixed(3)+' m/s')+
+    row('<b>discharge</b>',Q.toFixed(3)+' m³/s','hl big')+
+    row('Froude number',Fr.toFixed(2)+(Fr>1?' — supercritical':' — subcritical'))+
+    '</div><p class="hint" style="margin-top:7px">Change n from 0.030 to 0.040 and the answer falls '+
+    'by a quarter. That is the honest error bar on any Manning discharge, and it is why a measured '+
+    'gauging beats a computed one whenever the water can be waded.</p>';
+};
+
+/* ================= DARCY ================= */
+var KTAB=[['gravel','100 – 10 000'],['clean sand','1 – 100'],['silty sand','0.01 – 1'],
+ ['silt, loess','0.0001 – 0.01'],['clay','below 0.0001'],
+ ['fractured basalt','1 – 1 000'],['karst limestone','1 – 10 000'],
+ ['unfractured granite','below 0.0001']];
+$('#kT').innerHTML=KTAB.map(function(r){
+  return '<tr><td>'+r[0]+'</td><td class="n">'+r[1]+'</td></tr>';}).join('');
+function darcy(K,dh,L,thick,width,ne){
+  if(!(K>0)||!(L>0))return null;
+  var i=dh/L;                            /* hydraulic gradient */
+  var q=K*i;                             /* Darcy flux, m/day */
+  var A=thick*width;
+  return {i:i, flux:q, Q:q*A, seepage:(ne>0)?q/ne:null, A:A};
+}
+$('#dGo').onclick=function(){
+  var r=darcy(num('#dK'),num('#dH'),num('#dL'),num('#dB'),num('#dW'),num('#dN'));
+  if(!r){$('#dOut').innerHTML='<p class="hint">Conductivity and a distance.</p>';return;}
+  var days=r.seepage>0?(num('#dL')/r.seepage):Infinity;
+  $('#dOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('hydraulic gradient i',r.i.toFixed(5))+
+    row('Darcy flux q = K i',r.flux.toFixed(4)+' m/day')+
+    row('through '+r.A.toFixed(0)+' m² of section','')+
+    row('<b>flow</b>',r.Q.toFixed(1)+' m³/day','hl big')+
+    row('transmissivity K × thickness',(num('#dK')*num('#dB')).toFixed(0)+' m²/day')+
+    row('<b>seepage velocity</b>',(r.seepage!=null?r.seepage.toFixed(3):'—')+' m/day','hl')+
+    row('to cross that distance',isFinite(days)?(days<730?days.toFixed(0)+' days':(days/365).toFixed(1)+' years'):'—')+
+    '</div><p class="hint" style="margin-top:7px">The seepage velocity is '+
+    (r.seepage&&r.flux?(r.seepage/r.flux).toFixed(1):'—')+'× the Darcy flux here. Quote the wrong one '+
+    'about a plume and the arrival is out by that factor.</p>';
+};
+
+/* ================= COOPER-JACOB =================
+   After the early time the Theis solution becomes a straight line against
+   log10(t):  s = (2.303 Q / 4 pi T) · log10(2.25 T t / r² S)
+   The slope over one log cycle gives T, and where the line reaches zero
+   drawdown gives S. Both fall out of a least-squares fit of s against log t. */
+function fitLog(points){                 /* [t_minutes, drawdown_m] */
+  var pts=points.filter(function(p){return p[0]>0;});
+  if(pts.length<3)return null;
+  var n=pts.length,sx=0,sy=0,sxx=0,sxy=0,syy=0;
+  pts.forEach(function(p){
+    var x=Math.log(p[0])/Math.LN10, y=p[1];
+    sx+=x;sy+=y;sxx+=x*x;sxy+=x*y;syy+=y*y;
+  });
+  var d=n*sxx-sx*sx;
+  if(Math.abs(d)<1e-12)return null;
+  var m=(n*sxy-sx*sy)/d, c=(sy-m*sx)/n;
+  var ybar=sy/n, ssTot=syy-n*ybar*ybar, ssRes=0;
+  pts.forEach(function(p){
+    var x=Math.log(p[0])/Math.LN10, e=p[1]-(m*x+c);ssRes+=e*e;});
+  return {slope:m, intercept:c, r2:ssTot>0?1-ssRes/ssTot:1, n:n,
+          t0:Math.pow(10,-c/m)};        /* where the line reaches zero drawdown */
+}
+function cooperJacob(Q,r,fit){
+  if(!fit||!(fit.slope>0)||!(Q>0)||!(r>0))return null;
+  var T=2.303*Q/(4*Math.PI*fit.slope);              /* m²/day with Q in m³/day */
+  var t0days=fit.t0/1440;                           /* minutes -> days */
+  var S=2.25*T*t0days/(r*r);
+  return {T:T, S:S, t0:fit.t0, K:null};
+}
+$('#pGo').onclick=function(){
+  var pts=$('#pT').value.split(/\n+/).map(function(l){
+    var v=nums(l);return v.length>=2?[v[0],v[1]]:null;}).filter(Boolean);
+  var fit=fitLog(pts), r=cooperJacob(num('#pQ'),num('#pR'),fit);
+  if(!r){$('#pOut').innerHTML='<p class="hint">Three readings at least, as time in minutes and drawdown in metres.</p>';return;}
+  $('#pOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('readings',fit.n)+
+    row('drawdown per log cycle',fit.slope.toFixed(4)+' m')+
+    row('r² of the straight line',fit.r2.toFixed(4)+(fit.r2<0.98?' — not straight yet':''))+
+    row('<b>transmissivity T</b>',r.T.toFixed(1)+' m²/day','hl big')+
+    row('line reaches zero drawdown at',r.t0.toFixed(2)+' minutes')+
+    row('<b>storativity S</b>',r.S.toExponential(2),'hl')+
+    '</div><p class="hint" style="margin-top:7px">S near 10⁻⁴ is a confined aquifer; a few per cent '+
+    'means it is unconfined and draining. The early points bend below the line and should be left '+
+    'out — Cooper and Jacob only holds once the cone of depression has passed the observation well.</p>';
+  drawPump(pts,fit);
+};
+function drawPump(pts,fit){
+  var cv=$('#pcv');cv.style.display='block';
+  var g=cv.getContext('2d'),W=cv.width,H=cv.height,m=44;
+  g.clearRect(0,0,W,H);
+  var xs=pts.map(function(p){return Math.log(p[0])/Math.LN10;});
+  var ys=pts.map(function(p){return p[1];});
+  var x0=Math.min.apply(null,xs)-0.3,x1=Math.max.apply(null,xs)+0.3;
+  var y1=Math.max.apply(null,ys)*1.15;
+  var X=function(v){return m+(v-x0)/(x1-x0)*(W-m-14);};
+  var Y=function(v){return 14+v/y1*(H-m-14);};
+  g.strokeStyle='#2A3438';g.lineWidth=1;
+  g.beginPath();g.moveTo(m,14);g.lineTo(m,H-m);g.lineTo(W-14,H-m);g.stroke();
+  g.fillStyle='#69736E';g.font='11px ui-monospace,monospace';
+  for(var e=Math.ceil(x0);e<=Math.floor(x1);e++){
+    g.strokeStyle='#1E272B';g.beginPath();g.moveTo(X(e),14);g.lineTo(X(e),H-m);g.stroke();
+    g.fillText(Math.pow(10,e)+' min',X(e)-16,H-m+16);
+  }
+  g.fillText('drawdown, m',6,12);
+  g.strokeStyle='#D9B65A';g.lineWidth=2;
+  g.beginPath();g.moveTo(X(x0),Y(fit.slope*x0+fit.intercept));
+  g.lineTo(X(x1),Y(fit.slope*x1+fit.intercept));g.stroke();
+  g.fillStyle='#5CAA86';
+  pts.forEach(function(p){
+    g.beginPath();g.arc(X(Math.log(p[0])/Math.LN10),Y(p[1]),4.5,0,Math.PI*2);g.fill();});
+}
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Mudlogging &amp; Wellsite Geology – Cuttings, Gas Ratios, LAS | Dr. Norrie's Geology App</title>
+<meta name="description" content="Log cuttings by depth, interpret gas chromatograph ratios (Haworth), record shows, draw a striplog, and read and write LAS 2.0. Free, offline.">
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:14.5px;line-height:1.45}
+.w{max-width:1280px;margin:0 auto;padding:22px 16px 80px}
+h1,h3{font-family:var(--disp);font-weight:600;margin:0;line-height:1.12}
+h1{font-size:clamp(24px,4vw,38px)}h3{font-size:15px}
+p{margin:0}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+.bar{width:44px;height:3px;background:var(--green);margin:9px 0 16px}
+.hint{font-size:11.5px;color:var(--ink3);line-height:1.45}
+.hint b{color:var(--ink2)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:8px;padding:10px 12px;background:var(--green);color:#08120D;font-family:var(--disp);font-size:14px;letter-spacing:.04em;width:100%}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:8px 9px;font-size:12.5px}
+input,select,textarea{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:7px;
+  color:var(--ink);font-family:var(--mono);font-size:12.5px;padding:7px 8px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:13px;display:flex;flex-direction:column;gap:10px}
+.grid{display:grid;grid-template-columns:400px 1fr;gap:18px;align-items:start}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:11.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums;text-align:right}
+.row .v.hl{color:var(--green)}.row .v.warn{color:var(--oxide)}
+.tag{display:inline-flex;gap:5px;align-items:center;font-family:var(--mono);font-size:9px;letter-spacing:.09em;
+  text-transform:uppercase;padding:3px 7px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.tag.o{background:rgba(229,139,78,.16);color:var(--oxide)}
+.tag.r{background:rgba(228,85,58,.16);color:var(--red)}
+.tag.b{background:rgba(123,169,214,.16);color:var(--blue)}
+#log{width:100%;display:block;background:#0A0D0F;border-radius:9px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11.5px}
+th{text-align:left;color:var(--ink3);font-weight:400;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;padding:6px 5px;border-bottom:1px solid var(--line)}
+td{padding:5px;border-bottom:1px solid var(--line);color:var(--ink2);vertical-align:top}
+td.d{color:var(--ink);font-variant-numeric:tabular-nums}
+tr:hover td{background:var(--lift)}
+.del{color:var(--red);cursor:pointer}
+.lithrow{display:grid;grid-template-columns:1fr 68px 26px;gap:6px;align-items:center}
+.tot{font-family:var(--mono);font-size:11.5px}
+.tot.bad{color:var(--red)}.tot.ok{color:var(--green)}
+pre{background:var(--lift);border:1px solid var(--line);border-radius:7px;padding:10px;font-family:var(--mono);
+  font-size:11px;line-height:1.55;color:var(--ink2);overflow-x:auto;white-space:pre;margin:0;max-height:260px}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/wellsite/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Mudlogging &amp; Wellsite Geology – Cuttings, Gas Ratios, LAS | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Log cuttings by depth, interpret gas chromatograph ratios (Haworth), record shows, draw a striplog, and read and write LAS 2.0. Free, offline.">
+<meta property="og:url" content="https://drnorrie.org/wellsite/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div class="w">
+  <div class="k">Dr. Norrie's Geologist App · professional module</div>
+  <h1>Wellsite &amp; Mudlogging</h1>
+  <div class="bar"></div>
+  <p class="hint" style="max-width:80ch;font-size:12.5px">Depth-indexed cuttings logging, gas chromatograph ratios with Haworth interpretation, shows, a striplog that draws itself, and <b>LAS 2.0 in and out</b>. Runs offline in the browser. Nothing leaves the machine.</p>
+
+  <div class="grid" style="margin-top:18px">
+    <div style="display:flex;flex-direction:column;gap:14px">
+
+      <div class="card">
+        <div class="k">Well header</div>
+        <div class="g2">
+          <label class="f"><span>Well</span><input id="hWell" value="NORRIE-1"></label>
+          <label class="f"><span>Field</span><input id="hFld" value=""></label>
+          <label class="f"><span>Company</span><input id="hComp" value=""></label>
+          <label class="f"><span>Service co.</span><input id="hSrvc" value=""></label>
+          <label class="f"><span>UWI / API</span><input id="hUWI" value=""></label>
+          <label class="f"><span>Units</span><select id="hUnit"><option value="M">metres</option><option value="F">feet</option></select></label>
+          <label class="f"><span>KB elevation</span><input id="hKB" type="number" value="0"></label>
+          <label class="f"><span>Logger</span><input id="hWho" value=""></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="k">New interval</div>
+        <div class="g2">
+          <label class="f"><span>Top depth</span><input id="dTop" type="number" step="0.1"></label>
+          <label class="f"><span>Base depth</span><input id="dBot" type="number" step="0.1"></label>
+        </div>
+
+        <div class="k" style="margin-top:2px">Cuttings — percentages</div>
+        <div id="liths"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <button class="btn ghost sm" id="addLith" style="width:auto">+ lithology</button>
+          <span class="tot" id="lithTot">0 %</span>
+        </div>
+
+        <div class="g3" style="margin-top:2px">
+          <label class="f"><span>ROP</span><input id="vROP" type="number" step="0.1" placeholder="m/hr"></label>
+          <label class="f"><span>Total gas</span><input id="vTG" type="number" step="0.1" placeholder="units"></label>
+          <label class="f"><span>Fluor. %</span><input id="vFL" type="number" step="1" placeholder="0-100"></label>
+        </div>
+
+        <div class="k" style="margin-top:2px">Chromatograph — ppm</div>
+        <div class="g5">
+          <label class="f"><span>C1</span><input id="c1" type="number" step="1"></label>
+          <label class="f"><span>C2</span><input id="c2" type="number" step="1"></label>
+          <label class="f"><span>C3</span><input id="c3" type="number" step="1"></label>
+          <label class="f"><span>C4</span><input id="c4" type="number" step="1"></label>
+          <label class="f"><span>C5</span><input id="c5" type="number" step="1"></label>
+        </div>
+        <div class="card" style="background:var(--lift);padding:9px 10px;gap:4px">
+          <div class="row"><span class="l">Wetness Wh</span><span class="v" id="oWh">—</span></div>
+          <div class="row"><span class="l">Balance Bh</span><span class="v" id="oBh">—</span></div>
+          <div class="row"><span class="l">Character Ch</span><span class="v" id="oCh">—</span></div>
+          <div class="row"><span class="l">Haworth reading</span><span class="v hl" id="oHaw">—</span></div>
+        </div>
+
+        <div class="k" style="margin-top:2px">Show</div>
+        <div class="g3">
+          <label class="f"><span>Fluor. colour</span><select id="sFC"><option value="">none</option><option>white</option><option>pale blue</option><option>blue-white</option><option>yellow</option><option>gold</option><option>orange</option><option>brown</option></select></label>
+          <label class="f"><span>Cut</span><select id="sCut"><option value="">none</option><option>instant</option><option>fast</option><option>slow</option><option>very slow</option></select></label>
+          <label class="f"><span>Stain</span><select id="sStn"><option value="">none</option><option>pale</option><option>patchy</option><option>even</option><option>dead oil</option></select></label>
+        </div>
+        <label class="f"><span>Description</span><textarea id="vDesc" rows="2" placeholder="Sst, f-m grn, sbrnd, mod srt, calc cmt, tr glauc…"></textarea></label>
+        <button class="btn" id="bAdd">ADD INTERVAL</button>
+      </div>
+
+      <div class="card">
+        <div class="k">Data</div>
+        <div class="g2">
+          <button class="btn ghost sm" id="bLAS">Export LAS 2.0</button>
+          <button class="btn ghost sm" id="bCSV">Export CSV</button>
+        </div>
+        <label class="btn ghost sm" for="fLAS" style="text-align:center;display:block">Import LAS file</label>
+        <input type="file" id="fLAS" accept=".las,.txt" style="position:absolute;width:1px;height:1px;opacity:0">
+        <div class="g2">
+          <button class="btn ghost sm" id="bDemo">Load demo well</button>
+          <button class="btn ghost sm" id="bWipe" style="border-color:var(--red);color:var(--red)">Clear</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div class="k">Striplog</div>
+          <span class="k" id="depthRange">—</span>
+        </div>
+        <canvas id="log" width="900" height="1180"></canvas>
+      </div>
+
+      <div class="card">
+        <div class="k">Intervals</div>
+        <div style="overflow-x:auto">
+          <table id="tbl"><thead><tr>
+            <th>Top</th><th>Base</th><th>Lithology</th><th>ROP</th><th>TG</th><th>Wh</th><th>Bh</th><th>Haworth</th><th>Show</th><th></th>
+          </tr></thead><tbody id="tb"></tbody></table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="k">LAS 2.0 preview</div>
+        <pre id="lasPrev">—</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var LSK='norrie_wellsite_v1';
+var LITHS={
+ 'Sandstone':'#D8C48A','Shale':'#5A6B6E','Siltstone':'#8E9A86','Claystone':'#6E6A78',
+ 'Limestone':'#9FC6D6','Dolomite':'#B49BC8','Marl':'#8FA9A0','Chert':'#C9C2B4',
+ 'Anhydrite':'#E0D5E8','Salt':'#EFEDE5','Coal':'#22262A','Conglomerate':'#C08A62',
+ 'Volcanic':'#7E6A5E','Granite':'#D9A0A0','Basement':'#4A4A4A'
+};
+var W={header:{},rows:[]};
+
+/* ---------- storage ---------- */
+function load(){try{var r=localStorage.getItem(LSK);if(r)W=JSON.parse(r);}catch(e){}
+  W.rows=W.rows||[];W.header=W.header||{};}
+function save(){try{localStorage.setItem(LSK,JSON.stringify(W));}catch(e){}}
+
+/* ---------- gas ratios (Haworth 1985) ---------- */
+function ratios(c){
+  var C1=+c[0]||0,C2=+c[1]||0,C3=+c[2]||0,C4=+c[3]||0,C5=+c[4]||0;
+  var tot=C1+C2+C3+C4+C5;
+  if(tot<=0)return null;
+  var Wh=100*(C2+C3+C4+C5)/tot;
+  var Bh=(C3+C4+C5)>0?(C1+C2)/(C3+C4+C5):null;
+  var Ch=C3>0?(C4+C5)/C3:null;
+  var read;
+  if(Wh<0.5) read='very dry gas — non-productive';
+  else if(Wh<17.5) read='gas';
+  else if(Wh<40) read='oil';
+  else read='residual oil — too dense to produce';
+  if(Bh!=null){
+    if(Bh>100) read='very dry gas';
+    else if(Bh>Wh && Wh<17.5) read='gas, increasingly wet with depth';
+    else if(Bh<Wh) read='oil';
+  }
+  if(Ch!=null && Ch>0.5 && Wh>=17.5) read+=' · Ch>0.5 supports oil';
+  return {Wh:Wh,Bh:Bh,Ch:Ch,read:read};
+}
+function recalcGas(){
+  var r=ratios([$('#c1').value,$('#c2').value,$('#c3').value,$('#c4').value,$('#c5').value]);
+  if(!r){['oWh','oBh','oCh','oHaw'].forEach(function(i){$('#'+i).textContent='—';});return;}
+  $('#oWh').textContent=r.Wh.toFixed(2);
+  $('#oBh').textContent=r.Bh!=null?r.Bh.toFixed(2):'—';
+  $('#oCh').textContent=r.Ch!=null?r.Ch.toFixed(2):'—';
+  $('#oHaw').textContent=r.read;
+}
+['c1','c2','c3','c4','c5'].forEach(function(i){$('#'+i).oninput=recalcGas;});
+
+/* ---------- lithology rows ---------- */
+function lithRow(name,pct){
+  var d=document.createElement('div');d.className='lithrow';
+  var opts=Object.keys(LITHS).map(function(k){return '<option'+(k===name?' selected':'')+'>'+k+'</option>';}).join('');
+  d.innerHTML='<select>'+opts+'</select><input type="number" min="0" max="100" step="5" value="'+(pct||0)+'"><span class="del">✕</span>';
+  d.querySelector('.del').onclick=function(){d.remove();lithTotal();};
+  d.querySelector('input').oninput=lithTotal;
+  $('#liths').appendChild(d);lithTotal();
+}
+function lithTotal(){
+  var t=0;$('#liths').querySelectorAll('input').forEach(function(i){t+=+i.value||0;});
+  var e=$('#lithTot');e.textContent=t+' %';e.className='tot '+(t===100?'ok':(t>100?'bad':''));
+  return t;
+}
+function getLiths(){
+  var out=[];$('#liths').querySelectorAll('.lithrow').forEach(function(r){
+    var n=r.querySelector('select').value,p=+r.querySelector('input').value||0;
+    if(p>0)out.push([n,p]);});
+  return out;
+}
+$('#addLith').onclick=function(){lithRow('Sandstone',0);};
+lithRow('Sandstone',60);lithRow('Shale',40);
+
+/* ---------- add interval ---------- */
+$('#bAdd').onclick=function(){
+  var top=parseFloat($('#dTop').value), bot=parseFloat($('#dBot').value);
+  if(isNaN(top)||isNaN(bot)){alert('Enter top and base depth.');return;}
+  if(bot<=top){alert('Base must be deeper than top.');return;}
+  var L=getLiths();
+  if(!L.length){alert('Enter at least one lithology.');return;}
+  var c=[$('#c1').value,$('#c2').value,$('#c3').value,$('#c4').value,$('#c5').value].map(function(x){return x===''?null:+x;});
+  W.rows.push({top:top,bot:bot,lith:L,rop:$('#vROP').value===''?null:+$('#vROP').value,
+    tg:$('#vTG').value===''?null:+$('#vTG').value, fl:$('#vFL').value===''?null:+$('#vFL').value,
+    c:c, fc:$('#sFC').value, cut:$('#sCut').value, stn:$('#sStn').value, desc:$('#vDesc').value.trim()});
+  W.rows.sort(function(a,b){return a.top-b.top;});
+  save();render();
+  // roll forward for fast logging
+  var step=bot-top;
+  $('#dTop').value=bot.toFixed(1);$('#dBot').value=(bot+step).toFixed(1);
+  ['vTG','c1','c2','c3','c4','c5','vFL','vDesc'].forEach(function(i){$('#'+i).value='';});
+  recalcGas();
+};
+$('#bWipe').onclick=function(){if(!confirm('Clear the whole well log?'))return;W.rows=[];save();render();};
+
+/* ---------- header ---------- */
+var HF={hWell:'WELL',hFld:'FLD',hComp:'COMP',hSrvc:'SRVC',hUWI:'UWI',hUnit:'UNIT',hKB:'EKB',hWho:'LOGGER'};
+Object.keys(HF).forEach(function(id){
+  var el=$('#'+id); el.oninput=el.onchange=function(){W.header[HF[id]]=el.value;save();render();};});
+function loadHeader(){Object.keys(HF).forEach(function(id){
+  if(W.header[HF[id]]!=null)$('#'+id).value=W.header[HF[id]];});}
+
+/* ---------- striplog ---------- */
+function render(){
+  var rows=W.rows;
+  $('#depthRange').textContent=rows.length?(rows[0].top.toFixed(1)+' – '+rows[rows.length-1].bot.toFixed(1)+' '+($('#hUnit').value==='F'?'ft':'m')):'—';
+  // table
+  var tb=$('#tb');tb.innerHTML='';
+  rows.forEach(function(r,ix){
+    var g=ratios(r.c||[]);
+    var show=[r.fc,r.cut,r.stn].filter(Boolean).join(' / ');
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td class="d">'+r.top.toFixed(1)+'</td><td class="d">'+r.bot.toFixed(1)+'</td>'+
+      '<td>'+r.lith.map(function(l){return l[1]+'% '+l[0].slice(0,4);}).join(', ')+'</td>'+
+      '<td class="d">'+(r.rop!=null?r.rop:'')+'</td><td class="d">'+(r.tg!=null?r.tg:'')+'</td>'+
+      '<td class="d">'+(g?g.Wh.toFixed(1):'')+'</td><td class="d">'+(g&&g.Bh!=null?g.Bh.toFixed(1):'')+'</td>'+
+      '<td style="color:'+(g&&/oil/.test(g.read)?'var(--gold)':'var(--ink2)')+'">'+(g?g.read.split(' —')[0].split(' ·')[0]:'')+'</td>'+
+      '<td>'+show+'</td><td><span class="del" data-i="'+ix+'">✕</span></td>';
+    tb.appendChild(tr);
+  });
+  tb.querySelectorAll('.del').forEach(function(x){x.onclick=function(){
+    W.rows.splice(+x.dataset.i,1);save();render();};});
+  drawLog();
+  $('#lasPrev').textContent=rows.length?buildLAS().split('\n').slice(0,34).join('\n')+'\n…':'—';
+}
+function drawLog(){
+  var cv=$('#log'),g=cv.getContext('2d'),Wd=cv.width,Ht=cv.height;
+  g.fillStyle='#0A0D0F';g.fillRect(0,0,Wd,Ht);
+  var rows=W.rows;
+  if(!rows.length){g.fillStyle='#69736E';g.font='16px monospace';g.textAlign='center';
+    g.fillText('no intervals logged',Wd/2,Ht/2);return;}
+  var d0=rows[0].top,d1=rows[rows.length-1].bot,span=Math.max(1e-6,d1-d0);
+  var padT=42,padB=22,H=Ht-padT-padB;
+  function Y(d){return padT+(d-d0)/span*H;}
+  var xDepth=74, xLith=[92,232], xROP=[252,430], xGAS=[450,690], xShow=[710,760];
+
+  // depth axis
+  g.strokeStyle='#2A3438';g.lineWidth=1.5;
+  g.beginPath();g.moveTo(xDepth,padT);g.lineTo(xDepth,Ht-padB);g.stroke();
+  g.font='13px ui-monospace,monospace';g.textAlign='right';g.textBaseline='middle';
+  var stepGuess=Math.pow(10,Math.floor(Math.log10(span/10)));
+  [1,2,5,10].some(function(m){if(span/(stepGuess*m)<=12){stepGuess*=m;return true;}return false;});
+  for(var d=Math.ceil(d0/stepGuess)*stepGuess; d<=d1; d+=stepGuess){
+    var y=Y(d);
+    g.strokeStyle='#1E272B';g.beginPath();g.moveTo(xDepth,y);g.lineTo(Wd-20,y);g.stroke();
+    g.strokeStyle='#2A3438';g.beginPath();g.moveTo(xDepth-7,y);g.lineTo(xDepth,y);g.stroke();
+    g.fillStyle='#98A29C';g.fillText(d.toFixed(stepGuess<1?1:0),xDepth-11,y);
+  }
+  // headers
+  g.textAlign='left';g.font='600 12px ui-monospace,monospace';g.fillStyle='#69736E';
+  g.fillText('LITHOLOGY',xLith[0],20); g.fillText('ROP',xROP[0],20);
+  g.fillText('TOTAL GAS  ·  C1–C5',xGAS[0],20); g.fillText('SHOW',xShow[0],20);
+
+  // lithology column
+  rows.forEach(function(r){
+    var y0=Y(r.top),y1=Y(r.bot),h=Math.max(1,y1-y0),x=xLith[0],wTot=xLith[1]-xLith[0];
+    var acc=0;
+    r.lith.forEach(function(l){
+      var frac=l[1]/100, wpx=wTot*frac;
+      g.fillStyle=LITHS[l[0]]||'#888';
+      g.fillRect(x+acc,y0,wpx,h);
+      acc+=wpx;
+    });
+    g.strokeStyle='#0A0D0F';g.lineWidth=1;g.strokeRect(xLith[0],y0,wTot,h);
+  });
+  g.strokeStyle='#2A3438';g.strokeRect(xLith[0],padT,xLith[1]-xLith[0],H);
+
+  // ROP curve (inverted: fast drilling = long bar right)
+  var ropMax=Math.max.apply(null,rows.map(function(r){return r.rop||0;}))||1;
+  rows.forEach(function(r){
+    if(r.rop==null)return;
+    var y0=Y(r.top),y1=Y(r.bot),wpx=(xROP[1]-xROP[0])*(r.rop/ropMax);
+    g.fillStyle='rgba(123,169,214,0.55)';g.fillRect(xROP[0],y0,wpx,Math.max(1,y1-y0));
+  });
+  g.strokeStyle='#2A3438';g.strokeRect(xROP[0],padT,xROP[1]-xROP[0],H);
+  g.fillStyle='#69736E';g.font='10px monospace';g.textAlign='right';
+  g.fillText(ropMax.toFixed(0),xROP[1],padT-6);
+
+  // gas: total gas as filled curve + Wh as line
+  var tgMax=Math.max.apply(null,rows.map(function(r){return r.tg||0;}))||1;
+  g.beginPath();var started=false;
+  rows.forEach(function(r){
+    if(r.tg==null)return;
+    var ym=(Y(r.top)+Y(r.bot))/2,x=xGAS[0]+(xGAS[1]-xGAS[0])*(r.tg/tgMax);
+    if(!started){g.moveTo(xGAS[0],ym);started=true;}
+    g.lineTo(x,ym);
+  });
+  if(started){
+    g.lineTo(xGAS[0],Y(rows[rows.length-1].bot));g.closePath();
+    g.fillStyle='rgba(92,170,134,0.28)';g.fill();
+    g.strokeStyle='#5CAA86';g.lineWidth=1.6;g.stroke();
+  }
+  // wetness marker where oil-range
+  rows.forEach(function(r){
+    var gg=ratios(r.c||[]);if(!gg)return;
+    var ym=(Y(r.top)+Y(r.bot))/2;
+    var isOil=/oil/.test(gg.read)&&!/residual/.test(gg.read);
+    g.fillStyle=isOil?'#D9B65A':'#69736E';
+    g.beginPath();g.arc(xGAS[1]-8,ym,isOil?5:2.5,0,Math.PI*2);g.fill();
+  });
+  g.strokeStyle='#2A3438';g.strokeRect(xGAS[0],padT,xGAS[1]-xGAS[0],H);
+  g.fillStyle='#69736E';g.font='10px monospace';g.textAlign='right';
+  g.fillText(tgMax.toFixed(0),xGAS[1],padT-6);
+
+  // shows
+  rows.forEach(function(r){
+    if(!r.fc&&!r.cut&&!r.stn&&!(r.fl>0))return;
+    var y0=Y(r.top),y1=Y(r.bot);
+    g.fillStyle='#D9B65A';g.fillRect(xShow[0],y0,xShow[1]-xShow[0],Math.max(2,y1-y0));
+  });
+  g.strokeStyle='#2A3438';g.strokeRect(xShow[0],padT,xShow[1]-xShow[0],H);
+
+  // legend
+  var lx=790,ly=padT+4;
+  g.font='11px ui-monospace,monospace';g.textAlign='left';
+  var used={};rows.forEach(function(r){r.lith.forEach(function(l){used[l[0]]=1;});});
+  Object.keys(used).forEach(function(k){
+    g.fillStyle=LITHS[k];g.fillRect(lx,ly-8,11,11);
+    g.fillStyle='#98A29C';g.fillText(k,lx+16,ly);ly+=17;});
+}
+
+/* ---------- LAS 2.0 ---------- */
+function pad(s,n){s=String(s);return s.length>=n?s:s+' '.repeat(n-s.length);}
+function buildLAS(){
+  var rows=W.rows;if(!rows.length)return '';
+  var U=$('#hUnit').value==='F'?'FT':'M';
+  var NULLV='-999.25';
+  var strt=rows[0].top, stop=rows[rows.length-1].bot;
+  // uniform step from the median interval
+  var steps=rows.map(function(r){return r.bot-r.top;}).sort(function(a,b){return a-b;});
+  var step=steps[Math.floor(steps.length/2)]||1;
+  var h=W.header||{};
+  function wl(m,u,d,desc){return pad(m+'.'+u,20)+pad(d,32)+': '+desc;}
+  var L=[];
+  L.push('~Version Information');
+  L.push(wl('VERS','','2.0','CWLS LOG ASCII STANDARD - VERSION 2.0'));
+  L.push(wl('WRAP','','NO','ONE LINE PER DEPTH STEP'));
+  L.push(wl('DLM','','SPACE','DELIMITING CHARACTER'));
+  L.push('~Well Information');
+  L.push(wl('STRT',U,strt.toFixed(2),'START DEPTH'));
+  L.push(wl('STOP',U,stop.toFixed(2),'STOP DEPTH'));
+  L.push(wl('STEP',U,step.toFixed(2),'STEP'));
+  L.push(wl('NULL','',NULLV,'NULL VALUE'));
+  L.push(wl('COMP','',h.COMP||'','COMPANY'));
+  L.push(wl('WELL','',h.WELL||'','WELL'));
+  L.push(wl('FLD','',h.FLD||'','FIELD'));
+  L.push(wl('SRVC','',h.SRVC||'','SERVICE COMPANY'));
+  L.push(wl('UWI','',h.UWI||'','UNIQUE WELL ID'));
+  L.push(wl('EKB',U,h.EKB||'0','KB ELEVATION'));
+  L.push('~Curve Information');
+  L.push(wl('DEPT',U,'','DEPTH'));
+  L.push(wl('ROP',U+'/H','','RATE OF PENETRATION'));
+  L.push(wl('TGAS','UNIT','','TOTAL GAS'));
+  ['C1','C2','C3','C4','C5'].forEach(function(c){L.push(wl(c,'PPM','',c+' CHROMATOGRAPH'));});
+  L.push(wl('WH','PERC','','WETNESS RATIO (HAWORTH)'));
+  L.push(wl('BH','----','','BALANCE RATIO (HAWORTH)'));
+  L.push(wl('CH','----','','CHARACTER RATIO (HAWORTH)'));
+  L.push(wl('FLUO','PERC','','FLUORESCENCE PERCENT'));
+  L.push('~Parameter Information');
+  L.push(wl('LOGR','',h.LOGGER||'','WELLSITE GEOLOGIST'));
+  L.push('~Other');
+  L.push('Cuttings descriptions and lithology percentages by interval:');
+  rows.forEach(function(r){
+    L.push('  '+r.top.toFixed(1)+'-'+r.bot.toFixed(1)+'  '+
+      r.lith.map(function(l){return l[1]+'% '+l[0];}).join(', ')+
+      (r.desc?('  |  '+r.desc):'')+
+      ((r.fc||r.cut||r.stn)?('  |  SHOW: '+[r.fc,r.cut,r.stn].filter(Boolean).join('/')):''));
+  });
+  L.push('~ASCII');
+  function n(v){return (v==null||v==='' ||isNaN(v))?NULLV:(+v).toFixed(2);}
+  rows.forEach(function(r){
+    var g=ratios(r.c||[]);
+    var mid=(r.top+r.bot)/2;
+    L.push([mid.toFixed(2),n(r.rop),n(r.tg),n(r.c?r.c[0]:null),n(r.c?r.c[1]:null),
+      n(r.c?r.c[2]:null),n(r.c?r.c[3]:null),n(r.c?r.c[4]:null),
+      n(g?g.Wh:null),n(g&&g.Bh!=null?g.Bh:null),n(g&&g.Ch!=null?g.Ch:null),n(r.fl)]
+      .map(function(x){return pad(x,12);}).join(''));
+  });
+  return L.join('\n');
+}
+function dl(name,txt,mime){var b=new Blob([txt],{type:mime||'text/plain'}),u=URL.createObjectURL(b);
+  var a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(u);a.remove();},400);}
+$('#bLAS').onclick=function(){if(!W.rows.length){alert('Nothing to export.');return;}
+  dl((W.header.WELL||'well')+'.las',buildLAS(),'text/plain');};
+$('#bCSV').onclick=function(){
+  var rows=[['top','base','lithology','rop','total_gas','C1','C2','C3','C4','C5','Wh','Bh','Ch','fluor_pct','fluor_colour','cut','stain','description']];
+  W.rows.forEach(function(r){var g=ratios(r.c||[]);
+    rows.push([r.top,r.bot,r.lith.map(function(l){return l[1]+'% '+l[0];}).join('; '),
+      r.rop,r.tg,(r.c||[])[0],(r.c||[])[1],(r.c||[])[2],(r.c||[])[3],(r.c||[])[4],
+      g?g.Wh.toFixed(2):'',g&&g.Bh!=null?g.Bh.toFixed(2):'',g&&g.Ch!=null?g.Ch.toFixed(2):'',
+      r.fl,r.fc,r.cut,r.stn,r.desc]);});
+  dl((W.header.WELL||'well')+'.csv',rows.map(function(r){return r.map(function(c){
+    c=(c==null?'':String(c));return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;}).join(',');}).join('\n'),'text/csv');};
+
+/* ---------- LAS import ---------- */
+$('#fLAS').onchange=function(e){var f=e.target.files[0];if(!f)return;
+  var rd=new FileReader();rd.onload=function(){importLAS(rd.result);};rd.readAsText(f);e.target.value='';};
+function importLAS(txt){
+  var lines=txt.split(/\r?\n/),sec='',curves=[],hdr={},data=[],nullv=-999.25;
+  lines.forEach(function(ln){
+    var t=ln.trim();
+    if(!t||t.charAt(0)==='#')return;
+    if(t.charAt(0)==='~'){sec=t.charAt(1).toUpperCase();return;}
+    if(sec==='A'){var v=t.split(/\s+/).map(parseFloat);if(v.length)data.push(v);return;}
+    var m=t.match(/^([^.]+)\.(\S*)\s+(.*?)\s*:\s*(.*)$/);
+    if(!m)return;
+    var mnem=m[1].trim().toUpperCase(),val=m[3].trim();
+    if(sec==='C')curves.push(mnem);
+    else if(sec==='W'){hdr[mnem]=val;if(mnem==='NULL')nullv=parseFloat(val);}
+  });
+  if(!curves.length||!data.length){alert('Could not read curves or data from that LAS file.');return;}
+  function ci(n){return curves.indexOf(n);}
+  var iD=0,iROP=ci('ROP'),iTG=ci('TGAS')>=0?ci('TGAS'):ci('TG'),
+      iC=[ci('C1'),ci('C2'),ci('C3'),ci('C4'),ci('C5')],iFL=ci('FLUO');
+  var step=parseFloat(hdr.STEP)||1;
+  var rows=[];
+  data.forEach(function(v){
+    function g(i){if(i<0||v[i]==null)return null;var x=v[i];return (Math.abs(x-nullv)<1e-6||isNaN(x))?null:x;}
+    var d=v[iD];if(isNaN(d))return;
+    rows.push({top:d-Math.abs(step)/2,bot:d+Math.abs(step)/2,lith:[['Sandstone',100]],
+      rop:g(iROP),tg:g(iTG),fl:g(iFL),
+      c:[g(iC[0]),g(iC[1]),g(iC[2]),g(iC[3]),g(iC[4])],fc:'',cut:'',stn:'',
+      desc:'imported from LAS'});
+  });
+  rows.sort(function(a,b){return a.top-b.top;});
+  W.rows=rows;
+  W.header.WELL=hdr.WELL||W.header.WELL;W.header.FLD=hdr.FLD||W.header.FLD;
+  W.header.COMP=hdr.COMP||W.header.COMP;W.header.UWI=hdr.UWI||W.header.UWI;
+  if(/^F/i.test(hdr.STRT_UNIT||''))W.header.UNIT='F';
+  save();loadHeader();render();
+  alert('Imported '+rows.length+' depth steps and '+curves.length+' curves.\nLithology defaults to sandstone — edit intervals as needed.');
+}
+
+/* ---------- demo ---------- */
+$('#bDemo').onclick=function(){
+  var rows=[],d=1820;
+  var seq=[['Shale',0],['Shale',0],['Sandstone',1],['Sandstone',1],['Sandstone',1],
+           ['Shale',0],['Limestone',0],['Sandstone',2],['Sandstone',2],['Sandstone',2],
+           ['Sandstone',1],['Shale',0],['Shale',0],['Dolomite',0],['Sandstone',3],
+           ['Sandstone',3],['Shale',0],['Shale',0],['Coal',0],['Shale',0]];
+  seq.forEach(function(s,i){
+    var kind=s[1];
+    var lith = kind===0?[[s[0],80],['Siltstone',20]]:[[s[0],85],['Shale',15]];
+    var tg = kind===0? 8+Math.random()*10 : (kind===1?120+Math.random()*60:(kind===2?600+Math.random()*250:340+Math.random()*90));
+    var c1 = tg*0.62*100, c2=tg*(kind>=2?0.16:0.07)*100, c3=tg*(kind>=2?0.10:0.03)*100,
+        c4=tg*(kind>=2?0.05:0.01)*100, c5=tg*(kind>=2?0.03:0.004)*100;
+    rows.push({top:d,bot:d+10,lith:lith,
+      rop: kind===0? 4+Math.random()*3 : 14+Math.random()*10,
+      tg:+tg.toFixed(1),
+      c:[+c1.toFixed(0),+c2.toFixed(0),+c3.toFixed(0),+c4.toFixed(0),+c5.toFixed(0)],
+      fl: kind>=2? 20+Math.random()*50 : 0,
+      fc: kind>=2?'gold':(kind===1?'pale blue':''),
+      cut: kind>=2?'instant':(kind===1?'slow':''),
+      stn: kind>=2?'even':'',
+      desc: kind===0?'Sh, dk gry, sft, sub-fiss, slty':'Sst, f-m grn, sbrnd-sbang, mod srt, calc cmt, tr glauc'});
+    d+=10;
+  });
+  W.rows=rows;W.header.WELL=W.header.WELL||'NORRIE-1';save();loadHeader();render();
+};
+
+load();loadHeader();recalcGas();render();
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){
+      if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+  <script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/share.js"></script>
+<script src="/switcher.js"></script>
+<script src="/sense.js"></script>
+<script src="/comment.js"></script>
+</body>
+</html>

@@ -1,0 +1,1035 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Rock &amp; Mineral Identification from a Photo | Dr. Norrie's Geology App</title>
+<meta name="description" content="Photograph a rock or mineral, measure the grains against a coin or card, and work through the identification. Includes a meteorite check. Free geology app.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+  display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:22px}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:10px 15px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline}
+main{flex:1;overflow-y:auto;padding:6px 15px 26px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:13px;display:flex;flex-direction:column;gap:10px}
+.card.q{border-color:rgba(92,170,134,.45)}
+.card.res{border-color:rgba(123,169,214,.45)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:13px;background:var(--green);color:#08120D;font-family:var(--disp);font-size:15px;width:100%}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:10px;font-size:13.5px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{flex:1;padding:11px 4px;background:transparent;color:var(--ink2);font-family:var(--mono);
+  font-size:10px;letter-spacing:.05em;text-transform:uppercase}
+.seg button.on{background:var(--green);color:#08120D}
+.opt{display:block;width:100%;text-align:left;font-size:15px;padding:13px 12px;border:1px solid var(--line);
+  background:var(--lift);color:var(--ink);border-radius:9px;margin-bottom:7px}
+.opt:active{background:var(--green);color:#08120D}
+.ask{font-family:var(--disp);font-size:22px;line-height:1.2}
+.rk{display:flex;flex-direction:column;gap:3px;margin-bottom:8px}
+.rk .t{display:flex;justify-content:space-between;font-size:15px;gap:8px}
+.rk .p{font-family:var(--mono);font-size:13px}
+.mtr{height:6px;background:var(--lift);border-radius:3px;overflow:hidden}
+.mtr i{display:block;height:100%;background:var(--green);transition:width .3s}
+.mtr.dim i{background:var(--ink3)}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+  text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.tag.o{background:rgba(229,139,78,.16);color:var(--oxide)}
+.tag.b{background:rgba(123,169,214,.16);color:var(--blue)}
+.tag.r{background:rgba(228,85,58,.18);color:var(--red)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+.hint{font-size:12px;color:var(--ink3);line-height:1.5}.hint b{color:var(--ink2)}
+.teach{font-size:14.5px;line-height:1.55;color:var(--ink2)}
+.teach b{color:var(--ink)}
+.warn{border:1px solid var(--oxide);background:rgba(229,139,78,.08);border-radius:9px;padding:11px 12px;
+  font-size:13.5px;line-height:1.5;color:var(--ink2)}
+.warn b{color:var(--oxide)}
+input{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:9px;color:var(--ink);
+  font-family:var(--ui);font-size:15px;padding:10px 11px}
+.hit{padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.hit .n{font-size:15px}.hit .d{font-size:12px;color:var(--ink3)}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/identify/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Rock &amp; Mineral Identification from a Photo | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Photograph a rock or mineral, measure the grains against a coin or card, and work through the identification. Includes a meteorite check. Free geology app.">
+<meta property="og:url" content="https://drnorrie.org/identify/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>Identify</h1><span class="k" id="cnt">—</span></div>
+<main>
+
+  <a href="/meteorite/" style="display:flex;gap:9px;align-items:center;justify-content:space-between;text-decoration:none;background:rgba(217,182,90,.09);border:1px solid rgba(217,182,90,.4);border-radius:9px;padding:11px 12px;margin-bottom:9px"><span style="font-size:14px;color:var(--ink)">Think it fell from space? <b style="color:var(--gold)">Meteorite or not →</b></span></a>
+    <div id="specBanner" style="display:none;background:rgba(123,169,214,.09);border:1px solid rgba(123,169,214,.45);border-radius:9px;padding:10px 12px;margin-bottom:9px;font-size:13px;line-height:1.5;color:var(--ink2)"></div>
+    <div id="locBanner" style="display:none;background:rgba(92,170,134,.09);border:1px solid rgba(92,170,134,.4);border-radius:9px;padding:10px 12px;margin-bottom:9px;font-size:13px;line-height:1.5;color:var(--ink2)"></div>
+      <div class="card" id="camCard" dir="ltr" style="display:flex;border-color:rgba(217,182,90,.5)">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <span class="k" style="color:var(--gold)">Photograph it</span>
+      <span class="k" id="camLeft"></span></div>
+    <label class="drop" for="camFile" id="camDrop">
+      <b style="color:var(--gold)">Take a photograph of the specimen</b>
+      <div class="hint" style="margin-top:3px">fill the frame &middot; daylight if you can &middot;
+        put a coin or a lens cap in the shot for scale</div>
+      <input class="vh" type="file" id="camFile" accept="image/*"></label>
+    <img id="camPrev" style="display:none;width:100%;border-radius:9px;border:1px solid var(--line)">
+    <div id="camOut"></div>
+  </div>
+
+  <div class="card" id="grainCard" style="display:none;flex-direction:column;gap:10px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <span class="k" style="color:var(--gold)">Measure the grains</span>
+      <span class="k" id="grScale"></span></div>
+    <p class="hint">Drag a line across something in the photograph whose size is known &mdash;
+      a coin, a bank card, an AA cell &mdash; then say what it is. Without that the picture
+      cannot be measured, only looked at.</p>
+    <canvas id="grCv" style="width:100%;border-radius:9px;border:1px solid var(--line);touch-action:none"></canvas>
+    <label class="f"><span>what you dragged across</span>
+      <select id="grWhat"></select></label>
+    <label class="f"><span>or its length in millimetres</span>
+      <input id="grMm" inputmode="decimal" placeholder="e.g. 23.4"></label>
+    <div class="g2">
+      <button class="btn sm" id="grGo">Measure</button>
+      <button class="btn ghost sm" id="grDark">Measure the dark grains</button>
+    </div>
+    <div id="grOut"></div>
+  </div>
+
+  <div class="seg" id="mode">
+    <button class="on" data-m="min">Mineral</button>
+    <button data-m="rock">Rock</button>
+    <button data-m="gem">Gem</button>
+    <button data-m="beach">Beach &amp; pan</button>
+  </div>
+
+  <div class="card q" id="qCard">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <span class="k" id="step">Question 1</span><span class="k" id="gain"></span></div>
+    <div class="ask" id="ask"></div>
+    <button class="btn ghost sm" id="nomark" style="align-self:flex-start;font-size:12px">Don’t mark the specimen</button>
+    <p class="hint" id="nomarkWhy" style="display:none"></p>
+    <div id="opts"></div>
+    <button class="btn ghost sm" id="how">I don't know — show me how</button>
+    <div id="teach" style="display:none;flex-direction:column;gap:9px;border-top:1px solid var(--line);padding-top:11px"></div>
+    <div class="g2">
+      <button class="btn ghost sm" id="skip">Skip this one</button>
+      <button class="btn ghost sm" id="again">Start over</button>
+    </div>
+  </div>
+
+  <div class="card res" id="resCard" style="display:none"></div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <span class="k">What it might be</span><span class="k" id="ent"></span></div>
+    <div id="ranks"></div>
+  </div>
+
+  <div class="card">
+    <div class="k">Or look up any mineral, rock or gem by name</div>
+    <input id="find" placeholder="wulfenite, vanadinite, komatiite, alexandrite…" autocomplete="off">
+    <div id="hits"></div>
+    <div id="live"></div>
+    <p class="hint">The <b>129 candidates above are the ones identifiable by field tests</b> — the rest of the
+    six thousand described mineral species need X-ray diffraction, not a hand lens, so putting them in a scratch-test
+    key would be dishonest. But <b>any of them can be looked up here</b>, from the encyclopaedia and the lithology
+    registry, whenever there is a connection.</p>
+  </div>
+
+  <p class="hint" style="text-align:center"><a href="/">← back to the instruments</a></p>
+</main>
+
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+
+/* ===================== TESTS =====================
+   Option indices are referenced by the candidate tables below. */
+var T={
+min:[
+ {id:'h',n:'Hardness',q:'the scratch test',
+  ask:'What scratches it — and what does it scratch?',
+  what:'Hardness is simply which things scratch which: a harder mineral always marks a softer one. It is the single most useful thing you can learn, and it needs no equipment.',
+  how:'Work on a <b>fresh broken face</b>. Try in order and stop at the first thing that leaves a groove: fingernail (2.5), copper coin (3.5), a steel knife or window glass (5.5), a steel file (6.5). If none mark it, see whether <b>it</b> scratches glass.',
+  look:'⚠️ A soft tool leaves a grey metal smear that looks exactly like a scratch. <b>Rub it with your thumb.</b> If it wipes off, the mineral won.',
+  opts:['Fingernail scratches it (under 2.5)','A copper coin does, not a nail (2.5–3.5)','A knife does, not a coin (3.5–5.5)','Only glass or a file marks it (5.5–6.5)','It scratches glass easily (over 6.5)']},
+ {id:'l',n:'Lustre',q:'how it reflects light',
+  ask:'How does it shine?',
+  what:'Lustre is the way the surface returns light. It separates metals from everything else at a glance.',
+  how:'Turn it under a light, on a fresh face. Wetting it helps.',
+  look:'Metallic looks like a coin. Vitreous looks like broken glass. Pearly is the sheen inside a shell. Earthy reflects almost nothing. Adamantine is diamond-bright; resinous looks like amber.',
+  opts:['Metallic, like a coin','Glassy (vitreous)','Pearly or silky','Dull and earthy','Resinous or waxy','Brilliant, almost diamond-like']},
+ {id:'s',n:'Streak',q:'the colour of its powder',
+  ask:'What colour is its powder?',
+  what:'Many minerals are a different colour as powder than as a lump, and the powder colour barely varies — so it is far more reliable than what you can see.',
+  how:'Rub it firmly on something white, hard and unglazed: the rough back of a bathroom tile, or the unglazed rim on the bottom of a mug.',
+  look:'Gold-coloured pyrite leaves <b>greenish-black</b>. Silvery hematite leaves <b>red-brown</b>. Real gold leaves <b>gold</b>. Most pale minerals leave white or nothing.',
+  opts:['White or none','Grey to black','Red-brown, like rust','Greenish or brownish black','Yellow, brown or orange','Gold, and it stays gold','Blue or green']},
+ {id:'c',n:'Cleavage',q:'how it breaks',
+  ask:'When it breaks, does it split along flat faces?',
+  what:'Some minerals have built-in planes of weakness and always split along them, giving flat faces that repeat. That is cleavage. Others simply fracture.',
+  how:'Look at the broken edges and tilt under a light — cleavage faces flash together because they are parallel. Count the directions and see whether they meet square.',
+  look:'Mica peels into sheets. Feldspar has two near 90°. Halite and galena break into cubes. Calcite gives leaning rhombs. Quartz has none and breaks in curved shells.',
+  opts:['None — curved, shell-like or splintery','One direction, peels into sheets','Two, roughly square','Two, clearly not square','Three, cubes','Three, leaning rhombs','Four, octahedra','Six or more / complex']},
+ {id:'a',n:'Acid',q:'does it fizz',
+  ask:'Does it fizz in vinegar or dilute acid?',
+  what:'Carbonates release carbon dioxide in acid. Almost nothing else common does, so a fizz is close to proof.',
+  how:'A drop of household vinegar on a fresh surface. If nothing, scratch a little powder off and try again — dolomite only reacts when powdered.',
+  look:'Calcite fizzes at once. Dolomite is sluggish and needs powder. Malachite fizzes too, and is green.',
+  opts:['Yes, immediately','Only once scratched to powder','No reaction']},
+ {id:'m',n:'Magnetism',q:'the magnet test',
+  ask:'Does a magnet stick to it?',
+  what:'Very few minerals are magnetic, so this rules almost everything in or out in one second.',
+  how:'An ordinary fridge magnet held close.',
+  look:'Magnetite holds its own weight. Pyrrhotite tugs weakly. Most minerals do nothing.',
+  opts:['Yes, strongly','A weak pull only','Nothing']},
+ {id:'d',n:'Heft',q:'weight for its size',
+  ask:'Is it surprisingly heavy for its size?',
+  what:'Specific gravity, and your hands are genuinely good at it. Ore and many gem minerals are startlingly heavy.',
+  how:'Hold it against an ordinary stone of similar size and bounce them.',
+  look:'Galena feels like lead. Gold is unmistakable. Quartz and feldspar feel ordinary.',
+  opts:['Ordinary (under about 3)','Noticeably heavy (3–4)','Very heavy (4–6)','Extraordinarily heavy (over 6)']},
+ {id:'x',n:'Special',q:'the giveaways',
+  ask:'Does it do anything unusual?',
+  what:'A few minerals have one behaviour nothing else shares. If you see one of these you are nearly finished.',
+  how:'Try in this order: taste a clean corner (salty?), feel it (soapy? greasy?), bend a thin flake (elastic?), hit it with a hammer (does it flatten instead of shattering?), look under UV.',
+  look:'⚠️ Only taste a mineral you are confident is not an ore. Never taste anything from mine waste.',
+  opts:['Nothing unusual','Tastes salty','Feels soapy or greasy','Bends and springs back','Flattens instead of shattering (malleable)','Glows under ultraviolet','Doubles an image seen through it','Smells of sulphur or clay when breathed on']}
+],
+rock:[
+ {id:'g',n:'Grain',q:'can you see the grains',
+  ask:'Can you see individual grains or crystals?',
+  what:'This is the first fork in the whole of rock identification: how fast it cooled, or how it was deposited.',
+  how:'Look at a fresh broken face, with a lens if you have one. Wet it.',
+  look:'Coarse means a hand lens is not needed. Fine means you can just see grains. Glassy or aphanitic means you cannot resolve anything.',
+  opts:['Coarse — crystals over 1 mm, easily seen','Fine — grains just visible','Cannot see any grains at all','Glassy, like a broken bottle','Mixed — big crystals set in a fine background']},
+ {id:'f',n:'Fabric',q:'is it layered or aligned',
+  ask:'Is it layered, banded or aligned in any way?',
+  what:'Sediments are layered because they were laid down. Metamorphic rocks are aligned because they were squeezed. Igneous rocks usually are neither.',
+  how:'Look at the specimen from the side, and look for a direction it prefers to break along.',
+  look:'Bedding is layers of different grain or colour. Foliation is minerals lined up. Banding is alternating light and dark stripes.',
+  opts:['No fabric — random and massive','Flat layers (bedding)','Splits into thin sheets','Minerals aligned, wavy sheen (schistose)','Alternating light and dark bands (gneissic)','Streaky or flow-banded']},
+ {id:'a',n:'Acid',q:'does it fizz',
+  ask:'Does it fizz in vinegar or dilute acid?',
+  what:'Tells you whether the rock is made of carbonate — limestone, marble, dolostone — or not.',
+  how:'A drop on a fresh face; then on scratched powder if nothing happens.',
+  look:'Vigorous means limestone or marble. Only on powder means dolostone. A fizz just in the cement means a calcareous sandstone.',
+  opts:['Yes, strongly','Only when powdered','Only in the cement between grains','No']},
+ {id:'c',n:'Colour index',q:'how much dark mineral',
+  ask:'How much of it is dark minerals?',
+  what:'For igneous rocks this is nearly the whole classification: pale means silica-rich, dark means iron and magnesium rich.',
+  how:'Estimate the percentage of dark grains across a fresh face. Photograph it and use the Loupe if you want it measured rather than guessed.',
+  look:'Under 10% pale: granite, rhyolite. 10–40%: diorite, andesite. 40–90% dark: gabbro, basalt. Over 90%: peridotite.',
+  opts:['Very pale, almost no dark grains','Pale with some dark (10–35%)','Roughly half and half','Dark (65–90%)','Almost entirely dark or green','Not an igneous rock / cannot tell']},
+ {id:'t',n:'Texture',q:'how the grains meet',
+  ask:'How do the grains fit together?',
+  what:'Crystals that grew together interlock like a jigsaw. Grains that were transported and cemented sit against each other with cement between.',
+  how:'Look closely at the boundaries under a lens.',
+  look:'Interlocking means igneous or metamorphic. Rounded grains with cement means sedimentary. Angular fragments in a matrix means breccia or tuff.',
+  opts:['Interlocking crystals','Rounded or angular grains with cement between','Angular fragments in a finer matrix','Bubbles or holes (vesicles)','Fossils or shell fragments visible','Too fine to tell']},
+ {id:'h',n:'Hardness',q:'can a knife scratch it',
+  ask:'Can a steel knife scratch the rock itself?',
+  what:'A quick check on what the rock is mostly made of.',
+  how:'Try to scratch a fresh face, not a weathered rind.',
+  look:'Easily scratched suggests carbonate, shale, gypsum or soft alteration. Resistant suggests quartz-rich or crystalline rock.',
+  opts:['Yes, easily','With effort','No — it scratches the knife']}
+],
+gem:[
+ {id:'h',n:'Hardness',q:'scratch test',ask:'How hard is it?',
+  what:'Hardness alone eliminates most simulants. Do it on an inconspicuous edge, never a facet.',
+  how:'Fingernail 2.5, copper 3.5, knife/glass 5.5, file 6.5. Above that, whether it scratches quartz (7) matters.',
+  look:'⚠️ Never scratch-test a cut stone on a visible face. Use the girdle or an unset edge, or skip this test.',
+  opts:['Under 5.5 — a knife marks it','5.5–7 — glass yes, quartz no','About 7 — scratches glass easily','Over 7 — scratches quartz','Over 8 — scratches topaz','I will not scratch it']},
+ {id:'l',n:'Lustre',q:'the surface shine',ask:'What is the lustre?',
+  what:'Lustre tracks refractive index. It is how a jeweller sorts a tray at a glance.',
+  how:'Look at a polished surface under a single light.',
+  look:'Adamantine is diamond. Sub-adamantine is zircon and demantoid. Vitreous covers most gems. Resinous is amber. Greasy is jade and some garnets.',
+  opts:['Adamantine, brilliant','Vitreous, glassy','Greasy or waxy','Resinous, like amber','Silky or pearly','Metallic']},
+ {id:'c',n:'Colour',q:'body colour',ask:'What colour is it?',
+  what:'The least reliable property in gemmology and the one everyone starts with — colour is caused by trace elements and almost every colour appears in several species.',
+  how:'Daylight, on a white background.',
+  look:'Colour narrows the field. It never settles it.',
+  opts:['Colourless or white','Red or pink','Blue','Green','Yellow, orange or golden','Purple or violet','Brown','Black or very dark','Multi-coloured or banded']},
+ {id:'d',n:'Heft',q:'weight for size',ask:'How heavy does it feel for its size?',
+  what:'Specific gravity separates several look-alike pairs outright — zircon from quartz, garnet from tourmaline.',
+  how:'Compare against a quartz pebble of similar size.',
+  look:'Zircon and garnet feel notably dense; opal and amber feel light.',
+  opts:['Light (under 2.7)','Ordinary (2.7–3.2)','Heavy (3.2–4)','Very heavy (over 4)']},
+ {id:'o',n:'Optics',q:'what you see through it',ask:'What do you see looking through it?',
+  what:'Doubling, pleochroism and inclusions are what separate a natural stone from glass and from a synthetic.',
+  how:'Look through the stone at a fine line under a lens; turn it and watch for colour change; look for inclusions.',
+  look:'<b>Round gas bubbles mean glass, essentially always.</b> Swirls mean glass. Doubled facet edges mean a strongly birefringent stone — zircon, peridot, tourmaline. Colour changing as you turn it means pleochroism.',
+  opts:['Perfectly clear, no inclusions','Round gas bubbles or swirls','Doubled edges when I look through','Colour changes as I turn it','Needle inclusions, or a star/cat\'s eye','Feathers, fingerprints or crystals inside','Opaque, cannot see through']},
+ {id:'x',n:'Special',q:'other behaviour',ask:'Anything else it does?',
+  what:'A handful of behaviours are close to diagnostic on their own.',
+  how:'UV light; warm it in the hand; touch it to your cheek; rub it.',
+  look:'Amber floats in saturated salt water and smells of pine when hot-needled. Real gems feel cold. Plastic feels warm.',
+  opts:['Nothing unusual','Glows under ultraviolet','Play of colour, flashes as it moves','Feels warm, light, and is soft','Cold to the touch and dense','Attracts a hair when rubbed (static)']}
+],
+beach:[
+ {id:'w',n:'What is it like',q:'first impression',ask:'What is it, roughly?',
+  what:'On a beach or in a pan, most finds are one of a short list — and a good half are not natural at all.',
+  how:'Look at the shape and the surface.',
+  look:'Slag is bubbly and often glassy. Concrete has visible aggregate. Sea glass is frosted with rounded edges. Bone is porous inside.',
+  opts:['A hard rounded pebble','Translucent, waxy, banded','Heavy, dark and dense','Glittering flakes or grains','Porous or spongy','Frosted glassy fragment','Bubbly, cindery, slaggy','Shell, bone or wood-like']},
+ {id:'h',n:'Hardness',q:'scratch',ask:'Does it scratch glass?',
+  what:'Separates the silica family from nearly everything softer.',
+  how:'Try to scratch a bottle with a sharp edge of it.',
+  look:'Agate, jasper, chert and quartz all scratch glass. Calcite, shell and slag do not.',
+  opts:['Yes, easily','No','It is scratched by a knife']},
+ {id:'d',n:'Heft',q:'weight',ask:'Is it heavy for its size?',
+  what:'The heavy-mineral question, and the whole basis of panning.',
+  how:'Weigh it in your palm against an ordinary pebble.',
+  look:'Gold, magnetite, garnet, cassiterite and lead shot are all heavy. Pumice floats.',
+  opts:['Very heavy','Ordinary','Light, or it floats']},
+ {id:'m',n:'Magnet',q:'magnet test',ask:'Does a magnet stick?',
+  what:'Black sand on a beach is usually magnetite, and this settles it in one second.',
+  how:'A fridge magnet, or drag one through the sand.',
+  look:'',opts:['Yes','No']},
+ {id:'s',n:'Streak',q:'powder colour',ask:'What colour does it leave on white tile?',
+  what:'The single test that separates gold from every fool\'s gold there is.',
+  how:'Rub firmly on unglazed tile.',
+  look:'<b>Gold leaves gold. Pyrite leaves greenish-black. Mica leaves white or none.</b>',
+  opts:['Gold, still gold','Greenish or brownish black','Red-brown','Black','White or none']},
+ {id:'x',n:'Behaviour',q:'other',ask:'How does it behave when you press or hit it?',
+  what:'Gold is malleable. Its impostors are brittle. This is the oldest test in the trade.',
+  how:'Press a flake with a knife point on a hard surface, or tap a grain.',
+  look:'Gold flattens and stays put. Pyrite shatters into brittle crumbs. Mica flexes and springs back.',
+  opts:['Flattens and stays flattened','Shatters or crumbles','Bends and springs back','Nothing, it is solid rock']}
+]};
+
+/* ===================== CANDIDATES ===================== */
+var DB={
+min:[
+['Quartz',{h:[4],l:[1],s:[0],c:[0],a:[2],m:[2],d:[0],x:[0]},'The commonest mineral at the surface, and why sand is sand. Hard, no cleavage, breaks in curved shells. It survives weathering longer than almost anything else.','Calcite is softer and fizzes; beryl is harder to scratch and hexagonal.'],
+['Calcite',{h:[1],l:[1],s:[0],c:[5],a:[0],m:[2],d:[0],x:[6]},'What limestone and marble are made of, and most shells. Fizzes eagerly, soft enough for a coin, splits into leaning rhombs — and a clear piece doubles anything you read through it.','Dolomite fizzes only when powdered; quartz is far harder and does not fizz.'],
+['Dolomite',{h:[2],l:[1],s:[0],c:[5],a:[1],m:[2],d:[0],x:[0]},'Calcite with magnesium in it. Nearly identical to look at — the powdered acid test is what separates them, which is exactly why that test exists.','Calcite fizzes immediately.'],
+['Aragonite',{h:[2],l:[1],s:[0],c:[0,1],a:[0],m:[2],d:[0],x:[0]},'The other calcium carbonate. Most shells and pearls are aragonite. It is unstable over geological time and slowly becomes calcite.','Calcite has rhombic cleavage; aragonite usually does not.'],
+['K-feldspar',{h:[3],l:[1],s:[0],c:[2],a:[2],m:[2],d:[0],x:[0]},'The pink or cream mineral in granite. Two cleavages near a right angle and hard enough to resist a knife. Feldspars are the most abundant minerals in the crust; weathered, they become clay.','Plagioclase shows fine parallel twin striations; K-feldspar does not.'],
+['Plagioclase',{h:[3],l:[1,2],s:[0],c:[2],a:[2],m:[2],d:[0],x:[0]},'The white-to-grey feldspar. The giveaway is fine parallel striations on a cleavage face, like the finest ruled lines — visible under a lens.','K-feldspar lacks the striations and is often pink.'],
+['Muscovite',{h:[0,1],l:[2],s:[0],c:[1],a:[2],m:[2],d:[0],x:[3]},'Pale mica. Peels into sheets so thin light passes through them, and a flake bends and springs back.','Gypsum peels but does not spring back; talc feels soapy.'],
+['Biotite',{h:[1],l:[2],s:[0],c:[1],a:[2],m:[1,2],d:[1],x:[3]},'Dark mica, coloured by iron. The glittering black flakes in granite.','Hornblende is harder and does not peel into sheets.'],
+['Chlorite',{h:[0,1],l:[2],s:[0],c:[1],a:[2],m:[2],d:[1],x:[0]},'Green, micaceous, and the mineral that makes greenschist green. Flakes bend but are not elastic.','Biotite springs back; chlorite stays bent.'],
+['Talc',{h:[0],l:[2,3],s:[0],c:[1],a:[2],m:[2],d:[0],x:[2]},'The softest mineral there is — a fingernail marks it and it feels unmistakably soapy.','Gypsum is soft too but does not feel greasy.'],
+['Gypsum',{h:[0],l:[1,2],s:[0],c:[1],a:[2],m:[2],d:[0],x:[0]},'So soft a fingernail scratches it. Forms where seawater evaporates; plaster and wallboard are made from it.','Calcite is harder and fizzes.'],
+['Anhydrite',{h:[2],l:[1],s:[0],c:[2],a:[2],m:[2],d:[0],x:[0]},'Gypsum without the water. Harder, and it swells when it takes water back on — which is why it matters in tunnels.','Gypsum is much softer.'],
+['Halite',{h:[0,1],l:[1],s:[0],c:[4],a:[2],m:[2],d:[0],x:[1]},'Rock salt. Cubes, soft, and unmistakable on the tongue. Finding it means a sea dried up here.','Sylvite tastes bitter rather than salty.'],
+['Fluorite',{h:[2],l:[1],s:[0],c:[6],a:[2],m:[2],d:[1],x:[5]},'Purple, green, blue or yellow, breaking into little octahedra — four cleavage directions is unusual. Many pieces glow under UV; the word fluorescence is named for it.','Quartz is much harder and has no cleavage.'],
+['Apatite',{h:[2,3],l:[1],s:[0],c:[0],a:[2],m:[2],d:[1],x:[0]},'Hardness 5 exactly — the definition of the fifth step on the scale. Green or brown hexagonal crystals. It is what bone and teeth are made of.','Beryl is far harder.'],
+['Pyrite',{h:[4],l:[0],s:[3],c:[0],a:[2],m:[2],d:[2],x:[0]},'Fool\'s gold. Brassy, often in astonishing cubes. It fools people because it looks like gold — but it is hard, brittle, and its powder is greenish-black, while gold is soft, malleable and stays gold. Its weathering is what turns mine water orange and acid.','Gold: soft, malleable, gold streak. Chalcopyrite: softer, more iridescent.'],
+['Chalcopyrite',{h:[2],l:[0],s:[3],c:[0],a:[2],m:[2],d:[2],x:[0]},'The main copper ore. Brassier and softer than pyrite, often tarnished with peacock iridescence.','Pyrite is harder — a knife will not touch it.'],
+['Galena',{h:[1],l:[0],s:[1],c:[4],a:[2],m:[2],d:[3],x:[0]},'Lead ore, and unmistakable once held: silvery, breaking into neat cubes, and shockingly heavy. Mined since the Romans. Wash your hands.','Nothing else common is this heavy and cubic.'],
+['Sphalerite',{h:[2],l:[4,5],s:[4],c:[7],a:[2],m:[2],d:[1],x:[7]},'The zinc ore. Resinous lustre, six cleavage directions, and it smells of rotten eggs when scratched.','Its resinous shine and yellow-brown streak separate it from galena.'],
+['Magnetite',{h:[3],l:[0],s:[1],c:[0],a:[2],m:[0],d:[2],x:[0]},'Iron ore, and the only common mineral a fridge magnet grabs hard. It also records the earth\'s magnetic field as it cools — which is how continental drift was proved.','Hematite gives a red-brown streak and is barely magnetic.'],
+['Hematite',{h:[2,3],l:[0,3],s:[2],c:[0],a:[2],m:[1],d:[2],x:[0]},'The other great iron ore, and the reason rust and red rocks are red. Silvery or dull red, but always a red-brown powder — which separates it from magnetite in one stroke.','Magnetite: black streak, strongly magnetic.'],
+['Goethite',{h:[3],l:[3],s:[4],c:[1],a:[2],m:[2],d:[1],x:[0]},'The brown-yellow iron hydroxide of rusty outcrops, gossans and bog iron. Yellow-brown streak.','Hematite streaks red; goethite streaks yellow-brown.'],
+['Limonite',{h:[1,2],l:[3],s:[4],c:[0],a:[2],m:[2],d:[1],x:[0]},'Not one mineral but a field name for soft brown-yellow iron oxides. Useful shorthand; do not write it in a paper.','',],
+['Pyrrhotite',{h:[2],l:[0],s:[1],c:[0],a:[2],m:[1],d:[2],x:[0]},'Bronze, weakly magnetic sulphide. The weak magnetism is the identifier.','Magnetite is strongly magnetic and black.'],
+['Olivine',{h:[4],l:[1],s:[0],c:[0],a:[2],m:[2],d:[1],x:[0]},'Olive-green, glassy, no cleavage. It comes from deep — most of the mantle is made of it — and arrives at the surface in basalt. Gem-quality pieces are peridot.','Epidote is more yellow-green and has cleavage.'],
+['Augite',{h:[3],l:[1],s:[0],c:[2],a:[2],m:[2],d:[1],x:[0]},'The dark pyroxene of basalt and gabbro. Two cleavages meeting at close to 90°.','Hornblende cleaves at 56° and 124°. Measure the angle and the argument is over.'],
+['Hornblende',{h:[3],l:[1],s:[0],c:[3],a:[2],m:[2],d:[1],x:[0]},'Black amphibole in many igneous and metamorphic rocks. Two cleavages at 56° and 124° — clearly not square.','Augite is square. That single angle decides it.'],
+['Garnet',{h:[4],l:[1,5],s:[0],c:[0],a:[2],m:[2],d:[1,2],x:[0]},'Usually deep red, hard, no cleavage, often as well-formed many-sided balls in schist. Its presence says the rock reached real depth and temperature — a thermometer as much as a gem.','Ruby is harder still and hexagonal; spinel is octahedral.'],
+['Epidote',{h:[3],l:[1],s:[0],c:[1],a:[2],m:[2],d:[1],x:[0]},'Distinctive pistachio green. A common alteration mineral in altered basalt and metamorphosed limestone.','Olivine is more olive and lacks cleavage.'],
+['Serpentine',{h:[1,2],l:[2,3],s:[0],c:[0],a:[2],m:[2],d:[1],x:[2]},'Green, often mottled, slightly greasy. ⚠️ Some varieties are asbestiform — do not create dust from fibrous serpentine.','Jade is far tougher and harder.'],
+['Kyanite',{h:[2,4],l:[1,2],s:[0],c:[1],a:[2],m:[2],d:[1],x:[0]},'Blue blades, and famously it has two hardnesses — about 5 along the blade and 7 across it. Almost nothing else does that.','Its two-way hardness is the identifier.'],
+['Staurolite',{h:[4],l:[1],s:[0],c:[1],a:[2],m:[2],d:[1],x:[0]},'Brown, and often twinned into a natural cross. A metamorphic index mineral.','',],
+['Andalusite',{h:[4],l:[1],s:[0],c:[2],a:[2],m:[2],d:[1],x:[0]},'Square prisms; the chiastolite variety has a dark cross in cross-section.','',],
+['Tourmaline',{h:[4],l:[1],s:[0],c:[0],a:[2],m:[2],d:[1],x:[5]},'Long striated prisms with a rounded-triangle cross-section. It becomes electrically charged when warmed and picks up dust.','The triangular cross-section and lengthwise striations are diagnostic.'],
+['Beryl',{h:[4],l:[1],s:[0],c:[0],a:[2],m:[2],d:[0],x:[0]},'Hexagonal prisms; emerald and aquamarine are its gem forms. Harder than quartz.','Apatite is much softer — that is the classic mistake.'],
+['Topaz',{h:[4],l:[1],s:[0],c:[1],a:[2],m:[2],d:[1],x:[0]},'Hardness 8, with one perfect basal cleavage that will split a stone if it is knocked.','Quartz has no cleavage and is softer.'],
+['Corundum',{h:[4],l:[1,5],s:[0],c:[0],a:[2],m:[2],d:[1],x:[5]},'Hardness 9 — ruby and sapphire. Barrel-shaped hexagonal crystals, very heavy for a silicate-looking stone.','It scratches topaz. Almost nothing else does.'],
+['Barite',{h:[2],l:[1],s:[0],c:[2],a:[2],m:[2],d:[1,2],x:[0]},'Astonishingly heavy for a pale, soft, non-metallic mineral. The heft is the whole identification.','Calcite is far lighter and fizzes.'],
+['Malachite',{h:[2],l:[1,2],s:[6],c:[1],a:[0],m:[2],d:[1],x:[0]},'Vivid banded green copper carbonate. Fizzes in acid and leaves a green streak.','Green glass does not fizz.'],
+['Azurite',{h:[2],l:[1],s:[6],c:[1],a:[0],m:[2],d:[1],x:[0]},'Deep blue copper carbonate, usually with malachite. Blue streak, fizzes.','',],
+['Graphite',{h:[0],l:[0,3],s:[1],c:[1],a:[2],m:[2],d:[0],x:[2]},'Marks paper, feels greasy, and is very soft. Pure carbon.','Molybdenite is heavier and bluer; galena is much heavier.'],
+['Gold',{h:[1],l:[0],s:[5],c:[0],a:[2],m:[2],d:[3],x:[4]},'Soft, malleable, extraordinarily heavy, and it stays gold as powder. Every impostor fails one of those.','Pyrite is brittle with a greenish-black streak; mica is light and flexes.'],
+['Copper (native)',{h:[1],l:[0],s:[6],c:[0],a:[2],m:[2],d:[3],x:[4]},'Malleable, heavy, copper-red under the tarnish.','',],
+['Sulphur',{h:[0],l:[4],s:[4],c:[0],a:[2],m:[2],d:[0],x:[7]},'Bright yellow, brittle, and it smells. Around volcanic vents and hot springs.','',],
+['Zeolite group',{h:[2],l:[1,2],s:[0],c:[1],a:[2],m:[2],d:[0],x:[0]},'White, low-density minerals filling vesicles in basalt — often radiating needles.','',],
+['Clay minerals',{h:[0],l:[3],s:[0],c:[1],a:[2],m:[2],d:[0],x:[7]},'Earthy, soft, plastic when wet, and they smell of earth when you breathe on them. Weathered feldspar.','',]
+],
+rock:[
+['Granite',{g:[0],f:[0],a:[3],c:[0,1],t:[0],h:[2]},'Coarse, pale, interlocking quartz and feldspar with some mica. Cooled slowly at depth. The commonest coarse rock of the continents.','Granodiorite has more dark minerals and more plagioclase.'],
+['Granodiorite',{g:[0],f:[0],a:[3],c:[1],t:[0],h:[2]},'Granite\'s more plagioclase-rich neighbour, with a bit more dark mineral. Enormously common in mountain belts.','Look for twin striations on the pale grains — common here, absent in granite.'],
+['Diorite',{g:[0],f:[0],a:[3],c:[2],t:[0],h:[2]},'Coarse, roughly half pale and half dark — the classic salt-and-pepper rock.','Gabbro is darker and has no quartz.'],
+['Gabbro',{g:[0],f:[0],a:[3],c:[3],t:[0],h:[2]},'Coarse and dark: plagioclase and pyroxene. The intrusive equivalent of basalt, and most of the ocean floor beneath the lavas.','Basalt is the same composition but fine grained.'],
+['Peridotite',{g:[0],f:[0],a:[3],c:[4],t:[0],h:[2]},'Almost entirely olive-green olivine and pyroxene, and very heavy. Mantle rock.','Serpentinite is the altered, softer, greener version.'],
+['Rhyolite',{g:[1,2],f:[0,5],a:[3],c:[0],t:[0,5],h:[2]},'Pale, fine grained, often flow-banded — granite\'s volcanic twin. Erupts violently because it is stiff.','Andesite is darker and intermediate.'],
+['Andesite',{g:[1,4],f:[0],a:[3],c:[1,2],t:[0,5],h:[2]},'Intermediate, grey to purple, commonly with visible feldspar crystals in a fine groundmass. The rock of subduction volcanoes.','',],
+['Basalt',{g:[1,2],f:[0],a:[3],c:[3,4],t:[3,5],h:[2]},'Dark, fine grained, often full of vesicles. The most abundant volcanic rock on earth, and the whole ocean floor.','Gabbro is the same thing, coarse. Andesite is paler.'],
+['Obsidian',{g:[3],f:[0,5],a:[3],c:[0,4],t:[0],h:[2]},'Volcanic glass — cooled so fast that no crystals formed. Breaks in razor-sharp curved shells.','Bottle glass looks similar; obsidian usually has a duller, banded interior.'],
+['Pumice',{g:[2],f:[0],a:[3],c:[0],t:[3],h:[0,1]},'Frothy volcanic glass, so full of bubbles that it floats on water.','Scoria is darker, denser and does not float.'],
+['Scoria',{g:[1,2],f:[0],a:[3],c:[3],t:[3],h:[1]},'Dark, cindery, highly vesicular basalt.','',],
+['Tuff',{g:[1,2],f:[1,5],a:[3],c:[0,1],t:[2],h:[0,1]},'Consolidated volcanic ash, often with angular fragments and pumice. Frequently mistaken for sandstone until you see the shards.','',],
+['Sandstone',{g:[1],f:[1],a:[2,3],c:[5],t:[1],h:[1,2]},'Cemented sand. The commonest reservoir rock, and the commonest building stone.','Quartzite is recrystallised and breaks through the grains, not around them.'],
+['Arkose',{g:[1],f:[1],a:[3],c:[5],t:[1],h:[1,2]},'Sandstone with abundant feldspar — pink, and it means rapid erosion of granite nearby with little weathering.','',],
+['Siltstone',{g:[2],f:[1],a:[2,3],c:[5],t:[5],h:[0,1]},'Finer than sand, gritty between the teeth, still layered.','Shale is finer still and splits into sheets.'],
+['Shale',{g:[2],f:[2],a:[2,3],c:[5],t:[5],h:[0]},'Fine mud, hardened, and splitting into sheets along the bedding. The commonest sedimentary rock of all, and the source rock for most oil.','Slate splits across the bedding and rings when struck.'],
+['Mudstone',{g:[2],f:[0,1],a:[2,3],c:[5],t:[5],h:[0]},'Like shale but massive — it does not split into sheets.','',],
+['Limestone',{g:[1,2],f:[1],a:[0],c:[5],t:[4,5],h:[0]},'Calcium carbonate, fizzing eagerly, often full of fossils. Much of it began as living things on a sea floor.','Dolostone only fizzes when powdered. Marble is recrystallised and has no fossils.'],
+['Dolostone',{g:[1,2],f:[1],a:[1],c:[5],t:[5],h:[0,1]},'Limestone with magnesium substituted in. Fizzes only when scratched to powder.','',],
+['Chalk',{g:[2],f:[1],a:[0],c:[5],t:[5],h:[0]},'Soft, white, fine limestone made almost entirely of microscopic plates of algae.','',],
+['Chert / flint',{g:[2],f:[0,1],a:[3],c:[5],t:[5],h:[2]},'Microcrystalline silica, breaking in curved shells with sharp edges. Nodules in limestone; the stone of the Stone Age.','It scratches glass, which limestone never does.'],
+['Conglomerate',{g:[0],f:[0,1],a:[2,3],c:[5],t:[1],h:[1,2]},'Cemented rounded pebbles. Rounding means transport — this material travelled.','Breccia has angular clasts, meaning it did not travel far.'],
+['Breccia',{g:[0],f:[0],a:[2,3],c:[5],t:[2],h:[1,2]},'Cemented angular fragments. Fault zones, scree, impact and collapse.','',],
+['Coal',{g:[2],f:[1,2],a:[3],c:[5],t:[5],h:[0]},'Black, light, and it burns. Compressed plant matter.','',],
+['Rock salt',{g:[0,1],f:[1],a:[3],c:[5],t:[0],h:[0]},'Halite rock. Tastes salty; deforms and flows under pressure, which is why salt domes exist.','',],
+['Slate',{g:[2],f:[2],a:[3],c:[5],t:[5],h:[1]},'Low-grade metamorphosed shale, splitting cleanly across the original bedding, and ringing when struck.','Shale splits along bedding and sounds dull.'],
+['Phyllite',{g:[2],f:[2,3],a:[3],c:[5],t:[5],h:[1]},'One step up from slate — a silvery sheen appears as the micas grow.','',],
+['Schist',{g:[1,0],f:[3],a:[3],c:[5],t:[0],h:[1,2]},'Visible aligned micas giving a strong sheen and easy splitting. Often carries garnet or staurolite.','Gneiss is banded rather than sheety.'],
+['Gneiss',{g:[0],f:[4],a:[3],c:[5],t:[0],h:[2]},'Coarse, banded light and dark. High grade — near the point of melting.','Granite has no banding. Migmatite shows actual melt.'],
+['Migmatite',{g:[0],f:[4,5],a:[3],c:[5],t:[0],h:[2]},'Part gneiss, part granite — a rock caught in the act of melting.','',],
+['Marble',{g:[0,1],f:[0,4],a:[0],c:[5],t:[0],h:[0]},'Recrystallised limestone: interlocking calcite, fizzes, no fossils left.','Limestone has fossils and grains rather than interlocking crystals.'],
+['Quartzite',{g:[0,1],f:[0],a:[3],c:[5],t:[0],h:[2]},'Recrystallised sandstone. It breaks straight through the grains rather than around them, and it is extremely tough.','Sandstone breaks around its grains and feels grittier.'],
+['Amphibolite',{g:[0,1],f:[3,4],a:[3],c:[3],t:[0],h:[2]},'Dark hornblende and plagioclase — metamorphosed basalt at medium to high grade.','',],
+['Serpentinite',{g:[1,2],f:[0,5],a:[3],c:[4],t:[0],h:[0,1]},'Green, waxy, slippery, often with a polished sheen. Altered mantle rock. ⚠️ May contain asbestiform fibres.','',],
+['Greenschist',{g:[1,2],f:[3],a:[3],c:[4],t:[0],h:[1]},'Green, foliated, chlorite-and-epidote rich — low-grade metamorphosed basalt.','',],
+['Hornfels',{g:[2],f:[0],a:[3],c:[2,3],t:[0],h:[2]},'Fine, hard, massive and often splintery — baked by an intrusion, with no foliation because there was no directed pressure.','',],
+['Ironstone / BIF',{g:[1,2],f:[1,4],a:[3],c:[3],t:[0,1],h:[2]},'Banded iron formation: alternating iron oxide and chert, laid down when the oceans first turned oxygenated. Heavy, and often magnetic.','',]
+],
+gem:[
+['Diamond',{h:[4],l:[0],c:[0,4],d:[1],o:[0],x:[1]},'Hardness 10, adamantine lustre, and it will scratch anything. Most simulants fail the hardness or show bubbles.','Cubic zirconia is heavier and softer; moissanite doubles.'],
+['Ruby (corundum)',{h:[4],l:[1],c:[1],d:[2],o:[3,4],x:[1]},'Red corundum, hardness 9, strongly dense. Pleochroic and usually fluorescent under UV.','Garnet is softer and not pleochroic; glass shows bubbles.'],
+['Sapphire (corundum)',{h:[4],l:[1],c:[2,0,4,5],d:[2],o:[3,4],x:[0]},'Any corundum that is not red. Hardness 9, dense, pleochroic, often with fine needle inclusions.','Blue spinel is singly refractive and lighter.'],
+['Emerald (beryl)',{h:[2],l:[1],c:[3],d:[1],o:[5],x:[1]},'Green beryl, hardness 7.5–8, nearly always with internal feathers and crystals — a flawless "emerald" is usually glass.','Green glass shows round bubbles; tourmaline doubles more strongly.'],
+['Aquamarine (beryl)',{h:[2],l:[1],c:[2],d:[1],o:[0,3],x:[0]},'Blue-green beryl, remarkably clean, lighter than topaz.','Blue topaz is heavier and has a basal cleavage.'],
+['Topaz',{h:[3],l:[1],c:[0,4,1],d:[2],o:[0,3],x:[0]},'Hardness 8, heavy, with one perfect cleavage that can split it if knocked.','Quartz is lighter, softer and has no cleavage.'],
+['Amethyst (quartz)',{h:[2],l:[1],c:[5],d:[1],o:[0,5],x:[0]},'Purple quartz, hardness 7, often colour-zoned in bands.','Purple glass shows swirls; fluorite is far softer.'],
+['Citrine (quartz)',{h:[2],l:[1],c:[4],d:[1],o:[0],x:[0]},'Yellow quartz. Most on the market is heat-treated amethyst.','',],
+['Rose quartz',{h:[2],l:[1],c:[1],d:[1],o:[4],x:[0]},'Pink, usually cloudy, and it frequently shows a star when cut as a dome.','',],
+['Garnet group',{h:[2],l:[1,2],c:[1,3,6],d:[3],o:[0,5],x:[0]},'Notably dense, singly refractive, no cleavage, and it comes in almost every colour except blue.','Ruby is harder and pleochroic; glass shows bubbles.'],
+['Peridot (olivine)',{h:[1],l:[1],c:[3],d:[2],o:[2,5],x:[0]},'Distinctly yellow-green, and its doubling is strong enough to see the back facets doubled through the top.','Green glass does not double; emerald is harder.'],
+['Tourmaline',{h:[2],l:[1],c:[8,3,1],d:[2],o:[2,3],x:[5]},'Every colour, often several in one crystal. Long striated prisms, strongly pleochroic, and it picks up dust when warmed.','',],
+['Spinel',{h:[3],l:[1],c:[1,2],d:[2],o:[0],x:[0]},'For centuries mistaken for ruby — several famous "rubies" in crown jewels are spinel. Singly refractive, so it never doubles.','Ruby doubles and is pleochroic; spinel does neither.'],
+['Zircon',{h:[2],l:[0],c:[4,0,1],d:[3],o:[2],x:[0]},'Very dense, sub-adamantine, and it doubles so strongly the effect is obvious under a lens. Also the mineral that carries the oldest dates on earth.','Its density and doubling separate it from everything.'],
+['Opal',{h:[0],l:[1,4],c:[0,8],d:[0],o:[0],x:[2]},'Hydrated silica with no crystal structure. Precious opal flashes colour as it moves; it is soft and can craze if dried.','Plastic imitations are warm and light; real opal is cool.'],
+['Jade (jadeite/nephrite)',{h:[1],l:[2],c:[3,0],d:[2],o:[6],x:[4]},'Not one mineral but two. Extraordinarily tough — it resists breaking far better than it resists scratching. Rings when tapped.','Serpentine is much softer and greasier; dyed quartzite shows colour in cracks.'],
+['Turquoise',{h:[0],l:[2,4],c:[2],d:[1],o:[6],x:[0]},'Opaque blue-green, soft, often with a dark matrix. Much on the market is stabilised or reconstituted.','',],
+['Lapis lazuli',{h:[1],l:[2],c:[2],d:[1],o:[6],x:[0]},'Deep blue rock, not a single mineral, usually with brassy pyrite flecks and white calcite.','The pyrite flecks are the giveaway; dyed jasper lacks them.'],
+['Amber',{h:[0],l:[3],c:[4,6],d:[0],o:[5],x:[3]},'Fossil tree resin. Light, warm to the touch, floats in saturated salt water, and holds insects.','Plastic sinks in salt water and smells acrid when hot-needled.'],
+['Agate / chalcedony',{h:[2],l:[1,2],c:[8],d:[1],o:[6],x:[0]},'Banded microcrystalline quartz filling cavities. Hardness 7 — it scratches glass, which most beach lookalikes do not.','',],
+['Jasper',{h:[2],l:[1,2],c:[1,4,3],d:[1],o:[6],x:[0]},'Opaque chalcedony coloured by iron. Scratches glass.','',],
+['Moonstone (feldspar)',{h:[1],l:[4],c:[0],d:[1],o:[4],x:[0]},'A blue-white sheen that floats across the stone as it moves.','',],
+['Labradorite',{h:[1],l:[1,4],c:[7],d:[1],o:[4],x:[0]},'Dark feldspar that flashes blue and gold from certain angles.','',],
+['Quartz (rock crystal)',{h:[2],l:[1],c:[0],d:[1],o:[0,5],x:[0]},'Colourless quartz. Cool to the touch, hardness 7, no bubbles.','Glass is warmer, softer and usually shows bubbles or swirls.'],
+['Glass (imitation)',{h:[1],l:[1],c:[0,1,2,3,4,5],d:[1],o:[1],x:[3]},'Not a gem at all. <b>Round gas bubbles and swirls mean glass, essentially always.</b> It is warmer to the touch, softer, and singly refractive.','This is the single most common thing brought in for identification.'],
+['Cubic zirconia',{h:[3],l:[0],c:[0],d:[3],o:[0],x:[0]},'The usual diamond simulant. Much denser than diamond, slightly softer, and it lacks diamond\'s sharp facet edges.','',],
+['Moissanite',{h:[4],l:[0],c:[0],d:[1],o:[2],x:[0]},'The other diamond simulant — and it doubles, which diamond never does.','Look for doubled facet edges through the crown.'],
+['Obsidian (as a gem)',{h:[1],l:[1],c:[7],d:[0],o:[6],x:[0]},'Volcanic glass cut as a stone. Natural, but it is glass.','',]
+],
+beach:[
+['Agate or chalcedony',{w:[1],h:[0],d:[1],m:[1],s:[4],x:[3]},'Translucent, waxy, often banded, and it scratches glass. The classic beach prize.','Sea glass is frosted, softer and does not scratch glass.'],
+['Jasper',{w:[0,1],h:[0],d:[1],m:[1],s:[4],x:[3]},'Opaque red, yellow or green chalcedony. Scratches glass.','',],
+['Flint or chert',{w:[0],h:[0],d:[1],m:[1],s:[4],x:[3]},'Grey to black, breaking in curved shells with very sharp edges.','',],
+['Quartz pebble',{w:[0],h:[0],d:[1],m:[1],s:[4],x:[3]},'Milky or clear, hard, no layering. The most common hard pebble anywhere.','',],
+['Magnetite (black sand)',{w:[2,3],h:[1],d:[0],m:[0],s:[3],x:[1]},'The black sand that a magnet lifts straight out of a pan. Heavy, and a good sign you are in the right place for other heavy minerals.','',],
+['Garnet sand',{w:[3],h:[0],d:[0],m:[1],s:[4],x:[1]},'Deep red heavy grains, common with magnetite in placer concentrates.','',],
+['Gold',{w:[3],h:[2],d:[0],m:[1],s:[0],x:[0]},'<b>Soft, malleable, extremely heavy, and its powder stays gold.</b> Press a flake with a knife point: gold flattens, pyrite shatters, mica flexes. That single test has settled this question for centuries.','Pyrite: brittle, greenish-black streak. Mica: light, flexes, floats away in the pan.'],
+['Pyrite',{w:[3],h:[0],d:[0],m:[1],s:[1],x:[1]},'Fool\'s gold. Brassy and bright, but brittle, harder than gold, and it leaves a greenish-black streak.','',],
+['Mica flakes',{w:[3],h:[2],d:[2],m:[1],s:[4],x:[2]},'The other fool\'s gold — golden flakes that catch the light but are weightless, flexible and wash straight out of the pan.','',],
+['Pumice',{w:[4],h:[1],d:[2],m:[1],s:[4],x:[1]},'Volcanic froth. It floats, which almost nothing else does.','',],
+['Sea glass',{w:[5],h:[1],d:[1],m:[1],s:[4],x:[1]},'Frosted, rounded bottle glass. Softer than quartz, and it will not scratch a bottle.','Agate scratches glass; sea glass does not.'],
+['Slag',{w:[6],h:[1],d:[0,1],m:[0,1],s:[3],x:[1]},'Industrial waste from smelting — bubbly, glassy, often iridescent or oddly coloured. Frequently mistaken for meteorite or volcanic rock.','',],
+['Concrete fragment',{w:[0],h:[1],d:[1],m:[1],s:[4],x:[1]},'Angular aggregate set in a pale matrix. Common on any developed coast.','',],
+['Fossil',{w:[7,0],h:[1],d:[1],m:[1],s:[4],x:[1]},'Shell, coral, bone or wood, either replaced or preserved. Bone is porous and sticks slightly to a wet tongue.','',],
+['Bone or antler',{w:[4,7],h:[2],d:[2],m:[1],s:[4],x:[1]},'Porous, light, and it sticks to a damp tongue — that is the classic test against stone.','',],
+['Meteorite (possible)',{w:[2],h:[1],d:[0],m:[0],s:[3],x:[1]},'⚠️ Heavy, magnetic and with a dark fusion crust — but <b>slag and industrial iron look the same and are ten thousand times more common.</b> Never conclude meteorite from magnetism and weight alone; it needs a specialist.','Slag has bubbles. Meteorite does not.'],
+['Basalt pebble',{w:[0],h:[1],d:[1],m:[0,1],s:[3],x:[1]},'Dark, dense, fine grained, sometimes with small holes. Often weakly magnetic.','',],
+['Limestone pebble',{w:[0],h:[1],d:[1],m:[1],s:[4],x:[1]},'Pale, soft, and it fizzes in vinegar. Will not scratch glass.','',]
+]};
+
+/* ===================== ENGINE ===================== */
+var mode='min',obs={},skip={},teachOpen=false;
+/* Tests that leave a mark. Cleavage is not among them: cleavage is read off a
+   surface that is already broken, which costs the specimen nothing. */
+var MARKS={h:'a scratch',s:'rubbing a streak',a:'a drop of acid'},noHarm=false;
+function tests(){return T[mode];}
+function cands(){return DB[mode];}
+function lik(c,t,o){
+  var set=c[1][t.id];
+  if(!set)return 1/t.opts.length;                 // property not recorded → uninformative
+  var n=t.opts.length,k=set.length;
+  return set.indexOf(o)>=0 ? 0.86/k : 0.14/Math.max(1,n-k);
+}
+/* Locality prior: the published geological map under her feet says which
+   candidates are plausible HERE. A uniform prior treats a Tanzanian granite and
+   a Californian serpentinite as the same problem, and they are not.
+   Surficial cover (alluvium, till, gravel) applies NO weighting on purpose —
+   the mapped unit says nothing about the clast in her hand. */
+/* A spectrum is not a separate curiosity — it is evidence, and it belongs in the
+   same posterior as hardness, streak and locality. Bands are caused by an ION,
+   so a match narrows the field rather than naming the stone. */
+function spectrumWeights(C){
+  if(!window.NSPEC)return null;
+  var s=NSPEC.stored();
+  if(!s)return null;
+  return C.map(function(c){return NSPEC.weightFor(c[0]);});
+}
+/* The photograph, as bounded evidence.
+   A model reading a picture is confident in a way a picture does not justify, so
+   its percentages are square-rooted (tempered) and then squeezed into 1.0-2.0,
+   with anything it did not name held at 0.7. The most the photograph can do to
+   the ranking is therefore about 3:1 — less than one physical test, by design.
+   PHOTO is memory-only and dies with the specimen it was taken of. */
+var PHOTO=null, PHOTO_MAX_AGE=2*60*60*1000;
+function photoLive(){
+  if(!PHOTO)return null;
+  if(Date.now()-PHOTO.at>PHOTO_MAX_AGE){PHOTO=null;return null;}
+  return PHOTO;
+}
+function photoNorm(n){return String(n||'').toLowerCase()
+  .replace(/\(.*?\)/g,' ').replace(/\bvar\.?\b/g,' ').split(/[,\u2013\u2014-]/)[0]
+  .replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim();}
+function photoWeights(C){
+  var ph=photoLive();
+  if(!ph||!ph.names.length)return null;
+  var tot=ph.names.reduce(function(a,b){return a+(+b.pct||0);},0)||1;
+  return C.map(function(c){
+    var cn=photoNorm(c[0]),best=0;
+    ph.names.forEach(function(x){
+      var xn=photoNorm(x.name);
+      if(!xn||!cn)return;
+      /* whole words only: "quartz" must not match "quartzite" */
+      var cw=cn.split(' '),xw=xn.split(' ');
+      if(cn===xn||cw.indexOf(xn)>=0||xw.indexOf(cn)>=0)
+        best=Math.max(best,(+x.pct||0)/tot);
+    });
+    return best>0 ? 1+Math.sqrt(best) : 0.7;   /* 1.0-2.0 against 0.7 */
+  });
+}
+function localityWeights(C){
+  if(!window.NSENSE)return null;
+  var pr=NSENSE.priors();
+  if(!pr||pr.surficial)return null;
+  return C.map(function(c){return NSENSE.weightFor(c[0]);});
+}
+function post(o){
+  var C=cands(),p=C.map(function(){return 1/C.length;});
+  var lw=localityWeights(C);
+  var sw=spectrumWeights(C);
+  var pw=photoWeights(C);
+  if(lw||sw||pw){
+    p=p.map(function(v,i){return v*((lw&&lw[i])||1)*((sw&&sw[i])||1)*((pw&&pw[i])||1);});
+    var s0=p.reduce(function(a,b){return a+b;},0)||1;
+    p=p.map(function(v){return v/s0;});
+  }
+  tests().forEach(function(t){
+    if(o[t.id]==null)return;
+    p=p.map(function(v,i){return v*lik(C[i],t,o[t.id]);});
+  });
+  var s=p.reduce(function(a,b){return a+b;},0)||1;
+  return p.map(function(v){return v/s;});
+}
+function H(p){return -p.reduce(function(a,v){return a+(v>1e-12?v*Math.log2(v):0);},0);}
+function eig(t,o){
+  if(o[t.id]!=null)return null;
+  var C=cands(),p=post(o),h0=H(p),ex=0;
+  for(var oi=0;oi<t.opts.length;oi++){
+    var pr=0;for(var i=0;i<C.length;i++)pr+=p[i]*lik(C[i],t,oi);
+    if(pr<1e-9)continue;
+    var o2=Object.assign({},o);o2[t.id]=oi;ex+=pr*H(post(o2));
+  }
+  return h0-ex;
+}
+function nextQ(){
+  var g=tests().map(function(t){return {t:t,g:eig(t,obs)};})
+    .filter(function(x){return x.g!=null&&!skip[x.t.id]&&!(noHarm&&MARKS[x.t.id]);});
+  g.sort(function(a,b){return b.g-a.g;});
+  return g.length?g[0]:null;
+}
+function render(){
+  var C=cands(),p=post(obs);
+  var ord=p.map(function(v,i){return {i:i,v:v};}).sort(function(a,b){return b.v-a.v;});
+  $('#cnt').textContent=C.length+' candidates';
+  $('#ranks').innerHTML=ord.slice(0,5).map(function(r,ix){
+    return '<div class="rk"><div class="t"><b>'+C[r.i][0]+'</b><span class="p">'+Math.round(r.v*100)+'%</span></div>'+
+      '<div class="mtr'+(ix?' dim':'')+'"><i style="width:'+(r.v*100).toFixed(1)+'%"></i></div></div>';}).join('');
+  var nAns=Object.keys(obs).length;
+  $('#ent').textContent=nAns?(nAns+' answered · '+H(p).toFixed(1)+' bits left'):'nothing answered yet';
+  var q=nextQ(),settled=(ord[0].v>0.88&&nAns>=2)||!q;
+  if(settled){show(C[ord[0].i],ord[0].v,ord[1]?C[ord[1].i]:null,ord[1]?ord[1].v:0);return;}
+  $('#resCard').style.display='none';$('#qCard').style.display='flex';
+  $('#step').textContent='Question '+(nAns+1);
+  $('#gain').textContent=q.g>0.05?'narrows it most':'';
+  $('#nomark').textContent=noHarm?'Marking it is allowed':'Don\u2019t mark the specimen';
+  /* If a test that leaves a mark would have narrowed it further than anything
+     left, say which one and by how much. The choice stays the reader's. */
+  var why=$('#nomarkWhy');
+  if(noHarm){
+    var best=null;
+    tests().forEach(function(t){ if(!MARKS[t.id]||skip[t.id])return;
+      var g2=eig(t,obs); if(g2!=null&&(!best||g2>best.g))best={t:t,g:g2};});
+    why.style.display=(best&&best.g>q.g+0.05)?'block':'none';
+    if(best&&best.g>q.g+0.05)
+      why.innerHTML='Working without marking it. <b>'+best.t.n.toLowerCase()+'</b> \u2014 '+
+        MARKS[best.t.id]+' \u2014 would narrow it more than anything left, if you are willing.';
+  } else why.style.display='none';
+  $('#ask').textContent=q.t.ask;
+  $('#opts').innerHTML=q.t.opts.map(function(o,i){return '<button class="opt" data-o="'+i+'">'+o+'</button>';}).join('');
+  $('#opts').querySelectorAll('.opt').forEach(function(b){b.onclick=function(){
+    obs[q.t.id]=+b.dataset.o;teachOpen=false;$('#teach').style.display='none';
+    $('#how').textContent="I don't know — show me how";render();};});
+  $('#teach').innerHTML='<div><div class="k">What this means</div><p class="teach">'+q.t.what+'</p></div>'+
+    '<div><div class="k">How to do it</div><p class="teach">'+q.t.how+'</p></div>'+
+    (q.t.look?'<div><div class="k">What to look for</div><p class="teach">'+q.t.look+'</p></div>':'');
+  $('#teach').style.display=teachOpen?'flex':'none';
+  $('#skip').onclick=function(){skip[q.t.id]=1;teachOpen=false;$('#teach').style.display='none';render();};
+  $('#nomark').onclick=function(){noHarm=!noHarm;teachOpen=false;$('#teach').style.display='none';render();};
+}
+function show(c,p,second,p2){
+  if(window.NSENSE)NSENSE.noteIdentification(c[0],{confidence:(p*100).toFixed(0)+'%'});
+  if(window.NMARK)NMARK.set(c[0],{confidence:(p*100).toFixed(0)+'%',runnerUp:second?second[0]:null,mode:(typeof mode!=='undefined'?mode:'')});
+  $('#qCard').style.display='none';
+  var r=$('#resCard');r.style.display='flex';
+  r.innerHTML='<span class="tag b"><span class="dot"></span>most likely</span>'+
+    '<div style="font-family:var(--disp);font-size:29px;line-height:1.15">'+c[0]+
+    ' <span style="font-size:16px;color:var(--ink3)">'+Math.round(p*100)+'%</span></div>'+
+    '<p class="teach">'+c[2]+'</p>'+
+    (c[3]?'<div><div class="k">Told apart from</div><p class="teach">'+c[3]+'</p></div>':'')+
+    (second&&p2>0.05?'<p class="hint">Still possible: <b>'+second[0]+'</b> at '+Math.round(p2*100)+'%.</p>':'')+
+    evidenceLedger()+
+    '<button class="btn ghost sm" id="rst">Start again</button>';
+  $('#rst').onclick=reset;
+}
+/* What this rests on, itemised. An identification with no statement of its
+   evidence is an opinion; with one it is a result somebody else can check. */
+function evidenceLedger(){
+  var rows=[],C=cands(),n=Object.keys(obs).length;
+  rows.push(['physical tests', n?(n+' answered \u2014 the strongest evidence here'):
+    '<b style="color:var(--oxide)">none answered</b> \u2014 nothing has been tested yet']);
+  var pr=window.NSENSE?NSENSE.priors():null;
+  rows.push(['mapped unit', pr
+    ? (pr.surficial
+       ? esc(pr.unit)+' \u2014 surficial cover, so <b>no weighting applied</b>'
+       : esc(pr.unit)+(pr.lith?(' \u00b7 '+esc(pr.lith)):'')+' \u2014 prior applied')
+    : 'not known here \u2014 no prior applied']);
+  var ph=photoLive();
+  rows.push(['photograph', ph
+    ? ('favours '+esc(ph.names.slice(0,2).map(function(x){return x.name;}).join(', '))+
+       ' \u2014 bounded at about 3:1, less than one physical test')
+    : 'none in play']);
+  var sp=(window.NSPEC&&NSPEC.stored())?NSPEC.stored():null;
+  rows.push(['spectrum', sp?'a reading is in play':'none in play']);
+  rows.push(['uncertainty left', H(post(obs)).toFixed(2)+' bits']);
+  return '<div style="border-top:1px solid var(--line);padding-top:9px;margin-top:4px">'+
+    '<div class="k">What this rests on</div>'+
+    rows.map(function(r){return '<div class="row"><span class="l">'+r[0]+
+      '</span><span class="v" style="text-align:right;max-width:62%">'+r[1]+'</span></div>';}).join('')+
+    '</div>';
+}
+function esc(x){return String(x==null?'':x).replace(/[<>&]/g,function(c){
+  return {'<':'&lt;','>':'&gt;','&':'&amp;'}[c];});}
+function reset(){obs={};skip={};PHOTO=null;teachOpen=false;$('#teach').style.display='none';
+  $('#how').textContent="I don't know — show me how";render();}
+$('#how').onclick=function(){teachOpen=!teachOpen;$('#teach').style.display=teachOpen?'flex':'none';
+  this.textContent=teachOpen?'Hide the explanation':"I don't know — show me how";};
+$('#again').onclick=reset;
+document.querySelectorAll('#mode button').forEach(function(b){b.onclick=function(){
+  document.querySelectorAll('#mode button').forEach(function(x){x.classList.toggle('on',x===b);});
+  mode=b.dataset.m;reset();};});
+
+/* ---------- lookup by name ---------- */
+$('#find').oninput=function(){
+  var q=this.value.trim().toLowerCase();
+  if(q.length<2){$('#hits').innerHTML='';return;}
+  var out=[];
+  Object.keys(DB).forEach(function(m){
+    DB[m].forEach(function(c){
+      if(c[0].toLowerCase().indexOf(q)>=0||(c[2]||'').toLowerCase().indexOf(q)>=0)
+        out.push({m:m,c:c});});});
+  $('#hits').innerHTML=out.slice(0,8).map(function(h,i){
+    return '<div class="hit" data-m="'+h.m+'" data-n="'+encodeURIComponent(h.c[0])+'">'+
+      '<div class="n">'+h.c[0]+'</div><div class="d">'+
+      ({min:'mineral',rock:'rock',gem:'gem',beach:'beach & pan'})[h.m]+'</div></div>';}).join('')
+    ||'<p class="hint">Nothing by that name.</p>';
+  $('#hits').querySelectorAll('.hit').forEach(function(el){el.onclick=function(){
+    var m=el.dataset.m,n=decodeURIComponent(el.dataset.n);
+    var c=DB[m].filter(function(x){return x[0]===n;})[0];
+    if(!c)return;
+    mode=m;document.querySelectorAll('#mode button').forEach(function(x){x.classList.toggle('on',x.dataset.m===m);});
+    obs={};skip={};show(c,1,null,0);$('#find').value='';$('#hits').innerHTML='';};});
+  liveLookup(q);
+};
+
+
+/* ---------- the mineral registry ----------
+   6,363 described species with formula, Mohs range, crystal system, colour and
+   lustre, held IN the app: Macrostrat, CC BY 4.0, no key and no connection.
+   Each row keeps its Mindat number so the encyclopaedia is one tap away when
+   there is signal, but nothing here waits on it. */
+var MINREG=null,minregWait=null;
+function minerals(){
+  if(MINREG)return Promise.resolve(MINREG);
+  if(!minregWait)minregWait=fetch('/minerals.json').then(function(r){return r.json();})
+    .then(function(j){MINREG=j;return j;});
+  return minregWait;
+}
+function mineralRegistry(q){
+  /* Registry text is somebody else's data going into innerHTML. */
+  function esc(x){return String(x==null?'':x).replace(/[<>&]/g,function(c){
+    return {'<':'&lt;','>':'&gt;','&':'&amp;'}[c];});}
+  minerals().then(function(j){
+    var ql=q.toLowerCase();
+    var hits=j.minerals.filter(function(m){return m.n.toLowerCase().indexOf(ql)>=0;});
+    var host=$('#minreg');
+    if(!hits.length){ if(host)host.innerHTML=''; return; }
+    /* exact name first, then names that begin with it, then the shortest —
+       searching "quartz" must not lead with "quartz-monzonite" anything */
+    hits.sort(function(a,b){
+      var an=a.n.toLowerCase(),bn=b.n.toLowerCase();
+      var ea=an===ql?0:(an.indexOf(ql)===0?1:2), eb=bn===ql?0:(bn.indexOf(ql)===0?1:2);
+      return ea-eb || a.n.length-b.n.length || an.localeCompare(bn);});
+    if(!host){host=document.createElement('div');host.id='minreg';
+      $('#live').parentNode.insertBefore(host,$('#live'));}
+    host.innerHTML='<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px;'+
+      'display:flex;flex-direction:column;gap:9px">'+
+      '<span class="tag g"><span class="dot"></span>mineral registry \u00b7 '+hits.length+
+      (hits.length===1?' match':' matches')+' of '+j.count+'</span>'+
+      hits.slice(0,4).map(function(m){
+        var h=m.h?(m.h[0]===m.h[1]?String(m.h[0]):m.h[0]+'\u2013'+m.h[1]):null;
+        var rows=[['formula',m.f],['Mohs hardness',esc(h)],['crystal system',esc(m.x)],
+                  ['colour',esc(m.c)],['lustre',esc(m.l)],['class',esc(m.t)]]
+          .filter(function(r){return r[1];})
+          .map(function(r){return '<div class="row"><span class="l">'+r[0]+
+            '</span><span class="v">'+r[1]+'</span></div>';}).join('');
+        return '<div><div style="font-family:var(--disp);font-size:18px">'+esc(m.n)+'</div>'+rows+
+          '<button class="btn ghost sm askmin" data-n="'+encodeURIComponent(m.n)+
+          '" style="margin-top:7px;font-size:12px">How do I know it in the hand?</button>'+
+          '<div class="askout" style="display:none"></div>'+
+          (m.m?('<p class="hint" style="margin-top:5px"><a href="https://www.mindat.org/min-'+
+            m.m+'.html" target="_blank" rel="noopener">the full description on Mindat</a> '+
+            '\u2014 needs a connection</p>'):'')+'</div>';}).join('')+
+      (hits.length>4?('<p class="hint">'+(hits.length-4)+' more contain that name.</p>'):'')+
+      '<p class="hint">Macrostrat mineral registry, CC BY 4.0, carried in the app and working '+
+      'offline. <b>Properties, not a determination</b> \u2014 read them against what is in your hand.</p></div>';
+    host.querySelectorAll('.askmin').forEach(function(b){b.onclick=function(){
+      var name=decodeURIComponent(b.dataset.n),out=b.nextElementSibling;
+      if(!navigator.onLine){out.style.display='block';
+        out.innerHTML='<p class="hint">This part needs a connection. The properties above do not.</p>';return;}
+      b.disabled=true;b.textContent='asking\u2026';
+      out.style.display='block';out.innerHTML='<p class="hint">\u2026</p>';
+      fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({id:(function(){try{return localStorage.getItem('norrie.iid')||'';}
+          catch(e){return '';}})(),from:'identify',
+          question:'How would I recognise '+name+' in the hand, in the field? What is it most often '+
+            'confused with, and what single test separates them? Two short paragraphs, no preamble.',
+          context:'The reader is a geologist holding a specimen. Say what can be seen, felt and '+
+            'tested without a laboratory. Never claim a photograph or a description settles it.'})})
+       .then(function(r){return r.json();})
+       .then(function(j){
+         b.style.display='none';
+         out.innerHTML=j&&j.text
+           ? '<p class="teach" style="margin-top:7px">'+String(j.text).replace(/[<>&]/g,'')
+               .replace(/\n+/g,'</p><p class="teach" style="margin-top:6px">')+'</p>'
+           : '<p class="hint">Nothing came back. The properties above are unaffected.</p>';})
+       .catch(function(){b.disabled=false;b.textContent='How do I know it in the hand?';
+         out.innerHTML='<p class="hint">That did not go through. The properties above are unaffected.</p>';});
+    };});
+  }).catch(function(){});
+}
+
+/* ===================== LIVE LOOKUP =====================
+   The curated set is what a field test can actually decide. Everything else —
+   thousands of described species — is fetched from the encyclopaedia and the
+   lithology registry, quoted with its source, never invented.              */
+var liveTimer=null;
+function liveLookup(q){
+  clearTimeout(liveTimer);
+  if(q.length<3||!navigator.onLine){$('#live').innerHTML='';return;}
+  liveTimer=setTimeout(function(){
+    $('#live').innerHTML='<p class="hint" style="margin-top:8px">searching the encyclopaedia…</p>';
+    mineralRegistry(q);
+    fetch('https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch='+
+      encodeURIComponent(q+' mineral OR rock OR gemstone')+'&format=json&origin=*&srlimit=1')
+     .then(function(r){return r.json();})
+     .then(function(j){
+       var hit=j&&j.query&&j.query.search&&j.query.search[0];
+       if(!hit){$('#live').innerHTML='';return;}
+       return fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+
+         encodeURIComponent(hit.title)).then(function(r){return r.json();});
+     })
+     .then(function(s){
+       if(!s||!s.extract){$('#live').innerHTML='';return;}
+       $('#live').innerHTML=
+         '<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px">'+
+         '<span class="tag b"><span class="dot"></span>from the encyclopaedia · online</span>'+
+         (s.thumbnail?('<img src="'+s.thumbnail.source+'" style="width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid var(--line)">'):'')+
+         '<div style="font-family:var(--disp);font-size:20px">'+s.title+'</div>'+
+         '<p class="teach">'+s.extract+'</p>'+
+         '<p class="hint">Wikipedia, CC BY-SA. <b>Not a field determination</b> — a description to read against what is in your hand.</p></div>';
+     }).catch(function(){$('#live').innerHTML='';});
+    /* lithology registry in parallel */
+    fetch('https://macrostrat.org/api/v2/defs/lithologies?lith_like='+encodeURIComponent(q))
+     .then(function(r){return r.json();}).then(function(j){
+       var d=j&&j.success&&j.success.data;
+       if(!d||!d.length)return;
+       var el=document.createElement('div');
+       el.style.cssText='margin-top:9px;border-top:1px solid var(--line);padding-top:9px';
+       el.innerHTML='<span class="tag g"><span class="dot"></span>lithology registry · Macrostrat CC-BY</span>'+
+         d.slice(0,4).map(function(x){return '<p class="teach" style="margin-top:6px">▪ <b>'+x.name+'</b> — '+
+           (x.class||'')+(x.type?(' / '+x.type):'')+(x.t_units?('  · mapped in '+x.t_units+' units worldwide'):'')+'</p>';}).join('');
+       $('#live').appendChild(el);
+     }).catch(function(){});
+  },420);
+}
+render();
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){
+      if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+  <script src="/share.js"></script>
+<script src="/switcher.js"></script>
+<script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/sense.js"></script>
+<script src="/spectra.js"></script>
+<script src="/vision.js"></script>
+<script src="/grain.js"></script>
+<script src="/comment.js"></script>
+
+<script>
+(function(){
+  function ready(fn){ if(window.NSENSE)fn(); else setTimeout(function(){ready(fn);},250); }
+  ready(function(){
+    function paint(){
+      var el=document.getElementById('locBanner');
+      if(!el)return;
+      var p=NSENSE.priors();
+      if(!p){el.style.display='none';return;}
+      el.style.display='block';
+      el.innerHTML = p.surficial
+        ? 'You are on <b style="color:var(--ink)">'+p.unit+'</b> — surficial cover. '+
+          'That says nothing about the rock in your hand, so <b style="color:var(--ink)">the odds below '+
+          'are deliberately not weighted</b> by it.'
+        : 'You are standing on <b style="color:var(--ink)">'+p.unit+'</b>'+
+          (p.lith?', mapped as '+p.lith:'')+(p.age?' · '+p.age:'')+
+          '. <b style="color:var(--green)">The odds below start from what this unit actually contains.</b>';
+    }
+    paint();
+    setInterval(paint,20000);
+  });
+})();
+</script>
+
+<script>
+/* ---------- the camera answer ---------- */
+(function(){
+  function $(s){return document.querySelector(s);}
+  function ready(fn){ if(window.NVISION)fn(); else setTimeout(function(){ready(fn);},250); }
+  ready(function(){
+    function mode(){
+      try{ if(typeof window.mode==='string')return window.mode; }catch(e){}
+      return (location.pathname.indexOf('meteorite')>=0)?'met':'rock';
+    }
+    NVISION.status().then(function(s){
+      /* The card is already on screen. All this decides is what the corner
+         says — never whether the camera exists. */
+      if(!s.available){ $('#camLeft').textContent='needs a connection'; return; }
+      $('#camLeft').textContent =
+        (s.left!=null && s.left<=3) ? s.left+' photographs left this month' : '';
+    }).catch(function(){ $('#camLeft').textContent='needs a connection'; });
+    var inp=$('#camFile');
+    inp.onchange=function(){ if(inp.files&&inp.files[0])go(inp.files[0]); };
+    var drop=$('#camDrop');
+    drop.ondragover=function(e){e.preventDefault();drop.classList.add('over');};
+    drop.ondragleave=function(){drop.classList.remove('over');};
+    drop.ondrop=function(e){e.preventDefault();drop.classList.remove('over');
+      if(e.dataTransfer.files[0])go(e.dataTransfer.files[0]);};
+    function go(f){
+      $('#camOut').innerHTML='<p class="hint">Looking at it\u2026</p>';
+      NVISION.ask(f,mode()).then(function(r){
+        if(r.preview){var p=$('#camPrev');p.src=r.preview;p.style.display='block';
+          if(window.NGRAINUI)NGRAINUI.photo(r.preview);}
+        $('#camOut').innerHTML=NVISION.render(r);
+        NVISION.attachRegistry($('#camOut'));
+        /* the reading joins the posterior instead of sitting beside it */
+        var cs=(r.result&&r.result.candidates)||[];
+        if(cs.length&&r.result.usable!==false){
+          PHOTO={at:Date.now(),names:cs.map(function(c){return {name:c.name,pct:+c.percent||0};})};
+          render();
+          $('#camOut').insertAdjacentHTML('beforeend',
+            '<p class="hint" style="margin-top:9px"><b>This reading is now in the ranking below</b>, '+
+            'weighted at most about 3:1 \u2014 a photograph may raise a candidate, never overrule the '+
+            'specimen. <a href="#" id="camDrop2">Leave it out</a></p>');
+          var dz=$('#camDrop2');
+          if(dz)dz.onclick=function(e){e.preventDefault();PHOTO=null;render();
+            dz.parentNode.innerHTML='<b>Left out.</b> The ranking below is from the tests and the map alone.';};
+        }
+        if(r.left!=null)$('#camLeft').textContent=
+          r.left<=3 ? r.left+' photographs left this month' : '';
+        if(window.NSENSE&&r.result&&r.result.candidates&&r.result.candidates[0])
+          NSENSE.noteIdentification(r.result.candidates[0].name,{from:'photograph'});
+      }).catch(function(e){
+        if(e.allowance){
+          $('#camOut').innerHTML='<div style="border-left:3px solid var(--oxide);padding-left:11px">'+
+            '<div style="font-size:15px">The camera has done its share for this month.</div>'+
+            '<p class="hint" style="margin-top:5px">It comes back at the start of next month. '+
+            'The questions below never run out, and they are the more defensible method anyway.</p></div>';
+          $('#camLeft').textContent='';
+        } else {
+          $('#camOut').innerHTML='<p class="hint">'+String(e.message||e).replace(/[<>&]/g,'')+
+            ' \u2014 the questions below are unaffected.</p>';
+        }
+      });
+    }
+  });
+})();
+</script>
+
+<script>
+(function(){
+  function ready(fn){ if(window.NSPEC)fn(); else setTimeout(function(){ready(fn);},250); }
+  ready(function(){
+    function paint(){
+      var el=document.getElementById('specBanner');
+      if(!el)return;
+      var s=NSPEC.stored();
+      if(!s||!s.top||!s.top.length){el.style.display='none';return;}
+      el.style.display='block';
+      var t=s.top[0];
+      el.innerHTML='Your spectrum is being counted as evidence: bands at <b style="color:var(--ink)">'+
+        s.bands.join(', ')+' nm</b>, best matching <b style="color:var(--blue)">'+t.name+
+        '</b> ('+t.ion+'). <b>Bands are caused by an ion, not a mineral</b> — it narrows the '+
+        'field, it does not name the stone. '+
+        '<a href="#" id="specDrop" style="color:var(--ink3)">stop using it</a>';
+      var d=document.getElementById('specDrop');
+      if(d)d.onclick=function(e){e.preventDefault();NSPEC.clear();paint();
+        if(typeof render==='function')render();};
+    }
+    paint();
+    setInterval(paint,15000);
+  });
+})();
+</script>
+<script>
+/* ---------- GRAIN SIZE, TO A SCALE ----------
+   The photograph the camera already took, plus one dragged line across
+   something of known size. Everything measurable follows from that. */
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var CV,ctx,IMG=null,span=null,drag=null,dark=false;
+
+function ready(fn){ if(window.NGRAIN)fn(); else setTimeout(function(){ready(fn);},200); }
+ready(function(){
+  CV=$('#grCv'); if(!CV)return; ctx=CV.getContext('2d',{willReadFrequently:true});
+  var sel=$('#grWhat');
+  sel.innerHTML='<option value="">choose\u2026</option>'+NGRAIN.SCALES.map(function(s){
+    return '<option value="'+s.mm+'">'+s.n+' \u2014 '+s.mm.toFixed(2)+' mm</option>';}).join('');
+
+  /* the app hands us the photograph the camera already used */
+  window.NGRAINUI={ photo:function(dataUrl){
+    var im=new Image();
+    im.onload=function(){
+      IMG=im; span=null;
+      var W=Math.min(900,im.width), H=Math.round(im.height*(W/im.width));
+      CV.width=W; CV.height=H; redraw();
+      $('#grainCard').style.display='flex';
+      $('#grOut').innerHTML=''; $('#grScale').textContent='no scale set';
+    };
+    im.src=dataUrl;
+  }};
+
+  function redraw(){
+    if(!IMG)return;
+    ctx.drawImage(IMG,0,0,CV.width,CV.height);
+    if(span){
+      ctx.lineWidth=Math.max(2,CV.width/220); ctx.strokeStyle='#D9B65A';
+      ctx.beginPath(); ctx.moveTo(span[0],span[1]); ctx.lineTo(span[2],span[3]); ctx.stroke();
+      [[span[0],span[1]],[span[2],span[3]]].forEach(function(p){
+        ctx.beginPath(); ctx.arc(p[0],p[1],ctx.lineWidth*1.8,0,Math.PI*2);
+        ctx.fillStyle='#D9B65A'; ctx.fill();});
+    }
+  }
+  function at(e){
+    var r=CV.getBoundingClientRect();
+    return [(e.clientX-r.left)*(CV.width/r.width),(e.clientY-r.top)*(CV.height/r.height)];
+  }
+  CV.addEventListener('pointerdown',function(e){
+    if(!IMG)return; e.preventDefault(); CV.setPointerCapture(e.pointerId);
+    var p=at(e); drag=p; span=[p[0],p[1],p[0],p[1]]; redraw();});
+  CV.addEventListener('pointermove',function(e){
+    if(!drag)return; var p=at(e); span=[drag[0],drag[1],p[0],p[1]]; redraw();});
+  CV.addEventListener('pointerup',function(){ drag=null; paintScale(); });
+
+  function mmOf(){
+    var typed=parseFloat($('#grMm').value);
+    if(typed>0)return typed;
+    var v=parseFloat($('#grWhat').value);
+    return v>0?v:null;
+  }
+  function paintScale(){
+    var mm=mmOf();
+    if(!span){$('#grScale').textContent='no scale set';return;}
+    var px=Math.hypot(span[2]-span[0],span[3]-span[1]);
+    $('#grScale').textContent = mm
+      ? (mm/px).toFixed(4)+' mm per pixel'
+      : Math.round(px)+' px \u2014 now say what it is';
+  }
+  $('#grWhat').onchange=function(){$('#grMm').value='';paintScale();};
+  $('#grMm').oninput=paintScale;
+
+  function run(){
+    if(!IMG){return;}
+    if(!span){$('#grOut').innerHTML='<p class="hint">Drag a line across the object of known size first.</p>';return;}
+    var mm=mmOf();
+    if(!mm){$('#grOut').innerHTML='<p class="hint">Say what you dragged across, or type its length in millimetres.</p>';return;}
+    var mmPerPx=NGRAIN.scaleFromSpan(span[0],span[1],span[2],span[3],mm);
+    if(!mmPerPx){$('#grOut').innerHTML='<p class="hint">That line has no length.</p>';return;}
+    /* redraw without the marker line so it is not measured as a grain */
+    ctx.drawImage(IMG,0,0,CV.width,CV.height);
+    var d=ctx.getImageData(0,0,CV.width,CV.height);
+    var r=NGRAIN.measure(d.data,CV.width,CV.height,mmPerPx,{dark:dark,span:span});
+    redraw();
+    if(!r.ok){$('#grOut').innerHTML='<p class="hint">'+r.why+'</p>';return;}
+    var row=function(l,v){return '<div class="row"><span class="l">'+l+'</span><span class="v">'+v+'</span></div>';};
+    $('#grOut').innerHTML='<div class="card" style="gap:0">'+
+      row('grains measured', r.n+(r.droppedAtEdge?(' \u00b7 '+r.droppedAtEdge+' cut by the frame, excluded'):'')) +
+      row('median', r.d50.toFixed(3)+' mm \u00b7 '+r.phi50.toFixed(2)+' phi') +
+      row('16th\u201384th percentile', r.d16.toFixed(3)+'\u2013'+r.d84.toFixed(3)+' mm') +
+      row('range', r.smallest.toFixed(3)+'\u2013'+r.largest.toFixed(3)+' mm') +
+      row('sorting', r.sorting.toFixed(2)+' \u00b7 '+r.sortingWord) +
+      row('size class', '<b>'+r.wentworth+'</b>') +
+      row('if this is a sawn face', r.ifCutSurface.d50.toFixed(3)+' mm \u00b7 '+r.ifCutSurface.wentworth) +
+      '</div><p class="hint" style="margin-top:7px">'+r.limits+'</p>';
+    if(window.NMARK&&NMARK.set)try{NMARK.set(null,{grainD50:+r.d50.toFixed(3),
+      grainClass:r.wentworth,grainSorting:+r.sorting.toFixed(2),grainN:r.n});}catch(e){}
+  }
+  $('#grGo').onclick=function(){dark=false;run();};
+  $('#grDark').onclick=function(){dark=!dark;
+    this.textContent=dark?'Measure the pale grains':'Measure the dark grains';run();};
+});
+})();
+</script>
+</body>
+</html>

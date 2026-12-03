@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Backtrack to Your Car – Offline Way-Home Navigation | Dr. Norrie's Geology App</title>
+<meta name="description" content="Drop an anchor at your vehicle or camp and retrace your own path back with no signal. Free offline navigation for field work and hiking.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<script src="/common.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+  display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:21px}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:10px 15px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+main{flex:1;overflow-y:auto;padding:6px 15px 96px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:13px;display:flex;flex-direction:column;gap:10px}
+.card.live{border-color:rgba(92,170,134,.5)}
+.card.warn{border-color:rgba(229,139,78,.55);background:rgba(229,139,78,.06)}
+.card.bad{border-color:rgba(228,85,58,.6);background:rgba(228,85,58,.07)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:12px;background:var(--green);color:#08120D;font-family:var(--disp);font-size:15px;width:100%;text-align:center;display:block}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.red{background:var(--red);color:#fff}
+.btn.gold{background:var(--gold);color:#17120A}
+.btn.sm{padding:9px;font-size:13px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.seg{display:flex;background:var(--lift);border-radius:9px;padding:3px;gap:3px}
+.seg button{flex:1;padding:9px 4px;border-radius:7px;font-size:12.5px;color:var(--ink3);background:transparent}
+.seg button.on{background:var(--surf);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--gold)}
+.row .v.big{font-size:17px;color:var(--ink)}
+.hint{font-size:12px;color:var(--ink3);line-height:1.5}.hint b{color:var(--ink2)}
+.teach{font-size:14.5px;line-height:1.55;color:var(--ink2)}.teach b{color:var(--ink)}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+  text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.tag.o{background:rgba(229,139,78,.16);color:var(--oxide)}
+.tag.r{background:rgba(228,85,58,.2);color:var(--red)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+#arrowWrap{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0 0}
+#arrow{width:min(64vw,270px);height:min(64vw,270px)}
+.dist{font-family:var(--disp);font-size:52px;line-height:1;color:var(--gold);text-align:center}
+.distU{font-family:var(--mono);font-size:12px;color:var(--ink3);text-align:center;letter-spacing:.1em}
+#trk{width:100%;border-radius:9px;background:#0A0E10;display:block}
+input{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+  font-family:var(--mono);font-size:14px;padding:9px 10px}
+.anc{display:flex;justify-content:space-between;align-items:center;gap:9px;padding:9px 10px;
+  background:var(--lift);border-radius:9px;margin-bottom:7px;border:1px solid transparent}
+.anc.on{border-color:var(--gold)}
+.anc .n{font-size:14.5px}
+.anc .d{font-family:var(--mono);font-size:12px;color:var(--ink3)}
+.anc button{font-size:11px;padding:5px 9px;border-radius:6px;background:var(--surf);color:var(--ink3)}
+.big{font-family:var(--mono);font-size:19px;color:var(--ink);letter-spacing:.02em}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/navigate/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Backtrack to Your Car – Offline Way-Home Navigation | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Drop an anchor at your vehicle or camp and retrace your own path back with no signal. Free offline navigation for field work and hiking.">
+<meta property="og:url" content="https://drnorrie.org/navigate/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>The way home</h1><span class="k" id="stat">starting…</span></div>
+<main>
+
+<div class="card" id="alarm" style="display:none"></div>
+
+<div class="seg" id="mode">
+  <button class="on" data-m="home">Home</button>
+  <button data-m="back">Backtrack</button>
+  <button data-m="lost">No signal</button>
+  <button data-m="sos">Emergency</button>
+</div>
+
+<!-- ================= HOME ================= -->
+<div id="m-home">
+  <div class="card live">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <span class="k" id="tgtName">no anchor set</span><span class="k" id="fixAge"></span></div>
+    <div id="arrowWrap">
+      <svg id="arrow" viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="92" fill="none" stroke="#1E272B" stroke-width="2"/>
+        <circle cx="100" cy="100" r="70" fill="none" stroke="#161D20" stroke-width="1"/>
+        <g id="rose"></g>
+        <g id="needle">
+          <path d="M100 22 L124 132 L100 116 L76 132 Z" fill="#D9B65A"/>
+          <circle cx="100" cy="100" r="6" fill="#0C1012" stroke="#D9B65A" stroke-width="2"/>
+        </g>
+        <text id="brgTxt" x="100" y="182" text-anchor="middle" font-family="ui-monospace,monospace"
+              font-size="15" fill="#98A29C">—</text>
+      </svg>
+    </div>
+    <div class="dist" id="dHome">—</div>
+    <div class="distU" id="dSub">set an anchor at your vehicle first</div>
+    <p class="hint" id="headSrc"></p>
+  </div>
+
+  <div class="card">
+    <div class="k">Drop an anchor where you must return to</div>
+    <div class="g3">
+      <button class="btn gold sm" data-anc="Vehicle">Vehicle</button>
+      <button class="btn ghost sm" data-anc="Camp">Camp</button>
+      <button class="btn ghost sm" data-anc="Trailhead">Trailhead</button>
+    </div>
+    <div id="ancList"></div>
+    <p class="hint">Do this <b>the moment you close the car door</b>, before you walk anywhere. It takes
+    one tap and it is the single most useful thing in this app.</p>
+  </div>
+</div>
+
+<!-- ================= BACKTRACK ================= -->
+<div id="m-back" style="display:none">
+  <div class="card live">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <span class="k">Retrace your own footsteps</span><span class="k" id="btStat"></span></div>
+    <div class="dist" id="btDist">—</div>
+    <div class="distU">along the path you actually walked</div>
+    <div class="row"><span class="l">Turn to</span><span class="v big hl" id="btBrg">—</span></div>
+    <div class="row"><span class="l">Next point</span><span class="v" id="btNext">—</span></div>
+    <div class="row"><span class="l">Off the path</span><span class="v" id="btOff">—</span></div>
+    <div class="row"><span class="l">Straight line if you cut across</span><span class="v" id="btDirect">—</span></div>
+    <canvas id="trk" height="230"></canvas>
+    <p class="hint" id="btNote">The path is drawn from the trail this app recorded while you walked. Your
+    position is gold; the anchor is red.</p>
+  </div>
+</div>
+
+<!-- ================= NO SIGNAL ================= -->
+<div id="m-lost" style="display:none">
+  <div class="card">
+    <span class="tag o"><span class="dot"></span>no satellites — reckoning by step and compass</span>
+    <p class="teach">If the sky is gone — a canyon, dense canopy, a mine — the phone counts your paces
+    and reads the earth's magnetic field to keep a running estimate of where you are. <b>It drifts, and
+    it tells you by how much</b>, which is the only honest way to use it.</p>
+    <div class="row"><span class="l">Steps counted</span><span class="v hl" id="drSteps">0</span></div>
+    <div class="row"><span class="l">Stride length</span><span class="v" id="drStride">—</span></div>
+    <div class="row"><span class="l">Distance reckoned</span><span class="v" id="drDist">—</span></div>
+    <div class="row"><span class="l">Heading</span><span class="v" id="drHead">—</span></div>
+    <div class="row"><span class="l">From last known fix</span><span class="v big" id="drFrom">—</span></div>
+    <div class="row"><span class="l">Estimated drift</span><span class="v" id="drErr">—</span></div>
+    <button class="btn ghost sm" id="drStart">Start reckoning from my last good fix</button>
+    <div class="g2">
+      <label style="display:flex;flex-direction:column;gap:3px"><span class="k">Your height cm</span>
+        <input id="drH" type="number" inputmode="decimal" value="170"></label>
+      <label style="display:flex;flex-direction:column;gap:3px"><span class="k">Stride m (optional)</span>
+        <input id="drS" type="number" step="0.01" inputmode="decimal" placeholder="from height"></label>
+    </div>
+    <p class="hint">Stride is estimated at 0.415 &times; height, the standard walking figure. If you know
+    yours, type it — pacing a measured 100 m and dividing is a five-minute job that halves the error.</p>
+  </div>
+</div>
+
+<!-- ================= EMERGENCY ================= -->
+<div id="m-sos" style="display:none">
+  <div class="card bad">
+    <span class="tag r"><span class="dot"></span>read this out to a rescuer</span>
+    <div class="k">Your position, every way it may be asked for</div>
+    <div class="row"><span class="l">Grid (MGRS)</span><span class="v big hl" id="sMgrs">—</span></div>
+    <div class="row"><span class="l">Latitude</span><span class="v big" id="sLat">—</span></div>
+    <div class="row"><span class="l">Longitude</span><span class="v big" id="sLon">—</span></div>
+    <div class="row"><span class="l">Decimal</span><span class="v" id="sDec">—</span></div>
+    <div class="row"><span class="l">UTM</span><span class="v" id="sUtm">—</span></div>
+    <div class="row"><span class="l">Elevation</span><span class="v" id="sAlt">—</span></div>
+    <div class="row"><span class="l">Accuracy</span><span class="v" id="sAcc">—</span></div>
+    <div class="row"><span class="l">Fix taken</span><span class="v" id="sAge">—</span></div>
+    <div class="g2">
+      <button class="btn red sm" id="sCall">Call emergency services</button>
+      <button class="btn ghost sm" id="sCopy">Copy position</button>
+    </div>
+    <button class="btn ghost sm" id="sSms">Send my position by text</button>
+    <p class="hint">The call button dials your country's emergency number as the phone knows it.
+    <b>A voice call gets through on a signal too weak for data</b>, and a text gets through on one too
+    weak for a call — send the text as well, even if the call connects.</p>
+  </div>
+  <div class="card">
+    <div class="k">If you are lost and it is getting dark</div>
+    <p class="teach">▪ <b>Stop.</b> Most people who are found walked further from their route after
+    realising they were lost.<br>
+    ▪ <b>Stay where you can be seen</b> — open ground, a ridge, a clearing. Not under canopy.<br>
+    ▪ <b>Save the battery.</b> Aeroplane mode between position checks; the screen is the drain.<br>
+    ▪ <b>Get warm and dry before you get tired.</b> Cold kills long before hunger or thirst.<br>
+    ▪ <b>Three of anything is a distress signal</b> — three whistle blasts, three flashes, three shouts.</p>
+  </div>
+</div>
+
+<!-- ================= TRACK STATE ================= -->
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:baseline">
+    <span class="k">The trail behind you</span><span class="k" id="recTag"></span></div>
+  <div class="row"><span class="l">Recorded points</span><span class="v" id="tN">—</span></div>
+  <div class="row"><span class="l">Distance walked</span><span class="v hl" id="tD">—</span></div>
+  <div class="row"><span class="l">Recording since</span><span class="v" id="tSince">—</span></div>
+  <div class="row"><span class="l">Breaks in the trail</span><span class="v" id="tGaps">—</span></div>
+  <div class="row"><span class="l">Battery</span><span class="v" id="tBat">—</span></div>
+  <div class="g2">
+    <button class="btn ghost sm" id="wake">Keep the screen awake</button>
+    <button class="btn ghost sm" id="shTrk">Share the trail as GPX</button>
+  <button class="btn ghost sm" id="expTrk">Export the trail as GPX</button>
+  </div>
+  <button class="btn ghost sm" id="clr">Start a new trail</button>
+</div>
+
+<div class="card warn">
+  <span class="tag o"><span class="dot"></span>what this cannot do</span>
+  <p class="teach">▪ <b>A phone browser stops recording when the screen sleeps or you switch apps.</b>
+  Keep this screen awake with the button above, or accept that there will be gaps — and the app will
+  show you exactly where they are rather than quietly joining the ends together.<br>
+  ▪ <b>The battery is the real limit.</b> Carry a power bank. A dead phone is a dead instrument.<br>
+  ▪ <b>Iron and canyons lie to the compass.</b> The bearing may be wrong where the dip readings are not.<br>
+  ▪ <b>This does not replace a map, a compass, and telling somebody where you are going and when you
+  will be back.</b> It is one more layer, and the layer you should not be relying on alone.</p>
+  <button class="btn ghost sm" onclick="location.href='/safety/'">Set a check-in so someone raises the alarm</button>
+</div>
+
+<p class="hint" style="text-align:center"><a href="/">← back to the instruments</a> ·
+  <a href="/compass/">compass and clinometer</a> · <a href="/journal/">the journal</a></p>
+</main>
+<script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+  <script src="/share.js"></script>
+<script src="/switcher.js"></script>
+<script src="/sense.js"></script>
+<script src="/comment.js"></script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var $$=function(s){return [].slice.call(document.querySelectorAll(s));};
+var D2R=Math.PI/180,R2D=180/Math.PI;
+var mode='home', heading=null, headSrc='', target=null, wakeLock=null;
+
+/* ---------- compass rose ---------- */
+(function(){var g='';
+ for(var a=0;a<360;a+=15){
+   var r=a*D2R,long=(a%90===0);
+   var x1=100+Math.sin(r)*88,y1=100-Math.cos(r)*88;
+   var x2=100+Math.sin(r)*(88-(long?13:7)),y2=100-Math.cos(r)*(88-(long?13:7));
+   g+='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+
+      '" stroke="'+(long?'#69736E':'#232B2E')+'" stroke-width="'+(long?1.6:1)+'"/>';
+ }
+ var lab={0:'N',90:'E',180:'S',270:'W'};
+ Object.keys(lab).forEach(function(a){
+   var r=+a*D2R,x=100+Math.sin(r)*64,y=100-Math.cos(r)*64+5;
+   g+='<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" text-anchor="middle" '+
+      'font-family="ui-monospace,monospace" font-size="13" fill="'+(+a===0?'#E4553A':'#69736E')+'">'+lab[a]+'</text>';});
+ $('#rose').innerHTML=g;})();
+
+/* ---------- heading ---------- */
+(function(){
+  function on(e){
+    if(typeof e.webkitCompassHeading==='number'){heading=e.webkitCompassHeading;headSrc='true heading from the phone';}
+    else if(e.alpha!=null){
+      var d=0;try{d=parseFloat(localStorage.getItem('norrie_decl')||'0')||0;}catch(_){}
+      heading=((360-e.alpha)%360+d+360)%360;
+      headSrc=e.absolute?'magnetic, corrected by '+d.toFixed(1)+'°':'RELATIVE heading — unreliable, use the sun compass';
+    } else return;
+    render();
+  }
+  var D=window.DeviceOrientationEvent;
+  function go(){window.addEventListener('deviceorientationabsolute',on,true);
+               window.addEventListener('deviceorientation',on,true);}
+  if(D&&typeof D.requestPermission==='function'){
+    document.addEventListener('click',function once(){
+      D.requestPermission().then(function(r){if(r==='granted')go();}).catch(function(){});
+      document.removeEventListener('click',once);},{once:true});
+  } else if(D)go();
+})();
+
+/* ---------- dead reckoning ---------- */
+var dr={on:false,steps:0,from:null,lat:0,lon:0,stride:0.7,lastPeak:0,buf:[]};
+(function(){
+  var M=window.DeviceMotionEvent;
+  function on(){window.addEventListener('devicemotion',function(e){
+    var a=e.accelerationIncludingGravity;if(!a||a.x==null)return;
+    var m=Math.sqrt(a.x*a.x+a.y*a.y+a.z*a.z);
+    dr.buf.push(m);if(dr.buf.length>24)dr.buf.shift();
+    if(dr.buf.length<12||!dr.on)return;
+    var mean=dr.buf.reduce(function(p,c){return p+c;},0)/dr.buf.length;
+    var sd=Math.sqrt(dr.buf.reduce(function(p,c){return p+(c-mean)*(c-mean);},0)/dr.buf.length);
+    var now=Date.now();
+    /* a step is a clear peak, at least 280 ms after the last one */
+    if(m>mean+Math.max(0.9,sd*1.1) && now-dr.lastPeak>280){
+      dr.lastPeak=now;dr.steps++;
+      if(heading!=null&&window.NMARK){
+        var p=step(dr.lat,dr.lon,heading,dr.stride);
+        dr.lat=p.lat;dr.lon=p.lon;
+      }
+      render();
+    }
+  },true);}
+  if(M&&typeof M.requestPermission==='function'){
+    document.addEventListener('click',function once(){
+      M.requestPermission().then(function(r){if(r==='granted')on();}).catch(function(){});
+      document.removeEventListener('click',once);},{once:true});
+  } else if(M)on();
+})();
+function step(lat,lon,brgDeg,dist){
+  var R=6371008.8,p1=lat*D2R,l1=lon*D2R,th=brgDeg*D2R,dR=dist/R;
+  var p2=Math.asin(Math.sin(p1)*Math.cos(dR)+Math.cos(p1)*Math.sin(dR)*Math.cos(th));
+  var l2=l1+Math.atan2(Math.sin(th)*Math.sin(dR)*Math.cos(p1),Math.cos(dR)-Math.sin(p1)*Math.sin(p2));
+  return {lat:p2*R2D,lon:((l2*R2D+540)%360)-180};
+}
+$('#drStart').onclick=function(){
+  var p=NMARK.pos();
+  if(!p){$('#drStart').textContent='No fix to start from yet';return;}
+  var h=parseFloat($('#drH').value)||170, s=parseFloat($('#drS').value);
+  dr.stride=(s&&s>0.3)?s:0.415*h/100;
+  dr.on=true;dr.steps=0;dr.from={lat:p.lat,lon:p.lon};dr.lat=p.lat;dr.lon=p.lon;
+  $('#drStart').textContent='Reckoning — walk on';
+  render();
+};
+
+/* ---------- modes ---------- */
+$$('#mode button').forEach(function(b){b.onclick=function(){
+  $$('#mode button').forEach(function(x){x.classList.toggle('on',x===b);});
+  mode=b.dataset.m;
+  ['home','back','lost','sos'].forEach(function(m){
+    var el=$('#m-'+m);if(el)el.style.display=(m===mode)?'block':'none';});
+  render();};});
+
+/* ---------- anchors ---------- */
+$$('[data-anc]').forEach(function(b){b.onclick=function(){
+  var a=NMARK.anchor(b.dataset.anc);
+  if(!a){b.textContent='no fix yet';setTimeout(function(){b.textContent=b.dataset.anc;},1600);return;}
+  target=NMARK.anchors().length-1;
+  if(navigator.vibrate)navigator.vibrate([15,50,15]);
+  render();};});
+
+function drawAnchors(){
+  var A=NMARK.anchors(), p=NMARK.pos(), el=$('#ancList');
+  if(!A.length){el.innerHTML='<p class="hint">No anchor yet. Tap one above the moment you set out.</p>';return;}
+  if(target==null)target=0;
+  el.innerHTML=A.map(function(a,i){
+    var d=p?NMARK.hav(p,a):null;
+    return '<div class="anc'+(i===target?' on':'')+'" data-t="'+i+'">'+
+      '<div><div class="n">'+a.name+'</div>'+
+      '<div class="d">'+a.mgrs+(d!=null?'  ·  '+fmtD(d):'')+'</div></div>'+
+      '<button data-del="'+i+'">remove</button></div>';}).join('');
+  $$('#ancList .anc').forEach(function(x){x.onclick=function(e){
+    if(e.target.dataset.del!=null)return;
+    target=+x.dataset.t;render();};});
+  $$('#ancList [data-del]').forEach(function(x){x.onclick=function(e){
+    e.stopPropagation();NMARK.delAnchor(+x.dataset.del);
+    if(target>=NMARK.anchors().length)target=NMARK.anchors().length?0:null;render();};});
+}
+function fmtD(m){
+  if(m==null)return '—';
+  if(m<1000)return Math.round(m)+' m';
+  return (m/1000).toFixed(m<10000?2:1)+' km';
+}
+function pad3(v){return String(Math.round(v)).padStart(3,'0');}
+
+/* ---------- backtrack ---------- */
+function backtrack(){
+  var T=NMARK.track().filter(function(p){return !p.gap||true;});
+  var p=NMARK.pos();
+  if(!p||T.length<2)return null;
+  /* nearest point on the recorded trail */
+  var bi=0,bd=Infinity;
+  for(var i=0;i<T.length;i++){var d=NMARK.hav(p,T[i]);if(d<bd){bd=d;bi=i;}}
+  /* where are we heading back to: the chosen anchor if it is on the trail, else the start */
+  var stopIdx=0;
+  var A=NMARK.anchors();
+  if(target!=null&&A[target]){
+    var ad=Infinity;
+    for(var j=0;j<T.length;j++){var dd=NMARK.hav(A[target],T[j]);if(dd<ad){ad=dd;stopIdx=j;}}
+  }
+  var seg=(stopIdx<=bi)?T.slice(stopIdx,bi+1):T.slice(bi,stopIdx+1);
+  var remain=NMARK.pathLength(seg)+bd;
+  /* aim a little way down the trail, not at the nearest point, or the arrow jitters */
+  var dir=(stopIdx<bi)?-1:1, look=bi, acc=0;
+  while(look+dir>=0&&look+dir<T.length&&acc<25){acc+=NMARK.hav(T[look],T[look+dir]);look+=dir;}
+  var next=T[look];
+  return {near:T[bi],off:bd,remain:remain,next:next,
+          brg:NMARK.brg(p,next),direct:A[target]?NMARK.hav(p,A[target]):null,
+          seg:seg,stop:T[stopIdx],idx:bi,stopIdx:stopIdx};
+}
+
+/* ---------- the trail drawing ---------- */
+function drawTrack(){
+  var c=$('#trk');if(!c)return;
+  var g=c.getContext('2d');
+  var W=c.clientWidth||320;c.width=W*2;c.height=460;g.setTransform(2,0,0,2,0,0);
+  var H=230;
+  g.fillStyle='#0A0E10';g.fillRect(0,0,W,H);
+  var T=NMARK.track(), p=NMARK.pos(), A=NMARK.anchors();
+  var pts=T.slice();
+  if(p)pts.push(p);
+  A.forEach(function(a){pts.push(a);});
+  if(pts.length<2){g.fillStyle='#69736E';g.font='12px system-ui';
+    g.fillText('the trail will draw itself as you walk',12,H/2);return;}
+  var la=pts.map(function(x){return x.lat;}),lo=pts.map(function(x){return x.lon;});
+  var la0=Math.min.apply(null,la),la1=Math.max.apply(null,la);
+  var lo0=Math.min.apply(null,lo),lo1=Math.max.apply(null,lo);
+  var ml=(la0+la1)/2;
+  var mLat=111132.92-559.82*Math.cos(2*ml*D2R), mLon=111412.84*Math.cos(ml*D2R);
+  var w=Math.max(1,(lo1-lo0)*mLon), h=Math.max(1,(la1-la0)*mLat), pad=24;
+  var sc=Math.min((W-pad*2)/w,(H-pad*2)/h); if(!isFinite(sc)||sc<=0)sc=1;
+  function X(v){return W/2+(v-(lo0+lo1)/2)*mLon*sc;}
+  function Y(v){return H/2-(v-(la0+la1)/2)*mLat*sc;}
+  /* the trail, broken where recording stopped */
+  g.lineWidth=2;g.strokeStyle='#3F6E58';g.beginPath();
+  var started=false;
+  T.forEach(function(q){
+    if(q.gap){started=false;return;}
+    if(!started){g.moveTo(X(q.lon),Y(q.lat));started=true;}
+    else g.lineTo(X(q.lon),Y(q.lat));
+  });
+  g.stroke();
+  /* the part still to walk */
+  var bt=backtrack();
+  if(bt&&bt.seg.length>1){
+    g.lineWidth=3;g.strokeStyle='#5CAA86';g.beginPath();
+    bt.seg.forEach(function(q,i){i?g.lineTo(X(q.lon),Y(q.lat)):g.moveTo(X(q.lon),Y(q.lat));});
+    g.stroke();
+  }
+  /* gaps marked honestly */
+  T.forEach(function(q){ if(!q.gap)return;
+    g.strokeStyle='#E58B4E';g.lineWidth=1.5;
+    g.beginPath();g.arc(X(q.lon),Y(q.lat),5,0,6.284);g.stroke();});
+  A.forEach(function(a){
+    g.fillStyle='#E4553A';g.beginPath();g.arc(X(a.lon),Y(a.lat),5,0,6.284);g.fill();
+    g.fillStyle='#98A29C';g.font='10px ui-monospace,monospace';g.fillText(a.name,X(a.lon)+8,Y(a.lat)+3);});
+  if(p){
+    g.fillStyle='#D9B65A';g.beginPath();g.arc(X(p.lon),Y(p.lat),5.5,0,6.284);g.fill();
+    if(heading!=null){
+      var r=heading*D2R;
+      g.strokeStyle='#D9B65A';g.lineWidth=2;g.beginPath();
+      g.moveTo(X(p.lon),Y(p.lat));
+      g.lineTo(X(p.lon)+Math.sin(r)*15,Y(p.lat)-Math.cos(r)*15);g.stroke();
+    }
+  }
+  /* scale bar */
+  var tgt=(W-pad*2)/3/sc, stepv=Math.pow(10,Math.floor(Math.log10(Math.max(1,tgt))));
+  var bar=[1,2,5,10].map(function(m){return m*stepv;}).filter(function(v){return v<=tgt*1.4;}).pop()||stepv;
+  g.strokeStyle='#2A3438';g.lineWidth=1;
+  g.beginPath();g.moveTo(12,H-12);g.lineTo(12+bar*sc,H-12);g.stroke();
+  g.fillStyle='#69736E';g.font='10px ui-monospace,monospace';
+  g.fillText(bar>=1000?(bar/1000)+' km':bar+' m',14,H-17);
+}
+
+/* ---------- render ---------- */
+function render(){
+  var p=NMARK.pos(), T=NMARK.track(), A=NMARK.anchors();
+  var age=p?Math.round((Date.now()-(p.t||Date.now()))/1000):null;
+
+  $('#stat').textContent=p?('±'+p.acc.toFixed(1)+' m'+(p.moving?' · moving':' · still')):'no fix yet';
+  $('#recTag').textContent=T.length?'recording':'waiting for a fix';
+  $('#tN').textContent=T.length||'—';
+  $('#tD').textContent=T.length>1?fmtD(NMARK.trackLength()):'—';
+  $('#tSince').textContent=T.length?new Date(T[0].t).toTimeString().slice(0,5):'—';
+  var gaps=T.filter(function(q){return q.gap;}).length;
+  $('#tGaps').innerHTML=gaps?('<span style="color:var(--oxide)">'+gaps+' — shown on the map</span>'):'none';
+
+  /* alarms that matter */
+  var al=$('#alarm'), msgs=[];
+  if(!p) msgs.push(['bad','No position at all. Allow location, and step into open sky. '+
+    'Until then use <b>No signal</b> to reckon by pace and compass.']);
+  else if(age>120) msgs.push(['warn','This fix is <b>'+Math.round(age/60)+' minutes old</b>. '+
+    'You may have moved since. Step into the open and wait for it to refresh.']);
+  if(!A.length&&T.length>20) msgs.push(['warn','You have walked '+fmtD(NMARK.trackLength())+
+    ' with <b>no anchor set</b>. Tap Vehicle now — the trail can still take you back to where recording began.']);
+  if(gaps) msgs.push(['warn',gaps+' break'+(gaps>1?'s':'')+' in the trail, where recording stopped. '+
+    'The map shows them as orange rings — <b>the app has not joined the ends together</b>.']);
+  if(msgs.length){al.style.display='flex';al.className='card '+msgs[0][0];
+    al.innerHTML=msgs.map(function(m){return '<p class="teach">'+m[1]+'</p>';}).join('');}
+  else al.style.display='none';
+
+  $('#fixAge').textContent=age!=null?(age<60?age+' s ago':Math.round(age/60)+' min ago'):'';
+
+  if(mode==='home'){
+    drawAnchors();
+    var a=(target!=null)?A[target]:null;
+    if(a&&p){
+      var d=NMARK.hav(p,a), b=NMARK.brg(p,a);
+      $('#tgtName').textContent='to '+a.name;
+      $('#dHome').textContent=fmtD(d);
+      $('#dSub').textContent=(heading!=null?'walk on ':'bearing ')+pad3(b)+'°  ·  about '+
+        Math.max(1,Math.round(d/1.2/60))+' min at a walk';
+      $('#brgTxt').textContent=pad3(b)+'°  ·  '+fmtD(d);
+      var rot=(heading!=null)?(b-heading):b;
+      $('#needle').setAttribute('transform','rotate('+rot.toFixed(1)+' 100 100)');
+      $('#rose').setAttribute('transform',heading!=null?('rotate('+(-heading).toFixed(1)+' 100 100)'):'');
+      $('#headSrc').innerHTML=heading!=null
+        ? 'Point the top of the phone the way you are walking. '+headSrc+'.'
+        : '<b style="color:var(--oxide)">No compass yet — tap the screen once to allow it.</b> '+
+          'Until then the arrow shows the bearing against north, not against you.';
+    } else {
+      $('#tgtName').textContent=A.length?'choose an anchor':'no anchor set';
+      $('#dHome').textContent='—';
+      $('#dSub').textContent=A.length?'tap one in the list below':'set an anchor at your vehicle first';
+      $('#brgTxt').textContent='—';
+      $('#headSrc').textContent='';
+    }
+  }
+
+  if(mode==='back'){
+    var bt=backtrack();
+    if(bt){
+      $('#btStat').textContent=T.length+' points';
+      $('#btDist').textContent=fmtD(bt.remain);
+      $('#btBrg').textContent=pad3(bt.brg)+'°'+(heading!=null?
+        ('  ·  '+turnWord(bt.brg-heading)):'');
+      $('#btNext').textContent=fmtD(NMARK.hav(p,bt.next));
+      $('#btOff').innerHTML=bt.off<15?('<span style="color:var(--green)">on the path ('+Math.round(bt.off)+' m)</span>')
+        :('<span style="color:var(--oxide)">'+Math.round(bt.off)+' m off</span>');
+      $('#btDirect').textContent=bt.direct!=null?fmtD(bt.direct):'no anchor chosen';
+      $('#btNote').innerHTML=bt.direct!=null&&bt.direct<bt.remain*0.6
+        ? '<b style="color:var(--oxide)">The straight line is much shorter than the path you walked.</b> '+
+          'That is often because the path went round something — a cliff, a river, a fence. '+
+          'Do not cut across unless you can see that the ground allows it.'
+        : 'The path is drawn from the trail this app recorded while you walked. Your position is gold; the anchor is red.';
+    } else {
+      $('#btDist').textContent='—';
+      $('#btNote').textContent='Not enough trail recorded yet. Walk a little with the app open.';
+    }
+    drawTrack();
+  }
+
+  if(mode==='lost'){
+    $('#drSteps').textContent=dr.steps;
+    $('#drStride').textContent=dr.stride.toFixed(2)+' m';
+    $('#drDist').textContent=fmtD(dr.steps*dr.stride);
+    $('#drHead').textContent=heading!=null?pad3(heading)+'°':'no compass';
+    if(dr.on&&dr.from){
+      var dd=NMARK.hav(dr.from,{lat:dr.lat,lon:dr.lon});
+      var bb=NMARK.brg(dr.from,{lat:dr.lat,lon:dr.lon});
+      $('#drFrom').textContent=fmtD(dd)+' on '+pad3(bb)+'°';
+      /* pedestrian dead reckoning drifts by roughly 5% of distance walked */
+      $('#drErr').textContent='±'+fmtD(Math.max(5,dr.steps*dr.stride*0.05));
+    } else {$('#drFrom').textContent='not started';$('#drErr').textContent='—';}
+  }
+
+  if(mode==='sos'&&p){
+    $('#sMgrs').textContent=p.mgrs;
+    $('#sLat').textContent=NMARK.dms(p.lat,['N','S']);
+    $('#sLon').textContent=NMARK.dms(p.lon,['E','W']);
+    $('#sDec').textContent=p.lat.toFixed(6)+', '+p.lon.toFixed(6);
+    $('#sUtm').textContent=p.utm.zone+p.utm.band+' '+p.utm.e.toFixed(0)+'E '+p.utm.n.toFixed(0)+'N';
+    $('#sAlt').textContent=p.alt!=null?Math.round(p.alt)+' m':'not available';
+    $('#sAcc').textContent='±'+p.acc.toFixed(1)+' m';
+    $('#sAge').textContent=age<60?age+' s ago':Math.round(age/60)+' min ago';
+  }
+}
+function turnWord(d){
+  d=((d+540)%360)-180;
+  if(Math.abs(d)<12)return 'straight ahead';
+  if(Math.abs(d)>168)return 'turn around';
+  return (d>0?'turn right ':'turn left ')+Math.abs(Math.round(d))+'°';
+}
+
+/* ---------- emergency actions ---------- */
+/* the emergency number differs by country, and a wrong one costs minutes */
+function emergencyNumber(){
+  var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
+  var lang=(navigator.language||'').toLowerCase();
+  if(/America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Toronto|Vancouver|Edmonton|Winnipeg|Halifax)/.test(tz)
+     ||/^en-(us|ca)$/.test(lang)) return {n:'911',w:'911'};
+  if(/Australia\//.test(tz)) return {n:'000',w:'000'};
+  if(/Pacific\/Auckland/.test(tz)) return {n:'111',w:'111'};
+  if(/Europe\/London/.test(tz)||/^en-gb$/.test(lang)) return {n:'999',w:'999'};
+  if(/Asia\/Kolkata/.test(tz)) return {n:'112',w:'112'};
+  if(/Africa\/(Dar_es_Salaam|Nairobi|Kampala)/.test(tz)) return {n:'112',w:'112 or 999'};
+  if(/Asia\/Jerusalem/.test(tz)) return {n:'100',w:'100 police / 101 ambulance'};
+  return {n:'112',w:'112'};                 /* the GSM universal number */
+}
+(function(){
+  var e=emergencyNumber();
+  var b=$('#sCall');
+  b.textContent='Call '+e.w;
+  b.onclick=function(){location.href='tel:'+e.n;};
+})();
+$('#sCopy').onclick=function(){
+  var p=NMARK.pos();if(!p)return;
+  if(navigator.clipboard)navigator.clipboard.writeText(NMARK.text({
+    id:'POSITION',what:'my position',mgrs:p.mgrs,utm:p.utm,lat:p.lat,lon:p.lon,
+    alt:p.alt,acc:p.acc,n:p.n,unit:p.unit,when:new Date().toISOString()}))
+    .then(function(){$('#sCopy').textContent='Copied';});
+};
+$('#sSms').onclick=function(){
+  var p=NMARK.pos();if(!p)return;
+  var m='I need help. My position: '+p.mgrs+'  ('+p.lat.toFixed(6)+', '+p.lon.toFixed(6)+
+    ') accurate to about '+Math.round(p.acc)+' m. Recorded '+new Date().toISOString()+'.';
+  location.href='sms:?&body='+encodeURIComponent(m);
+};
+
+/* ---------- housekeeping ---------- */
+$('#wake').onclick=function(){
+  if(!('wakeLock' in navigator)){$('#wake').textContent='Not supported on this phone';return;}
+  if(wakeLock){wakeLock.release();wakeLock=null;$('#wake').textContent='Keep the screen awake';return;}
+  navigator.wakeLock.request('screen').then(function(w){
+    wakeLock=w;$('#wake').textContent='Screen will stay awake ✓';
+    w.addEventListener('release',function(){wakeLock=null;$('#wake').textContent='Keep the screen awake';});
+  }).catch(function(){$('#wake').textContent='Refused by the phone';});
+};
+document.addEventListener('visibilitychange',function(){
+  if(!document.hidden&&wakeLock===null&&$('#wake').textContent.indexOf('✓')>=0){
+    navigator.wakeLock.request('screen').then(function(w){wakeLock=w;}).catch(function(){});}
+});
+$('#expTrk').onclick=function(){
+  var T=NMARK.track();if(!T.length)return;
+  var x='<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Dr. Norrie\'s Geologist App" '+
+    'xmlns="http://www.topografix.com/GPX/1/1">\n<trk><name>field trail</name><trkseg>\n';
+  T.forEach(function(q){
+    if(q.gap)x+='</trkseg><trkseg>\n';
+    x+='<trkpt lat="'+q.lat.toFixed(7)+'" lon="'+q.lon.toFixed(7)+'">'+
+       (q.alt!=null?'<ele>'+q.alt+'</ele>':'')+'<time>'+new Date(q.t).toISOString()+'</time></trkpt>\n';});
+  x+='</trkseg></trk>\n';
+  NMARK.anchors().forEach(function(a){
+    x+='<wpt lat="'+a.lat.toFixed(7)+'" lon="'+a.lon.toFixed(7)+'"><name>'+
+       a.name.replace(/[<>&]/g,'')+'</name></wpt>\n';});
+  x+='</gpx>\n';
+  if(navigator.clipboard)navigator.clipboard.writeText(x).then(function(){
+    $('#expTrk').textContent='Copied — paste into a .gpx file';});
+};
+$('#clr').onclick=function(){
+  if($('#clr').textContent!=='Erase the trail behind me — sure?'){
+    $('#clr').textContent='Erase the trail behind me — sure?';
+    setTimeout(function(){if($('#clr').textContent!=='Start a new trail')$('#clr').textContent='Start a new trail';},4000);
+    return;}
+  NMARK.clearTrack();$('#clr').textContent='Start a new trail';render();
+};
+if(navigator.getBattery)navigator.getBattery().then(function(b){
+  function bt(){$('#tBat').innerHTML=Math.round(b.level*100)+'%'+(b.charging?' charging':'')+
+    (b.level<0.25&&!b.charging?' <span style="color:var(--red)">— get home while you can</span>':'');}
+  bt();b.addEventListener('levelchange',bt);b.addEventListener('chargingchange',bt);
+});
+else $('#tBat').textContent='not reported by this phone';
+
+window.addEventListener('resize',function(){if(mode==='back')drawTrack();});
+setInterval(render,1000);
+render();
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+
+(function(){function r(f){if(window.NSHARE&&window.NMARK)f();else setTimeout(function(){r(f);},200);}r(function(){
+  NSHARE.attach('#shTrk',function(){
+    var T=NMARK.track(); if(!T.length)return null;
+    var x='<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Dr. Norrie" '+
+      'xmlns="http://www.topografix.com/GPX/1/1">\n<trk><name>field trail</name><trkseg>\n';
+    T.forEach(function(q){ if(q.gap)x+='</trkseg><trkseg>\n';
+      x+='<trkpt lat="'+q.lat.toFixed(7)+'" lon="'+q.lon.toFixed(7)+'">'+
+         (q.alt!=null?'<ele>'+q.alt+'</ele>':'')+'<time>'+new Date(q.t).toISOString()+'</time></trkpt>\n';});
+    x+='</trkseg></trk>\n';
+    NMARK.anchors().forEach(function(a){
+      x+='<wpt lat="'+a.lat.toFixed(7)+'" lon="'+a.lon.toFixed(7)+'"><name>'+
+         String(a.name).replace(/[<>&]/g,'')+'</name></wpt>\n';});
+    return {name:'trail-'+NSHARE.stamp()+'.gpx',mime:'application/gpx+xml',content:x+'</gpx>\n'};
+  });
+});})();
+
+</script>
+</body>
+</html>

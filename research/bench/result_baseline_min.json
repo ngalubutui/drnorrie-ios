@@ -1,0 +1,142 @@
+{
+ "granite_0.jpg": {
+  "truth": "granite",
+  "top": "Granite",
+  "all": "Granite 50 | Granodiorite 25 | Quartz monzonite / syenite variant 25",
+  "secs": 7.5,
+  "kind": null
+ },
+ "granite_1.jpg": {
+  "truth": "granite",
+  "top": "Galena in quartz/carbonate matrix",
+  "all": "Galena in quartz/carbonate matrix 45 | Sphalerite in quartz/carbonate matrix 25 | Quartz (milky/rock crystal) as matrix 20 | Calcite or other carbonate as matrix 10",
+  "secs": 7.7,
+  "kind": null
+ },
+ "basalt_0.jpg": {
+  "truth": "basalt",
+  "top": "Hematite (massive/specular variety)",
+  "all": "Hematite (massive/specular variety) 40 | Goethite/limonite mass 30 | Magnetite (massive) 20 | Altered iron-rich rock or ore fragment (undifferentiated) 10",
+  "secs": 8.4,
+  "kind": null
+ },
+ "basalt_1.jpg": {
+  "truth": "basalt",
+  "top": "Hematite (iridescent/specular variety)",
+  "all": "Hematite (iridescent/specular variety) 45 | Goethite (botryoidal, with iridescent tarnish) 30 | Pyrite/marcasite with iridescent tarnish (limonite or oxide coating) 25",
+  "secs": 6.5,
+  "kind": null
+ },
+ "obsidian_0.jpg": {
+  "truth": "obsidian",
+  "top": "",
+  "all": "",
+  "secs": 9.6,
+  "kind": null
+ },
+ "obsidian_1.jpg": {
+  "truth": "obsidian",
+  "top": "Obsidian (volcanic glass)",
+  "all": "Obsidian (volcanic glass) 45 | Mahogany obsidian (oxidized variant) 25 | Resin or glass artifact (non-mineral) 15 | Dark garnet (massive) or similar silicate 15",
+  "secs": 7.6,
+  "kind": null
+ },
+ "pumice_0.jpg": {
+  "truth": "pumice",
+  "top": "",
+  "all": "",
+  "secs": 11.9,
+  "kind": null
+ },
+ "pumice_1.jpg": {
+  "truth": "pumice",
+  "top": "Crushed/expanded shale or clay aggregate (lightweight construction aggregate)",
+  "all": "Crushed/expanded shale or clay aggregate (lightweight construction aggregate) 45 | Pumice or scoria fragments 25 | Crushed limestone or dolomite gravel 20 | Mixed construction/landscaping gravel (non-diagnostic mix) 10",
+  "secs": 8.8,
+  "kind": null
+ },
+ "sandstone_0.jpg": {
+  "truth": "sandstone",
+  "top": "Banded iron-stained sandstone/quartzite",
+  "all": "Banded iron-stained sandstone/quartzite 45 | Jasper or iron-rich chert with banding 30 | Weathered banded iron formation (BIF) fragment 25",
+  "secs": 8.5,
+  "kind": null
+ },
+ "sandstone_1.jpg": {
+  "truth": "sandstone",
+  "top": "Quartz sandstone / arenite",
+  "all": "Quartz sandstone / arenite 55 | Orthoquartzite 30 | Arkose (feldspathic sandstone) 15",
+  "secs": 6.8,
+  "kind": null
+ },
+ "jasper_0.jpg": {
+  "truth": "jasper",
+  "top": "",
+  "all": "",
+  "secs": 9.4,
+  "kind": null
+ },
+ "jasper_1.jpg": {
+  "truth": "jasper",
+  "top": "",
+  "all": "",
+  "secs": 7.3,
+  "kind": null
+ },
+ "agate_0.jpg": {
+  "truth": "agate",
+  "top": "",
+  "all": "",
+  "secs": 10.0,
+  "kind": null
+ },
+ "agate_1.jpg": {
+  "truth": "agate",
+  "top": "",
+  "all": "",
+  "secs": 8.8,
+  "kind": null
+ },
+ "quartz_0.jpg": {
+  "truth": "quartz",
+  "top": "",
+  "all": "",
+  "secs": 9.1,
+  "kind": null
+ },
+ "quartz_1.jpg": {
+  "truth": "quartz",
+  "top": "",
+  "all": "",
+  "secs": 10.1,
+  "kind": null
+ },
+ "limestone_0.jpg": {
+  "truth": "limestone",
+  "top": "",
+  "all": "",
+  "secs": 8.9,
+  "kind": null
+ },
+ "limestone_1.jpg": {
+  "truth": "limestone",
+  "top": "Tafoni-weathered sandstone",
+  "all": "Tafoni-weathered sandstone 45 | Porous limestone (karst/coastal solution pitting) 35 | Vesicular volcanic rock (scoria/tuff) with secondary erosion 20",
+  "secs": 6.3,
+  "kind": null
+ },
+ "serpentinite_0.jpg": {
+  "truth": "serpentinite",
+  "top": "",
+  "all": "",
+  "secs": 9.6,
+  "kind": null
+ },
+ "serpentinite_1.jpg": {
+  "truth": "serpentinite",
+  "top": "",
+  "all": "",
+  "secs": 10.1,
+  "kind": null
+ }
+}

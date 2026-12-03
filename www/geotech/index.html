@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0C1012">
+<title>Rock Mass Rating, Q-System &amp; Kinematic Analysis | Dr. Norrie's Geology App</title>
+<meta name="description" content="Discontinuity survey with RMR and Q-system computed as you enter, point-load strength, and Markland planar, wedge and toppling tests against your slope. Free.">
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:14.5px;line-height:1.45}
+.w{max-width:1240px;margin:0 auto;padding:22px 16px 80px}
+h1,h3{font-family:var(--disp);font-weight:600;margin:0;line-height:1.12}
+h1{font-size:clamp(24px,4vw,38px)}h3{font-size:15px}
+p{margin:0}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+.bar{width:44px;height:3px;background:var(--green);margin:9px 0 16px}
+.hint{font-size:11.5px;color:var(--ink3);line-height:1.5}.hint b{color:var(--ink2)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:8px;padding:10px 12px;background:var(--green);color:#08120D;font-family:var(--disp);font-size:14px;width:100%}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:8px 9px;font-size:12.5px}
+input,select{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:7px;
+  color:var(--ink);font-family:var(--mono);font-size:12.5px;padding:7px 8px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:13px;display:flex;flex-direction:column;gap:10px}
+.grid{display:grid;grid-template-columns:430px 1fr;gap:18px;align-items:start}
+@media(max-width:1040px){.grid{grid-template-columns:1fr}}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:11.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums;text-align:right}
+.row .v.hl{color:var(--green)}.row .v.bad{color:var(--red)}.row .v.warn{color:var(--oxide)}
+.big{font-family:var(--disp);font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.tag{display:inline-flex;gap:5px;align-items:center;font-family:var(--mono);font-size:9px;letter-spacing:.09em;
+  text-transform:uppercase;padding:3px 7px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.tag.o{background:rgba(229,139,78,.16);color:var(--oxide)}
+.tag.r{background:rgba(228,85,58,.2);color:var(--red)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+#net{width:100%;max-width:420px;margin:0 auto;display:block}
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11.5px}
+th{text-align:left;color:var(--ink3);font-weight:400;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;padding:6px 5px;border-bottom:1px solid var(--line)}
+td{padding:5px;border-bottom:1px solid var(--line);color:var(--ink2)}
+td.d{color:var(--ink);font-variant-numeric:tabular-nums}
+.del{color:var(--red);cursor:pointer}
+.fail{border-radius:8px;padding:11px;display:flex;flex-direction:column;gap:5px;margin-bottom:7px}
+.fail.no{background:rgba(92,170,134,.08);border:1px solid rgba(92,170,134,.35)}
+.fail.yes{background:rgba(228,85,58,.10);border:1px solid rgba(228,85,58,.5)}
+.fail .t{font-family:var(--disp);font-size:16px}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/geotech/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Rock Mass Rating, Q-System &amp; Kinematic Analysis | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Discontinuity survey with RMR and Q-system computed as you enter, point-load strength, and Markland planar, wedge and toppling tests against your slope. Free.">
+<meta property="og:url" content="https://drnorrie.org/geotech/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div class="w">
+  <div class="k">Dr. Norrie's Geologist App · professional module</div>
+  <h1>Geotechnical</h1>
+  <div class="bar"></div>
+  <p class="hint" style="max-width:82ch;font-size:12.5px">Discontinuity survey, <b>Rock Mass Rating and the
+  Q-system computed as you enter</b>, point-load to strength conversion, and <b>Markland kinematic tests run against
+  the actual slope you are standing under</b> — planar, wedge and toppling, with the intersections plotted.</p>
+
+  <div class="grid" style="margin-top:16px">
+    <div style="display:flex;flex-direction:column;gap:13px">
+
+      <div class="card">
+        <div class="k">The slope face</div>
+        <div class="g3">
+          <label class="f"><span>Face dip dir</span><input id="fDD" type="number" value="135"></label>
+          <label class="f"><span>Face dip</span><input id="fD" type="number" value="65"></label>
+          <label class="f"><span>Friction φ°</span><input id="phi" type="number" value="35"></label>
+        </div>
+        <p class="hint">Friction angle is the one number people guess. <b>Rough clean joints 35–45°, smooth planar
+        30–35°, clay-infilled can be under 20°.</b> If it is infilled, measure it — do not assume.</p>
+      </div>
+
+      <div class="card">
+        <div class="k">Add a discontinuity</div>
+        <div class="g3">
+          <label class="f"><span>Dip direction</span><input id="dDD" type="number"></label>
+          <label class="f"><span>Dip</span><input id="dD" type="number"></label>
+          <label class="f"><span>Set</span><select id="dSet"><option>J1</option><option>J2</option><option>J3</option><option>Bedding</option><option>Foliation</option><option>Fault</option></select></label>
+        </div>
+        <div class="g3">
+          <label class="f"><span>Spacing m</span><input id="dSp" type="number" step="0.01" value="0.6"></label>
+          <label class="f"><span>Persistence m</span><input id="dPe" type="number" step="0.1" value="3"></label>
+          <label class="f"><span>Aperture mm</span><input id="dAp" type="number" step="0.1" value="0.5"></label>
+        </div>
+        <div class="g2">
+          <label class="f"><span>Roughness</span><select id="dR">
+            <option value="6">very rough</option><option value="5">rough</option><option value="3" selected>slightly rough</option>
+            <option value="1">smooth</option><option value="0">slickensided</option></select></label>
+          <label class="f"><span>Infill</span><select id="dI">
+            <option value="6">none</option><option value="4">hard &lt;5 mm</option><option value="2">hard &gt;5 mm</option>
+            <option value="2">soft &lt;5 mm</option><option value="0">soft &gt;5 mm</option></select></label>
+        </div>
+        <div class="g2">
+          <label class="f"><span>Weathering</span><select id="dW">
+            <option value="6">unweathered</option><option value="5">slightly</option><option value="3">moderately</option>
+            <option value="1">highly</option><option value="0">decomposed</option></select></label>
+          <label class="f"><span>Groundwater</span><select id="dG">
+            <option value="15">dry</option><option value="10">damp</option><option value="7">wet</option>
+            <option value="4">dripping</option><option value="0">flowing</option></select></label>
+        </div>
+        <button class="btn" id="add">ADD</button>
+        <button class="btn ghost sm" id="demo">Load a demo face</button>
+      </div>
+
+      <div class="card">
+        <div class="k">Intact rock strength</div>
+        <div class="g3">
+          <label class="f"><span>Point load Is₅₀</span><input id="pli" type="number" step="0.1" placeholder="MPa"></label>
+          <label class="f"><span>or UCS direct</span><input id="ucs" type="number" step="1" placeholder="MPa"></label>
+          <label class="f"><span>RQD %</span><input id="rqd" type="number" value="72"></label>
+        </div>
+        <div class="row"><span class="l">UCS used</span><span class="v hl" id="ucsUse">—</span></div>
+        <p class="hint">UCS ≈ 22 × Is₅₀ for most rock. It is an estimate, not a substitute for a test — the factor
+        ranges from about 15 to 30 depending on rock type.</p>
+      </div>
+
+      <div class="card">
+        <div class="k">Q-system inputs</div>
+        <div class="g3">
+          <label class="f"><span>Jn sets</span><select id="jn">
+            <option value="0.5">massive</option><option value="2">one set</option><option value="4">two sets</option>
+            <option value="9" selected>three sets</option><option value="15">four+</option><option value="20">crushed</option></select></label>
+          <label class="f"><span>Jr rough</span><select id="jr">
+            <option value="4">discontinuous</option><option value="3">rough undulating</option>
+            <option value="2" selected>smooth undulating</option><option value="1.5">rough planar</option>
+            <option value="1">smooth planar</option><option value="0.5">slickensided planar</option></select></label>
+          <label class="f"><span>Ja alter</span><select id="ja">
+            <option value="0.75">healed</option><option value="1" selected>unaltered</option>
+            <option value="2">slightly altered</option><option value="4">silty coating</option>
+            <option value="8">clay coating</option><option value="12">thick clay</option></select></label>
+        </div>
+        <div class="g2">
+          <label class="f"><span>Jw water</span><select id="jw">
+            <option value="1" selected>dry</option><option value="0.66">medium inflow</option>
+            <option value="0.5">large inflow</option><option value="0.2">exceptional</option></select></label>
+          <label class="f"><span>SRF stress</span><select id="srf">
+            <option value="1" selected>medium stress</option><option value="2.5">low stress, near surface</option>
+            <option value="5">single shear zone</option><option value="10">multiple weakness zones</option>
+            <option value="0.5">high stress, tight</option></select></label>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:13px">
+      <div class="card">
+        <div class="row"><span class="k">Kinematic tests — Markland</span><span class="k" id="nD">0 planes</span></div>
+        <svg id="net" viewBox="0 0 420 420"></svg>
+        <div id="tests"></div>
+      </div>
+
+      <div class="card">
+        <div class="k">Rock mass classification</div>
+        <div class="g2">
+          <div><div class="k">RMR₈₉ (Bieniawski)</div><div class="big" id="rmr">—</div><div class="hint" id="rmrCls">—</div></div>
+          <div><div class="k">Q (Barton)</div><div class="big" id="q">—</div><div class="hint" id="qCls">—</div></div>
+        </div>
+        <div class="row"><span class="l">UCS rating</span><span class="v" id="r1">—</span></div>
+        <div class="row"><span class="l">RQD rating</span><span class="v" id="r2">—</span></div>
+        <div class="row"><span class="l">Spacing rating</span><span class="v" id="r3">—</span></div>
+        <div class="row"><span class="l">Condition rating</span><span class="v" id="r4">—</span></div>
+        <div class="row"><span class="l">Groundwater rating</span><span class="v" id="r5">—</span></div>
+        <div class="row"><span class="l">Slope orientation adjustment</span><span class="v" id="r6">—</span></div>
+        <div class="row"><span class="l">GSI (estimated from RMR)</span><span class="v" id="gsi">—</span></div>
+      </div>
+
+      <div class="card">
+        <div class="k">Discontinuities</div>
+        <div style="overflow-x:auto"><table><thead><tr><th>Set</th><th>Dip dir</th><th>Dip</th><th>Spacing</th><th>Persist</th><th>Rough</th><th></th></tr></thead>
+        <tbody id="tb"></tbody></table></div>
+        <button class="btn ghost sm" id="csv">Export CSV</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= added: what a slope engineer actually needs ================= -->
+<div class="card" style="border-color:rgba(229,139,78,.5)">
+  <div class="k">Terzaghi correction — the bias in every scanline</div>
+  <p class="teach">A scanline finds joints that cross it and misses joints that run beside it. <b>The
+  set most nearly parallel to your traverse is the one most under-counted</b> — and it is often the
+  set that fails the slope. This weights each reading by how badly it was under-sampled.</p>
+  <div class="g3">
+    <label class="f"><span>Scanline trend</span><input id="tzT" type="number" inputmode="numeric" placeholder="090"></label>
+    <label class="f"><span>Scanline plunge</span><input id="tzP" type="number" inputmode="numeric" value="0"></label>
+    <label class="f"><span>Cap the weight at</span><input id="tzMax" type="number" inputmode="numeric" value="10"></label>
+  </div>
+  <label class="f"><span>Joints — one "strike dip" per line</span>
+    <textarea id="tzData" rows="4" placeholder="045 70&#10;312 85&#10;180 25"></textarea></label>
+  <button class="btn" id="tzGo">Weight them</button>
+  <div id="tzOut"></div>
+  <p class="hint" id="tzNote">Weight = 1/sin(angle between the scanline and the joint plane). It is
+  capped because 1/sin runs away near zero and one joint would otherwise swamp the whole diagram —
+  <b>a capped reading is flagged, not hidden</b>.</p>
+</div>
+
+<div class="card" style="border-color:rgba(228,85,58,.5)">
+  <div class="k">Planar sliding — factor of safety with water</div>
+  <div class="g3">
+    <label class="f"><span>Slope height H m</span><input id="pfH" type="number" inputmode="decimal" value="60"></label>
+    <label class="f"><span>Face angle ψf</span><input id="pfF" type="number" inputmode="decimal" value="50"></label>
+    <label class="f"><span>Joint dip ψp</span><input id="pfP" type="number" inputmode="decimal" value="35"></label>
+  </div>
+  <div class="g3">
+    <label class="f"><span>Tension crack depth z m</span><input id="pfZ" type="number" inputmode="decimal" value="14"></label>
+    <label class="f"><span>Water in crack zw m</span><input id="pfZw" type="number" inputmode="decimal" value="0"></label>
+    <label class="f"><span>γ kN/m³</span><input id="pfG" type="number" inputmode="decimal" value="26"></label>
+  </div>
+  <div class="g2">
+    <label class="f"><span>Cohesion c kPa</span><input id="pfC" type="number" inputmode="decimal" value="25"></label>
+    <label class="f"><span>Friction φ degrees</span><input id="pfPhi" type="number" inputmode="decimal" value="37"></label>
+  </div>
+  <button class="btn" id="pfGo">Compute</button>
+  <div class="row"><span class="l">Sliding block weight W</span><span class="v" id="pfW">—</span></div>
+  <div class="row"><span class="l">Uplift on the plane U</span><span class="v" id="pfU">—</span></div>
+  <div class="row"><span class="l">Water force in the crack V</span><span class="v" id="pfV">—</span></div>
+  <div class="row"><span class="l">Factor of safety, dry</span><span class="v big" id="pfDry">—</span></div>
+  <div class="row"><span class="l">Factor of safety, as entered</span><span class="v big hl" id="pfFoS">—</span></div>
+  <p class="teach" id="pfWord"></p>
+</div>
+
+<div class="card" style="border-color:rgba(92,170,134,.5)">
+  <div class="k">Rock mass strength — Hoek-Brown and GSI</div>
+  <div class="g4">
+    <label class="f"><span>σci MPa</span><input id="hbS" type="number" inputmode="decimal" value="80"></label>
+    <label class="f"><span>GSI</span><input id="hbG" type="number" inputmode="decimal" value="55"></label>
+    <label class="f"><span>mi</span><input id="hbM" type="number" inputmode="decimal" value="12"></label>
+    <label class="f"><span>D</span>
+      <select id="hbD">
+        <option value="0" selected>0 — undisturbed, machine cut</option>
+        <option value="0.7">0.7 — controlled blasting</option>
+        <option value="1">1 — heavy production blasting</option>
+      </select></label>
+  </div>
+  <label class="f"><span>Confining stress σ₃ MPa</span><input id="hbS3" type="number" inputmode="decimal" value="0"></label>
+  <button class="btn ghost sm" id="hbGo">Compute</button>
+  <div class="row"><span class="l">m<sub>b</sub> · s · a</span><span class="v" id="hbP">—</span></div>
+  <div class="row"><span class="l">Rock-mass strength at this σ₃</span><span class="v big hl" id="hbS1">—</span></div>
+  <div class="row"><span class="l">Unconfined rock-mass strength</span><span class="v" id="hbUCS">—</span></div>
+  <div class="row"><span class="l">Tensile strength</span><span class="v" id="hbT">—</span></div>
+  <p class="teach" id="hbWord"></p>
+  <p class="hint">GSI is judged from the blockiness of the mass and the condition of the joint
+  surfaces. <b>It is an estimate made by eye, and the answer inherits that.</b> Blasting damage D is
+  the parameter engineers most often leave at zero when it should not be.</p>
+</div>
+
+<div class="card">
+  <div class="k">Barton Q and block size</div>
+  <div class="g3">
+    <label class="f"><span>RQD</span><input id="qRQD" type="number" inputmode="decimal" value="75"></label>
+    <label class="f"><span>Jn</span><input id="qJn" type="number" inputmode="decimal" value="9"></label>
+    <label class="f"><span>Jr</span><input id="qJr" type="number" inputmode="decimal" value="1.5"></label>
+  </div>
+  <div class="g3">
+    <label class="f"><span>Ja</span><input id="qJa" type="number" inputmode="decimal" value="1"></label>
+    <label class="f"><span>Jw</span><input id="qJw" type="number" inputmode="decimal" value="1"></label>
+    <label class="f"><span>SRF</span><input id="qSRF" type="number" inputmode="decimal" value="1"></label>
+  </div>
+  <button class="btn ghost sm" id="qGo">Compute Q</button>
+  <div class="row"><span class="l">Q</span><span class="v big hl" id="qOut">—</span></div>
+  <div class="row"><span class="l">Rock mass class</span><span class="v" id="qCls">—</span></div>
+  <div class="row"><span class="l">RMR equivalent (9 ln Q + 44)</span><span class="v" id="qRMR">—</span></div>
+  <label class="f" style="margin-top:4px"><span>Joint spacings, metres, comma separated</span>
+    <input id="jvIn" placeholder="0.3, 0.5, 1.0"></label>
+  <button class="btn ghost sm" id="jvGo">Block size</button>
+  <div class="row"><span class="l">Volumetric joint count Jv</span><span class="v hl" id="jvOut">—</span></div>
+  <div class="row"><span class="l">Block description</span><span class="v" id="jvDesc">—</span></div>
+  <div class="row"><span class="l">RQD implied by Jv</span><span class="v" id="jvRQD">—</span></div>
+  <p class="hint">Two independent routes to RQD rarely agree exactly. <b>If they disagree badly, one of
+  the two measurements is wrong</b>, and that is worth knowing before the design depends on it.</p>
+</div>
+
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var D2R=Math.PI/180,R2D=180/Math.PI,LSK='norrie_geo_v1';
+var DS=[];
+function load(){try{DS=JSON.parse(localStorage.getItem(LSK)||'[]');}catch(e){DS=[];}}
+function save(){try{localStorage.setItem(LSK,JSON.stringify(DS));}catch(e){}}
+function num(id){var v=parseFloat($('#'+id).value);return isNaN(v)?0:v;}
+
+/* ---------- vectors, [N,E,Down] ---------- */
+function tp(t,p){return [Math.cos(p*D2R)*Math.cos(t*D2R),Math.cos(p*D2R)*Math.sin(t*D2R),Math.sin(p*D2R)];}
+function pole(dd,dip){return tp((dd+180)%360,90-dip);}
+function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
+function nrm(v){var m=Math.hypot(v[0],v[1],v[2])||1;return [v[0]/m,v[1]/m,v[2]/m];}
+function vtp(v){var w=v[2]<0?[-v[0],-v[1],-v[2]]:v;
+  return [(Math.atan2(w[1],w[0])*R2D+360)%360, Math.asin(Math.max(-1,Math.min(1,w[2])))*R2D];}
+function angDiff(a,b){return Math.abs(((a-b+540)%360)-180);}
+
+/* ---------- Markland ---------- */
+function markland(){
+  var fdd=num('fDD'),fd=num('fD'),phi=num('phi');
+  var planar=[],topple=[],wedge=[];
+  DS.forEach(function(d,i){
+    // planar: within ±20° of face dip direction, dip < face dip, dip > phi
+    if(angDiff(d.dd,fdd)<=20 && d.dip<fd && d.dip>phi) planar.push(i);
+    // toppling (Goodman): dips into the face, (90 - dip) + phi <= face dip, within ±30° of the opposite direction
+    if(angDiff(d.dd,(fdd+180)%360)<=30 && ((90-d.dip)+phi)<=fd) topple.push(i);
+  });
+  for(var a=0;a<DS.length;a++)for(var b=a+1;b<DS.length;b++){
+    var li=nrm(cross(pole(DS[a].dd,DS[a].dip),pole(DS[b].dd,DS[b].dip)));
+    if(Math.hypot(li[0],li[1],li[2])<1e-9)continue;
+    var t=vtp(li),trend=t[0],plunge=t[1];
+    if(plunge>phi && plunge<fd && angDiff(trend,fdd)<=90)
+      wedge.push({a:a,b:b,trend:trend,plunge:plunge});
+  }
+  return {planar:planar,topple:topple,wedge:wedge,fdd:fdd,fd:fd,phi:phi};
+}
+function testCards(M){
+  function card(kind,hit,detail){
+    return '<div class="fail '+(hit?'yes':'no')+'"><div class="t" style="color:'+(hit?'var(--red)':'var(--green)')+'">'+
+      (hit?'⚠ ':'✓ ')+kind+'</div><div class="hint" style="font-size:12.5px;color:var(--ink2)">'+detail+'</div></div>';
+  }
+  var h='';
+  h+=card('Planar sliding',M.planar.length>0,
+    M.planar.length? (M.planar.length+' discontinuity set(s) daylight in the face, dip less steeply than it, and exceed the friction angle: '+
+      M.planar.map(function(i){return DS[i].set+' '+DS[i].dd+'/'+DS[i].dip;}).join(', ')+
+      '. <b>This is a credible planar failure mechanism.</b>')
+      :'No discontinuity satisfies all three planar conditions — daylighting, less steep than the face, steeper than φ.');
+  h+=card('Wedge sliding',M.wedge.length>0,
+    M.wedge.length? (M.wedge.length+' intersection line(s) daylight and exceed φ: '+
+      M.wedge.map(function(w){return DS[w.a].set+'×'+DS[w.b].set+' plunging '+Math.round(w.plunge)+'° toward '+Math.round(w.trend)+'°';}).join(', ')+
+      '. <b>Wedge failure is kinematically possible.</b>')
+      :'No intersection line daylights in the face above the friction angle.');
+  h+=card('Toppling',M.topple.length>0,
+    M.topple.length? (M.topple.length+' set(s) dip steeply into the face and satisfy the Goodman condition: '+
+      M.topple.map(function(i){return DS[i].set+' '+DS[i].dd+'/'+DS[i].dip;}).join(', ')+
+      '. <b>Flexural toppling is possible.</b>')
+      :'No set meets the toppling condition.');
+  h+='<p class="hint" style="margin-top:6px"><b>Kinematically possible is not the same as unstable.</b> These tests '+
+     'say a mechanism is geometrically available. Whether it moves depends on the water pressure, the persistence of '+
+     'the surface, and the real strength — which needs a stability analysis, not a stereonet.</p>';
+  $('#tests').innerHTML=h;
+}
+/* ---------- stereonet ---------- */
+function draw(M){
+  var S=420,c=S/2,R=S*0.42,g=[];
+  g.push('<circle cx="'+c+'" cy="'+c+'" r="'+R+'" fill="none" stroke="#2A3438" stroke-width="2"/>');
+  g.push('<path d="M'+c+' '+(c-R)+' V '+(c+R)+' M'+(c-R)+' '+c+' H '+(c+R)+'" stroke="#1E272B" stroke-width="1"/>');
+  ['N','E','S','W'].forEach(function(l,i){var p=[[c,c-R-8],[c+R+13,c+4],[c,c+R+18],[c-R-13,c+4]][i];
+    g.push('<text x="'+p[0]+'" y="'+p[1]+'" fill="#69736E" font-size="13" text-anchor="middle" font-family="ui-monospace,monospace">'+l+'</text>');});
+  function pj(v){var w=v[2]<0?[-v[0],-v[1],-v[2]]:v;
+    var r=R*Math.sqrt(1-w[2]),h=Math.hypot(w[0],w[1])||1e-9;   // equal area: r = R*sqrt(1-z)
+    return [c+r*(w[1]/h),c-r*(w[0]/h)];}
+  // friction cone (poles inside are stable-ish): circle of plunge = 90 - phi
+  var pr=R*Math.sqrt(1-Math.sin((90-M.phi)*D2R));
+  g.push('<circle cx="'+c+'" cy="'+c+'" r="'+pr.toFixed(1)+'" fill="none" stroke="#E58B4E" stroke-width="1.4" stroke-dasharray="5 4"/>');
+  g.push('<text x="'+(c+pr+4)+'" y="'+(c-4)+'" fill="#E58B4E" font-size="10" font-family="ui-monospace,monospace">φ='+M.phi+'°</text>');
+  // slope face great circle
+  (function(){
+    var st=(M.fdd-90+360)%360, p=pole(M.fdd,M.fd);
+    var a=nrm(tp(st,0)), b=nrm(cross(p,a)), pts=[];
+    for(var i=0;i<=90;i++){var th=(i/90)*Math.PI;
+      var v=[a[0]*Math.cos(th)+b[0]*Math.sin(th),a[1]*Math.cos(th)+b[1]*Math.sin(th),a[2]*Math.cos(th)+b[2]*Math.sin(th)];
+      pts.push(pj(v));}
+    g.push('<polyline points="'+pts.map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' ')+
+      '" fill="none" stroke="#ECE9DE" stroke-width="2"/>');
+  })();
+  DS.forEach(function(d,i){
+    var q=pj(pole(d.dd,d.dip));
+    var hit=M.planar.indexOf(i)>=0||M.topple.indexOf(i)>=0;
+    g.push('<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="6" fill="'+(hit?'#E4553A':'#5CAA86')+
+      '" stroke="#0C1012" stroke-width="1.4"><title>'+d.set+' '+d.dd+'/'+d.dip+'</title></circle>');});
+  M.wedge.forEach(function(w){
+    var q=pj(tp(w.trend,w.plunge));
+    g.push('<path d="M'+(q[0]-6)+' '+q[1]+' h12 M'+q[0]+' '+(q[1]-6)+' v12" stroke="#D9B65A" stroke-width="2.4"/>');});
+  $('#net').innerHTML=g.join('');
+}
+/* ---------- RMR / Q ---------- */
+function ucsVal(){var u=num('ucs');if(u>0)return u;var p=num('pli');return p>0?22*p:0;}
+function rmr(){
+  var u=ucsVal(),rq=num('rqd');
+  var r1=u>250?15:u>100?12:u>50?7:u>25?4:u>5?2:u>1?1:0;
+  var r2=rq>=90?20:rq>=75?17:rq>=50?13:rq>=25?8:3;
+  var sp=DS.length?DS.reduce(function(a,d){return a+d.sp;},0)/DS.length:0.6;
+  var r3=sp>2?20:sp>0.6?15:sp>0.2?10:sp>0.06?8:5;
+  // condition: persistence + aperture + roughness + infill + weathering (Bieniawski 1989 sub-ratings)
+  var pe=DS.length?DS.reduce(function(a,d){return a+d.pe;},0)/DS.length:3;
+  var ap=DS.length?DS.reduce(function(a,d){return a+d.ap;},0)/DS.length:0.5;
+  var ro=DS.length?DS.reduce(function(a,d){return a+d.r;},0)/DS.length:3;
+  var inf=DS.length?DS.reduce(function(a,d){return a+d.i;},0)/DS.length:6;
+  var we=DS.length?DS.reduce(function(a,d){return a+d.w;},0)/DS.length:6;
+  var pr=pe<1?6:pe<3?4:pe<10?2:pe<20?1:0;
+  var ar=ap===0?6:ap<0.1?5:ap<1?4:ap<5?1:0;
+  var r4=Math.round(pr+ar+ro+inf+we);
+  var r5=DS.length?Math.round(DS.reduce(function(a,d){return a+d.g;},0)/DS.length):15;
+  var M=markland();
+  var r6=(M.planar.length||M.wedge.length)?-50:(M.topple.length?-25:-5);
+  var total=r1+r2+r3+r4+r5+r6;
+  return {r1:r1,r2:r2,r3:r3,r4:r4,r5:r5,r6:r6,total:total,u:u};
+}
+function qval(){
+  var rq=Math.max(10,num('rqd'));
+  return rq/num('jn')*(num('jr')/num('ja'))*(num('jw')/num('srf'));
+}
+function render(){
+  save();
+  $('#nD').textContent=DS.length+' planes';
+  var M=markland();draw(M);testCards(M);
+  var R=rmr();
+  $('#ucsUse').textContent=R.u?R.u.toFixed(0)+' MPa'+(num('ucs')>0?' (entered)':' (from Is₅₀ × 22)'):'—';
+  $('#r1').textContent=R.r1;$('#r2').textContent=R.r2;$('#r3').textContent=R.r3;
+  $('#r4').textContent=R.r4;$('#r5').textContent=R.r5;
+  $('#r6').innerHTML='<span class="'+(R.r6<=-50?'bad':R.r6<=-25?'warn':'')+'">'+R.r6+'</span>';
+  var t=R.total;
+  $('#rmr').textContent=t;
+  var cls=t>80?['I','very good rock']:t>60?['II','good rock']:t>40?['III','fair rock']:t>20?['IV','poor rock']:['V','very poor rock'];
+  $('#rmrCls').innerHTML='class '+cls[0]+' — <b style="color:'+(t>60?'var(--green)':t>40?'var(--oxide)':'var(--red)')+'">'+cls[1]+'</b>';
+  $('#gsi').textContent=Math.max(5,Math.round(t-5))+' (RMR₈₉ − 5, for RMR > 23)';
+  var Q=qval();
+  $('#q').textContent=Q<0.01?Q.toExponential(1):Q.toFixed(2);
+  var qc=Q>40?'very good':Q>10?'good':Q>4?'fair':Q>1?'poor':Q>0.1?'very poor':'extremely poor';
+  $('#qCls').innerHTML='<b style="color:'+(Q>10?'var(--green)':Q>1?'var(--oxide)':'var(--red)')+'">'+qc+'</b>';
+  var tb=$('#tb');tb.innerHTML='';
+  DS.forEach(function(d,i){
+    var hit=M.planar.indexOf(i)>=0||M.topple.indexOf(i)>=0;
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td style="color:'+(hit?'var(--red)':'var(--ink2)')+'">'+d.set+'</td><td class="d">'+d.dd+'</td>'+
+      '<td class="d">'+d.dip+'</td><td class="d">'+d.sp+'</td><td class="d">'+d.pe+'</td><td class="d">'+d.r+'</td>'+
+      '<td><span class="del" data-i="'+i+'">✕</span></td>';
+    tb.appendChild(tr);});
+  tb.querySelectorAll('.del').forEach(function(x){x.onclick=function(){DS.splice(+x.dataset.i,1);render();};});
+}
+$('#add').onclick=function(){
+  var dd=num('dDD'),dip=num('dD');
+  if(dip<=0||dip>90){alert('Dip must be between 1 and 90.');return;}
+  DS.push({set:$('#dSet').value,dd:dd,dip:dip,sp:num('dSp'),pe:num('dPe'),ap:num('dAp'),
+    r:+$('#dR').value,i:+$('#dI').value,w:+$('#dW').value,g:+$('#dG').value});
+  render();$('#dDD').value='';$('#dD').value='';};
+$('#demo').onclick=function(){
+  DS=[{set:'J1',dd:140,dip:52,sp:0.8,pe:6,ap:0.4,r:3,i:6,w:5,g:10},
+      {set:'J2',dd:62,dip:78,sp:0.4,pe:3,ap:1.2,r:1,i:4,w:5,g:10},
+      {set:'J3',dd:310,dip:70,sp:1.2,pe:2,ap:0.2,r:5,i:6,w:6,g:10},
+      {set:'Bedding',dd:128,dip:38,sp:0.25,pe:12,ap:0.8,r:3,i:2,w:3,g:7}];
+  $('#fDD').value=135;$('#fD').value=65;$('#phi').value=35;$('#rqd').value=72;$('#pli').value=4.5;
+  render();};
+['fDD','fD','phi','rqd','pli','ucs','jn','jr','ja','jw','srf'].forEach(function(i){
+  $('#'+i).oninput=$('#'+i).onchange=render;});
+$('#csv').onclick=function(){
+  var R=[['set','dip_direction','dip','spacing_m','persistence_m','aperture_mm','roughness_rating','infill_rating','weathering_rating','water_rating']];
+  DS.forEach(function(d){R.push([d.set,d.dd,d.dip,d.sp,d.pe,d.ap,d.r,d.i,d.w,d.g]);});
+  var r=rmr();
+  R.push([]);R.push(['RMR89',r.total,'Q',qval().toFixed(3),'UCS_MPa',r.u.toFixed(0),'RQD',num('rqd')]);
+  var b=new Blob([R.map(function(x){return x.join(',');}).join('\n')],{type:'text/csv'}),u=URL.createObjectURL(b);
+  var a=document.createElement('a');a.href=u;a.download='geotech.csv';document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(u);a.remove();},400);};
+load();render();
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){
+      if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+  <script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/share.js"></script>
+<script src="/switcher.js"></script>
+<script src="/sense.js"></script>
+<script src="/comment.js"></script>
+<script>
+/* ================= added geotechnical tools =================
+   Self-contained in ENU (east, north, up). For an UPWARD normal the dip
+   direction is atan2(nx, ny) — established by sampling which way a real surface
+   falls, never by assuming a convention.                                     */
+(function(){
+"use strict";
+var DD=Math.PI/180, RR=180/Math.PI;
+var $=function(s){return document.querySelector(s);};
+function nrm(v){var m=Math.hypot(v[0],v[1],v[2])||1;return [v[0]/m,v[1]/m,v[2]/m];}
+function dt(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
+function poleOf(st,dp){var dd=(st+90)*DD,d=dp*DD;
+  return [Math.sin(dd)*Math.sin(d),Math.cos(dd)*Math.sin(d),Math.cos(d)];}
+function lineOf(tr,pl){var t=tr*DD,p=pl*DD;
+  return [Math.sin(t)*Math.cos(p),Math.cos(t)*Math.cos(p),-Math.sin(p)];}
+function parse2(s){
+  var m=String(s||'').trim().split(/[\s,\/]+/).map(parseFloat);
+  return (m.length>=2&&!isNaN(m[0])&&!isNaN(m[1]))?m:null;
+}
+function pad3(v){return String(Math.round(v)).padStart(3,'0');}
+
+/* ---------- Terzaghi ---------- */
+function terzaghi(sT,sP,st,dp,cap){
+  var d=nrm(lineOf(sT,sP)), n=nrm(poleOf(st,dp));
+  var alpha=Math.asin(Math.min(1,Math.abs(dt(d,n))))*RR;   /* angle to the PLANE */
+  var w=(alpha<1e-6)?Infinity:1/Math.sin(alpha*DD);
+  return {alpha:alpha, weight:Math.min(w,cap), capped:w>cap, raw:w};
+}
+$('#tzGo').onclick=function(){
+  var sT=parseFloat($('#tzT').value), sP=parseFloat($('#tzP').value)||0;
+  var cap=parseFloat($('#tzMax').value)||10;
+  if(isNaN(sT)){$('#tzOut').innerHTML='<p class="hint">The scanline trend is needed.</p>';return;}
+  var rows=[];
+  $('#tzData').value.split('\n').forEach(function(L){
+    var v=parse2(L); if(!v)return;
+    var t=terzaghi(sT,sP,v[0],v[1],cap);
+    rows.push({st:v[0],dp:v[1],a:t.alpha,w:t.weight,capped:t.capped});
+  });
+  if(!rows.length){$('#tzOut').innerHTML='<p class="hint">No joints read. One "strike dip" per line.</p>';return;}
+  var tot=rows.reduce(function(a,r){return a+r.w;},0);
+  $('#tzOut').innerHTML='<table style="width:100%;border-collapse:collapse;font-size:12px">'+
+    '<tr><th style="text-align:left;color:var(--ink3);font-weight:400;font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:5px 4px;border-bottom:1px solid var(--line)">joint</th>'+
+    '<th style="text-align:left;color:var(--ink3);font-weight:400;font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:5px 4px;border-bottom:1px solid var(--line)">angle</th>'+
+    '<th style="text-align:left;color:var(--ink3);font-weight:400;font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:5px 4px;border-bottom:1px solid var(--line)">weight</th>'+
+    '<th style="text-align:left;color:var(--ink3);font-weight:400;font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:5px 4px;border-bottom:1px solid var(--line)">counts as</th></tr>'+
+    rows.map(function(r){
+      var col=r.capped?'color:var(--red)':(r.w>2?'color:var(--oxide)':'');
+      return '<tr><td style="font-family:var(--mono);padding:5px 4px;border-bottom:1px solid var(--line)">'+
+        pad3(r.st)+'/'+Math.round(r.dp)+'</td>'+
+        '<td style="font-family:var(--mono);padding:5px 4px;border-bottom:1px solid var(--line);color:var(--ink3)">'+
+        r.a.toFixed(1)+'°</td>'+
+        '<td style="font-family:var(--mono);padding:5px 4px;border-bottom:1px solid var(--line);'+col+'">'+
+        r.w.toFixed(2)+(r.capped?' cap':'')+'</td>'+
+        '<td style="font-family:var(--mono);padding:5px 4px;border-bottom:1px solid var(--line);color:var(--ink3)">'+
+        (100*r.w/tot).toFixed(1)+'%</td></tr>';}).join('')+'</table>';
+  var capped=rows.filter(function(r){return r.capped;}).length;
+  var worst=rows.reduce(function(a,b){return b.w>a.w?b:a;});
+  $('#tzNote').innerHTML='Weight = 1/sin(angle between the scanline and the joint plane).'+
+    (capped?' <b style="color:var(--red)">'+capped+' joint'+(capped>1?'s are':' is')+
+      ' nearly parallel to your traverse and hit the cap</b> — that set is badly under-sampled and '+
+      'you should run a second scanline across it before trusting any of these proportions.'
+    :' <b>'+pad3(worst.st)+'/'+Math.round(worst.dp)+' is the most under-sampled</b>, counting '+
+      worst.w.toFixed(1)+' times a perpendicular joint. ')+
+    ' A capped reading is flagged, never hidden.';
+};
+
+/* ---------- planar sliding ---------- */
+function planarFoS(o){
+  var H=o.H, psiF=o.psiF*DD, psiP=o.psiP*DD, z=o.z||0, zw=o.zw||0;
+  var c=o.c, phi=o.phi*DD, gamma=o.gamma||26, gw=9.81;
+  var A=(H-z)/Math.sin(psiP);
+  var W=0.5*gamma*H*H*((1-Math.pow(z/H,2))/Math.tan(psiP)-1/Math.tan(psiF));
+  var U=0.5*gw*zw*A, V=0.5*gw*zw*zw;
+  var resist=c*A+(W*Math.cos(psiP)-U-V*Math.sin(psiP))*Math.tan(phi);
+  var drive=W*Math.sin(psiP)+V*Math.cos(psiP);
+  return {A:A,W:W,U:U,V:V,FoS:resist/drive};
+}
+$('#pfGo').onclick=function(){
+  var o={H:parseFloat($('#pfH').value), psiF:parseFloat($('#pfF').value),
+    psiP:parseFloat($('#pfP').value), z:parseFloat($('#pfZ').value)||0,
+    zw:parseFloat($('#pfZw').value)||0, c:parseFloat($('#pfC').value)||0,
+    phi:parseFloat($('#pfPhi').value)||0, gamma:parseFloat($('#pfG').value)||26};
+  if([o.H,o.psiF,o.psiP].some(isNaN)){$('#pfWord').textContent='Height and both angles are needed.';return;}
+  if(o.psiP>=o.psiF){
+    $('#pfWord').innerHTML='<b style="color:var(--oxide)">The joint dips as steeply as the face or more, '+
+      'so it does not daylight.</b> A plane that does not daylight cannot slide out — the kinematic '+
+      'test fails before the strength test matters.';
+    $('#pfFoS').textContent='does not daylight'; return;
+  }
+  var r=planarFoS(o);
+  var dry=planarFoS(Object.assign({},o,{zw:0}));
+  $('#pfW').textContent=r.W.toFixed(0)+' kN/m';
+  $('#pfU').textContent=r.U.toFixed(0)+' kN/m';
+  $('#pfV').textContent=r.V.toFixed(0)+' kN/m';
+  $('#pfDry').textContent=dry.FoS.toFixed(3);
+  $('#pfFoS').textContent=r.FoS.toFixed(3);
+  var m=[];
+  if(r.FoS<1)m.push('<b style="color:var(--red)">Below 1 — this slope is unstable as modelled.</b>');
+  else if(r.FoS<1.3)m.push('<b style="color:var(--oxide)">Between 1 and 1.3 is marginal</b>; most codes want 1.3 or better for a permanent slope, and 1.5 where people are below it.');
+  else m.push('Above 1.3, which most codes accept for a permanent slope.');
+  if(o.zw>0){
+    var drop=100*(1-r.FoS/dry.FoS);
+    m.push('<b>Water in that crack takes '+drop.toFixed(0)+'% off the factor of safety.</b> '+
+      'This is why drainage is the cheapest slope stabilisation there is, and why a slope that stood '+
+      'all summer fails in the first week of rain.');
+  } else {
+    m.push('You have modelled it <b>dry</b>. Put the crack water depth in and look at the difference before deciding it is safe.');
+  }
+  if(o.phi<=o.psiP&&o.c===0)m.push('With no cohesion and friction at or below the joint dip, it can only ever be at or below 1.');
+  $('#pfWord').innerHTML=m.join(' ');
+};
+
+/* ---------- Hoek-Brown ---------- */
+$('#hbGo').onclick=function(){
+  var sci=parseFloat($('#hbS').value), G=parseFloat($('#hbG').value),
+      mi=parseFloat($('#hbM').value), D=parseFloat($('#hbD').value),
+      s3=parseFloat($('#hbS3').value)||0;
+  if([sci,G,mi].some(isNaN))return;
+  var mb=mi*Math.exp((G-100)/(28-14*D));
+  var s=Math.exp((G-100)/(9-3*D));
+  var a=0.5+(1/6)*(Math.exp(-G/15)-Math.exp(-20/3));
+  var s1=s3+sci*Math.pow(mb*s3/sci+s,a);
+  var ucs=sci*Math.pow(s,a), tens=-s*sci/mb;
+  $('#hbP').textContent=mb.toFixed(3)+' · '+s.toExponential(2)+' · '+a.toFixed(4);
+  $('#hbS1').textContent=s1.toFixed(2)+' MPa';
+  $('#hbUCS').textContent=ucs.toFixed(2)+' MPa';
+  $('#hbT').textContent=tens.toFixed(3)+' MPa';
+  var m=[];
+  m.push('The rock <b>mass</b> is carrying '+(100*ucs/sci).toFixed(1)+'% of the intact rock strength. '+
+    'That gap is the joints, and it is usually the whole engineering problem.');
+  if(D>0)m.push('<b style="color:var(--oxide)">Blast damage at D = '+D+' has cut the unconfined mass strength '+
+    'to '+(100*ucs/(sci*Math.pow(Math.exp((G-100)/9),a))).toFixed(0)+'% of what undisturbed rock of the same GSI would give.</b>');
+  if(G>=90)m.push('A GSI above 90 is essentially intact rock — check that is really what you are looking at.');
+  if(G<=25)m.push('At this GSI the mass is very poor, and the Hoek-Brown envelope is being used near the edge of where it was calibrated.');
+  $('#hbWord').innerHTML=m.join(' ');
+};
+
+/* ---------- Barton Q ---------- */
+$('#qGo').onclick=function(){
+  var v=['#qRQD','#qJn','#qJr','#qJa','#qJw','#qSRF'].map(function(i){return parseFloat($(i).value);});
+  if(v.some(isNaN)||v[1]<=0||v[3]<=0||v[5]<=0)return;
+  var Q=(v[0]/v[1])*(v[2]/v[3])*(v[4]/v[5]);
+  var cls=Q>400?'exceptionally good':Q>100?'extremely good':Q>40?'very good':Q>10?'good':
+          Q>4?'fair':Q>1?'poor':Q>0.1?'very poor':Q>0.01?'extremely poor':'exceptionally poor';
+  $('#qOut').textContent=Q.toFixed(Q<1?3:2);
+  $('#qCls').textContent=cls;
+  $('#qRMR').textContent=(9*Math.log(Q)+44).toFixed(0);
+};
+$('#jvGo').onclick=function(){
+  var sp=$('#jvIn').value.split(/[,;\s]+/).map(parseFloat).filter(function(x){return x>0;});
+  if(!sp.length)return;
+  var Jv=sp.reduce(function(a,x){return a+1/x;},0);
+  $('#jvOut').textContent=Jv.toFixed(2)+' joints/m³';
+  $('#jvDesc').textContent=Jv<1?'very large blocks':Jv<3?'large blocks':Jv<10?'medium blocks':
+    Jv<30?'small blocks':'very small blocks';
+  var rqd=Math.max(0,Math.min(100,115-3.3*Jv));
+  var entered=parseFloat($('#qRQD').value);
+  $('#jvRQD').innerHTML=rqd.toFixed(0)+
+    (!isNaN(entered)&&Math.abs(rqd-entered)>15
+      ? ' <span style="color:var(--oxide)">— you entered '+entered.toFixed(0)+' above, a '+
+        Math.abs(rqd-entered).toFixed(0)+' point disagreement</span>'
+      : '');
+};
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+{
+ "granite_0.jpg": {
+  "truth": "granite",
+  "title": "File:Granite.jpg"
+ },
+ "granite_1.jpg": {
+  "truth": "granite",
+  "title": "File:Pegmatitic granite (alaskite) 2 (16127154743).jpg"
+ },
+ "basalt_0.jpg": {
+  "truth": "basalt",
+  "title": "File:Basalt (GeoDIL number - 455).jpg"
+ },
+ "basalt_1.jpg": {
+  "truth": "basalt",
+  "title": "File:Scoriaceous basalt (Fillmore Craters, Black Rock Desert, MIllard County, Utah, USA) 6.jpg"
+ },
+ "obsidian_0.jpg": {
+  "truth": "obsidian",
+  "title": "File:A468, Newberry National Volcanic Monument, Oregon, USA, Big Obsidian Flow, detail of cracked obsidian, 2016.jpg"
+ },
+ "obsidian_1.jpg": {
+  "truth": "obsidian",
+  "title": "File:Obsidian (GeoDIL number - 413).jpg"
+ },
+ "pumice_0.jpg": {
+  "truth": "pumice",
+  "title": "File:Pumice (GeoDIL number - 415).jpg"
+ },
+ "pumice_1.jpg": {
+  "truth": "pumice",
+  "title": "File:Rhyolitic pumice (Bishop Tuff, Pleistocene, 760 ka; Sherwin Summit, Owens Valley, California, USA) 3.jpg"
+ },
+ "sandstone_0.jpg": {
+  "truth": "sandstone",
+  "title": "File:Banded sandstone (GeoDIL number - 496).jpg"
+ },
+ "sandstone_1.jpg": {
+  "truth": "sandstone",
+  "title": "File:Coconino Sandstone (GeoDIL number - 476).jpg"
+ },
+ "jasper_0.jpg": {
+  "truth": "jasper",
+  "title": "File:Jasper.pebble.600pix.bkg.jpg"
+ },
+ "jasper_1.jpg": {
+  "truth": "jasper",
+  "title": "File:Jasper.pebble.600pix.jpg"
+ },
+ "agate_0.jpg": {
+  "truth": "agate",
+  "title": "File:Agate Chalcedony GE9323 540425.jpg"
+ },
+ "agate_1.jpg": {
+  "truth": "agate",
+  "title": "File:Holley Blue Agate, Sweet Home, OR (3.9 cm).jpg"
+ },
+ "quartz_0.jpg": {
+  "truth": "quartz",
+  "title": "File:Quartz after fluorite (Davis-Deardorff Mine, Cave-in-Rock, Illinois, USA) 1.jpg"
+ },
+ "quartz_1.jpg": {
+  "truth": "quartz",
+  "title": "File:Quartz after fluorite (Davis-Deardorff Mine, Cave-in-Rock, Illinois, USA) 2.jpg"
+ },
+ "limestone_0.jpg": {
+  "truth": "limestone",
+  "title": "File:Detail of limestone rock with tafoni-like erosion and bio-erosion, Tinos, Greece julesvernex2-2.jpg"
+ },
+ "limestone_1.jpg": {
+  "truth": "limestone",
+  "title": "File:Detail of limestone rock with tafoni-like erosion and bio-erosion, Tinos, Greece julesvernex2.jpg"
+ },
+ "serpentinite_0.jpg": {
+  "truth": "serpentinite",
+  "title": "File:Serpentinite (quarry south of Roxbury, Vermont, USA) 2.jpg"
+ },
+ "serpentinite_1.jpg": {
+  "truth": "serpentinite",
+  "title": "File:Serpentinite dans le jardin alpin La Linnaea.jpg"
+ }
+}

@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Gravity &amp; Magnetics Reduction – Free-Air and Bouguer | Dr. Norrie's Geology App</title>
+<meta name="description" content="Reduce a gravity station properly — normal gravity on GRS80, free air, Bouguer slab from G itself, terrain — then read a depth to source off the anomaly's own half width.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+ display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:20px}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:9px 14px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+main{flex:1;overflow-y:auto;padding:6px 14px 96px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:14px;display:flex;flex-direction:column;gap:11px}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:11px;background:var(--green);color:#08120D;font-family:var(--disp);
+ font-size:14.5px;width:100%;text-align:center;display:block}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:9px;font-size:12.5px}
+.seg{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;flex:none}
+.seg button{background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:8px 13px;
+ font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.seg button.on{background:var(--lift);border-color:var(--gold);color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--gold)}.row .v.big{font-size:20px;color:var(--ink)}
+.hint{font-size:12px;color:var(--ink3);line-height:1.55}.hint b{color:var(--ink2)}
+.teach{font-size:14.5px;line-height:1.6;color:var(--ink2)}.teach b{color:var(--ink)}
+input,select,textarea{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+ font-family:var(--mono);font-size:14px;padding:9px 10px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+ text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--ink3);font-weight:400;font-size:9px;letter-spacing:.09em;text-transform:uppercase;padding:5px 4px;border-bottom:1px solid var(--line)}
+td{padding:5px 4px;border-bottom:1px solid var(--line);color:var(--ink2)}
+td.n{font-family:var(--mono);text-align:right;color:var(--ink)}
+.pane{display:none;flex-direction:column;gap:11px}.pane.on{display:flex}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/gravity/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Gravity &amp; Magnetics Reduction – Free-Air and Bouguer | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Reduce a gravity station properly — normal gravity on GRS80, free air, Bouguer slab from G itself, terrain — then read a depth to source off the anomaly&#x27;s own half width.">
+<meta property="og:url" content="https://drnorrie.org/gravity/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>Gravity and magnetics</h1><span class="k">potential fields</span></div>
+<main>
+
+<div class="seg" id="tabs">
+  <button class="on" data-p="red">Reduce a station</button>
+  <button data-p="dep">Depth to source</button>
+  <button data-p="den">Density</button>
+  <button data-p="mag">Magnetics</button>
+</div>
+
+<!-- ============ REDUCTION ============ -->
+<div class="pane on" id="p-red">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>every correction, in the order they are applied</span>
+    <p class="teach">A gravity reading is mostly the earth being round, spinning, and having you
+    standing higher than the last station. <b>The geology is what is left after all of that is taken
+    off</b>, and it is a thousand times smaller than the thing you are subtracting.</p>
+    <div class="g3">
+      <label class="f"><span>latitude °</span><input id="gLat" inputmode="decimal" value="34.05"></label>
+      <label class="f"><span>elevation m</span><input id="gH" inputmode="decimal" value="850"></label>
+      <label class="f"><span>observed g, mGal</span><input id="gObs" inputmode="decimal" value="979512.30"></label>
+    </div>
+    <div class="g3">
+      <label class="f"><span>Bouguer density kg/m³</span><input id="gRho" inputmode="decimal" value="2670"></label>
+      <label class="f"><span>terrain correction mGal</span><input id="gTer" inputmode="decimal" value="1.85"></label>
+      <button class="btn sm" id="gGo" style="align-self:end">Reduce it</button>
+    </div>
+    <div id="gOut"></div>
+  </div>
+  <div class="card">
+    <div class="k">Normal gravity, and how this app knows it is right</div>
+    <p class="hint">Theoretical gravity comes from <b>Somigliana's formula on the GRS80 ellipsoid</b>.
+    The check that matters is at the poles: the formula is built from the equatorial value and a
+    flattening term, and it must reproduce the polar gravity, which is a separately measured number.
+    It does, to eleven decimal places — so neither figure is a lone recollection.</p>
+    <div id="normOut"></div>
+  </div>
+  <div class="card">
+    <div class="k">Moving platform</div>
+    <p class="hint">Reading from a ship or an aircraft, your own motion changes your weight — moving
+    east adds to the earth's rotation and you get lighter. That is the <b>Eötvös correction</b>, and
+    it is 2ωV cos φ sin α + V²/R, which is simply the centrifugal terms of the motion you have added.</p>
+    <div class="g3">
+      <label class="f"><span>speed, knots</span><input id="eV" inputmode="decimal" value="10"></label>
+      <label class="f"><span>heading °</span><input id="eA" inputmode="decimal" value="90"></label>
+      <label class="f"><span>latitude °</span><input id="eLat" inputmode="decimal" value="34"></label>
+    </div>
+    <button class="btn ghost sm" id="eGo">Eötvös</button>
+    <div id="eOut"></div>
+  </div>
+</div>
+
+<!-- ============ DEPTH ============ -->
+<div class="pane" id="p-dep">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>the half-width rule, derived not remembered</span>
+    <p class="teach">A buried thing produces an anomaly whose <b>width tells you its depth</b>. For a
+    sphere the anomaly falls to half its peak at a distance of 0.766 z from the centre, so the depth
+    is 1.305 times that half width. For a long horizontal cylinder the half width IS the depth.
+    Both fall straight out of the geometry — no table required.</p>
+    <div class="g2">
+      <label class="f"><span>half width x½, m — where the anomaly is half its peak</span>
+        <input id="dX" inputmode="decimal" value="420"></label>
+      <label class="f"><span>peak anomaly, mGal</span><input id="dG" inputmode="decimal" value="1.8"></label>
+    </div>
+    <button class="btn sm" id="dGo">Depth</button>
+    <div id="dOut"></div>
+    <p class="hint">These are <b>maximum depths</b> in the strict sense: any real body is more spread
+    out than a point, and a more spread out body at the same depth makes a wider anomaly. So the
+    depth you get is the deepest the source could be — which is exactly the useful direction to
+    be wrong in.</p>
+  </div>
+</div>
+
+<!-- ============ DENSITY ============ -->
+<div class="pane" id="p-den">
+  <div class="card">
+    <p class="teach">The Bouguer slab is the one correction with geology inside it. Its whole content
+    is <b>2πGρ</b> — and with G known, that is 0.0419 mGal per metre for every 1000 kg/m³. Choose the
+    density wrongly and the anomaly you produce will be a picture of the topography.</p>
+    <div class="g2">
+      <label class="f"><span>density kg/m³</span><input id="sRho" inputmode="decimal" value="2670"></label>
+      <label class="f"><span>slab thickness m</span><input id="sT" inputmode="decimal" value="100"></label>
+    </div>
+    <button class="btn sm" id="sGo">Slab effect</button>
+    <div id="sOut"></div>
+    <table style="margin-top:4px">
+      <tr><th>material</th><th>density kg/m³</th></tr>
+      <tbody id="rhoT"></tbody>
+    </table>
+    <p class="hint"><b>Nettleton's method</b> settles the density in the field rather than from a
+    table: reduce a profile over a hill with several densities and keep the one whose anomaly least
+    resembles the hill.</p>
+  </div>
+</div>
+
+<!-- ============ MAGNETICS ============ -->
+<div class="pane" id="p-mag">
+  <div class="card">
+    <p class="teach">A magnetic anomaly is almost always <b>magnetite</b>, and how much of it. Induced
+    magnetisation is J = κH — susceptibility times the field it sits in — so a rock's response is
+    read straight off its magnetite content, and the susceptibilities span six orders of magnitude
+    where densities span less than one.</p>
+    <div class="g2">
+      <label class="f"><span>susceptibility κ, SI</span><input id="mK" inputmode="decimal" value="0.05"></label>
+      <label class="f"><span>field strength, nT</span><input id="mF" inputmode="decimal" value="48000"></label>
+    </div>
+    <button class="btn sm" id="mGo">Induced magnetisation</button>
+    <div id="mOut"></div>
+    <table style="margin-top:4px">
+      <tr><th>rock</th><th>κ, SI × 10⁻³</th></tr>
+      <tbody id="kapT"></tbody>
+    </table>
+    <p class="hint">A rock can also carry <b>remanent</b> magnetisation from when it cooled, pointing
+    somewhere else entirely. Where the Koenigsberger ratio — remanent over induced — is above about
+    one, modelling the anomaly as induced alone will put the body in the wrong place.</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="k">Next door</div>
+  <p class="hint">The unit under your feet, which decides what density and susceptibility to expect,
+  is on the <a href="/map/">map</a>. A magnetic reading taken on a strongly magnetised basalt will
+  also mislead the <a href="/compass/">compass</a> — that instrument warns about it.</p>
+</div>
+
+<p class="hint" style="text-align:center"><a href="/">← all the instruments</a></p>
+</main>
+
+<script src="/share.js"></script>
+<script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/switcher.js"></script>
+<script src="/comment.js"></script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var num=function(id){var v=parseFloat($(id).value);return isFinite(v)?v:NaN;};
+function row(l,v,cls){return '<div class="row"><span class="l">'+l+'</span><span class="v'+
+  (cls?' '+cls:'')+'">'+v+'</span></div>';}
+
+document.querySelectorAll('#tabs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
+    document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.p);});
+  };
+});
+
+/* ---------- the constants, and what each one is ---------- */
+var G=6.67430e-11;             /* CODATA gravitational constant, m³/kg/s² */
+var GAMMA_E=9.7803267715;      /* GRS80 normal gravity at the equator, m/s² */
+var GRS_K=0.001931851353;      /* GRS80 gravity flattening in Somigliana's form */
+var GRS_E2=0.0066943800229;    /* GRS80 first eccentricity squared */
+var FREE_AIR=0.3086;           /* mGal per metre, the standard gradient */
+var OMEGA=7.292115e-5;         /* earth rotation, rad/s */
+var R_EARTH=6371008.8;         /* WGS-84 mean radius, m */
+
+/* Somigliana. Built from the equatorial value; it must reproduce the polar one,
+   which is measured separately — that agreement is the check, and it is shown
+   on the page rather than asserted. */
+function normalGravity(latDeg){
+  var s=Math.pow(Math.sin(latDeg*Math.PI/180),2);
+  return GAMMA_E*(1+GRS_K*s)/Math.sqrt(1-GRS_E2*s);   /* m/s² */
+}
+function mGal(ms2){return ms2*1e5;}                    /* 1 mGal = 1e-5 m/s² */
+
+/* Free air: you are further from the centre, so gravity is less; add it back. */
+function freeAir(h){return FREE_AIR*h;}                /* mGal */
+/* Bouguer slab: the rock between you and the datum pulls up. 2 pi G rho t,
+   which for 2670 kg/m³ is 0.1119 mGal per metre — from G, not from a table. */
+function bouguerSlab(rho,t){return mGal(2*Math.PI*G*rho*t);}
+
+function reduce(lat,h,obs,rho,terrain){
+  if(!isFinite(lat)||!isFinite(h)||!isFinite(obs))return null;
+  var theo=mGal(normalGravity(lat));
+  var fa=freeAir(h);
+  var bs=bouguerSlab(rho,h);
+  var faa=obs-theo+fa;                                 /* free-air anomaly */
+  var sba=faa-bs;                                      /* simple Bouguer */
+  var cba=sba+(isFinite(terrain)?terrain:0);           /* complete Bouguer */
+  return {theo:theo, fa:fa, slab:bs, faa:faa, sba:sba, cba:cba,
+          terrain:isFinite(terrain)?terrain:0};
+}
+$('#gGo').onclick=function(){
+  var r=reduce(num('#gLat'),num('#gH'),num('#gObs'),num('#gRho'),num('#gTer'));
+  if(!r){$('#gOut').innerHTML='<p class="hint">Latitude, elevation and an observed value.</p>';return;}
+  $('#gOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('normal gravity at this latitude',r.theo.toFixed(2)+' mGal')+
+    row('free-air correction (+)',r.fa.toFixed(2)+' mGal')+
+    row('<b>free-air anomaly</b>',r.faa.toFixed(2)+' mGal','hl')+
+    row('Bouguer slab (−)',r.slab.toFixed(2)+' mGal')+
+    row('simple Bouguer anomaly',r.sba.toFixed(2)+' mGal')+
+    row('terrain correction (+)',r.terrain.toFixed(2)+' mGal')+
+    row('<b>complete Bouguer anomaly</b>',r.cba.toFixed(2)+' mGal','hl big')+
+    '</div><p class="hint" style="margin-top:7px">The terrain correction is always <b>positive</b>: '+
+    'a valley beside you is rock that is not there pulling down, and a hill above you pulls up. '+
+    'Both make you lighter than the flat slab assumed, so both are added back.</p>';
+  if(window.NMARK&&NMARK.set)try{NMARK.set(null,{bouguer_mGal:+r.cba.toFixed(2)});}catch(e){}
+};
+(function normCheck(){
+  var pole=normalGravity(90), eq=normalGravity(0);
+  $('#normOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('at the equator',eq.toFixed(7)+' m/s²')+
+    row('at 45°',normalGravity(45).toFixed(7)+' m/s²')+
+    row('at the pole, from the formula',pole.toFixed(7)+' m/s²')+
+    row('GRS80 polar gravity, measured','9.8321864 m/s²')+
+    row('<b>they agree to</b>',Math.abs(pole-9.8321863685).toExponential(1)+' m/s²','hl')+
+    row('pole minus equator',((pole-eq)*1e5).toFixed(0)+' mGal')+
+    '</div><p class="hint" style="margin-top:7px">Five thousand mGal between equator and pole, and '+
+    'an ore body might make one. That ratio is why the reduction has to be done exactly.</p>';
+})();
+
+/* Eötvös: the motion you have added to the earth's rotation.
+   2 omega V cos(lat) sin(heading) + V²/R, in mGal with V in m/s. */
+function eotvos(vKnots,headingDeg,latDeg){
+  if(!isFinite(vKnots)||!isFinite(headingDeg)||!isFinite(latDeg))return null;
+  var V=vKnots*1852/3600;                               /* a knot is 1852 m/h... per hour */
+  var lat=latDeg*Math.PI/180, hd=headingDeg*Math.PI/180;
+  var a=2*OMEGA*V*Math.cos(lat)*Math.sin(hd);
+  var b=V*V/R_EARTH;
+  return {ms2:a+b, mgal:mGal(a+b), rotation:mGal(a), curvature:mGal(b), V:V};
+}
+$('#eGo').onclick=function(){
+  var e=eotvos(num('#eV'),num('#eA'),num('#eLat'));
+  if(!e){$('#eOut').innerHTML='<p class="hint">Speed, heading and latitude.</p>';return;}
+  $('#eOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('speed',e.V.toFixed(2)+' m/s')+
+    row('from added rotation',e.rotation.toFixed(2)+' mGal')+
+    row('from curvature of the path',e.curvature.toFixed(3)+' mGal')+
+    row('<b>Eötvös correction</b>',e.mgal.toFixed(2)+' mGal','hl big')+
+    '</div><p class="hint" style="margin-top:7px">Ten knots due east at this latitude is worth more '+
+    'than most ore bodies. Steaming west it changes sign.</p>';
+};
+
+/* ---------- depth from the half width ----------
+   Sphere:  g(x) proportional to z/(x²+z²)^{3/2}. Half the peak when
+   (x²+z²)^{3/2} = 2 z³, so x = z sqrt(2^{2/3} − 1) = 0.766 z, and z = 1.305 x.
+   Horizontal cylinder: g proportional to z/(x²+z²), half when x = z. */
+var SPHERE_K=1/Math.sqrt(Math.pow(2,2/3)-1);            /* 1.305… */
+function depthSphere(halfWidth){return halfWidth*SPHERE_K;}
+function depthCylinder(halfWidth){return halfWidth;}
+/* and the mass that would make that peak, for a sphere: g = G M / z² */
+function excessMass(peakMGal,z){
+  if(!(z>0))return null;
+  return (peakMGal*1e-5)*z*z/G;                          /* kg */
+}
+$('#dGo').onclick=function(){
+  var x=num('#dX'),g=num('#dG');
+  if(!(x>0)){$('#dOut').innerHTML='<p class="hint">A half width in metres.</p>';return;}
+  var zs=depthSphere(x), zc=depthCylinder(x);
+  var m=excessMass(g,zs);
+  $('#dOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('half width',x.toFixed(0)+' m')+
+    row('<b>depth if a sphere</b>',zs.toFixed(0)+' m','hl big')+
+    row('depth if a horizontal cylinder',zc.toFixed(0)+' m','hl')+
+    row('the sphere factor',SPHERE_K.toFixed(4))+
+    (isFinite(m)?row('excess mass for that peak',(m/1e9).toFixed(2)+' million tonnes'):'')+
+    '</div><p class="hint" style="margin-top:7px">Excess mass is the difference from the surrounding '+
+    'rock, not the tonnage: an ore body of 4000 kg/m³ in country rock of 2700 shows only the 1300 '+
+    'between them, so the real body is several times the number above.</p>';
+};
+
+/* ---------- density ---------- */
+var RHOT=[['dry sand and gravel','1400 – 2000'],['saturated sediment','1900 – 2300'],
+ ['sandstone','2000 – 2600'],['limestone','2300 – 2750'],['granite','2500 – 2750'],
+ ['basalt','2700 – 3200'],['gabbro','2700 – 3300'],['peridotite','3100 – 3400'],
+ ['massive sulphide','3800 – 4600'],['magnetite ore','4500 – 5200']];
+$('#rhoT').innerHTML=RHOT.map(function(r){
+  return '<tr><td>'+r[0]+'</td><td class="n">'+r[1]+'</td></tr>';}).join('');
+$('#sGo').onclick=function(){
+  var rho=num('#sRho'),t=num('#sT');
+  var g=bouguerSlab(rho,t);
+  if(!isFinite(g)){$('#sOut').innerHTML='<p class="hint">A density and a thickness.</p>';return;}
+  $('#sOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('2πGρ',(bouguerSlab(rho,1)).toFixed(5)+' mGal per metre','hl')+
+    row('<b>effect of '+t+' m of it</b>',g.toFixed(3)+' mGal','hl big')+
+    row('for comparison, free air over '+t+' m',freeAir(t).toFixed(3)+' mGal')+
+    row('the two together',(freeAir(t)-g).toFixed(3)+' mGal per '+t+' m of elevation')+
+    '</div>';
+};
+
+/* ---------- magnetics ---------- */
+var KAPT=[['limestone, sandstone','0 – 0.4'],['granite','0 – 50'],
+ ['gneiss, schist','0.1 – 25'],['basalt','0.2 – 175'],['gabbro','1 – 90'],
+ ['peridotite, serpentinite','90 – 200'],['magnetite ore','1000 – 5000'],
+ ['pure magnetite','up to 20 000']];
+$('#kapT').innerHTML=KAPT.map(function(r){
+  return '<tr><td>'+r[0]+'</td><td class="n">'+r[1]+'</td></tr>';}).join('');
+function induced(kappa,fieldNT){
+  if(!isFinite(kappa)||!isFinite(fieldNT))return null;
+  /* B = mu0 H, so H = B/mu0; J = kappa H, in A/m */
+  var MU0=4*Math.PI*1e-7;
+  var B=fieldNT*1e-9;                                   /* tesla */
+  var H=B/MU0;                                          /* A/m */
+  return {H:H, J:kappa*H, ratioNote:kappa};
+}
+$('#mGo').onclick=function(){
+  var r=induced(num('#mK'),num('#mF'));
+  if(!r){$('#mOut').innerHTML='<p class="hint">A susceptibility and a field.</p>';return;}
+  $('#mOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('field H',r.H.toFixed(1)+' A/m')+
+    row('<b>induced magnetisation J = κH</b>',r.J.toFixed(2)+' A/m','hl big')+
+    row('which is about',(num('#mK')*100).toFixed(1)+'% of the inducing field')+
+    '</div><p class="hint" style="margin-top:7px">Susceptibility above about 0.001 SI is essentially '+
+    'a statement about magnetite content. Everything else in a rock is magnetically almost invisible.</p>';
+};
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>

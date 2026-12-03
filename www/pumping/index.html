@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Pumping Test Analysis – Theis &amp; Cooper-Jacob | Dr. Norrie's Geology App</title>
+<meta name="description" content="Transmissivity and storativity from a drawdown series by Theis and by Cooper-Jacob, the recovery test that needs no observation well, well loss separated from aquifer loss, and a slug test.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+ display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:20px}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:9px 14px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+main{flex:1;overflow-y:auto;padding:6px 14px 96px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:14px;display:flex;flex-direction:column;gap:11px}
+.card.warn{border-color:rgba(229,139,78,.55);background:rgba(229,139,78,.06)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:11px;background:var(--green);color:#08120D;font-family:var(--disp);
+ font-size:14.5px;width:100%;text-align:center;display:block}
+.btn.sm{padding:9px;font-size:12.5px}
+.seg{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;flex:none}
+.seg button{background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:8px 13px;
+ font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.seg button.on{background:var(--lift);border-color:var(--gold);color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--gold)}.row .v.big{font-size:20px;color:var(--ink)}
+.hint{font-size:12px;color:var(--ink3);line-height:1.55}.hint b{color:var(--ink2)}
+.teach{font-size:14.5px;line-height:1.6;color:var(--ink2)}.teach b{color:var(--ink)}
+input,select,textarea{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+ font-family:var(--mono);font-size:14px;padding:9px 10px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+ text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.tag.o{background:rgba(229,139,78,.16);color:var(--oxide)}
+.tag.r{background:rgba(228,85,58,.2);color:var(--red)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--ink3);font-weight:400;font-size:9px;letter-spacing:.09em;text-transform:uppercase;padding:5px 4px;border-bottom:1px solid var(--line)}
+td{padding:5px 4px;border-bottom:1px solid var(--line);color:var(--ink2)}
+td.n{font-family:var(--mono);text-align:right;color:var(--ink)}
+.pane{display:none;flex-direction:column;gap:11px}.pane.on{display:flex}
+canvas{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:9px}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/pumping/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Pumping Test Analysis – Theis &amp; Cooper-Jacob | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Transmissivity and storativity from a drawdown series by Theis and by Cooper-Jacob, the recovery test that needs no observation well, well loss separated from aquifer loss, and a slug test.">
+<meta property="og:url" content="https://drnorrie.org/pumping/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>Pumping tests</h1><span class="k">what the aquifer will give</span></div>
+<main>
+
+<div class="seg" id="tabs">
+  <button class="on" data-p="cj">Cooper-Jacob</button>
+  <button data-p="theis">Theis</button>
+  <button data-p="rec">Recovery</button>
+  <button data-p="step">Well loss</button>
+  <button data-p="slug">Slug test</button>
+  <button data-p="pred">Predict</button>
+</div>
+
+<!-- ============ COOPER-JACOB ============ -->
+<div class="pane on" id="p-cj">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>a straight line on semi-log paper</span>
+    <p class="teach">Once the cone of depression is well developed, drawdown plots as a straight line
+    against the logarithm of time. <b>The slope gives the transmissivity and the intercept gives the
+    storativity</b> — two numbers from one ruler, which is why this method outlived the curve-matching
+    it replaced.</p>
+    <label class="f"><span>time in minutes, drawdown in metres — one reading per line</span>
+      <textarea id="cjIn" rows="8">10, 0.256
+20, 0.408
+40, 0.560
+80, 0.712
+160, 0.864
+320, 1.016
+640, 1.168
+1440, 1.322</textarea></label>
+    <div class="g3">
+      <label class="f"><span>pumping rate, m³/day</span><input id="cjQ" inputmode="decimal" value="1000"></label>
+      <label class="f"><span>distance to well, m</span><input id="cjR" inputmode="decimal" value="50"></label>
+      <label class="f"><span>saturated thickness, m</span><input id="cjB" inputmode="decimal" value="25"></label>
+    </div>
+    <button class="btn sm" id="cjGo">Transmissivity and storativity</button>
+    <div id="cjOut"></div>
+    <canvas id="cjcv" width="720" height="320" style="margin-top:9px;display:none"></canvas>
+  </div>
+  <div class="card warn">
+    <span class="tag o"><span class="dot"></span>the condition everyone forgets</span>
+    <p class="teach">Cooper-Jacob is Theis with the tail of a series thrown away, and that is only
+    legitimate once <b>u = r²S/4Tt falls below about 0.01</b>. Early readings, and readings from a
+    distant observation well, do not satisfy it — and fitting them anyway is the commonest way to get
+    a transmissivity that is quietly wrong. The panel above checks each reading and says which ones
+    it used.</p>
+  </div>
+</div>
+
+<!-- ============ THEIS ============ -->
+<div class="pane" id="p-theis">
+  <div class="card">
+    <p class="teach">The full solution, with no approximation thrown away. <b>Every reading is usable,
+    including the earliest</b> — which matters when the test is short or the observation well is far
+    out. This fits T and S to all of them at once.</p>
+    <label class="f"><span>time in minutes, drawdown in metres</span>
+      <textarea id="thIn" rows="7">1, 0.089
+2, 0.140
+5, 0.212
+10, 0.267
+30, 0.343
+60, 0.400
+120, 0.457</textarea></label>
+    <div class="g2">
+      <label class="f"><span>pumping rate, m³/day</span><input id="thQ" inputmode="decimal" value="1000"></label>
+      <label class="f"><span>distance to well, m</span><input id="thR" inputmode="decimal" value="50"></label>
+    </div>
+    <button class="btn sm" id="thGo">Fit the Theis curve</button>
+    <div id="thOut"></div>
+  </div>
+  <div class="card">
+    <div class="k">The well function</div>
+    <p class="teach">W(u) is the exponential integral, and it is the whole of Theis. Everything else
+    is bookkeeping.</p>
+    <div class="g2">
+      <label class="f"><span>u</span><input id="wuIn" inputmode="decimal" value="0.01"></label>
+      <button class="btn sm" id="wuGo" style="align-self:end">W(u)</button>
+    </div>
+    <div id="wuOut"></div>
+  </div>
+</div>
+
+<!-- ============ RECOVERY ============ -->
+<div class="pane" id="p-rec">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>the cheapest good data you will get</span>
+    <p class="teach">When the pump stops, the water comes back — and the rate it comes back at carries
+    the same transmissivity, measured with <b>no pump running, no rate to hold steady, and no
+    observation well needed</b>. Residual drawdown against log(t/t′) is a straight line through the
+    origin, and the slope is all you need.</p>
+    <label class="f"><span>time since pumping STARTED in minutes, residual drawdown in metres</span>
+      <textarea id="rcIn" rows="7">1450, 0.72
+1460, 0.55
+1480, 0.40
+1520, 0.28
+1600, 0.19
+1800, 0.11
+2160, 0.06</textarea></label>
+    <div class="g2">
+      <label class="f"><span>pumping rate, m³/day</span><input id="rcQ" inputmode="decimal" value="1000"></label>
+      <label class="f"><span>pumping lasted, minutes</span><input id="rcT" inputmode="decimal" value="1440"></label>
+    </div>
+    <button class="btn sm" id="rcGo">Transmissivity from recovery</button>
+    <div id="rcOut"></div>
+  </div>
+</div>
+
+<!-- ============ STEP DRAWDOWN ============ -->
+<div class="pane" id="p-step">
+  <div class="card">
+    <p class="teach">Not all the drawdown in a pumped well belongs to the aquifer. Some of it is the
+    well fighting its own screen and gravel pack, and <b>that part grows with the square of the
+    rate</b> while the aquifer's part grows only linearly. Separating them tells you whether the well
+    needs developing or the aquifer is simply poor.</p>
+    <label class="f"><span>rate in m³/day, stabilised drawdown in metres — one step per line</span>
+      <textarea id="stIn" rows="5">500, 1.55
+1000, 3.30
+1500, 5.25
+2000, 7.40</textarea></label>
+    <div class="g2">
+      <label class="f"><span>rate you plan to run at, m³/day</span><input id="stQ" inputmode="decimal" value="1200"></label>
+      <button class="btn sm" id="stGo" style="align-self:end">Split the drawdown</button>
+    </div>
+    <div id="stOut"></div>
+  </div>
+</div>
+
+<!-- ============ SLUG ============ -->
+<div class="pane" id="p-slug">
+  <div class="card">
+    <p class="teach">Drop a slug in, or bail one out, and watch the head come back. No pump, no
+    discharge to dispose of, and a result in minutes. <b>It only tests the ground within a metre or
+    so of the screen</b>, which is both its great convenience and its great limitation.</p>
+    <div class="g3">
+      <label class="f"><span>casing radius, m</span><input id="slRc" inputmode="decimal" value="0.05"></label>
+      <label class="f"><span>screen radius, m</span><input id="slR" inputmode="decimal" value="0.08"></label>
+      <label class="f"><span>screen length, m</span><input id="slLe" inputmode="decimal" value="3.0"></label>
+    </div>
+    <label class="f"><span>time in seconds, head above rest in metres</span>
+      <textarea id="slIn" rows="6">0, 0.500
+10, 0.362
+20, 0.262
+40, 0.137
+60, 0.072
+90, 0.027</textarea></label>
+    <button class="btn sm" id="slGo">Hydraulic conductivity</button>
+    <div id="slOut"></div>
+  </div>
+</div>
+
+<!-- ============ PREDICT ============ -->
+<div class="pane" id="p-pred">
+  <div class="card">
+    <p class="teach">With T and S in hand, the same equation runs forwards. <b>How far the drawdown
+    reaches, how deep it gets, and what happens when the neighbour's well is pumping too</b> — the
+    last of which is the question that actually ends up in court.</p>
+    <div class="g3">
+      <label class="f"><span>T, m²/day</span><input id="pT" inputmode="decimal" value="250"></label>
+      <label class="f"><span>S</span><input id="pS" inputmode="decimal" value="0.0002"></label>
+      <label class="f"><span>Q, m³/day</span><input id="pQ" inputmode="decimal" value="1000"></label>
+    </div>
+    <div class="g3">
+      <label class="f"><span>distance, m</span><input id="pR" inputmode="decimal" value="100"></label>
+      <label class="f"><span>after, days</span><input id="pD" inputmode="decimal" value="180"></label>
+      <label class="f"><span>a neighbour at, m</span><input id="pN" inputmode="decimal" value="400"></label>
+    </div>
+    <button class="btn sm" id="pGo">Drawdown</button>
+    <div id="pOut"></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="k">Next door</div>
+  <p class="hint">What is dissolved in the water that comes up — and whether it is safe or aggressive
+  — is <a href="/water/">Water chemistry</a>. How fast water moves through the ground between wells
+  is <a href="/hydro/">Groundwater flow</a>, and the strength of the ground you are dewatering
+  belongs to <a href="/ground/">Foundations and tunnels</a>.</p>
+</div>
+
+<p class="hint" style="text-align:center"><a href="/">← all the instruments</a></p>
+</main>
+
+<script src="/share.js"></script>
+<script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/switcher.js"></script>
+<script src="/comment.js"></script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var num=function(id){var v=parseFloat($(id).value);return isFinite(v)?v:NaN;};
+function row(l,v,cls){return '<div class="row"><span class="l">'+l+'</span><span class="v'+
+  (cls?' '+cls:'')+'">'+v+'</span></div>';}
+function pairs(txt){
+  return String(txt||'').split(/\n+/).map(function(l){
+    var m=l.match(/-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?/g);
+    return (m&&m.length>=2)?[parseFloat(m[0]),parseFloat(m[1])]:null;}).filter(Boolean);
+}
+document.querySelectorAll('#tabs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
+    document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.p);});
+  };
+});
+
+/* ---------- the well function ----------
+   W(u) is the exponential integral E1(u) = integral from u to infinity of
+   e^-t/t dt. Below 1 the series converges quickly; above 1 it does not, and the
+   Abramowitz and Stegun rational form is used instead. Everything on this page
+   rests on this one function, so it is the first thing the calibration checks. */
+var EULER=0.5772156649015329;
+function wellFunction(u){
+  if(!(u>0))return null;
+  if(u<=1){
+    /* E1(u) = -gamma - ln u + sum (-1)^(k+1) u^k / (k k!) */
+    var s=0, term=1;
+    for(var k=1;k<=60;k++){
+      term*=-u/k;                       /* term is now (-u)^k / k! */
+      s+=-term/k;
+      if(Math.abs(term/k)<1e-18)break;
+    }
+    return -EULER-Math.log(u)+s;
+  }
+  /* Above 1 the series is useless and the familiar two-term rational
+     approximation is only good to 5e-5. This is the continued fraction
+
+        E1(x) = e^-x / (x + 1 - 1/(x + 3 - 4/(x + 5 - 9/(x + 7 - ...))))
+
+     by modified Lentz, which converges to machine precision — and, unlike a
+     table of fitted coefficients, is a derivation rather than something I have
+     to remember correctly. */
+  var TINY=1e-300, EPS=2.3e-16;
+  var b=u+1, c=1/TINY, d=1/b, h=d;
+  for(var i=1;i<=300;i++){
+    var a=-i*i;
+    b+=2;
+    d=1/(a*d+b); if(!isFinite(d)||d===0)d=TINY;
+    c=b+a/c;     if(!isFinite(c)||c===0)c=TINY;
+    var del=c*d;
+    h*=del;
+    if(Math.abs(del-1)<EPS)break;
+  }
+  return h*Math.exp(-u);
+}
+function theisDrawdown(Q,T,S,r,t){
+  if(!(T>0)||!(S>0)||!(r>0)||!(t>0))return null;
+  var u=r*r*S/(4*T*t);
+  var W=wellFunction(u);
+  return (W==null)?null:Q*W/(4*Math.PI*T);
+}
+function theisU(T,S,r,t){
+  if(!(T>0)||!(S>0)||!(r>0)||!(t>0))return null;
+  return r*r*S/(4*T*t);
+}
+$('#wuGo').onclick=function(){
+  var u=num('#wuIn'), W=wellFunction(u);
+  if(W==null){$('#wuOut').innerHTML='<p class="hint">u must be positive.</p>';return;}
+  /* the logarithmic approximation Cooper-Jacob relies on */
+  var approx=-EULER-Math.log(u);
+  $('#wuOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('u',u)+
+    row('<b>W(u)</b>',W.toPrecision(6),'hl big')+
+    row('the log approximation, −γ − ln u',approx.toPrecision(6))+
+    row('which is out by',(Math.abs(W-approx)/W*100).toFixed(3)+' %',
+        Math.abs(W-approx)/W<0.02?'hl':'')+
+    '</div><p class="hint" style="margin-top:7px">'+
+    (u<0.01?'<b>Below 0.01, the approximation is within a fraction of a per cent</b> — which is '+
+    'exactly why Cooper-Jacob works, and why the condition is u &lt; 0.01.':
+    '<b>At this u the approximation is not safe.</b> Use the full Theis solution, or wait until the '+
+    'test has run long enough that u falls below 0.01.')+'</p>';
+};
+
+/* ---------- Cooper-Jacob ----------
+   s = (2.303 Q / 4 pi T) log10(2.25 T t / r^2 S). So a straight line against
+   log10 t with slope ds per cycle gives T = 2.303 Q / (4 pi ds), and the
+   intercept t0 where s = 0 gives S = 2.25 T t0 / r^2. */
+function fitLine(pts){
+  var n=pts.length;
+  if(n<2)return null;
+  var sx=0,sy=0,sxx=0,sxy=0,syy=0;
+  pts.forEach(function(p){sx+=p[0];sy+=p[1];sxx+=p[0]*p[0];sxy+=p[0]*p[1];syy+=p[1]*p[1];});
+  var d=n*sxx-sx*sx;
+  if(Math.abs(d)<1e-14)return null;
+  var m=(n*sxy-sx*sy)/d, c=(sy-m*sx)/n;
+  var ybar=sy/n, ssTot=syy-n*ybar*ybar, ssRes=0;
+  pts.forEach(function(p){ssRes+=Math.pow(p[1]-(m*p[0]+c),2);});
+  return {slope:m, intercept:c, n:n, r2:ssTot>1e-15?1-ssRes/ssTot:1};
+}
+function cooperJacob(readings,Q,r){
+  /* readings are [minutes, metres] */
+  var pts=readings.filter(function(p){return p[0]>0;})
+    .map(function(p){return [Math.log(p[0]/1440)/Math.LN10, p[1]];});   /* log10 of DAYS */
+  var L=fitLine(pts);
+  if(!L||!(L.slope>0))return null;
+  var dsPerCycle=L.slope;
+  var T=2.303*Q/(4*Math.PI*dsPerCycle);
+  var t0=Math.pow(10,-L.intercept/L.slope);                             /* days, where s = 0 */
+  var S=2.25*T*t0/(r*r);
+  return {T:T, S:S, dsPerCycle:dsPerCycle, t0Days:t0, r2:L.r2, line:L, used:pts.length};
+}
+/* which readings actually satisfy u < 0.01 */
+function validReadings(readings,T,S,r){
+  return readings.map(function(p){
+    var u=theisU(T,S,r,p[0]/1440);
+    return {t:p[0], s:p[1], u:u, ok:(u!=null&&u<0.01)};
+  });
+}
+$('#cjGo').onclick=function(){
+  var rd=pairs($('#cjIn').value), Q=num('#cjQ'), r=num('#cjR'), b=num('#cjB');
+  var f=cooperJacob(rd,Q,r);
+  if(!f){$('#cjOut').innerHTML='<p class="hint">Two readings at least, and drawdown must increase '+
+    'with time.</p>';return;}
+  var chk=validReadings(rd,f.T,f.S,r);
+  var bad=chk.filter(function(c){return !c.ok;});
+  /* refit on only the valid ones, so the user can see what it costs */
+  var refit=(bad.length&&chk.filter(function(c){return c.ok;}).length>=2)?
+    cooperJacob(chk.filter(function(c){return c.ok;}).map(function(c){return [c.t,c.s];}),Q,r):null;
+  $('#cjOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('drawdown per log cycle',f.dsPerCycle.toFixed(4)+' m')+
+    row('<b>transmissivity T</b>',f.T.toFixed(1)+' m²/day','hl big')+
+    row('<b>storativity S</b>',f.S.toPrecision(3),'hl')+
+    (b>0?row('hydraulic conductivity K = T/b',(f.T/b).toFixed(2)+' m/day','hl'):'')+
+    row('straight-line fit r²',f.r2.toFixed(5))+
+    row('readings used',f.used)+
+    '</div>'+
+    (bad.length?'<span class="tag o" style="margin-top:9px"><span class="dot"></span>'+bad.length+
+      ' reading'+(bad.length>1?'s':'')+' fail u &lt; 0.01</span>'+
+      '<div class="card" style="gap:0;background:var(--lift);margin-top:9px">'+
+      bad.map(function(c){return row('at '+c.t+' min','u = '+c.u.toPrecision(3));}).join('')+
+      (refit?row('<b>T without them</b>',refit.T.toFixed(1)+' m²/day','hl big')+
+             row('<b>S without them</b>',refit.S.toPrecision(3),'hl')+
+             row('which moves T by',(Math.abs(refit.T-f.T)/f.T*100).toFixed(1)+' %','hl'):'')+
+      '</div><p class="hint" style="margin-top:7px"><b>Early readings do not obey Cooper-Jacob.</b> '+
+      'Drop them, or use the Theis tab, which has no such condition.</p>':
+      '<p class="hint" style="margin-top:7px">Every reading satisfies u &lt; 0.01, so the '+
+      'straight-line method is legitimate on all of them.</p>')+
+    '<p class="hint" style="margin-top:7px">A storativity near 1e-4 is a <b>confined</b> aquifer; '+
+    'anything above about 0.02 is <b>unconfined</b>, and an unconfined test needs its drawdown '+
+    'corrected before any of this applies.</p>';
+  drawCJ(rd,f);
+  if(window.NMARK&&NMARK.set)try{NMARK.set(null,{T_m2_day:+f.T.toFixed(1),S:+f.S.toPrecision(3)});}catch(e){}
+};
+function drawCJ(rd,f){
+  var cv=$('#cjcv');cv.style.display='block';
+  var g=cv.getContext('2d'),W=cv.width,H=cv.height,m=54;
+  g.clearRect(0,0,W,H);
+  var xs=rd.map(function(p){return Math.log(p[0])/Math.LN10;});
+  var x0=Math.min.apply(null,xs)-0.15, x1=Math.max.apply(null,xs)+0.15;
+  var y1=Math.max.apply(null,rd.map(function(p){return p[1];}))*1.15;
+  var X=function(v){return m+(v-x0)/(x1-x0)*(W-m-16);};
+  var Y=function(v){return 12+v/y1*(H-m);};                 /* drawdown grows DOWN */
+  g.strokeStyle='#2A3438';g.beginPath();g.moveTo(m,12);g.lineTo(m,H-m+24);g.lineTo(W-16,H-m+24);g.stroke();
+  /* the fitted line, in the same log-of-days space the fit used */
+  g.strokeStyle='#D9B65A';g.lineWidth=2;g.beginPath();
+  [x0,x1].forEach(function(lx,i){
+    var v=f.line.slope*(lx-Math.log(1440)/Math.LN10)+f.line.intercept;
+    i?g.lineTo(X(lx),Y(v)):g.moveTo(X(lx),Y(v));
+  });
+  g.stroke();
+  g.fillStyle='#5CAA86';
+  rd.forEach(function(p){g.beginPath();g.arc(X(Math.log(p[0])/Math.LN10),Y(p[1]),4.5,0,Math.PI*2);g.fill();});
+  g.fillStyle='#69736E';g.font='11px ui-monospace,monospace';
+  g.fillText('drawdown, m',8,22);g.fillText('log time, min',W-100,H-8);
+}
+
+/* ---------- Theis, fitted ----------
+   T and S by direct search rather than by curve matching on paper. The residual
+   is minimised on a coarse grid and then refined, which is slower than a
+   type-curve overlay and very much more repeatable. */
+function theisFit(readings,Q,r){
+  var pts=readings.filter(function(p){return p[0]>0&&p[1]>0;});
+  if(pts.length<3)return null;
+  var rss=function(T,S){
+    var e=0;
+    for(var i=0;i<pts.length;i++){
+      var s=theisDrawdown(Q,T,S,r,pts[i][0]/1440);
+      if(s==null||!isFinite(s))return Infinity;
+      e+=Math.pow(s-pts[i][1],2);
+    }
+    return e;
+  };
+  var bestT=100, bestS=1e-4, bestE=Infinity;
+  /* start from the straight-line method where it is meaningful — it is very
+     nearly the answer whenever u is small, which is most of the time */
+  var seed=cooperJacob(pts,Q,r);
+  if(seed&&seed.T>0&&seed.S>0&&isFinite(seed.T)&&isFinite(seed.S)){
+    var se=rss(seed.T,seed.S);
+    if(isFinite(se)){bestT=seed.T;bestS=seed.S;bestE=se;}
+  }
+  /* A coarse sweep in log space, then refinements. The window kept around each
+     winner is TWO steps wide, not one: T and S are strongly correlated at late
+     time, so the residual surface is a narrow diagonal valley rather than a
+     bowl, and a one-step window loses the true minimum over the edge of it. */
+  var loT=-1, hiT=4, loS=-6, hiS=-0.5;
+  for(var pass=0;pass<5;pass++){
+    var stepT=(hiT-loT)/24, stepS=(hiS-loS)/24;
+    for(var a=loT;a<=hiT+1e-12;a+=stepT){
+      for(var b=loS;b<=hiS+1e-12;b+=stepS){
+        var T=Math.pow(10,a), S=Math.pow(10,b);
+        var e=rss(T,S);
+        if(e<bestE){bestE=e;bestT=T;bestS=S;}
+      }
+    }
+    var cT=Math.log(bestT)/Math.LN10, cS=Math.log(bestS)/Math.LN10;
+    loT=cT-2*stepT; hiT=cT+2*stepT;
+    loS=cS-2*stepS; hiS=cS+2*stepS;
+  }
+  /* and a polish that WALKS ALONG the valley: golden-section in one variable,
+     then the other, until neither will move. A grid cannot follow a diagonal;
+     alternating line searches can. */
+  var PHI=(Math.sqrt(5)-1)/2;
+  var line=function(f,lo,hi){
+    var c=hi-PHI*(hi-lo), d=lo+PHI*(hi-lo);
+    for(var i=0;i<80;i++){
+      if(f(c)<f(d)){hi=d;d=c;c=hi-PHI*(hi-lo);}
+      else{lo=c;c=d;d=lo+PHI*(hi-lo);}
+      if(Math.abs(hi-lo)<1e-12)break;
+    }
+    return (lo+hi)/2;
+  };
+  for(var round=0;round<60;round++){
+    var lt0=Math.log(bestT)/Math.LN10, ls0=Math.log(bestS)/Math.LN10;
+    var nt=line(function(a){return rss(Math.pow(10,a),bestS);},lt0-0.35,lt0+0.35);
+    bestT=Math.pow(10,nt);
+    var ns=line(function(b){return rss(bestT,Math.pow(10,b));},ls0-0.35,ls0+0.35);
+    bestS=Math.pow(10,ns);
+    /* THE PATTERN MOVE — search along the direction the two searches just
+       travelled, which is the floor of the valley. Without this the pair of
+       axis searches zig-zags across a diagonal valley for ever. */
+    var dt=Math.log(bestT)/Math.LN10-lt0, ds=Math.log(bestS)/Math.LN10-ls0;
+    var mag=Math.hypot(dt,ds);
+    if(mag>1e-14){
+      var ut=dt/mag, us=ds/mag;
+      var baseT=Math.log(bestT)/Math.LN10, baseS=Math.log(bestS)/Math.LN10;
+      var step=line(function(k){
+        return rss(Math.pow(10,baseT+k*ut),Math.pow(10,baseS+k*us));
+      },-6*mag,6*mag);
+      var pT=Math.pow(10,baseT+step*ut), pS=Math.pow(10,baseS+step*us);
+      var pe=rss(pT,pS);
+      if(isFinite(pe)&&pe<rss(bestT,bestS)){bestT=pT;bestS=pS;}
+    }
+    var e2=rss(bestT,bestS);
+    if(Math.abs(bestE-e2)<=Math.abs(bestE)*1e-14){bestE=e2;break;}
+    bestE=e2;
+  }
+  var sbar=pts.reduce(function(a2,p){return a2+p[1];},0)/pts.length;
+  var ssTot=pts.reduce(function(a2,p){return a2+Math.pow(p[1]-sbar,2);},0);
+  return {T:bestT, S:bestS, rss:bestE, n:pts.length,
+          rmse:Math.sqrt(bestE/pts.length),
+          r2:ssTot>0?1-bestE/ssTot:1};
+}
+$('#thGo').onclick=function(){
+  var rd=pairs($('#thIn').value), Q=num('#thQ'), r=num('#thR');
+  var f=theisFit(rd,Q,r);
+  if(!f){$('#thOut').innerHTML='<p class="hint">Three readings at least.</p>';return;}
+  var uEarly=theisU(f.T,f.S,r,rd[0][0]/1440);
+  $('#thOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('<b>transmissivity T</b>',f.T.toFixed(1)+' m²/day','hl big')+
+    row('<b>storativity S</b>',f.S.toPrecision(3),'hl')+
+    row('readings fitted',f.n)+
+    row('root mean square misfit',(f.rmse*1000).toFixed(1)+' mm','hl')+
+    row('r²',f.r2.toFixed(5))+
+    row('u at the earliest reading',uEarly!=null?uEarly.toPrecision(3):'—')+
+    '</div><p class="hint" style="margin-top:7px">'+
+    ((uEarly!=null&&uEarly>0.01)?'<b>The earliest reading has u above 0.01</b>, so Cooper-Jacob '+
+    'would have had to throw it away. Theis does not — it uses the whole record, which is why it is '+
+    'worth the extra arithmetic on a short test.':'Every reading here also satisfies u &lt; 0.01, so '+
+    'Cooper-Jacob would give much the same answer. <b>Agreement between the two is the best check '+
+    'you have</b> that the aquifer is behaving as the theory assumes.')+'</p>'+
+    '<p class="hint" style="margin-top:7px">A misfit that is not random — drawdown running above the '+
+    'curve late, or below it — means the aquifer is <b>not</b> the infinite confined sheet Theis '+
+    'assumes. Leakage, a boundary, or delayed yield each bend the data a different way.</p>';
+};
+
+/* ---------- recovery ----------
+   Theis recovery: s' = (2.303 Q / 4 pi T) log10(t/t'), a straight line through
+   the origin. t is time since pumping STARTED and t' time since it STOPPED. */
+function recoveryTest(readings,Q,pumpedMinutes){
+  var pts=[];
+  readings.forEach(function(p){
+    var t=p[0], tp=t-pumpedMinutes;
+    if(t>0&&tp>0)pts.push([Math.log(t/tp)/Math.LN10, p[1]]);
+  });
+  if(pts.length<2)return null;
+  var L=fitLine(pts);
+  if(!L||!(L.slope>0))return null;
+  return {T:2.303*Q/(4*Math.PI*L.slope), dsPerCycle:L.slope,
+          intercept:L.intercept, r2:L.r2, n:pts.length};
+}
+$('#rcGo').onclick=function(){
+  var f=recoveryTest(pairs($('#rcIn').value),num('#rcQ'),num('#rcT'));
+  if(!f){$('#rcOut').innerHTML='<p class="hint">Readings must be taken AFTER the pump stopped, so '+
+    'the time since starting must exceed the pumping duration.</p>';return;}
+  $('#rcOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('residual drawdown per log cycle',f.dsPerCycle.toFixed(4)+' m')+
+    row('<b>transmissivity T</b>',f.T.toFixed(1)+' m²/day','hl big')+
+    row('straight-line fit r²',f.r2.toFixed(5))+
+    row('intercept at t/t′ = 1',f.intercept.toFixed(4)+' m',
+        Math.abs(f.intercept)<0.05?'hl':'')+
+    '</div><p class="hint" style="margin-top:7px">The line <b>should pass through the origin</b>: at '+
+    't/t′ = 1 no time has passed since the pump stopped, so no recovery has happened. An intercept '+
+    'well away from zero means the pumping rate was not steady, or the pumping period is wrong.</p>'+
+    '<p class="hint" style="margin-top:7px"><b>Recovery gives no storativity</b> — only T. That is '+
+    'the price of not needing an observation well, and it is usually worth paying.</p>';
+};
+
+/* ---------- step drawdown ----------
+   Jacob's well-loss equation s = BQ + CQ^2. Dividing through by Q makes it
+   linear: s/Q = B + CQ, so a straight line gives both coefficients. */
+function stepDrawdown(steps){
+  var pts=steps.filter(function(p){return p[0]>0;})
+               .map(function(p){return [p[0], p[1]/p[0]];});
+  if(pts.length<2)return null;
+  var L=fitLine(pts);
+  if(!L)return null;
+  return {B:L.intercept, C:L.slope, r2:L.r2, n:pts.length};
+}
+function wellEfficiency(B,C,Q){
+  if(!(Q>0))return null;
+  var aquifer=B*Q, well=C*Q*Q, total=aquifer+well;
+  if(!(total>0))return null;
+  return {aquifer:aquifer, well:well, total:total, efficiency:aquifer/total};
+}
+$('#stGo').onclick=function(){
+  var f=stepDrawdown(pairs($('#stIn').value));
+  if(!f){$('#stOut').innerHTML='<p class="hint">Two steps at least, each a rate and its stabilised '+
+    'drawdown.</p>';return;}
+  var Q=num('#stQ');
+  var e=wellEfficiency(f.B,f.C,Q);
+  var grade=f.C<1e-6?'well built and well developed':
+            f.C<4e-6?'mild clogging, worth watching':
+            f.C<8e-6?'clogged — development would pay':'badly clogged or poorly designed';
+  $('#stOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('aquifer loss coefficient B',f.B.toPrecision(4)+' day/m²')+
+    row('well loss coefficient C',f.C.toPrecision(4)+' day²/m⁵','hl')+
+    row('straight-line fit r²',f.r2.toFixed(5))+
+    row('<b>the well is</b>',grade,'hl')+
+    '</div>'+(e?'<div class="card" style="gap:0;background:var(--lift);margin-top:9px">'+
+    row('at '+Q+' m³/day, total drawdown',e.total.toFixed(2)+' m','hl big')+
+    row('of which the aquifer',e.aquifer.toFixed(2)+' m')+
+    row('and the well itself',e.well.toFixed(2)+' m','hl')+
+    row('<b>well efficiency</b>',(e.efficiency*100).toFixed(0)+' %','hl')+
+    '</div>':'')+
+    '<p class="hint" style="margin-top:7px"><b>Well loss is the part you can fix.</b> Aquifer loss '+
+    'is the ground and no amount of development changes it — but a well below about 65 per cent '+
+    'efficiency is usually paying for pumping head it does not need to.</p>';
+};
+
+/* ---------- slug test ----------
+   Hvorslev: with H/H0 falling exponentially, K = r_c^2 ln(Le/R) / (2 Le T0),
+   where T0 is the basic time lag, the time at which the head ratio reaches
+   1/e = 0.368. Fitting ln(H/H0) against time gives it directly. */
+function slugTest(readings,rc,R,Le){
+  var pts=readings.filter(function(p){return p[1]>0;});
+  if(pts.length<3||!(rc>0)||!(R>0)||!(Le>0)||!(Le>R))return null;
+  var H0=pts[0][1];
+  var lg=pts.map(function(p){return [p[0], Math.log(p[1]/H0)];});
+  var L=fitLine(lg);
+  if(!L||!(L.slope<0))return null;
+  var T0=-1/L.slope;                                  /* seconds, the basic time lag */
+  var K=rc*rc*Math.log(Le/R)/(2*Le*T0);               /* metres per second */
+  return {T0:T0, K:K, KperDay:K*86400, r2:L.r2, n:pts.length, H0:H0};
+}
+function conductivityClass(KperDay){
+  if(!(KperDay>0))return 'not conductive';
+  if(KperDay>100)return 'clean gravel';
+  if(KperDay>10)return 'clean sand, sand and gravel';
+  if(KperDay>1)return 'fine sand';
+  if(KperDay>0.01)return 'silty sand, silt';
+  if(KperDay>0.0001)return 'silt, clayey silt';
+  return 'clay — effectively an aquitard';
+}
+$('#slGo').onclick=function(){
+  var f=slugTest(pairs($('#slIn').value),num('#slRc'),num('#slR'),num('#slLe'));
+  if(!f){$('#slOut').innerHTML='<p class="hint">Three readings at least, with the head falling, and '+
+    'a screen longer than its radius.</p>';return;}
+  $('#slOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('basic time lag T₀',f.T0.toFixed(1)+' s')+
+    row('<b>hydraulic conductivity K</b>',f.KperDay.toPrecision(3)+' m/day','hl big')+
+    row('in metres per second',f.K.toPrecision(3)+' m/s','hl')+
+    row('which is typical of',conductivityClass(f.KperDay),'hl')+
+    row('exponential fit r²',f.r2.toFixed(5))+
+    '</div><p class="hint" style="margin-top:7px">A poor r² means the fall was not exponential — '+
+    'usually a screen partly above the water table, or a slug that took time to enter. <b>An r² '+
+    'below about 0.98 is a reason to repeat the test</b>, not a reason to average.</p>'+
+    '<p class="hint" style="margin-top:7px">Hvorslev assumes the ground is uniform and the aquifer '+
+    'is not compressible. <b>It tests a very small volume</b> — a metre or so around the screen — so '+
+    'it finds the filter pack as readily as it finds the formation.</p>';
+};
+
+/* ---------- prediction ---------- */
+$('#pGo').onclick=function(){
+  var T=num('#pT'), S=num('#pS'), Q=num('#pQ'), r=num('#pR'), d=num('#pD'), rn=num('#pN');
+  var s=theisDrawdown(Q,T,S,r,d);
+  if(s==null){$('#pOut').innerHTML='<p class="hint">Check T, S and the distance.</p>';return;}
+  var u=theisU(T,S,r,d);
+  var sn=theisDrawdown(Q,T,S,rn,d);
+  /* the distance at which drawdown falls to 10 cm — a practical radius of influence */
+  var reach=null;
+  for(var rr=1;rr<=50000;rr*=1.05){
+    var ss=theisDrawdown(Q,T,S,rr,d);
+    if(ss!=null&&ss<0.10){reach=rr;break;}
+  }
+  $('#pOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('u',u.toPrecision(3))+
+    row('W(u)',wellFunction(u).toPrecision(5))+
+    row('<b>drawdown at '+r+' m after '+d+' days</b>',s.toFixed(3)+' m','hl big')+
+    row('at the neighbour, '+rn+' m out',sn!=null?sn.toFixed(3)+' m':'—','hl')+
+    row('drawdown falls below 10 cm beyond',reach?Math.round(reach)+' m':'beyond 50 km','hl')+
+    row('after ten times as long, at '+r+' m',
+        (theisDrawdown(Q,T,S,r,d*10)||0).toFixed(3)+' m')+
+    '</div><p class="hint" style="margin-top:7px"><b>Ten times the time adds the same drawdown '+
+    'again</b> — the cone deepens logarithmically and never truly stops. A "radius of influence" is '+
+    'therefore always a threshold somebody chose, not a physical edge, and the number above is 10 cm '+
+    'because that is what a dipmeter can honestly resolve.</p>'+
+    '<p class="hint" style="margin-top:7px">Two wells pumping add their drawdowns exactly — the '+
+    'equation is linear. <b>The interference at the neighbour is the figure that ends up in '+
+    'court</b>, and it is the one worth computing before the pump is ordered rather than after.</p>';
+};
+$('#cjGo').click();
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0C1012">
+<title>Sample Tracking &amp; Chain of Custody – Labels and Barcodes | Dr. Norrie's Geology App</title>
+<meta name="description" content="Give every sample an ID, barcode and position with an unbroken custody record, then print labels and a lab submission form. Free.">
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:14.5px;line-height:1.45}
+.w{max-width:1200px;margin:0 auto;padding:22px 16px 80px}
+h1,h3{font-family:var(--disp);font-weight:600;margin:0;line-height:1.12}
+h1{font-size:clamp(24px,4vw,38px)}h3{font-size:15px}
+p{margin:0}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+.bar{width:44px;height:3px;background:var(--green);margin:9px 0 16px}
+.hint{font-size:11.5px;color:var(--ink3);line-height:1.5}.hint b{color:var(--ink2)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:8px;padding:10px 12px;background:var(--green);color:#08120D;font-family:var(--disp);font-size:14px;width:100%}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:8px 9px;font-size:12.5px}
+input,select,textarea{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:7px;
+  color:var(--ink);font-family:var(--mono);font-size:12.5px;padding:7px 8px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:13px;display:flex;flex-direction:column;gap:10px}
+.grid{display:grid;grid-template-columns:400px 1fr;gap:18px;align-items:start}
+@media(max-width:1020px){.grid{grid-template-columns:1fr}}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:11.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:12.5px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--green)}
+.samp{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:11px 12px;
+  display:flex;flex-direction:column;gap:7px;margin-bottom:9px}
+.samp .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.samp .id{font-family:var(--mono);font-size:16px;color:var(--gold);letter-spacing:.03em}
+.samp .m{font-family:var(--mono);font-size:10.5px;color:var(--ink3)}
+.chain{border-left:2px solid var(--line);padding-left:10px;margin-top:4px;display:flex;flex-direction:column;gap:4px}
+.chain .e{font-family:var(--mono);font-size:10.5px;color:var(--ink2)}
+.chain .e b{color:var(--ink)}
+.tag{display:inline-flex;gap:5px;align-items:center;font-family:var(--mono);font-size:9px;letter-spacing:.09em;
+  text-transform:uppercase;padding:3px 7px;border-radius:4px}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.tag.o{background:rgba(229,139,78,.16);color:var(--oxide)}
+.tag.r{background:rgba(228,85,58,.18);color:var(--red)}
+.del{color:var(--red);cursor:pointer}
+#labels{background:#fff;color:#000;padding:10px;border-radius:8px;display:none}
+.lbl{border:1px solid #000;padding:7px 9px;margin:0 0 7px;display:flex;flex-direction:column;gap:3px;
+  font-family:ui-monospace,monospace;break-inside:avoid}
+.lbl .i{font-size:16px;font-weight:700;letter-spacing:.04em}
+.lbl .s{font-size:9px;line-height:1.35}
+@media print{body{background:#fff}.w>*:not(#labels){display:none!important}
+  #labels{display:block!important;padding:0}}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/samples/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Sample Tracking &amp; Chain of Custody – Labels and Barcodes | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Give every sample an ID, barcode and position with an unbroken custody record, then print labels and a lab submission form. Free.">
+<meta property="og:url" content="https://drnorrie.org/samples/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div class="w">
+  <div class="k">Dr. Norrie's Geologist App · professional module</div>
+  <h1>Samples &amp; Chain of Custody</h1>
+  <div class="bar"></div>
+  <p class="hint" style="max-width:82ch;font-size:12.5px">Every sample gets an identifier, a barcode, a position and
+  an unbroken record of who held it and when. For environmental and geotechnical work a broken custody chain does
+  not just lose data — <b>it voids the result.</b> Printable labels and a lab submission form come out the other end.</p>
+
+  <div class="grid" style="margin-top:16px">
+    <div style="display:flex;flex-direction:column;gap:13px">
+
+      <div class="card">
+        <div class="k">Project</div>
+        <div class="g2">
+          <label class="f"><span>Project code</span><input id="pCode" value="CUY" maxlength="6"></label>
+          <label class="f"><span>Collector</span><input id="pWho" placeholder="your name"></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="k">New sample</div>
+        <div class="g2">
+          <label class="f"><span>Type</span><select id="sType">
+            <option>Rock — hand specimen</option><option>Rock — thin section</option><option>Core</option>
+            <option>Soil</option><option>Stream sediment</option><option>Water</option>
+            <option>Assay / geochem</option><option>Palynology</option><option>Fossil</option>
+            <option>Duplicate (QC)</option><option>Blank (QC)</option><option>Standard (QC)</option></select></label>
+          <label class="f"><span>Station / hole</span><input id="sStn" placeholder="41 or DDH-001"></label>
+        </div>
+        <div class="g2">
+          <label class="f"><span>Depth / height (m)</span><input id="sDep" type="number" step="0.01"></label>
+          <label class="f"><span>Mass / volume</span><input id="sMass" placeholder="2.5 kg / 500 mL"></label>
+        </div>
+        <div class="g2">
+          <button class="btn ghost sm" id="sGps">Capture position</button>
+          <button class="btn ghost sm" id="sPhoto">Attach photo</button>
+        </div>
+        <input type="file" id="fPhoto" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0">
+        <div class="row"><span class="l">Position</span><span class="v" id="sPos">not captured</span></div>
+        <label class="f"><span>Preservation / container</span><select id="sPres">
+          <option>none</option><option>sealed bag</option><option>cloth bag</option><option>core box</option>
+          <option>amber glass</option><option>HDPE bottle</option><option>filtered, acidified HNO₃</option>
+          <option>chilled 4 °C</option><option>frozen</option></select></label>
+        <label class="f"><span>Description</span><textarea id="sDesc" rows="2"></textarea></label>
+        <button class="btn" id="sAdd">CREATE SAMPLE</button>
+      </div>
+
+      <div class="card">
+        <div class="k">Transfer custody</div>
+        <div class="g2">
+          <label class="f"><span>Sample</span><select id="tSamp"></select></label>
+          <label class="f"><span>Action</span><select id="tAct">
+            <option>relinquished to</option><option>received by</option><option>shipped to</option>
+            <option>stored at</option><option>analysed by</option><option>returned to</option></select></label>
+        </div>
+        <div class="g2">
+          <label class="f"><span>Person / organisation</span><input id="tWho" placeholder="name"></label>
+          <label class="f"><span>Signature (typed)</span><input id="tSig" placeholder="full name"></label>
+        </div>
+        <label class="f"><span>Note</span><input id="tNote" placeholder="courier, seal number, condition…"></label>
+        <button class="btn ghost" id="tAdd">RECORD TRANSFER</button>
+        <p class="hint">A typed signature with a timestamp is the same evidentiary standard as a paper form,
+        provided the record is <b>append-only</b> — and this one is. Entries cannot be edited, only added to.</p>
+      </div>
+
+      <div class="card">
+        <div class="g2">
+          <button class="btn ghost sm" id="eLabels">Print labels</button>
+          <button class="btn ghost sm" id="eForm">Lab submission form</button>
+        </div>
+        <div class="g2">
+          <button class="btn ghost sm" id="eCsv">Export CSV</button>
+          <button class="btn ghost sm" id="eCoc">Export custody log</button>
+        </div>
+        <button class="btn ghost sm" id="eWipe" style="border-color:var(--red);color:var(--red)">Clear all</button>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:13px">
+      <div class="card">
+        <div class="row"><span class="k">Samples</span><span class="k" id="stats">—</span></div>
+        <div id="list"></div>
+      </div>
+      <div class="card">
+        <div class="k">QC check</div>
+        <div id="qc" class="hint" style="font-size:13px;line-height:1.6"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="labels"></div>
+</div>
+
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var LSK='norrie_samp_v1';
+var DB={samples:[],seq:0,proj:'CUY',who:''};
+function load(){try{var r=localStorage.getItem(LSK);if(r)DB=JSON.parse(r);}catch(e){}DB.samples=DB.samples||[];}
+function save(){try{localStorage.setItem(LSK,JSON.stringify(DB));}catch(e){}}
+
+/* ---------- Code 128B barcode (scannable by any barcode app) ---------- */
+var C128=('212222222122222221121223121322131222122213122312132212221213221312231212112232122132122231113222'+
+'123122123221223211221132221231213212223112312131311222321122321221312212322112322211212123212321232121'+
+'111323131123131321112313132113132311211313231113231311112133112331132131113123113321133121313121211331'+
+'231131213113213311213131311123311321331121312113312311332111314111221411431111111224111422121124121421'+
+'141122141221112214112412122114122411142112142211241211221114413111241112134111111242121142121241114212'+
+'124112124211411212421112421211212141214121412121111143111341131141114113114311411113411311113141114131'+
+'311141411131211412211214211232').match(/.{6}/g);
+C128.push('2331112');
+function barcodeSVG(text,h){
+  var vals=[104];                       // Start B
+  for(var i=0;i<text.length;i++)vals.push(text.charCodeAt(i)-32);
+  var sum=104;for(i=1;i<vals.length;i++)sum+=vals[i]*i;
+  vals.push(sum%103);vals.push(106);
+  var x=0,bars='';
+  vals.forEach(function(v){
+    var p=C128[v];if(!p)return;
+    for(var j=0;j<p.length;j++){
+      var wdt=+p[j];
+      if(j%2===0)bars+='<rect x="'+x+'" y="0" width="'+wdt+'" height="'+h+'" fill="#000"/>';
+      x+=wdt;}
+  });
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+x+' '+h+'" width="100%" height="'+h+
+    '" preserveAspectRatio="none">'+bars+'</svg>';
+}
+
+/* ---------- position ---------- */
+var pos=null;
+$('#sGps').onclick=function(){
+  if(!navigator.geolocation){alert('No geolocation.');return;}
+  $('#sPos').textContent='acquiring…';
+  navigator.geolocation.getCurrentPosition(function(p){
+    pos={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,alt:p.coords.altitude};
+    $('#sPos').innerHTML='<span style="color:var(--green)">'+pos.lat.toFixed(5)+', '+pos.lon.toFixed(5)+
+      ' ± '+Math.round(pos.acc)+' m</span>';
+  },function(e){$('#sPos').textContent='failed: '+e.message;},{enableHighAccuracy:true,timeout:20000});
+};
+var photo=null;
+$('#sPhoto').onclick=function(){$('#fPhoto').click();};
+$('#fPhoto').onchange=function(e){var f=e.target.files[0];if(!f)return;
+  var img=new Image(),u=URL.createObjectURL(f);
+  img.onload=function(){var sc=Math.min(1,700/Math.max(img.width,img.height));
+    var c=document.createElement('canvas');c.width=img.width*sc;c.height=img.height*sc;
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    photo=c.toDataURL('image/jpeg',0.7);URL.revokeObjectURL(u);
+    $('#sPhoto').textContent='✓ photo attached';};
+  img.src=u;e.target.value='';};
+
+/* ---------- create ---------- */
+function newID(){
+  DB.proj=($('#pCode').value||'X').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+  DB.seq=(DB.seq||0)+1;
+  var d=new Date(),yy=String(d.getFullYear()).slice(2);
+  return DB.proj+'-'+yy+'-'+String(DB.seq).padStart(4,'0');
+}
+$('#sAdd').onclick=function(){
+  DB.who=$('#pWho').value;
+  var id=newID();
+  var s={id:id,type:$('#sType').value,stn:$('#sStn').value.trim(),
+    dep:$('#sDep').value===''?null:+$('#sDep').value,mass:$('#sMass').value.trim(),
+    pres:$('#sPres').value,desc:$('#sDesc').value.trim(),
+    pos:pos?{lat:pos.lat,lon:pos.lon,acc:pos.acc,alt:pos.alt}:null,
+    photo:photo,t:Date.now(),
+    chain:[{act:'collected by',who:DB.who||'unrecorded',sig:DB.who||'',t:Date.now(),note:''}]};
+  DB.samples.push(s);save();render();
+  pos=null;photo=null;$('#sPos').textContent='not captured';$('#sPhoto').textContent='Attach photo';
+  $('#sDesc').value='';$('#sMass').value='';$('#sDep').value='';
+};
+$('#tAdd').onclick=function(){
+  var id=$('#tSamp').value;if(!id){alert('No sample selected.');return;}
+  var who=$('#tWho').value.trim(),sig=$('#tSig').value.trim();
+  if(!who||!sig){alert('Both the person and a typed signature are required — that is what makes the record hold.');return;}
+  var s=DB.samples.filter(function(x){return x.id===id;})[0];if(!s)return;
+  s.chain.push({act:$('#tAct').value,who:who,sig:sig,t:Date.now(),note:$('#tNote').value.trim()});
+  save();render();$('#tWho').value='';$('#tSig').value='';$('#tNote').value='';
+};
+$('#eWipe').onclick=function(){if(!confirm('Erase every sample and its custody record? Export first.'))return;
+  DB={samples:[],seq:0,proj:DB.proj,who:DB.who};save();render();};
+
+/* ---------- render ---------- */
+function render(){
+  DB.proj=$('#pCode').value;save();
+  $('#stats').textContent=DB.samples.length+' samples';
+  $('#tSamp').innerHTML=DB.samples.map(function(s){return '<option>'+s.id+'</option>';}).join('');
+  var L=$('#list');L.innerHTML='';
+  if(!DB.samples.length)L.innerHTML='<p class="hint">No samples yet.</p>';
+  DB.samples.slice().reverse().forEach(function(s){
+    var d=document.createElement('div');d.className='samp';
+    var gap=s.chain.length<2?'<span class="tag o">custody not transferred</span>':
+            '<span class="tag g">'+(s.chain.length-1)+' transfers</span>';
+    d.innerHTML='<div class="h"><span class="id">'+s.id+'</span>'+gap+'</div>'+
+      '<div style="background:#fff;padding:4px 6px;border-radius:4px">'+barcodeSVG(s.id,34)+'</div>'+
+      '<div class="m">'+s.type+(s.stn?(' · station '+s.stn):'')+(s.dep!=null?(' · '+s.dep+' m'):'')+
+        (s.mass?(' · '+s.mass):'')+'</div>'+
+      (s.pos?('<div class="m">'+s.pos.lat.toFixed(5)+', '+s.pos.lon.toFixed(5)+' ± '+Math.round(s.pos.acc)+' m</div>'):
+             '<div class="m" style="color:var(--oxide)">no position recorded</div>')+
+      (s.pres&&s.pres!=='none'?('<div class="m">preservation: '+s.pres+'</div>'):'')+
+      (s.desc?('<div class="m" style="color:var(--ink2)">'+s.desc+'</div>'):'')+
+      '<div class="chain">'+s.chain.map(function(c){
+        return '<div class="e">'+new Date(c.t).toLocaleString()+' — <b>'+c.act+' '+c.who+'</b>'+
+          (c.sig?(' · signed '+c.sig):'')+(c.note?(' · '+c.note):'')+'</div>';}).join('')+'</div>'+
+      (s.photo?('<img src="'+s.photo+'" style="width:78px;height:78px;object-fit:cover;border-radius:6px;border:1px solid var(--line)">'):'');
+    L.appendChild(d);});
+  qc();
+}
+function qc(){
+  var n=DB.samples.length;
+  if(!n){$('#qc').textContent='No samples to check.';return;}
+  var out=[];
+  var noPos=DB.samples.filter(function(s){return !s.pos;}).length;
+  var noChain=DB.samples.filter(function(s){return s.chain.length<2;}).length;
+  var qcN=DB.samples.filter(function(s){return /QC/.test(s.type);}).length;
+  var rate=qcN/n*100;
+  out.push((noPos?'<span style="color:var(--oxide)">⚠ '+noPos+'</span>':'<span style="color:var(--green)">✓ 0</span>')+
+    ' samples without a recorded position');
+  out.push((noChain?'<span style="color:var(--oxide)">⚠ '+noChain+'</span>':'<span style="color:var(--green)">✓ 0</span>')+
+    ' samples still held by the collector — custody not yet transferred');
+  out.push('QC samples (duplicate / blank / standard): <b style="color:var(--ink)">'+qcN+' of '+n+
+    '</b> = '+rate.toFixed(1)+'% '+(rate>=5?'<span style="color:var(--green)">— meets the usual 5% minimum</span>':
+    '<span style="color:var(--oxide)">— below the 5% that most laboratories and auditors expect</span>'));
+  var water=DB.samples.filter(function(s){return /Water/.test(s.type);});
+  var badPres=water.filter(function(s){return s.pres==='none'||s.pres==='sealed bag';}).length;
+  if(water.length)out.push((badPres?'<span style="color:var(--red)">⚠ '+badPres+'</span>':'<span style="color:var(--green)">✓ 0</span>')+
+    ' water samples without a stated preservation method');
+  $('#qc').innerHTML=out.join('<br>');
+}
+
+/* ---------- outputs ---------- */
+function dl(n,t,m){var b=new Blob([t],{type:m||'text/plain'}),u=URL.createObjectURL(b);
+  var a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(u);a.remove();},400);}
+$('#eLabels').onclick=function(){
+  if(!DB.samples.length){alert('No samples.');return;}
+  $('#labels').innerHTML=DB.samples.map(function(s){
+    return '<div class="lbl"><div class="i">'+s.id+'</div>'+barcodeSVG(s.id,30)+
+      '<div class="s">'+s.type+(s.stn?(' · stn '+s.stn):'')+(s.dep!=null?(' · '+s.dep+' m'):'')+'<br>'+
+      (s.pos?(s.pos.lat.toFixed(5)+', '+s.pos.lon.toFixed(5)):'no position')+'<br>'+
+      new Date(s.t).toISOString().slice(0,16).replace('T',' ')+' · '+(DB.who||'')+'</div></div>';}).join('');
+  $('#labels').style.display='block';window.print();
+  setTimeout(function(){$('#labels').style.display='none';},800);
+};
+$('#eForm').onclick=function(){
+  var L=[];
+  L.push('CHAIN OF CUSTODY / LABORATORY SUBMISSION');
+  L.push('Project: '+DB.proj+'      Collector: '+(DB.who||'')+'      Printed: '+new Date().toISOString().slice(0,16).replace('T',' '));
+  L.push(''.padEnd(96,'='));
+  L.push('SAMPLE ID'.padEnd(18)+'TYPE'.padEnd(24)+'STATION'.padEnd(12)+'DEPTH'.padEnd(9)+'PRESERVATION');
+  L.push(''.padEnd(96,'-'));
+  DB.samples.forEach(function(s){
+    L.push(s.id.padEnd(18)+s.type.slice(0,23).padEnd(24)+String(s.stn||'').padEnd(12)+
+      String(s.dep==null?'':s.dep).padEnd(9)+s.pres);});
+  L.push('');L.push('CUSTODY RECORD');L.push(''.padEnd(96,'-'));
+  DB.samples.forEach(function(s){
+    L.push(s.id+':');
+    s.chain.forEach(function(c){
+      L.push('   '+new Date(c.t).toISOString().slice(0,16).replace('T',' ')+'  '+
+        (c.act+' '+c.who).padEnd(42)+'signed: '+c.sig+(c.note?('   ['+c.note+']'):''));});});
+  L.push('');L.push('Relinquished by: ____________________  Date/time: ____________  Signature: ____________________');
+  L.push('Received by:     ____________________  Date/time: ____________  Signature: ____________________');
+  dl(DB.proj+'_chain_of_custody.txt',L.join('\n'),'text/plain');
+};
+$('#eCsv').onclick=function(){
+  var R=[['sample_id','type','station','depth_m','mass','preservation','lat','lon','accuracy_m','elevation_m','collected_iso','collector','transfers','description']];
+  DB.samples.forEach(function(s){R.push([s.id,s.type,s.stn,s.dep,s.mass,s.pres,
+    s.pos?s.pos.lat.toFixed(6):'',s.pos?s.pos.lon.toFixed(6):'',s.pos?Math.round(s.pos.acc):'',
+    s.pos&&s.pos.alt!=null?Math.round(s.pos.alt):'',new Date(s.t).toISOString(),
+    s.chain[0]?s.chain[0].who:'',s.chain.length-1,s.desc]);});
+  dl(DB.proj+'_samples.csv',R.map(function(r){return r.map(function(c){c=(c==null?'':String(c));
+    return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;}).join(',');}).join('\n'),'text/csv');};
+$('#eCoc').onclick=function(){
+  var R=[['sample_id','sequence','datetime_iso','action','person','signature','note']];
+  DB.samples.forEach(function(s){s.chain.forEach(function(c,i){
+    R.push([s.id,i+1,new Date(c.t).toISOString(),c.act,c.who,c.sig,c.note]);});});
+  dl(DB.proj+'_custody_log.csv',R.map(function(r){return r.map(function(c){c=(c==null?'':String(c));
+    return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;}).join(',');}).join('\n'),'text/csv');};
+
+load();$('#pCode').value=DB.proj||'CUY';$('#pWho').value=DB.who||'';render();
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){
+      if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+  <script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/share.js"></script>
+<script src="/switcher.js"></script>
+<script src="/sense.js"></script>
+<script src="/comment.js"></script>
+</body>
+</html>

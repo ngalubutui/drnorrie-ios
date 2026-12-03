@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Volcanic Ash – Eruption Volume, VEI &amp; Roof Load | Dr. Norrie's Geology App</title>
+<meta name="description" content="Erupted volume from isopachs by exponential thinning, VEI, the roof load a thickness of ash puts on, and how far a collapse runs from its own height.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+ display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:20px}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:9px 14px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+main{flex:1;overflow-y:auto;padding:6px 14px 96px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:14px;display:flex;flex-direction:column;gap:11px}
+.card.danger{border-color:rgba(228,85,58,.65);background:rgba(228,85,58,.07)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:11px;background:var(--green);color:#08120D;font-family:var(--disp);
+ font-size:14.5px;width:100%;text-align:center;display:block}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:9px;font-size:12.5px}
+.seg{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;flex:none}
+.seg button{background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:8px 13px;
+ font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.seg button.on{background:var(--lift);border-color:var(--gold);color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--gold)}.row .v.big{font-size:20px;color:var(--ink)}
+.hint{font-size:12px;color:var(--ink3);line-height:1.55}.hint b{color:var(--ink2)}
+.teach{font-size:14.5px;line-height:1.6;color:var(--ink2)}.teach b{color:var(--ink)}
+input,select,textarea{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+ font-family:var(--mono);font-size:14px;padding:9px 10px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+ text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.tag.r{background:rgba(228,85,58,.2);color:var(--red)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--ink3);font-weight:400;font-size:9px;letter-spacing:.09em;text-transform:uppercase;padding:5px 4px;border-bottom:1px solid var(--line)}
+td{padding:5px 4px;border-bottom:1px solid var(--line);color:var(--ink2)}
+td.n{font-family:var(--mono);text-align:right;color:var(--ink)}
+.pane{display:none;flex-direction:column;gap:11px}.pane.on{display:flex}
+canvas{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:9px}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/tephra/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Volcanic Ash – Eruption Volume, VEI &amp; Roof Load | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Erupted volume from isopachs by exponential thinning, VEI, the roof load a thickness of ash puts on, and how far a collapse runs from its own height.">
+<meta property="og:url" content="https://drnorrie.org/tephra/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>Ash and hazard</h1><span class="k">volcanic</span></div>
+<main>
+
+<div class="seg" id="tabs">
+  <button class="on" data-p="iso">Volume from isopachs</button>
+  <button data-p="load">What ash weighs</button>
+  <button data-p="run">How far it runs</button>
+  <button data-p="vei">VEI</button>
+</div>
+
+<!-- ============ ISOPACHS ============ -->
+<div class="pane on" id="p-iso">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>Pyle 1989 — exponential thinning</span>
+    <p class="teach">Measure the thickness of a fall deposit at many places, contour it, and read the
+    area enclosed by each isopach. Thickness falls off <b>exponentially with the square root of that
+    area</b>, so a plot of log thickness against √A is a straight line — and the volume under an
+    exponential surface has a closed form: <b>V = 2T₀ / k²</b>.</p>
+    <label class="f"><span>isopach thickness in cm, area enclosed in km² — one per line</span>
+      <textarea id="iT" rows="6">81.2, 12
+66.0, 48
+43.7, 190
+27.2, 470
+13.1, 1150
+3.4, 3200</textarea></label>
+    <button class="btn sm" id="iGo">Fit and integrate</button>
+    <div id="iOut"></div>
+    <canvas id="icv" width="700" height="330" style="margin-top:9px;display:none"></canvas>
+  </div>
+  <div class="card">
+    <div class="k">What the numbers mean</div>
+    <p class="hint">The <b>thickness half-distance</b> is how far you go before the deposit is half as
+    thick — a small one means a low column dropping everything nearby, a large one means a high
+    column carrying ash far. A deposit whose points do not fall on one line usually needs two
+    segments, and that break is real: it is the proximal fall separating from the distal ash cloud.</p>
+    <p class="hint"><b>Bulk volume is not magma volume.</b> Fall deposits are mostly void — divide by
+    two or three to get dense rock equivalent, and say which one you are quoting.</p>
+  </div>
+</div>
+
+<!-- ============ LOAD ============ -->
+<div class="pane" id="p-load">
+  <div class="card danger">
+    <span class="tag r"><span class="dot"></span>the hazard that kills furthest from the vent</span>
+    <p class="teach">Most deaths in a large ash fall are <b>roof collapses</b>, tens of kilometres
+    away, in places where nothing else happened. The load is simply density × gravity × thickness —
+    and <b>wet ash weighs about twice what dry ash does</b>, so the rain that follows an eruption is
+    part of the hazard.</p>
+    <div class="g3">
+      <label class="f"><span>ash thickness, mm</span><input id="lT" inputmode="decimal" value="100"></label>
+      <label class="f"><span>bulk density, kg/m³</span><input id="lD" inputmode="decimal" value="1000"></label>
+      <label class="f"><span>roof area, m²</span><input id="lA" inputmode="decimal" value="120"></label>
+    </div>
+    <button class="btn sm" id="lGo">Load</button>
+    <div id="lOut"></div>
+    <table style="margin-top:4px">
+      <tr><th>condition</th><th>bulk density kg/m³</th></tr>
+      <tbody id="denT"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ============ RUNOUT ============ -->
+<div class="pane" id="p-run">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>the energy cone</span>
+    <p class="teach">A collapsing column or dome runs out until it has fallen far enough to pay for
+    the distance. The ratio of drop to run — <b>H/L</b>, the Heim coefficient — is roughly constant
+    for a given kind of flow, so a line drawn at that angle from the top of the volcano marks
+    everything the flow can reach. It is the crudest hazard map there is, and it works.</p>
+    <div class="g2">
+      <label class="f"><span>height of the source above the ground, m</span>
+        <input id="rH" inputmode="decimal" value="2500"></label>
+      <label class="f"><span>H/L ratio</span>
+        <select id="rR">
+          <option value="0.30">0.30 — small dome collapse</option>
+          <option value="0.20" selected>0.20 — typical pyroclastic flow</option>
+          <option value="0.12">0.12 — large column collapse</option>
+          <option value="0.08">0.08 — very large ignimbrite</option>
+          <option value="0.05">0.05 — debris avalanche, sector collapse</option>
+        </select></label>
+    </div>
+    <button class="btn sm" id="rGo">Reach</button>
+    <div id="rOut"></div>
+    <p class="hint">The same arithmetic answers a lahar down a valley and a rock avalanche off a
+    cliff. <b>Large volumes run further than their height alone allows</b> — the ratio falls as the
+    volume rises, which is why the biggest events are the ones that surprise people.</p>
+  </div>
+</div>
+
+<!-- ============ VEI ============ -->
+<div class="pane" id="p-vei">
+  <div class="card">
+    <p class="teach">The Volcanic Explosivity Index is a <b>logarithmic scale of erupted bulk
+    volume</b>, each step ten times the last above VEI 2. Like magnitude, one step is not one step.</p>
+    <div class="g2">
+      <label class="f"><span>erupted bulk volume, km³</span><input id="vV" inputmode="decimal" value="1.2"></label>
+      <button class="btn sm" id="vGo" style="align-self:end">VEI</button>
+    </div>
+    <div id="vOut"></div>
+    <table style="margin-top:4px">
+      <tr><th>VEI</th><th>bulk volume</th><th>column</th><th>how often, somewhere</th></tr>
+      <tbody id="veiT"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="k">Next door</div>
+  <p class="hint">An ash bed is also a time plane — the same layer in two sections is the same day,
+  which is what makes tephra the best correlation tool in Quaternary geology. Log it in
+  <a href="/section/">Measured sections</a>, and date it in <a href="/dating/">Dating a rock</a>.</p>
+</div>
+
+<p class="hint" style="text-align:center"><a href="/">← all the instruments</a></p>
+</main>
+
+<script src="/share.js"></script>
+<script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/switcher.js"></script>
+<script src="/comment.js"></script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var num=function(id){var v=parseFloat($(id).value);return isFinite(v)?v:NaN;};
+function row(l,v,cls){return '<div class="row"><span class="l">'+l+'</span><span class="v'+
+  (cls?' '+cls:'')+'">'+v+'</span></div>';}
+function nums(l){var m=String(l||'').match(/-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?/g);return m?m.map(Number):[];}
+
+document.querySelectorAll('#tabs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
+    document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.p);});
+  };
+});
+
+/* ---------- isopachs ----------
+   Thickness against the square root of the enclosed area:
+       T = T0 · exp(−k √A)
+   The volume under that surface is an integral that closes:
+       V = ∫T dA = 2 T0 / k²
+   (substitute u = √A, dA = 2u du, and integrate u·e^{−ku}).
+   So a straight line through ln T against √A gives both numbers. */
+function fitThinning(points){
+  /* points are [thickness_cm, area_km2] */
+  var pts=points.filter(function(p){return p[0]>0&&p[1]>0;});
+  if(pts.length<2)return null;
+  var n=pts.length,sx=0,sy=0,sxx=0,sxy=0,syy=0;
+  pts.forEach(function(p){
+    var x=Math.sqrt(p[1]), y=Math.log(p[0]);
+    sx+=x;sy+=y;sxx+=x*x;sxy+=x*y;syy+=y*y;
+  });
+  var d=n*sxx-sx*sx;
+  if(Math.abs(d)<1e-15)return null;
+  var m=(n*sxy-sx*sy)/d, c=(sy-m*sx)/n;
+  var ybar=sy/n, ssTot=syy-n*ybar*ybar, ssRes=0;
+  pts.forEach(function(p){
+    var x=Math.sqrt(p[1]), e=Math.log(p[0])-(m*x+c);ssRes+=e*e;});
+  return {k:-m, T0:Math.exp(c), r2:ssTot>0?1-ssRes/ssTot:1, n:n, pts:pts};
+}
+function thinningVolume(T0cm,kPerSqrtKm){
+  if(!(T0cm>0)||!(kPerSqrtKm>0))return null;
+  /* T0 in cm -> km: 1 cm = 1e-5 km. V comes out in km³. */
+  var T0km=T0cm*1e-5;
+  return 2*T0km/(kPerSqrtKm*kPerSqrtKm);
+}
+function halfDistance(k){
+  /* thickness halves when k√A grows by ln2; expressed as a distance it is the
+     change in √A, which is what a half-distance means on this plot */
+  return (k>0)?Math.LN2/k:null;
+}
+$('#iGo').onclick=function(){
+  var pts=$('#iT').value.split(/\n+/).map(function(l){
+    var v=nums(l);return v.length>=2?[v[0],v[1]]:null;}).filter(Boolean);
+  var f=fitThinning(pts);
+  if(!f){$('#iOut').innerHTML='<p class="hint">Two isopachs at least, as thickness and enclosed area.</p>';return;}
+  var V=thinningVolume(f.T0,f.k);
+  $('#iOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('isopachs',f.n)+
+    row('extrapolated thickness at the vent T₀',f.T0.toFixed(1)+' cm')+
+    row('thinning rate k',f.k.toFixed(5)+' per √km²')+
+    row('half-distance in √A',halfDistance(f.k).toFixed(2)+' √km²')+
+    row('r² of the straight line',f.r2.toFixed(4)+(f.r2<0.98?' — try two segments':''))+
+    row('<b>bulk volume V = 2T₀/k²</b>',V.toFixed(3)+' km³','hl big')+
+    row('dense rock equivalent, ÷2.5',(V/2.5).toFixed(3)+' km³')+
+    row('VEI of that bulk volume',veiOf(V).vei)+
+    '</div><p class="hint" style="margin-top:7px">T₀ is an extrapolation to zero area, not a measured '+
+    'thickness — near the vent the deposit does not obey this law, and nobody measures it there '+
+    'anyway. The volume is what the fit is for.</p>';
+  drawThinning(f);
+};
+function drawThinning(f){
+  var cv=$('#icv');cv.style.display='block';
+  var g=cv.getContext('2d'),W=cv.width,H=cv.height,m=52;
+  g.clearRect(0,0,W,H);
+  var xs=f.pts.map(function(p){return Math.sqrt(p[1]);});
+  var x1=Math.max.apply(null,xs)*1.1;
+  var ys=f.pts.map(function(p){return Math.log(p[0]);});
+  var y0=Math.min.apply(null,ys)-0.3, y1=Math.log(f.T0)+0.2;
+  var X=function(v){return m+v/x1*(W-m-16);};
+  var Y=function(v){return H-m+14-(v-y0)/(y1-y0)*(H-m);};
+  g.strokeStyle='#2A3438';g.beginPath();g.moveTo(m,10);g.lineTo(m,H-m+14);g.lineTo(W-16,H-m+14);g.stroke();
+  g.strokeStyle='#D9B65A';g.lineWidth=2;
+  g.beginPath();g.moveTo(X(0),Y(Math.log(f.T0)));g.lineTo(X(x1),Y(Math.log(f.T0)-f.k*x1));g.stroke();
+  g.fillStyle='#5CAA86';
+  f.pts.forEach(function(p){g.beginPath();g.arc(X(Math.sqrt(p[1])),Y(Math.log(p[0])),5,0,Math.PI*2);g.fill();});
+  g.fillStyle='#69736E';g.font='11px ui-monospace,monospace';
+  g.fillText('ln thickness',6,14);g.fillText('√area, km',W-90,H-8);
+}
+
+/* ---------- what ash weighs ----------
+   Load = rho · g · thickness. Nothing more, and it is why the number surprises
+   people: a hundred millimetres of dry ash is about a kilopascal. */
+var GRAV=9.80665;
+function ashLoad(thicknessMM,densityKgM3){
+  if(!(thicknessMM>=0)||!(densityKgM3>0))return null;
+  var t=thicknessMM/1000;
+  var pa=densityKgM3*GRAV*t;
+  return {pa:pa, kpa:pa/1000, kgPerM2:densityKgM3*t};
+}
+var DENT=[['fresh, dry, uncompacted','400 – 700'],['dry, settled','700 – 1200'],
+ ['rain-soaked','1200 – 2000'],['saturated and compacted','up to 2000']];
+$('#denT').innerHTML=DENT.map(function(r){
+  return '<tr><td>'+r[0]+'</td><td class="n">'+r[1]+'</td></tr>';}).join('');
+$('#lGo').onclick=function(){
+  var L=ashLoad(num('#lT'),num('#lD'));
+  if(!L){$('#lOut').innerHTML='<p class="hint">A thickness and a density.</p>';return;}
+  var A=num('#lA');
+  var wet=ashLoad(num('#lT'),num('#lD')*2);
+  var verdict=L.kpa<0.5?'below most roof design loads':
+              L.kpa<1?'approaching the weakest roofs':
+              L.kpa<2?'weak roofs are at risk':
+              L.kpa<4?'many roofs will fail':'widespread collapse';
+  $('#lOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('mass per square metre',L.kgPerM2.toFixed(0)+' kg/m²')+
+    row('<b>load</b>',L.kpa.toFixed(2)+' kPa','hl big')+
+    row('over '+(isFinite(A)?A.toFixed(0):'—')+' m² of roof',
+        isFinite(A)?(L.kgPerM2*A/1000).toFixed(1)+' tonnes':'—')+
+    row('if it then rains',wet.kpa.toFixed(2)+' kPa','hl')+
+    row('judgement',verdict)+
+    '</div><p class="hint" style="margin-top:7px">Clearing a roof is the single most effective thing '+
+    'anybody can do — and it is also when people fall. <b>Do it early, in thin layers</b>, rather '+
+    'than after the rain has doubled the weight.</p>';
+};
+
+/* ---------- runout ----------
+   H/L: the flow stops when the drop over the run reaches the ratio. Runout is
+   simply H divided by that ratio, and the "energy cone" is that line rotated. */
+function runout(heightM,ratio){
+  if(!(heightM>0)||!(ratio>0))return null;
+  return {L:heightM/ratio, angleDeg:Math.atan(ratio)*180/Math.PI};
+}
+$('#rGo').onclick=function(){
+  var r=runout(num('#rH'),parseFloat($('#rR').value));
+  if(!r){$('#rOut').innerHTML='<p class="hint">A height and a ratio.</p>';return;}
+  $('#rOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('<b>reach from the source</b>',(r.L/1000).toFixed(1)+' km','hl big')+
+    row('the cone makes an angle of',r.angleDeg.toFixed(1)+'° with the horizontal')+
+    row('area within that circle',(Math.PI*Math.pow(r.L/1000,2)).toFixed(0)+' km²')+
+    '</div><p class="hint" style="margin-top:7px">Drawn on a real map the cone is not a circle: it '+
+    'follows the ground, so valleys reach further and ridges shorten it. Use it to decide what to '+
+    'look at, never as a boundary to stand behind.</p>';
+};
+
+/* ---------- VEI ---------- */
+var VEIT=[
+ [0,'less than 10⁻⁴ km³','under 100 m','continuous somewhere'],
+ [1,'10⁻⁴ – 10⁻³ km³','100 m – 1 km','daily'],
+ [2,'10⁻³ – 10⁻² km³','1 – 5 km','weekly'],
+ [3,'0.01 – 0.1 km³','3 – 15 km','a few a year'],
+ [4,'0.1 – 1 km³','10 – 25 km','about yearly'],
+ [5,'1 – 10 km³','over 25 km','a decade or so'],
+ [6,'10 – 100 km³','over 25 km','a century or so'],
+ [7,'100 – 1000 km³','over 25 km','a thousand years'],
+ [8,'over 1000 km³','over 25 km','tens of thousands of years']
+];
+$('#veiT').innerHTML=VEIT.map(function(r){
+  return '<tr><td class="n">'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td></tr>';}).join('');
+function veiOf(volumeKm3){
+  if(!(volumeKm3>0))return {vei:null};
+  if(volumeKm3<1e-4)return {vei:0};
+  /* Math.log(1000)/Math.LN10 is 2.9999999999999996, so a thousand cubic
+     kilometres floored to VEI 7 — the difference between Tambora and
+     Yellowstone, lost to a rounding error. Math.log10 is correctly rounded on
+     powers of ten, which is exactly where every VEI boundary sits. */
+  var v=Math.floor(Math.log10(volumeKm3)+1e-12)+5;      /* 1e-4 -> 1, 1e-3 -> 2 … */
+  v=Math.max(0,Math.min(8,v));
+  return {vei:v};
+}
+$('#vGo').onclick=function(){
+  var V=num('#vV'), r=veiOf(V);
+  if(r.vei==null){$('#vOut').innerHTML='<p class="hint">A volume in cubic kilometres.</p>';return;}
+  var t=VEIT[r.vei];
+  $('#vOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('bulk volume',V+' km³')+
+    row('<b>VEI</b>',r.vei,'hl big')+
+    row('that band',t[1])+
+    row('column height typically',t[2])+
+    row('how often, somewhere on earth',t[3])+
+    '</div><p class="hint" style="margin-top:7px">VEI is measured on <b>bulk</b> volume, so a deposit '+
+    'quoted as dense rock equivalent will fall a step low if it is used directly. Say which volume '+
+    'you mean.</p>';
+};
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>

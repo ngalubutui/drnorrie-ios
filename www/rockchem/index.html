@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>TAS Diagram &amp; Igneous Rock Chemistry – AFM, REE | Dr. Norrie's Geology App</title>
+<meta name="description" content="Name an igneous rock on the TAS diagram, plot AFM, normalise rare earths to chondrite and read the europium anomaly, and measure alteration.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+ display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:20px}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:9px 14px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+main{flex:1;overflow-y:auto;padding:6px 14px 96px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:14px;display:flex;flex-direction:column;gap:11px}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:11px;background:var(--green);color:#08120D;font-family:var(--disp);
+ font-size:14.5px;width:100%;text-align:center;display:block}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:9px;font-size:12.5px}
+.seg{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;flex:none}
+.seg button{background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:8px 13px;
+ font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.seg button.on{background:var(--lift);border-color:var(--gold);color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--gold)}.row .v.big{font-size:20px;color:var(--ink)}
+.hint{font-size:12px;color:var(--ink3);line-height:1.55}.hint b{color:var(--ink2)}
+.teach{font-size:14.5px;line-height:1.6;color:var(--ink2)}.teach b{color:var(--ink)}
+input,select,textarea{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+ font-family:var(--mono);font-size:14px;padding:9px 10px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+ text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--ink3);font-weight:400;font-size:9px;letter-spacing:.09em;text-transform:uppercase;padding:5px 4px;border-bottom:1px solid var(--line)}
+td{padding:5px 4px;border-bottom:1px solid var(--line);color:var(--ink2)}
+td.n{font-family:var(--mono);text-align:right;color:var(--ink)}
+.pane{display:none;flex-direction:column;gap:11px}.pane.on{display:flex}
+canvas{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:9px}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/rockchem/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="TAS Diagram &amp; Igneous Rock Chemistry – AFM, REE | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Name an igneous rock on the TAS diagram, plot AFM, normalise rare earths to chondrite and read the europium anomaly, and measure alteration.">
+<meta property="og:url" content="https://drnorrie.org/rockchem/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>Rock chemistry</h1><span class="k">whole rock</span></div>
+<main>
+
+<div class="seg" id="tabs">
+  <button class="on" data-p="tas">Name it — TAS</button>
+  <button data-p="afm">AFM</button>
+  <button data-p="ree">Rare earths</button>
+  <button data-p="alt">Alteration</button>
+</div>
+
+<!-- ============ TAS ============ -->
+<div class="pane on" id="p-tas">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>Le Bas and the IUGS</span>
+    <p class="teach">Total alkalis against silica names a volcanic rock from its analysis alone —
+    the classification of last resort when the grains are too fine to see. <b>It must be
+    recalculated to 100 per cent free of water and carbon dioxide first</b>, or an altered rock
+    slides down the diagram into the wrong name.</p>
+    <label class="f"><span>major oxides, weight per cent — one per line as "SiO2 49.2"</span>
+      <textarea id="tOx" rows="8">SiO2 49.20
+TiO2 1.84
+Al2O3 15.74
+Fe2O3 3.79
+FeO 7.13
+MnO 0.20
+MgO 6.73
+CaO 9.47
+Na2O 2.91
+K2O 0.51
+P2O5 0.35
+LOI 1.90</textarea></label>
+    <button class="btn sm" id="tGo">Name it</button>
+    <div id="tOut"></div>
+    <canvas id="tcv" width="720" height="470" style="margin-top:9px;display:none"></canvas>
+  </div>
+</div>
+
+<!-- ============ AFM ============ -->
+<div class="pane" id="p-afm">
+  <div class="card">
+    <p class="teach">Alkalis, iron and magnesium as a triangle. A <b>tholeiitic</b> series drives
+    towards iron before it turns for the alkali corner; a <b>calc-alkaline</b> series never does.
+    That difference is the difference between a mid-ocean ridge and a subduction zone.</p>
+    <div class="g3">
+      <label class="f"><span>Na₂O + K₂O</span><input id="aA" inputmode="decimal" value="3.42"></label>
+      <label class="f"><span>FeO total</span><input id="aF" inputmode="decimal" value="10.54"></label>
+      <label class="f"><span>MgO</span><input id="aM" inputmode="decimal" value="6.73"></label>
+    </div>
+    <button class="btn sm" id="aGo">Plot</button>
+    <div id="aOut"></div>
+    <canvas id="acv" width="700" height="440" style="margin-top:9px;display:none"></canvas>
+    <p class="hint">Iron is usually given as two oxides. <b>FeO total = FeO + 0.8998 × Fe₂O₃</b> —
+    the ratio of the formula weights — and the app does that for you from the analysis above.</p>
+  </div>
+</div>
+
+<!-- ============ REE ============ -->
+<div class="pane" id="p-ree">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>normalised, because raw abundances are a sawtooth</span>
+    <p class="teach">Elements with an even atomic number are far more abundant than their odd
+    neighbours — a fact about how nuclei are built, not about the rock. Dividing by chondrite
+    <b>removes that zigzag</b> and what is left is geology: the slope, and the europium anomaly.</p>
+    <label class="f"><span>rare earths in ppm — one per line as "La 24.6"</span>
+      <textarea id="rIn" rows="8">La 24.6
+Ce 52.1
+Pr 6.32
+Nd 26.4
+Sm 5.61
+Eu 1.72
+Gd 5.24
+Tb 0.83
+Dy 4.72
+Ho 0.94
+Er 2.61
+Tm 0.38
+Yb 2.44
+Lu 0.37</textarea></label>
+    <button class="btn sm" id="rGo">Normalise</button>
+    <div id="rOut"></div>
+    <canvas id="rcv" width="720" height="380" style="margin-top:9px;display:none"></canvas>
+  </div>
+</div>
+
+<!-- ============ ALTERATION ============ -->
+<div class="pane" id="p-alt">
+  <div class="card">
+    <p class="teach">Hydrothermal alteration moves alkalis out and magnesium and iron in. Two
+    indices measure that, and together they separate <b>diagenesis from a real alteration
+    pipe</b> — which is what you are looking for around a massive sulphide.</p>
+    <div class="g3">
+      <label class="f"><span>K₂O</span><input id="xK" inputmode="decimal" value="2.10"></label>
+      <label class="f"><span>MgO</span><input id="xM" inputmode="decimal" value="4.60"></label>
+      <label class="f"><span>Na₂O</span><input id="xN" inputmode="decimal" value="0.85"></label>
+    </div>
+    <div class="g3">
+      <label class="f"><span>CaO</span><input id="xC" inputmode="decimal" value="1.20"></label>
+      <label class="f"><span>FeO total</span><input id="xF" inputmode="decimal" value="8.30"></label>
+      <button class="btn sm" id="xGo" style="align-self:end">Indices</button>
+    </div>
+    <div id="xOut"></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="k">Next door</div>
+  <p class="hint">These are whole-rock analyses of a rock you believe in. Whether the numbers
+  themselves can be believed — standards, blanks, duplicates — is
+  <a href="/assay/">Assays and QA/QC</a>, and it comes first.</p>
+</div>
+
+<p class="hint" style="text-align:center"><a href="/">← all the instruments</a></p>
+</main>
+
+<script src="/share.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/switcher.js"></script>
+<script src="/comment.js"></script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var num=function(id){var v=parseFloat($(id).value);return isFinite(v)?v:NaN;};
+function row(l,v,cls){return '<div class="row"><span class="l">'+l+'</span><span class="v'+
+  (cls?' '+cls:'')+'">'+v+'</span></div>';}
+
+document.querySelectorAll('#tabs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
+    document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.p);});
+  };
+});
+
+/* ---------- an analysis, as a laboratory writes it ---------- */
+function parseOxides(text){
+  var ox={};
+  String(text||'').split(/\n+/).forEach(function(l){
+    var m=l.match(/([A-Za-z][A-Za-z0-9]*)\s*[:=]?\s*(-?\d+(?:\.\d+)?)/);
+    if(m)ox[m[1]]=parseFloat(m[2]);
+  });
+  return ox;
+}
+/* Volatiles are not part of the classification: recalculate the rest to 100.
+   An analysis with 6% loss on ignition plots a whole name to the left if this
+   is skipped, which is the commonest way TAS is misused. */
+var MAJORS=['SiO2','TiO2','Al2O3','Fe2O3','FeO','MnO','MgO','CaO','Na2O','K2O','P2O5','Cr2O3','NiO'];
+function anhydrous(ox){
+  var sum=0;
+  MAJORS.forEach(function(k){if(isFinite(ox[k]))sum+=ox[k];});
+  if(!(sum>0))return null;
+  var out={};
+  MAJORS.forEach(function(k){if(isFinite(ox[k]))out[k]=ox[k]*100/sum;});
+  out._sum=sum;
+  return out;
+}
+/* Iron as one number. The factor is the ratio of formula weights,
+   2 x FeO / Fe2O3 = 2(71.844)/159.688 = 0.8998. */
+var FE_FACTOR=2*71.844/159.688;
+function feoTotal(ox){
+  var f=isFinite(ox.FeO)?ox.FeO:0;
+  if(isFinite(ox.Fe2O3))f+=ox.Fe2O3*FE_FACTOR;
+  if(isFinite(ox.FeOT))f=ox.FeOT;
+  return f;
+}
+
+/* ---------- TAS ----------
+   The fields of Le Bas et al., as polygons in (SiO2, Na2O+K2O). A point is
+   named by which polygon contains it; the hinge points where several fields
+   meet are the ones that matter, and every canonical composition in the
+   calibration has to land in its own field. */
+var TAS=[
+ ['Foidite',        [[35,9],[41,3],[41,7],[45,9],[48.4,11.5],[52.5,14],[35,24]]],
+ ['Picrobasalt',    [[41,0],[45,0],[45,3],[41,3]]],
+ ['Basalt',         [[45,0],[52,0],[52,5],[45,5]]],
+ ['Basaltic andesite',[[52,0],[57,0],[57,5.9],[52,5]]],
+ ['Andesite',       [[57,0],[63,0],[63,7],[57,5.9]]],
+ ['Dacite',         [[63,0],[77,0],[69,8],[63,7]]],
+ ['Rhyolite',       [[69,8],[77,0],[100,0],[100,25],[69,17]]],
+ ['Tephrite or basanite',[[41,3],[45,3],[45,5],[49.4,7.3],[45,9]]],
+ ['Trachybasalt',   [[45,5],[52,5],[49.4,7.3]]],
+ ['Basaltic trachyandesite',[[52,5],[57,5.9],[53,9.3],[49.4,7.3]]],
+ ['Trachyandesite', [[57,5.9],[63,7],[57.6,11.7],[53,9.3]]],
+ ['Trachyte or trachydacite',[[63,7],[69,8],[69,17],[57.6,11.7]]],
+ ['Phonotephrite',  [[45,9],[49.4,7.3],[53,9.3],[48.4,11.5]]],
+ ['Tephriphonolite',[[48.4,11.5],[53,9.3],[57.6,11.7],[52.5,14]]],
+ ['Phonolite',      [[52.5,14],[57.6,11.7],[69,17],[52.5,24]]]
+];
+function inPolygon(x,y,poly){
+  var inside=false;
+  for(var i=0,j=poly.length-1;i<poly.length;j=i++){
+    var xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];
+    var hit=((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi);
+    if(hit)inside=!inside;
+  }
+  return inside;
+}
+function tasName(si,alk){
+  if(!isFinite(si)||!isFinite(alk))return null;
+  for(var i=0;i<TAS.length;i++)
+    if(inPolygon(si,alk,TAS[i][1]))return TAS[i][0];
+  /* on a boundary, nudge inwards rather than refusing to answer */
+  for(var d=0.02;d<0.5;d*=2)
+    for(var i2=0;i2<TAS.length;i2++)
+      if(inPolygon(si+d,alk+d,TAS[i2][1]))return TAS[i2][0];
+  return null;
+}
+/* the plutonic name for the same chemistry, which is what a coarse rock is called */
+var PLUTONIC={'Basalt':'gabbro','Basaltic andesite':'gabbroic diorite','Andesite':'diorite',
+ 'Dacite':'granodiorite','Rhyolite':'granite','Trachyte or trachydacite':'syenite',
+ 'Trachybasalt':'monzogabbro','Basaltic trachyandesite':'monzodiorite',
+ 'Trachyandesite':'monzonite','Phonolite':'nepheline syenite','Foidite':'foidolite',
+ 'Picrobasalt':'picrite','Tephrite or basanite':'theralite'};
+function mgNumber(ox){
+  /* molar Mg/(Mg+Fe2+), using FeO total. Formula weights: MgO 40.304, FeO 71.844 */
+  var mg=isFinite(ox.MgO)?ox.MgO/40.304:0;
+  var fe=feoTotal(ox)/71.844;
+  if(!(mg+fe>0))return null;
+  return 100*mg/(mg+fe);
+}
+$('#tGo').onclick=function(){
+  var raw=parseOxides($('#tOx').value);
+  var an=anhydrous(raw);
+  if(!an){$('#tOut').innerHTML='<p class="hint">An analysis, as oxide and per cent.</p>';return;}
+  var si=an.SiO2, alk=(an.Na2O||0)+(an.K2O||0);
+  var name=tasName(si,alk);
+  var mg=mgNumber(an);
+  $('#tOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('analysis totals',an._sum.toFixed(2)+' %'+(Math.abs(an._sum-100)>2?' — recalculated':''))+
+    row('SiO₂ anhydrous',si.toFixed(2)+' %')+
+    row('Na₂O + K₂O anhydrous',alk.toFixed(2)+' %')+
+    row('<b>name</b>',name||'outside the diagram','hl big')+
+    (PLUTONIC[name]?row('the same chemistry, coarse grained',PLUTONIC[name]):'')+
+    (mg!=null?row('Mg#',mg.toFixed(1)+(mg>65?' — close to a primary melt':'')):'')+
+    row('FeO total',feoTotal(an).toFixed(2)+' %')+
+    '</div><p class="hint" style="margin-top:7px">Loss on ignition here was '+
+    (isFinite(raw.LOI)?raw.LOI.toFixed(2):'0')+' %. TAS names the rock the analysis '+
+    '<b>would</b> be if that were driven off, which is why the recalculation is not optional.</p>';
+  drawTAS(si,alk);
+};
+function drawTAS(si,alk){
+  var cv=$('#tcv');cv.style.display='block';
+  var g=cv.getContext('2d'),W=cv.width,H=cv.height,m=44;
+  g.clearRect(0,0,W,H);
+  var x0=35,x1=80,y0=0,y1=16;
+  var X=function(v){return m+(v-x0)/(x1-x0)*(W-m-14);};
+  var Y=function(v){return H-m+10-(v-y0)/(y1-y0)*(H-m);};
+  g.strokeStyle='#2A3438';g.lineWidth=1;
+  g.beginPath();g.moveTo(m,8);g.lineTo(m,H-m+10);g.lineTo(W-14,H-m+10);g.stroke();
+  g.font='10px ui-monospace,monospace';
+  TAS.forEach(function(f){
+    g.beginPath();
+    f[1].forEach(function(p,i){i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1]));});
+    g.closePath();
+    g.strokeStyle='#2A3438';g.lineWidth=1;g.stroke();
+    /* label at the centroid, where it fits on the canvas */
+    var cx=0,cy=0;f[1].forEach(function(p){cx+=p[0];cy+=p[1];});
+    cx/=f[1].length;cy/=f[1].length;
+    if(cx>=x0&&cx<=x1&&cy>=y0&&cy<=y1){
+      g.fillStyle='#69736E';
+      g.fillText(f[0].split(' ')[0],X(cx)-16,Y(cy));
+    }
+  });
+  g.fillStyle='#69736E';
+  for(var s=40;s<=80;s+=5){g.fillText(s,X(s)-7,H-m+24);}
+  for(var a=0;a<=16;a+=4){g.fillText(a,10,Y(a)+4);}
+  g.fillText('SiO2 %',W-70,H-8);
+  g.save();g.translate(14,60);g.rotate(-Math.PI/2);g.fillText('Na2O+K2O %',0,0);g.restore();
+  if(isFinite(si)&&isFinite(alk)){
+    g.fillStyle='#D9B65A';
+    g.beginPath();g.arc(X(si),Y(alk),7,0,Math.PI*2);g.fill();
+    g.strokeStyle='#0C1012';g.lineWidth=2.5;g.stroke();
+  }
+}
+
+/* ---------- AFM ---------- */
+function afm(a,f,m){
+  var t=a+f+m;
+  if(!(t>0))return null;
+  return {A:100*a/t, F:100*f/t, M:100*m/t};
+}
+$('#aGo').onclick=function(){
+  var r=afm(num('#aA'),num('#aF'),num('#aM'));
+  if(!r){$('#aOut').innerHTML='<p class="hint">Three positive numbers.</p>';return;}
+  $('#aOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('A — alkalis',r.A.toFixed(1)+' %','hl')+
+    row('F — iron',r.F.toFixed(1)+' %','hl')+
+    row('M — magnesium',r.M.toFixed(1)+' %','hl')+
+    row('they sum to',(r.A+r.F+r.M).toFixed(1)+' %')+
+    '</div><p class="hint" style="margin-top:7px">One point is not a series. AFM is read from a '+
+    '<b>suite of related rocks</b> — the path they trace is the answer, and a single analysis '+
+    'cannot trace anything.</p>';
+  drawAFM(r);
+};
+function drawAFM(p){
+  var cv=$('#acv');cv.style.display='block';
+  var g=cv.getContext('2d'),W=cv.width,H=cv.height,s=Math.min(W-70,H-70);
+  g.clearRect(0,0,W,H);
+  var ox=(W-s)/2, oy=H-28;
+  var A=[ox+s/2,oy-s*Math.sqrt(3)/2], F=[ox,oy], M=[ox+s,oy];
+  g.strokeStyle='#2A3438';g.lineWidth=1.5;
+  g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(F[0],F[1]);g.lineTo(M[0],M[1]);g.closePath();g.stroke();
+  g.fillStyle='#69736E';g.font='12px ui-monospace,monospace';
+  g.fillText('A',A[0]-4,A[1]-8);g.fillText('F',F[0]-12,F[1]+16);g.fillText('M',M[0]+4,M[1]+16);
+  /* barycentric placement */
+  function at(a,f,m){
+    var t=a+f+m;
+    return [(a/t)*A[0]+(f/t)*F[0]+(m/t)*M[0], (a/t)*A[1]+(f/t)*F[1]+(m/t)*M[1]];
+  }
+  var q=at(p.A,p.F,p.M);
+  g.fillStyle='#D9B65A';
+  g.beginPath();g.arc(q[0],q[1],7,0,Math.PI*2);g.fill();
+  g.strokeStyle='#0C1012';g.lineWidth=2.5;g.stroke();
+}
+
+/* ---------- rare earths ----------
+   Chondrite values after Sun and McDonough. The check that they are right is
+   physical rather than bibliographic: an ODD atomic number is always less
+   abundant than its even neighbours, and normalising chondrite by itself must
+   give a flat line at one. */
+var CHONDRITE={La:0.237,Ce:0.613,Pr:0.0928,Nd:0.457,Sm:0.148,Eu:0.0563,Gd:0.199,
+ Tb:0.0361,Dy:0.246,Ho:0.0546,Er:0.160,Tm:0.0247,Yb:0.161,Lu:0.0246};
+var REE_ORDER=['La','Ce','Pr','Nd','Sm','Eu','Gd','Tb','Dy','Ho','Er','Tm','Yb','Lu'];
+var ATOMIC={La:57,Ce:58,Pr:59,Nd:60,Sm:62,Eu:63,Gd:64,Tb:65,Dy:66,Ho:67,Er:68,Tm:69,Yb:70,Lu:71};
+function normalise(sample,ref){
+  var out={};
+  REE_ORDER.forEach(function(e){
+    if(isFinite(sample[e])&&ref[e]>0)out[e]=sample[e]/ref[e];
+  });
+  return out;
+}
+/* Eu sits between Sm and Gd, so its expected value is their geometric mean.
+   Anything else is the anomaly, and it is a record of feldspar. */
+function euAnomaly(n){
+  if(!(n.Eu>0)||!(n.Sm>0)||!(n.Gd>0))return null;
+  return n.Eu/Math.sqrt(n.Sm*n.Gd);
+}
+function laYb(n){
+  if(!(n.La>0)||!(n.Yb>0))return null;
+  return n.La/n.Yb;
+}
+$('#rGo').onclick=function(){
+  var s=parseOxides($('#rIn').value);
+  var n=normalise(s,CHONDRITE);
+  var have=Object.keys(n).length;
+  if(have<4){$('#rOut').innerHTML='<p class="hint">At least four rare earths.</p>';return;}
+  var eu=euAnomaly(n), ly=laYb(n);
+  $('#rOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('elements normalised',have+' of 14')+
+    (ly!=null?row('<b>(La/Yb)N — the slope</b>',ly.toFixed(2)+
+      (ly>10?' — steep, light rare earths enriched':ly<2?' — flat':''),'hl big'):'')+
+    (eu!=null?row('<b>Eu/Eu*</b>',eu.toFixed(3)+
+      (eu<0.9?' — negative: feldspar was removed':eu>1.1?' — positive: feldspar accumulated':
+       ' — none'),'hl'):'')+
+    row('La normalised',(n.La||0).toFixed(1)+'× chondrite')+
+    row('Yb normalised',(n.Yb||0).toFixed(1)+'× chondrite')+
+    '</div><p class="hint" style="margin-top:7px">Europium is the only rare earth that goes divalent '+
+    'in a melt, which lets it into plagioclase while the others stay out. <b>A negative anomaly is '+
+    'feldspar that left, and a positive one is feldspar that stayed</b> — the same event seen from '+
+    'the two ends.</p>';
+  drawREE(n);
+};
+function drawREE(n){
+  var cv=$('#rcv');cv.style.display='block';
+  var g=cv.getContext('2d'),W=cv.width,H=cv.height,m=48;
+  g.clearRect(0,0,W,H);
+  var vals=REE_ORDER.filter(function(e){return n[e]>0;});
+  if(!vals.length)return;
+  var lo=Math.min.apply(null,vals.map(function(e){return n[e];}));
+  var hi=Math.max.apply(null,vals.map(function(e){return n[e];}));
+  var y0=Math.log10(lo)-0.2, y1=Math.log10(hi)+0.2;
+  var X=function(i){return m+i/(REE_ORDER.length-1)*(W-m-16);};
+  var Y=function(v){return H-m+10-(Math.log10(v)-y0)/(y1-y0)*(H-m);};
+  g.strokeStyle='#2A3438';g.beginPath();g.moveTo(m,8);g.lineTo(m,H-m+10);g.lineTo(W-16,H-m+10);g.stroke();
+  g.font='10px ui-monospace,monospace';g.fillStyle='#69736E';
+  for(var e=Math.ceil(y0);e<=Math.floor(y1);e++){
+    g.strokeStyle='#1E272B';g.beginPath();g.moveTo(m,Y(Math.pow(10,e)));g.lineTo(W-16,Y(Math.pow(10,e)));g.stroke();
+    g.fillText(Math.pow(10,e),8,Y(Math.pow(10,e))+4);
+  }
+  REE_ORDER.forEach(function(el,i){g.fillText(el,X(i)-7,H-m+24);});
+  g.strokeStyle='#5CAA86';g.lineWidth=2;g.beginPath();
+  var first=true;
+  REE_ORDER.forEach(function(el,i){
+    if(!(n[el]>0))return;
+    first?g.moveTo(X(i),Y(n[el])):g.lineTo(X(i),Y(n[el]));first=false;
+  });
+  g.stroke();
+  REE_ORDER.forEach(function(el,i){
+    if(!(n[el]>0))return;
+    g.fillStyle=(el==='Eu')?'#D9B65A':'#5CAA86';
+    g.beginPath();g.arc(X(i),Y(n[el]),el==='Eu'?6:4,0,Math.PI*2);g.fill();
+  });
+  g.fillStyle='#69736E';g.fillText('× chondrite',8,14);
+}
+
+/* ---------- alteration ---------- */
+function ishikawa(k,mg,na,ca){
+  var d=k+mg+na+ca;
+  return d>0?100*(k+mg)/d:null;
+}
+function ccpi(mg,fe,na,k){
+  var d=mg+fe+na+k;
+  return d>0?100*(mg+fe)/d:null;
+}
+$('#xGo').onclick=function(){
+  var ai=ishikawa(num('#xK'),num('#xM'),num('#xN'),num('#xC'));
+  var cc=ccpi(num('#xM'),num('#xF'),num('#xN'),num('#xK'));
+  if(ai==null||cc==null){$('#xOut').innerHTML='<p class="hint">The five oxides.</p>';return;}
+  var read=(ai>60&&cc>60)?'strongly altered — chlorite and sericite, the kind of rock that sits under a lens':
+           (ai>50||cc>50)?'moderately altered':'close to a fresh rock';
+  $('#xOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('<b>Ishikawa alteration index</b>',ai.toFixed(1),'hl big')+
+    row('chlorite–carbonate–pyrite index',cc.toFixed(1),'hl')+
+    row('reading',read)+
+    '</div><p class="hint" style="margin-top:7px">Unaltered volcanic rocks sit around 20 to 60 on '+
+    'the first index simply because of what they are. <b>The index is only evidence when it is '+
+    'compared with the least altered rock of the same unit nearby</b> — an absolute value on its '+
+    'own says almost nothing.</p>';
+};
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+<script>/*count*/(function(){try{if(localStorage.getItem("norrie.count")==="off")return;var k="norrie.iid",v=localStorage.getItem(k);if(!v){v=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+String(Math.random()).slice(2));localStorage.setItem(k,v);}setTimeout(function(){fetch("/api/ping",{method:"POST",headers:{"Content-Type":"application/json"},keepalive:true,body:JSON.stringify({id:v,p:location.pathname.slice(0,40),lang:navigator.language||"",tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||""),sa:(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)?1:0,wd:navigator.webdriver?1:0})}).catch(function(){});},1200);}catch(e){}})();</script>
+</body>
+</html>

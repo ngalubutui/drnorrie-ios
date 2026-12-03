@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Stereonet Online – Structural Geology Analysis | Dr. Norrie's Geology App</title>
+<meta name="description" content="Stereonet with eigenvalue analysis, Fisher statistics and confidence cone, Kamb contouring and best-fit girdles, offline in your browser. SVG out. Free.">
+<style>
+:root{
+  --bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+  --ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+  --green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+  --disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.5}
+.w{max-width:1180px;margin:0 auto;padding:26px 18px 80px}
+h1,h2,h3{font-family:var(--disp);font-weight:600;margin:0;line-height:1.12}
+h1{font-size:clamp(26px,4.5vw,40px);letter-spacing:-.01em}
+h3{font-size:16px}
+p{margin:0}
+.k{font-family:var(--mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--ink3)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.bar{width:44px;height:3px;background:var(--green);margin:10px 0 18px}
+.hint{font-size:12px;color:var(--ink3);line-height:1.5}
+.hint b{color:var(--ink2)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:9px;padding:11px 13px;background:var(--green);color:#08120D;font-family:var(--disp);
+  font-size:14.5px;letter-spacing:.04em;width:100%}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+textarea,select,input{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;
+  color:var(--ink);font-family:var(--mono);font-size:13px;padding:9px 10px}
+textarea{min-height:120px;resize:vertical}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.grid{display:grid;grid-template-columns:1fr 1.15fr;gap:20px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums;text-align:right}
+.row .v.hl{color:var(--green)}
+.big{font-family:var(--disp);font-size:26px;font-variant-numeric:tabular-nums}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1;padding:9px 5px;background:transparent;color:var(--ink2);font-family:var(--mono);
+  font-size:10px;letter-spacing:.07em;text-transform:uppercase}
+.seg button.on{background:var(--green);color:#08120D}
+#plot{width:100%;max-width:520px;margin:0 auto;display:block}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;
+  letter-spacing:.09em;text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.15);color:var(--green)}
+.tag.o{background:rgba(229,139,78,.15);color:var(--oxide)}
+.tag.b{background:rgba(123,169,214,.15);color:var(--blue)}
+pre{background:var(--lift);border:1px solid var(--line);border-radius:8px;padding:12px;
+  font-family:var(--mono);font-size:11.5px;line-height:1.6;color:var(--ink2);overflow-x:auto;white-space:pre-wrap;margin:0}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/structure/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Stereonet Online – Structural Geology Analysis | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Stereonet with eigenvalue analysis, Fisher statistics and confidence cone, Kamb contouring and best-fit girdles, offline in your browser. SVG out. Free.">
+<meta property="og:url" content="https://drnorrie.org/structure/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div class="w">
+  <div class="k">Dr. Norrie's Geologist App · professional module</div>
+  <h1>Structural Analysis</h1>
+  <div class="bar"></div>
+  <p class="hint" style="max-width:74ch;font-size:13.5px">Orientation-tensor eigenanalysis, Fisher statistics with a confidence cone, Kamb density contouring, and cylindrical best-fit — computed in the browser, offline, on any number of measurements. Everything below is checkable against Stereonet, OpenStereo or Dips. <b>Publication SVG and a methods paragraph come out the other end.</b></p>
+
+  <div class="grid" style="margin-top:22px">
+
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card">
+        <div class="k">Data in</div>
+        <div class="seg" id="fmt">
+          <button class="on" data-f="rhr">Strike / Dip (RHR)</button>
+          <button data-f="dipdir">Dip dir / Dip</button>
+          <button data-f="line">Trend / Plunge</button>
+        </div>
+        <textarea id="raw" spellcheck="false" placeholder="One measurement per line. Comma, space or tab separated.
+042 30
+048 34
+039 28
+…"></textarea>
+        <div class="g3">
+          <button class="btn ghost" id="bDemoF">Demo: fold</button>
+          <button class="btn ghost" id="bDemoC">Demo: cluster</button>
+          <button class="btn ghost" id="bClear">Clear</button>
+        </div>
+        <label class="btn ghost" for="csv" style="text-align:center;display:block">Load CSV file</label>
+        <input type="file" id="csv" accept=".csv,.txt" style="position:absolute;width:1px;height:1px;opacity:0">
+        <div class="row"><span class="l">Parsed</span><span class="v hl" id="nOK">0</span></div>
+        <div class="row"><span class="l">Rejected lines</span><span class="v" id="nBad">0</span></div>
+      </div>
+
+      <div class="card">
+        <div class="k">Display</div>
+        <div class="seg" id="mode">
+          <button class="on" data-m="poles">Poles</button>
+          <button data-m="contour">Kamb density</button>
+          <button data-m="planes">Great circles</button>
+          <button data-m="rose">Rose</button>
+        </div>
+        <div class="g2">
+          <button class="btn ghost" id="bSvg">Export SVG</button>
+          <button class="btn ghost" id="bCsv">Export stats CSV</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card">
+        <svg id="plot" viewBox="0 0 560 560"></svg>
+        <div id="legend" class="hint" style="text-align:center"></div>
+      </div>
+
+      <div class="card">
+        <div class="k">Orientation tensor — eigenanalysis</div>
+        <div class="row"><span class="l">N</span><span class="v" id="sN">—</span></div>
+        <div class="row"><span class="l">S₁ · eigenvector₁</span><span class="v" id="s1">—</span></div>
+        <div class="row"><span class="l">S₂ · eigenvector₂</span><span class="v" id="s2">—</span></div>
+        <div class="row"><span class="l">S₃ · eigenvector₃</span><span class="v" id="s3">—</span></div>
+        <div class="row"><span class="l">Woodcock K = ln(S₁/S₂)/ln(S₂/S₃)</span><span class="v hl" id="wK">—</span></div>
+        <div class="row"><span class="l">Woodcock C = ln(S₁/S₃)</span><span class="v" id="wC">—</span></div>
+        <div class="row"><span class="l">Fabric</span><span class="v" id="fab">—</span></div>
+      </div>
+
+      <div class="card">
+        <div class="k">Fisher statistics</div>
+        <div class="row"><span class="l">Mean vector (trend / plunge)</span><span class="v" id="fMean">—</span></div>
+        <div class="row"><span class="l">Mean plane (strike / dip, RHR)</span><span class="v hl" id="fPlane">—</span></div>
+        <div class="row"><span class="l">R̄ resultant length</span><span class="v" id="fR">—</span></div>
+        <div class="row"><span class="l">κ concentration</span><span class="v" id="fK">—</span></div>
+        <div class="row"><span class="l">α₉₅ confidence cone</span><span class="v" id="fA">—</span></div>
+      </div>
+
+      <div class="card" id="foldCard" style="display:none">
+        <span class="tag o" id="foldTag"></span>
+        <div class="row"><span class="l">π-axis (fold axis) trend / plunge</span><span class="v hl" id="axTP">—</span></div>
+        <div class="row"><span class="l">Profile plane (strike / dip)</span><span class="v" id="axPlane">—</span></div>
+        <div class="row"><span class="l">Girdle scatter, mean angular deviation</span><span class="v" id="axDev">—</span></div>
+      </div>
+
+      <div class="card">
+        <div class="k">Methods paragraph — paste into the paper</div>
+        <pre id="methods">—</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= added: the tools a structural geologist reaches for ================= -->
+<div class="card" style="border-color:rgba(123,169,214,.45)">
+  <div class="k">Two planes</div>
+  <div class="g2">
+    <label class="f"><span>Plane 1 strike / dip</span><input id="x1" placeholder="045 60"></label>
+    <label class="f"><span>Plane 2 strike / dip</span><input id="x2" placeholder="310 40"></label>
+  </div>
+  <button class="btn ghost sm" id="xGo">Intersection and angle</button>
+  <div class="row"><span class="l">Line of intersection</span><span class="v hl" id="xInt">—</span></div>
+  <div class="row"><span class="l">Acute angle between them</span><span class="v" id="xAng">—</span></div>
+  <div class="row"><span class="l">Bisector (acute)</span><span class="v" id="xBis">—</span></div>
+  <p class="hint">The intersection is the fold axis where two limbs meet, the hinge line of a
+  bedding–cleavage pair, and the sliding direction of a rock wedge. <b>One cross product, three uses.</b></p>
+</div>
+
+<div class="card" style="border-color:rgba(123,169,214,.45)">
+  <div class="k">Rake, trend and plunge</div>
+  <div class="g3">
+    <label class="f"><span>Plane strike / dip</span><input id="rkPlane" placeholder="120 55"></label>
+    <label class="f"><span>Rake from strike</span><input id="rkR" type="number" inputmode="numeric" placeholder="35"></label>
+    <label class="f"><span>&nbsp;</span><button class="btn ghost sm" id="rkGo" style="align-self:end">→ trend/plunge</button></label>
+  </div>
+  <div class="row"><span class="l">Line</span><span class="v hl" id="rkOut">—</span></div>
+  <div class="g3">
+    <label class="f"><span>Or a measured line</span><input id="rkTP" placeholder="215 28"></label>
+    <label class="f"><span>&nbsp;</span><button class="btn ghost sm" id="rkBack" style="align-self:end">→ rake</button></label>
+    <label class="f"><span>&nbsp;</span><span class="v hl" id="rkR2" style="align-self:end">—</span></label>
+  </div>
+  <p class="hint">Slickenlines are measured as a rake in the fault plane but plotted as a trend and
+  plunge. <b>This is the conversion, and it is easy to get wrong by hand on a steep plane.</b></p>
+</div>
+
+<div class="card" style="border-color:rgba(217,182,90,.45)">
+  <div class="k">Unfold — rotate everything about an axis</div>
+  <p class="teach">Restore tilted bedding to horizontal and see what the other structures looked like
+  before the folding. <b>Rotate about the fold axis by the amount that flattens the bedding.</b></p>
+  <div class="g3">
+    <label class="f"><span>Axis trend</span><input id="rtT" type="number" inputmode="numeric" placeholder="060"></label>
+    <label class="f"><span>Axis plunge</span><input id="rtP" type="number" inputmode="numeric" placeholder="10"></label>
+    <label class="f"><span>Rotate by</span><input id="rtA" type="number" inputmode="numeric" placeholder="-35"></label>
+  </div>
+  <div class="g2">
+    <button class="btn ghost sm" id="rtAxis">Use the fold axis just computed</button>
+    <button class="btn" id="rtGo">Rotate the data</button>
+  </div>
+  <div class="row"><span class="l">Planes rotated</span><span class="v" id="rtN">—</span></div>
+  <p class="hint" id="rtNote">The rotated set replaces what is in the box above, so every statistic
+  below recomputes. <b>Rotation is a hypothesis</b> — it assumes the folding was cylindrical and
+  rigid, which is a real assumption, not a formality.</p>
+  <button class="btn ghost sm" id="rtUndo">Put the original data back</button>
+</div>
+
+<div class="card" style="border-color:rgba(228,85,58,.45)">
+  <div class="k">Fault slip — P and T axes</div>
+  <p class="teach">Give a fault plane and the rake of its slickenlines, and say which way the hanging
+  wall went. The shortening and extension axes follow. <b>Rake +90 is pure down-dip slip;
+  −90 is up-dip.</b></p>
+  <div class="g3">
+    <label class="f"><span>Fault strike / dip</span><input id="ftP" placeholder="000 60"></label>
+    <label class="f"><span>Rake</span><input id="ftR" type="number" inputmode="numeric" placeholder="90"></label>
+    <label class="f"><span>&nbsp;</span><button class="btn ghost sm" id="ftGo" style="align-self:end">Compute</button></label>
+  </div>
+  <div class="row"><span class="l">Slip direction</span><span class="v" id="ftSlip">—</span></div>
+  <div class="row"><span class="l">P — shortening</span><span class="v big hl" id="ftP1">—</span></div>
+  <div class="row"><span class="l">T — extension</span><span class="v big" id="ftT">—</span></div>
+  <div class="row"><span class="l">B — intermediate</span><span class="v" id="ftB">—</span></div>
+  <div class="row"><span class="l">Sense</span><span class="v" id="ftSense">—</span></div>
+  <p class="hint">P and T are <b>kinematic axes, not stress axes</b>. They describe the movement on
+  this one fault. Calling them σ₁ and σ₃ assumes the fault slipped at 45° to the principal stresses,
+  which is rarely exactly true and is the commonest overreach in fault analysis.</p>
+</div>
+
+<div class="card" style="border-color:rgba(92,170,134,.45)">
+  <div class="k">Bingham axes and Woodcock shape</div>
+  <button class="btn ghost sm" id="bgGo">Analyse the data above</button>
+  <div class="row"><span class="l">N</span><span class="v" id="bgN">—</span></div>
+  <div class="row"><span class="l">Eigenvalues τ₁ τ₂ τ₃</span><span class="v" id="bgTau">—</span></div>
+  <div class="row"><span class="l">Maximum axis (cluster)</span><span class="v hl" id="bgE1">—</span></div>
+  <div class="row"><span class="l">Intermediate</span><span class="v" id="bgE2">—</span></div>
+  <div class="row"><span class="l">Minimum axis (girdle pole / fold axis)</span><span class="v hl" id="bgE3">—</span></div>
+  <div class="row"><span class="l">Woodcock K — shape</span><span class="v big" id="bgK">—</span></div>
+  <div class="row"><span class="l">Woodcock C — strength</span><span class="v" id="bgC">—</span></div>
+  <p class="teach" id="bgWord"></p>
+</div>
+
+<div class="card"><div class="k">Share</div><button class="btn ghost sm" id="shNet">Share the stereonet as a picture</button><button class="btn ghost sm" id="shData">Share the data as a file</button><p class="hint">A picture for the paper, the numbers for the co-author.</p></div>
+
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var D2R=Math.PI/180, R2D=180/Math.PI;
+var fmt='rhr', mode='poles', DATA=[];   // DATA = array of unit vectors [N,E,Down] of the plotted directions
+var META=[];                            // original numbers for planes
+
+/* ---------- vector helpers ---------- */
+function tpToVec(tr,pl){var t=tr*D2R,p=pl*D2R;return [Math.cos(p)*Math.cos(t),Math.cos(p)*Math.sin(t),Math.sin(p)];}
+function vecToTP(v){var w=(v[2]<0)?[-v[0],-v[1],-v[2]]:v.slice();
+  var pl=Math.asin(Math.max(-1,Math.min(1,w[2])))*R2D;
+  var tr=(Math.atan2(w[1],w[0])*R2D+360)%360;return [tr,pl];}
+function poleFromRHR(strike,dip){ // pole trend = strike-90, plunge = 90-dip
+  return tpToVec(((strike-90)+360)%360, 90-dip);}
+function planeFromPole(v){var tp=vecToTP(v);var dipDir=(tp[0]+180)%360, dip=90-tp[1];
+  return [((dipDir-90)+360)%360, dip];}  // [strike RHR, dip]
+function norm(v){var m=Math.hypot(v[0],v[1],v[2])||1;return [v[0]/m,v[1]/m,v[2]/m];}
+
+/* ---------- Jacobi eigen-decomposition of symmetric 3x3 ---------- */
+function jacobi(A){
+  var a=[[A[0][0],A[0][1],A[0][2]],[A[1][0],A[1][1],A[1][2]],[A[2][0],A[2][1],A[2][2]]];
+  var v=[[1,0,0],[0,1,0],[0,0,1]];
+  for(var sweep=0;sweep<50;sweep++){
+    var off=Math.abs(a[0][1])+Math.abs(a[0][2])+Math.abs(a[1][2]);
+    if(off<1e-12)break;
+    for(var p=0;p<2;p++)for(var q=p+1;q<3;q++){
+      if(Math.abs(a[p][q])<1e-15)continue;
+      var theta=(a[q][q]-a[p][p])/(2*a[p][q]);
+      var t=Math.sign(theta||1)/(Math.abs(theta)+Math.sqrt(theta*theta+1));
+      var c=1/Math.sqrt(t*t+1), s=t*c;
+      for(var k=0;k<3;k++){
+        var akp=a[k][p],akq=a[k][q];
+        a[k][p]=c*akp-s*akq; a[k][q]=s*akp+c*akq;}
+      for(k=0;k<3;k++){
+        var apk=a[p][k],aqk=a[q][k];
+        a[p][k]=c*apk-s*aqk; a[q][k]=s*apk+c*aqk;}
+      for(k=0;k<3;k++){
+        var vkp=v[k][p],vkq=v[k][q];
+        v[k][p]=c*vkp-s*vkq; v[k][q]=s*vkp+c*vkq;}
+    }
+  }
+  var out=[0,1,2].map(function(i){return {val:a[i][i],vec:[v[0][i],v[1][i],v[2][i]]};});
+  out.sort(function(x,y){return y.val-x.val;});
+  return out;
+}
+
+/* ---------- parsing ---------- */
+function parse(){
+  var lines=$('#raw').value.split(/\r?\n/), ok=0, bad=0;
+  DATA=[];META=[];
+  lines.forEach(function(ln){
+    ln=ln.trim(); if(!ln||/^[#;\/]/.test(ln))return;
+    var m=ln.split(/[\s,;\t]+/).map(parseFloat).filter(function(x){return !isNaN(x);});
+    if(m.length<2){bad++;return;}
+    var a=m[0],b=m[1];
+    if(fmt==='rhr'){ if(b<0||b>90){bad++;return;} DATA.push(poleFromRHR(a,b)); META.push([a,b]); }
+    else if(fmt==='dipdir'){ if(b<0||b>90){bad++;return;} var st=((a-90)+360)%360; DATA.push(poleFromRHR(st,b)); META.push([st,b]); }
+    else { if(b<0||b>90){bad++;return;} DATA.push(tpToVec(a,b)); META.push([a,b]); }
+    ok++;
+  });
+  $('#nOK').textContent=ok; $('#nBad').textContent=bad;
+  compute();
+}
+
+/* ---------- statistics ---------- */
+var STATS=null;
+function compute(){
+  var n=DATA.length;
+  if(n<2){STATS=null;draw();blank();return;}
+  // lower-hemisphere normalise
+  var X=DATA.map(function(v){return v[2]<0?[-v[0],-v[1],-v[2]]:v;});
+  // orientation tensor
+  var T=[[0,0,0],[0,0,0],[0,0,0]];
+  X.forEach(function(v){for(var i=0;i<3;i++)for(var j=0;j<3;j++)T[i][j]+=v[i]*v[j];});
+  for(var i=0;i<3;i++)for(var j=0;j<3;j++)T[i][j]/=n;
+  var E=jacobi(T);
+  var S=[E[0].val,E[1].val,E[2].val];
+  var K=Math.log(S[0]/S[1])/Math.log(S[1]/S[2]);
+  var C=Math.log(S[0]/S[2]);
+  // Fisher on the mean-vector hemisphere (flip to agree with e1)
+  var e1=E[0].vec;
+  var sum=[0,0,0];
+  X.forEach(function(v){var s=(v[0]*e1[0]+v[1]*e1[1]+v[2]*e1[2])<0?-1:1;
+    sum[0]+=s*v[0];sum[1]+=s*v[1];sum[2]+=s*v[2];});
+  var Rl=Math.hypot(sum[0],sum[1],sum[2]), mean=norm(sum), Rb=Rl/n;
+  var kappa=(n-1)/Math.max(1e-9,(n-Rl));
+  var a95=null;
+  if(n>1&&Rl<n){
+    var f=Math.pow(1/0.05,1/(n-1))-1;
+    var c=1-((n-Rl)/Rl)*f;
+    if(c>=-1&&c<=1) a95=Math.acos(c)*R2D;
+  }
+  STATS={n:n,S:S,E:E,K:K,C:C,mean:mean,Rb:Rb,kappa:kappa,a95:a95,X:X};
+  show();draw();
+}
+function blank(){
+  ['sN','s1','s2','s3','wK','wC','fab','fMean','fPlane','fR','fK','fA'].forEach(function(id){$('#'+id).textContent='—';});
+  $('#foldCard').style.display='none';$('#methods').textContent='—';
+}
+function fmtTP(v){var t=vecToTP(v);return String(Math.round(t[0])).padStart(3,'0')+' / '+String(Math.round(t[1])).padStart(2,'0');}
+function show(){
+  var s=STATS;if(!s)return;
+  $('#sN').textContent=s.n;
+  $('#s1').textContent=s.S[0].toFixed(4)+'  ·  '+fmtTP(s.E[0].vec);
+  $('#s2').textContent=s.S[1].toFixed(4)+'  ·  '+fmtTP(s.E[1].vec);
+  $('#s3').textContent=s.S[2].toFixed(4)+'  ·  '+fmtTP(s.E[2].vec);
+  $('#wK').textContent=isFinite(s.K)?s.K.toFixed(3):'—';
+  $('#wC').textContent=s.C.toFixed(3);
+  var fab = !isFinite(s.K) ? 'undefined'
+    : s.K>2 ? 'strong cluster' : s.K>1 ? 'cluster' : s.K>0.5 ? 'weak girdle' : 'girdle';
+  var strength = s.C>3?'strong':s.C>1.5?'moderate':'weak';
+  $('#fab').textContent=fab+' · '+strength;
+  $('#fMean').textContent=fmtTP(s.mean);
+  var pl=planeFromPole(s.mean);
+  $('#fPlane').textContent=String(Math.round(pl[0])).padStart(3,'0')+' / '+String(Math.round(pl[1])).padStart(2,'0');
+  $('#fR').textContent=s.Rb.toFixed(4);
+  $('#fK').textContent=s.kappa.toFixed(1);
+  $('#fA').textContent=s.a95!=null?s.a95.toFixed(1)+'°':'n/a';
+
+  // fold detection: girdle fabric -> pi-axis is eigenvector of SMALLEST eigenvalue
+  if(isFinite(s.K)&&s.K<1&&s.n>=6){
+    var ax=s.E[2].vec, t=vecToTP(ax);
+    var dev=0;s.X.forEach(function(v){
+      var d=Math.abs(v[0]*ax[0]+v[1]*ax[1]+v[2]*ax[2]);dev+=Math.asin(Math.min(1,d))*R2D;});
+    dev/=s.n;
+    $('#foldCard').style.display='flex';
+    $('#foldTag').textContent='Girdle — cylindrical fold';
+    $('#axTP').textContent=String(Math.round(t[0])).padStart(3,'0')+' / '+String(Math.round(t[1])).padStart(2,'0');
+    var pp=planeFromPole(ax);
+    $('#axPlane').textContent=String(Math.round(pp[0])).padStart(3,'0')+' / '+String(Math.round(pp[1])).padStart(2,'0');
+    $('#axDev').textContent=dev.toFixed(1)+'°';
+  } else $('#foldCard').style.display='none';
+  writeMethods();
+}
+function writeMethods(){
+  var s=STATS;if(!s){$('#methods').textContent='—';return;}
+  var pl=planeFromPole(s.mean), fab=(isFinite(s.K)&&s.K>1)?'cluster':'girdle';
+  var txt='Orientation data (n = '+s.n+') were plotted as poles on a lower-hemisphere equal-area\n'+
+  '(Schmidt) projection. The orientation tensor was computed as T = (1/n) Σ xᵢxᵢᵀ over the\n'+
+  'unit pole vectors and decomposed to normalised eigenvalues S₁ = '+s.S[0].toFixed(4)+
+  ', S₂ = '+s.S[1].toFixed(4)+', S₃ = '+s.S[2].toFixed(4)+'. Woodcock\'s shape parameter\n'+
+  'K = ln(S₁/S₂)/ln(S₂/S₃) = '+(isFinite(s.K)?s.K.toFixed(2):'n/a')+' and strength C = ln(S₁/S₃) = '+s.C.toFixed(2)+
+  ', indicating a\n'+fab+' fabric. Fisher statistics give a mean vector of '+fmtTP(s.mean)+
+  ' (trend/plunge),\ncorresponding to a mean plane of '+String(Math.round(pl[0])).padStart(3,'0')+'/'+
+  String(Math.round(pl[1])).padStart(2,'0')+' (strike/dip, right-hand rule), with R̄ = '+s.Rb.toFixed(3)+
+  ',\nκ = '+s.kappa.toFixed(1)+(s.a95!=null?(' and α₉₅ = '+s.a95.toFixed(1)+'°'):'')+'.';
+  if(isFinite(s.K)&&s.K<1&&s.n>=6){
+    var t=vecToTP(s.E[2].vec);
+    txt+='\nThe girdle distribution is consistent with cylindrical folding about a π-axis of\n'+
+      String(Math.round(t[0])).padStart(3,'0')+'/'+String(Math.round(t[1])).padStart(2,'0')+
+      ' (trend/plunge), taken as the eigenvector of the smallest eigenvalue.';
+  }
+  txt+='\n\nComputed offline in Dr. Norrie\'s Geologist App. Methods after Woodcock (1977)\n'+
+       'and Fisher (1953); density contouring after Kamb (1959).';
+  $('#methods').textContent=txt;
+}
+
+/* ---------- plotting ---------- */
+function proj(v,c,R){ // equal-area (Schmidt), lower hemisphere
+  var w=(v[2]<0)?[-v[0],-v[1],-v[2]]:v;
+  var r=R*Math.sqrt(1-w[2]), h=Math.hypot(w[0],w[1])||1e-9;   // equal area: r = R*sqrt(1-z)
+  return [c+r*(w[1]/h), c-r*(w[0]/h)];
+}
+function greatCircle(strike,dip,c,R){
+  // rotate a set of points on the plane
+  var pole=poleFromRHR(strike,dip);
+  // build an orthonormal basis in the plane
+  var a=norm(tpToVec(strike,0));                       // strike line, horizontal
+  var b=norm([pole[1]*a[2]-pole[2]*a[1], pole[2]*a[0]-pole[0]*a[2], pole[0]*a[1]-pole[1]*a[0]]);
+  var pts=[];
+  for(var i=0;i<=90;i++){var th=(i/90)*Math.PI;
+    var v=[a[0]*Math.cos(th)+b[0]*Math.sin(th),a[1]*Math.cos(th)+b[1]*Math.sin(th),a[2]*Math.cos(th)+b[2]*Math.sin(th)];
+    pts.push(proj(v,c,R));}
+  return pts;
+}
+function kamb(c,R){
+  // Kamb (1959) counting: expected count E = 3, counting-circle area fraction A = 3/n
+  var n=STATS.n, A=3/n, cosR=1-A, sig=Math.sqrt(3*(1-A));
+  var cells=[],step=8;
+  for(var y=-R;y<=R;y+=step)for(var x=-R;x<=R;x+=step){
+    var rr=Math.hypot(x,y); if(rr>R)continue;
+    // invert equal-area projection to a direction
+    var rho=rr/R, z=1-rho*rho*2*0.5*2/2; // placeholder replaced below
+    var s=rr/R; var zz=1-s*s; // equal-area: r = R*sqrt(1-z)  =>  z = 1 - (r/R)^2
+    zz=1-Math.pow(rr/R,2);
+    var hor=Math.sqrt(Math.max(0,1-zz*zz));
+    var az=Math.atan2(x,-y);
+    var v=[hor*Math.cos(az),hor*Math.sin(az),zz];
+    var cnt=0;
+    STATS.X.forEach(function(p){var d=Math.abs(p[0]*v[0]+p[1]*v[1]+p[2]*v[2]);if(d>=cosR)cnt++;});
+    cells.push({x:x,y:y,s:(cnt-3)/sig});
+  }
+  return cells;
+}
+function draw(){
+  var S=560,c=S/2,R=S*0.42,g=[];
+  g.push('<rect width="'+S+'" height="'+S+'" fill="#0C1012"/>');
+  if(mode==='contour'&&STATS){
+    var cells=kamb(c,R);
+    cells.forEach(function(q){
+      if(q.s<=0)return;
+      var a=Math.min(0.85,q.s/8);
+      g.push('<rect x="'+(c+q.x-4)+'" y="'+(c+q.y-4)+'" width="8" height="8" fill="#5CAA86" opacity="'+a.toFixed(3)+'"/>');
+    });
+  }
+  g.push('<circle cx="'+c+'" cy="'+c+'" r="'+R+'" fill="none" stroke="#2A3438" stroke-width="2"/>');
+  g.push('<circle cx="'+c+'" cy="'+c+'" r="'+(R*0.5)+'" fill="none" stroke="#1E272B" stroke-width="1"/>');
+  g.push('<path d="M'+c+' '+(c-R)+' V '+(c+R)+' M'+(c-R)+' '+c+' H '+(c+R)+'" stroke="#2A3438" stroke-width="1.5"/>');
+  ['N','E','S','W'].forEach(function(lb,i){
+    var pos=[[c,c-R-12],[c+R+14,c+5],[c,c+R+22],[c-R-14,c+5]][i];
+    g.push('<text x="'+pos[0]+'" y="'+pos[1]+'" fill="#69736E" font-family="monospace" font-size="15" text-anchor="middle">'+lb+'</text>');});
+
+  if(mode==='rose'){
+    var bins=new Array(36).fill(0);
+    META.forEach(function(m){var a=((m[0]%180)+180)%180;bins[Math.floor(a/5)]++;bins[Math.floor(a/5)+18]=bins[Math.floor(a/5)];});
+    var mx=Math.max.apply(null,bins)||1;
+    bins.forEach(function(v,i){
+      if(!v)return;var a0=(i*10-90)*D2R,a1=((i+1)*10-90)*D2R,rr=R*v/mx;
+      var x0=c+rr*Math.cos(a0),y0=c+rr*Math.sin(a0),x1=c+rr*Math.cos(a1),y1=c+rr*Math.sin(a1);
+      g.push('<path d="M'+c+' '+c+' L'+x0.toFixed(1)+' '+y0.toFixed(1)+' A'+rr.toFixed(1)+' '+rr.toFixed(1)+' 0 0 1 '+x1.toFixed(1)+' '+y1.toFixed(1)+' Z" fill="#5CAA86" opacity="0.75" stroke="#0C1012"/>');
+    });
+  } else if(mode==='planes'){
+    META.forEach(function(m){
+      if(fmt==='line')return;
+      var pts=greatCircle(m[0],m[1],c,R);
+      g.push('<polyline points="'+pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' ')+'" fill="none" stroke="#5CAA86" stroke-width="1" opacity="0.5"/>');
+    });
+  } else {
+    DATA.forEach(function(v){var p=proj(v,c,R);
+      g.push('<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="4.5" fill="#5CAA86" stroke="#0C1012" stroke-width="1.2"/>');});
+  }
+  if(STATS){
+    var mp=proj(STATS.mean,c,R);
+    g.push('<circle cx="'+mp[0].toFixed(1)+'" cy="'+mp[1].toFixed(1)+'" r="9" fill="none" stroke="#ECE9DE" stroke-width="2.5"/>');
+    if(STATS.a95!=null){
+      // small-circle of radius a95 about the mean
+      var pts=[],m=STATS.mean;
+      var ref=Math.abs(m[2])<0.9?[0,0,1]:[1,0,0];
+      var u=norm([m[1]*ref[2]-m[2]*ref[1],m[2]*ref[0]-m[0]*ref[2],m[0]*ref[1]-m[1]*ref[0]]);
+      var wv=norm([m[1]*u[2]-m[2]*u[1],m[2]*u[0]-m[0]*u[2],m[0]*u[1]-m[1]*u[0]]);
+      var ca=Math.cos(STATS.a95*D2R),sa=Math.sin(STATS.a95*D2R);
+      for(var i=0;i<=72;i++){var th=i/72*2*Math.PI;
+        var v=[m[0]*ca+sa*(u[0]*Math.cos(th)+wv[0]*Math.sin(th)),
+               m[1]*ca+sa*(u[1]*Math.cos(th)+wv[1]*Math.sin(th)),
+               m[2]*ca+sa*(u[2]*Math.cos(th)+wv[2]*Math.sin(th))];
+        if(v[2]<0)continue;pts.push(proj(v,c,R));}
+      if(pts.length>4)g.push('<polyline points="'+pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' ')+'" fill="none" stroke="#ECE9DE" stroke-width="1.4" stroke-dasharray="5 4" opacity="0.85"/>');
+    }
+    if(isFinite(STATS.K)&&STATS.K<1&&STATS.n>=6){
+      var ap=proj(STATS.E[2].vec,c,R);
+      g.push('<circle cx="'+ap[0].toFixed(1)+'" cy="'+ap[1].toFixed(1)+'" r="7" fill="#E58B4E" stroke="#0C1012" stroke-width="2"/>');
+    }
+  }
+  $('#plot').innerHTML=g.join('');
+  $('#legend').innerHTML = STATS ? ('white ring = Fisher mean · dashed = α₉₅ cone'+
+    ((isFinite(STATS.K)&&STATS.K<1&&STATS.n>=6)?' · orange = π-axis':'')) : 'paste or load data to begin';
+}
+
+/* ---------- ui ---------- */
+document.querySelectorAll('#fmt button').forEach(function(b){b.onclick=function(){
+  document.querySelectorAll('#fmt button').forEach(function(x){x.classList.toggle('on',x===b);});
+  fmt=b.dataset.f;parse();};});
+document.querySelectorAll('#mode button').forEach(function(b){b.onclick=function(){
+  document.querySelectorAll('#mode button').forEach(function(x){x.classList.toggle('on',x===b);});
+  mode=b.dataset.m;draw();};});
+$('#raw').addEventListener('input',parse);
+$('#bClear').onclick=function(){$('#raw').value='';parse();};
+$('#csv').onchange=function(e){var f=e.target.files[0];if(!f)return;
+  var r=new FileReader();r.onload=function(){$('#raw').value=r.result;parse();};r.readAsText(f);e.target.value='';};
+$('#bDemoF').onclick=function(){
+  var L=[];for(var i=0;i<160;i++){var t=(i/159)*150-75;
+    var st=(42+t*0.95+(Math.random()-0.5)*7+360)%360;
+    var dp=Math.max(4,Math.min(86,34+Math.sin(t*D2R)*30+(Math.random()-0.5)*6));
+    L.push(Math.round(st)+' '+Math.round(dp));}
+  $('#raw').value=L.join('\n');parse();};
+$('#bDemoC').onclick=function(){
+  var L=[];for(var i=0;i<220;i++){
+    L.push(Math.round((128+(Math.random()-0.5)*16+360)%360)+' '+Math.round(Math.max(2,Math.min(88,54+(Math.random()-0.5)*11))));}
+  $('#raw').value=L.join('\n');parse();};
+$('#bSvg').onclick=function(){
+  var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 560" width="560" height="560">'+$('#plot').innerHTML+'</svg>';
+  var b=new Blob([svg],{type:'image/svg+xml'}),u=URL.createObjectURL(b);
+  var a=document.createElement('a');a.href=u;a.download='stereonet.svg';document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(u);a.remove();},400);};
+$('#bCsv').onclick=function(){
+  if(!STATS){return;}
+  var s=STATS,rows=[['parameter','value'],['n',s.n],
+    ['S1',s.S[0].toFixed(6)],['S2',s.S[1].toFixed(6)],['S3',s.S[2].toFixed(6)],
+    ['e1_trend_plunge',fmtTP(s.E[0].vec)],['e2_trend_plunge',fmtTP(s.E[1].vec)],['e3_trend_plunge',fmtTP(s.E[2].vec)],
+    ['Woodcock_K',isFinite(s.K)?s.K.toFixed(4):''],['Woodcock_C',s.C.toFixed(4)],
+    ['mean_trend_plunge',fmtTP(s.mean)],['Rbar',s.Rb.toFixed(6)],['kappa',s.kappa.toFixed(3)],
+    ['alpha95_deg',s.a95!=null?s.a95.toFixed(3):'']];
+  var csv=rows.map(function(r){return r.join(',');}).join('\n');
+  var b=new Blob([csv],{type:'text/csv'}),u=URL.createObjectURL(b);
+  var a=document.createElement('a');a.href=u;a.download='structural_stats.csv';document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(u);a.remove();},400);};
+
+draw();
+
+/* readings handed over from the clinometer */
+(function(){
+  try{
+    var h=localStorage.getItem('norrie_struct_in');
+    if(!h||!h.trim())return;
+    var t=document.getElementById('raw');
+    if(!t)return;
+    t.value=h.trim();
+    localStorage.removeItem('norrie_struct_in');
+    var n=h.trim().split(String.fromCharCode(10)).length;
+    var b=document.createElement('p');
+    b.className='hint'; b.style.color='var(--green)';
+    b.textContent=n+' readings brought over from the clinometer.';
+    t.parentNode.insertBefore(b,t.nextSibling);
+    if(typeof compute==='function')compute();
+  }catch(e){}
+})();
+
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){
+      if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+<script>
+/* ================= added structural tools =================
+   Self-contained in ENU (east, north, up) so nothing here can be confused with
+   the [north, east, down] frame the stereonet above uses. Inputs and outputs are
+   strike/dip and trend/plunge, which belong to no frame at all.
+   For an UPWARD normal the dip direction is atan2(nx, ny) — established by
+   sampling which way a real surface falls, not by assuming a convention.     */
+(function(){
+"use strict";
+var DD=Math.PI/180, RR=180/Math.PI;
+var $=function(s){return document.querySelector(s);};
+function nrm(v){var m=Math.hypot(v[0],v[1],v[2])||1;return [v[0]/m,v[1]/m,v[2]/m];}
+function crs(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
+function dt(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
+function azm(e,n){return (Math.atan2(e,n)*RR+360)%360;}
+function poleOf(st,dp){var dd=(st+90)*DD,d=dp*DD;
+  return [Math.sin(dd)*Math.sin(d),Math.cos(dd)*Math.sin(d),Math.cos(d)];}
+function planeOf(p){var v=p.slice();if(v[2]<0)v=[-v[0],-v[1],-v[2]];
+  var dip=Math.acos(Math.min(1,v[2]))*RR, dd=azm(v[0],v[1]);
+  return {strike:(dd-90+360)%360,dip:dip,dipDir:dd};}
+function lineOf(tr,pl){var t=tr*DD,p=pl*DD;
+  return [Math.sin(t)*Math.cos(p),Math.cos(t)*Math.cos(p),-Math.sin(p)];}
+function tpOf(v){var w=v.slice();if(w[2]>0)w=[-w[0],-w[1],-w[2]];
+  return {trend:azm(w[0],w[1]),plunge:Math.asin(Math.min(1,-w[2]))*RR};}
+function dipVec(st,dp){return lineOf((st+90)%360,dp);}
+function fromRake(st,dp,rk){
+  var s=lineOf(st,0),d=dipVec(st,dp),r=rk*DD;
+  return nrm([s[0]*Math.cos(r)+d[0]*Math.sin(r),
+              s[1]*Math.cos(r)+d[1]*Math.sin(r),
+              s[2]*Math.cos(r)+d[2]*Math.sin(r)]);
+}
+function toRake(st,dp,v){
+  var s=lineOf(st,0),d=dipVec(st,dp),u=nrm(v);
+  return Math.atan2(dt(u,d),dt(u,s))*RR;
+}
+function rot(v,tr,pl,th){
+  var k=nrm(lineOf(tr,pl)),t=th*DD,kv=crs(k,v),kd=dt(k,v),c=Math.cos(t),s=Math.sin(t);
+  return [v[0]*c+kv[0]*s+k[0]*kd*(1-c),
+          v[1]*c+kv[1]*s+k[1]*kd*(1-c),
+          v[2]*c+kv[2]*s+k[2]*kd*(1-c)];
+}
+function pad3(v){return String(Math.round(v)).padStart(3,'0');}
+function fmtP(p){return pad3(p.strike)+' / '+Math.round(p.dip);}
+function fmtL(l){return pad3(l.trend)+' → '+Math.round(l.plunge);}
+function parse2(s){
+  var m=String(s||'').trim().split(/[\s,\/]+/).map(parseFloat);
+  return (m.length>=2 && !isNaN(m[0]) && !isNaN(m[1])) ? m : null;
+}
+
+/* ---------- two planes ---------- */
+$('#xGo').onclick=function(){
+  var a=parse2($('#x1').value), b=parse2($('#x2').value);
+  if(!a||!b){$('#xInt').textContent='enter both as strike dip';return;}
+  var p1=poleOf(a[0],a[1]), p2=poleOf(b[0],b[1]);
+  var i=crs(p1,p2);
+  if(Math.hypot(i[0],i[1],i[2])<1e-9){
+    $('#xInt').textContent='the planes are parallel';
+    $('#xAng').textContent='0°';$('#xBis').textContent='—';return;}
+  $('#xInt').textContent=fmtL(tpOf(nrm(i)));
+  var ang=Math.acos(Math.min(1,Math.abs(dt(p1,p2))))*RR;
+  $('#xAng').textContent=ang.toFixed(1)+'°';
+  var s1=p1, s2=(dt(p1,p2)<0)?[-p2[0],-p2[1],-p2[2]]:p2;
+  $('#xBis').textContent=fmtP(planeOf(nrm([s1[0]+s2[0],s1[1]+s2[1],s1[2]+s2[2]])));
+};
+
+/* ---------- rake ---------- */
+$('#rkGo').onclick=function(){
+  var p=parse2($('#rkPlane').value), r=parseFloat($('#rkR').value);
+  if(!p||isNaN(r)){$('#rkOut').textContent='enter the plane and the rake';return;}
+  $('#rkOut').textContent=fmtL(tpOf(fromRake(p[0],p[1],r)));
+};
+$('#rkBack').onclick=function(){
+  var p=parse2($('#rkPlane').value), l=parse2($('#rkTP').value);
+  if(!p||!l){$('#rkR2').textContent='need both';return;}
+  var v=lineOf(l[0],l[1]);
+  var n=poleOf(p[0],p[1]);
+  var off=Math.abs(Math.asin(Math.max(-1,Math.min(1,dt(nrm(v),n))))*RR);
+  var rk=toRake(p[0],p[1],v);
+  $('#rkR2').innerHTML=rk.toFixed(1)+'°'+(off>3?
+    ' <span style="color:var(--oxide)">('+off.toFixed(0)+'° off the plane)</span>':'');
+};
+
+/* ---------- rotation ---------- */
+var ORIG=null;
+$('#rtAxis').onclick=function(){
+  /* the fold axis is the minimum eigenvector, which the analysis above reports */
+  var b=lastBingham();
+  if(!b){$('#rtNote').textContent='Run the Bingham analysis first.';return;}
+  var e3=tpOf(b.e3.vec);
+  $('#rtT').value=Math.round(e3.trend);
+  $('#rtP').value=Math.round(e3.plunge);
+};
+$('#rtGo').onclick=function(){
+  var t=parseFloat($('#rtT').value), p=parseFloat($('#rtP').value), a=parseFloat($('#rtA').value);
+  var ta=$('#raw');
+  if(!ta||[t,p,a].some(isNaN)){$('#rtNote').textContent='Axis trend, plunge and angle are all needed.';return;}
+  if(ORIG===null)ORIG=ta.value;
+  var lines=ta.value.split('\n'), out=[], n=0;
+  lines.forEach(function(L){
+    var v=parse2(L);
+    if(!v){out.push(L);return;}
+    var pl=planeOf(rot(poleOf(v[0],v[1]),t,p,a));
+    out.push(pad3(pl.strike)+' '+Math.round(pl.dip));n++;
+  });
+  ta.value=out.join('\n');
+  $('#rtN').textContent=n;
+  $('#rtNote').innerHTML='<b style="color:var(--gold)">'+n+' planes rotated '+a+'° about '+
+    pad3(t)+'/'+Math.round(p)+'.</b> Recompute above to see the restored geometry. '+
+    'Rotation assumes the folding was cylindrical and rigid — a real assumption, not a formality.';
+  if(typeof compute==='function')compute();
+};
+$('#rtUndo').onclick=function(){
+  var ta=$('#raw');
+  if(ORIG===null||!ta)return;
+  ta.value=ORIG;ORIG=null;
+  $('#rtN').textContent='—';
+  $('#rtNote').textContent='Original data restored.';
+  if(typeof compute==='function')compute();
+};
+
+/* ---------- fault slip ---------- */
+$('#ftGo').onclick=function(){
+  var p=parse2($('#ftP').value), r=parseFloat($('#ftR').value);
+  if(!p||isNaN(r)){$('#ftP1').textContent='enter the fault and the rake';return;}
+  var n=poleOf(p[0],p[1]), s=fromRake(p[0],p[1],r);
+  var P=nrm([n[0]-s[0],n[1]-s[1],n[2]-s[2]]);
+  var T=nrm([n[0]+s[0],n[1]+s[1],n[2]+s[2]]);
+  var B=nrm(crs(P,T));
+  var Ptp=tpOf(P), Ttp=tpOf(T);
+  $('#ftSlip').textContent=fmtL(tpOf(s));
+  $('#ftP1').textContent=fmtL(Ptp);
+  $('#ftT').textContent=fmtL(Ttp);
+  $('#ftB').textContent=fmtL(tpOf(B));
+  var sense;
+  if(Ptp.plunge>52&&Ttp.plunge<38)sense='<b style="color:var(--blue)">normal</b> — vertical shortening, horizontal extension';
+  else if(Ttp.plunge>52&&Ptp.plunge<38)sense='<b style="color:var(--red)">reverse or thrust</b> — horizontal shortening';
+  else if(Ptp.plunge<38&&Ttp.plunge<38)sense='<b style="color:var(--gold)">strike-slip</b> — both axes shallow';
+  else sense='<b>oblique</b> — neither axis is clearly steep or shallow';
+  $('#ftSense').innerHTML=sense;
+};
+
+/* ---------- Bingham ---------- */
+var LASTB=null;
+function lastBingham(){return LASTB;}
+function jacobi(A){
+  var a=[[A[0][0],A[0][1],A[0][2]],[A[1][0],A[1][1],A[1][2]],[A[2][0],A[2][1],A[2][2]]];
+  var v=[[1,0,0],[0,1,0],[0,0,1]];
+  for(var sw=0;sw<64;sw++){
+    if(Math.abs(a[0][1])+Math.abs(a[0][2])+Math.abs(a[1][2])<1e-14)break;
+    [[0,1],[0,2],[1,2]].forEach(function(pq){
+      var p=pq[0],q=pq[1];
+      if(Math.abs(a[p][q])<1e-18)return;
+      var th=(a[q][q]-a[p][p])/(2*a[p][q]);
+      var t=(th>=0?1:-1)/(Math.abs(th)+Math.sqrt(th*th+1));
+      var c=1/Math.sqrt(t*t+1), s=t*c, k;
+      for(k=0;k<3;k++){var kp=a[k][p],kq=a[k][q];a[k][p]=c*kp-s*kq;a[k][q]=s*kp+c*kq;}
+      for(k=0;k<3;k++){var pk=a[p][k],qk=a[q][k];a[p][k]=c*pk-s*qk;a[q][k]=s*pk+c*qk;}
+      for(k=0;k<3;k++){var vp=v[k][p],vq=v[k][q];v[k][p]=c*vp-s*vq;v[k][q]=s*vp+c*vq;}
+    });
+  }
+  var e=[{val:a[0][0],vec:[v[0][0],v[1][0],v[2][0]]},
+         {val:a[1][1],vec:[v[0][1],v[1][1],v[2][1]]},
+         {val:a[2][2],vec:[v[0][2],v[1][2],v[2][2]]}];
+  e.sort(function(x,y){return y.val-x.val;});
+  return e;
+}
+$('#bgGo').onclick=function(){
+  var ta=$('#raw');
+  if(!ta){$('#bgWord').textContent='No data box found.';return;}
+  var vs=[];
+  ta.value.split('\n').forEach(function(L){
+    var v=parse2(L);
+    if(v)vs.push(poleOf(v[0],v[1]));
+  });
+  if(vs.length<3){$('#bgWord').textContent='At least three planes are needed.';return;}
+  var T=[[0,0,0],[0,0,0],[0,0,0]];
+  vs.forEach(function(v){var u=nrm(v);
+    for(var i=0;i<3;i++)for(var j=0;j<3;j++)T[i][j]+=u[i]*u[j];});
+  for(var i=0;i<3;i++)for(var j=0;j<3;j++)T[i][j]/=vs.length;
+  var e=jacobi(T);
+  /* a perfect girdle makes tau3 a tiny negative number and the logs turn to NaN */
+  var EPS=1e-12;
+  var t1=Math.max(e[0].val,EPS),t2=Math.max(e[1].val,EPS),t3=Math.max(e[2].val,EPS);
+  var den=Math.log(t2/t3);
+  var K=den>1e-9?Math.log(t1/t2)/den:Infinity, C=Math.log(t1/t3);
+  LASTB={e1:e[0],e2:e[1],e3:e[2],K:K,C:C,N:vs.length};
+  $('#bgN').textContent=vs.length;
+  $('#bgTau').textContent=e.map(function(x){return x.val.toFixed(4);}).join('  ');
+  $('#bgE1').textContent=fmtL(tpOf(e[0].vec));
+  $('#bgE2').textContent=fmtL(tpOf(e[1].vec));
+  $('#bgE3').textContent=fmtL(tpOf(e[2].vec));
+  $('#bgK').textContent=isFinite(K)?K.toFixed(3):'∞';
+  $('#bgC').textContent=C.toFixed(3);
+  var shape = K>1.2 ? '<b>a cluster</b> — the poles group about one direction, so the planes are all roughly parallel'
+    : K<0.8 ? '<b>a girdle</b> — the poles lie on a great circle, which is what folded bedding does. '+
+      'The minimum axis, <b>'+fmtL(tpOf(e[2].vec))+'</b>, is then the fold axis.'
+    : '<b>neither clearly</b> — the distribution is between a cluster and a girdle, and calling it '+
+      'either would be reading more into it than is there';
+  var strength = C<1 ? ' The concentration is weak (C below 1), so treat the shape as a hint rather than a result.'
+    : C<3 ? ' Moderately concentrated.'
+    : ' Strongly concentrated (C above 3), so the shape is well determined.';
+  $('#bgWord').innerHTML='This is '+shape+'.'+strength+
+    ' <span class="hint">K and C after Woodcock (1977); the axes are the maximum-likelihood Bingham axes.</span>';
+};
+})();
+
+</script>
+  <script src="/share.js">
+(function(){function r(f){if(window.NSHARE)f();else setTimeout(function(){r(f);},200);}r(function(){
+  NSHARE.attach('#shNet',function(){
+    var el=document.getElementById('plot'); if(!el)return null;
+    el.setAttribute('data-name','stereonet'); return el;
+  });
+  NSHARE.attach('#shData',function(){
+    var ta=document.getElementById('raw');
+    if(!ta||!ta.value.trim())return null;
+    return {name:'orientations-'+NSHARE.stamp()+'.txt',mime:'text/plain',content:ta.value};
+  });
+});})();
+
+</script>
+  <script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/switcher.js"></script>
+<script src="/sense.js"></script>
+<script src="/comment.js"></script>
+</body>
+</html>

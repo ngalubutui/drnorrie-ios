@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Field Journal – Export to CSV, GeoJSON, GPX | Dr. Norrie's Geology App</title>
+<meta name="description" content="Every station you mark, kept in one journal and exported as CSV, GeoJSON for QGIS or ArcGIS, or GPX for a handheld GPS or Avenza. Free, offline.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+  display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:21px}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:10px 15px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+main{flex:1;overflow-y:auto;padding:6px 15px 96px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:13px;display:flex;flex-direction:column;gap:10px}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:12px;background:var(--green);color:#08120D;font-family:var(--disp);font-size:14.5px;width:100%;text-align:center;display:block}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:9px;font-size:13px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--gold)}
+.hint{font-size:12px;color:var(--ink3);line-height:1.5}.hint b{color:var(--ink2)}
+.teach{font-size:14.5px;line-height:1.55;color:var(--ink2)}.teach b{color:var(--ink)}
+.ent{background:var(--surf);border:1px solid var(--line);border-left:3px solid var(--gold);
+  border-radius:9px;padding:11px 12px;display:flex;flex-direction:column;gap:5px}
+.ent .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ent .id{font-family:var(--mono);font-size:11px;color:var(--gold);letter-spacing:.08em}
+.ent .w{font-family:var(--disp);font-size:19px;line-height:1.15}
+.ent .g{font-family:var(--mono);font-size:14px;color:var(--ink)}
+.ent .m{font-size:11.5px;color:var(--ink3);font-family:var(--mono)}
+.ent .u{font-size:12.5px;color:var(--blue)}
+.ent .acts{display:flex;gap:7px;margin-top:3px}
+.ent .acts button{font-size:11px;padding:5px 9px;border-radius:6px;background:var(--lift);color:var(--ink2)}
+input,textarea{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+  font-family:var(--mono);font-size:13.5px;padding:8px 9px}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+  text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+#mapc{width:100%;border-radius:9px;background:#0A0E10;display:block}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/journal/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Field Journal – Export to CSV, GeoJSON, GPX | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Every station you mark, kept in one journal and exported as CSV, GeoJSON for QGIS or ArcGIS, or GPX for a handheld GPS or Avenza. Free, offline.">
+<meta property="og:url" content="https://drnorrie.org/journal/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>The journal</h1><span class="k" id="cnt"></span></div>
+<main>
+
+<div class="card">
+  <span class="tag g"><span class="dot"></span>every mark you have taken</span>
+  <p class="teach">Each entry was committed with one tap, from a position that had already been
+  averaging while you worked. <b>Nothing here was typed by hand</b>, so nothing here can be
+  mistranscribed.</p>
+  <canvas id="mapc" height="200"></canvas>
+  <p class="hint" id="spread"></p>
+</div>
+
+<div class="card">
+  <div class="k">Take it with you</div>
+  <div class="g3">
+    <button class="btn ghost sm" data-x="csv">CSV</button>
+    <button class="btn ghost sm" data-x="geojson">GeoJSON</button>
+    <button class="btn ghost sm" data-x="gpx">GPX</button>
+  </div>
+  <p class="hint"><b>CSV</b> opens in any spreadsheet. <b>GeoJSON</b> drops straight into QGIS or ArcGIS
+  with every field intact. <b>GPX</b> loads into a handheld GPS or Avenza as waypoints. All three are
+  copied to the clipboard — paste them into a file or an email.</p>
+  <button class="btn" id="shareAll">Share everything from today</button>
+  <div class="g3" style="margin-top:2px">
+    <button class="btn ghost sm" id="shFile">Journal as a file</button>
+    <button class="btn ghost sm" id="shGeo">GeoJSON file</button>
+    <button class="btn ghost sm" id="shMap">The plot as a picture</button>
+  </div>
+  <p class="hint" id="shNote">The share sheet offers Mail, Messages, WhatsApp, Files — and <b>AirDrop, which needs no signal at all</b>, so a day's data can pass straight to a colleague standing on the same outcrop.</p>
+  <button class="btn ghost sm" id="all">Copy the whole journal as writing</button>
+</div>
+
+<div id="list"></div>
+
+<div class="card">
+  <div class="k">Housekeeping</div>
+  <button class="btn ghost sm" id="wipe">Erase the journal</button>
+  <p class="hint">The journal lives on this phone only — it is never sent anywhere. Export before you
+  erase, and export now and then anyway.</p>
+</div>
+
+<p class="hint" style="text-align:center"><div class="card" id="nkeep" style="background:#151B1E;border:1px solid #2A3438;border-radius:11px;padding:14px;margin-bottom:14px"></div>
+<script>if(window.NKEEP)NKEEP.mount("#nkeep");else window.addEventListener("load",function(){if(window.NKEEP)NKEEP.mount("#nkeep");});</script>
+<a href="/">← back to the instruments</a></p>
+</main>
+<script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+  <script src="/share.js"></script>
+<script src="/switcher.js"></script>
+<script src="/sense.js"></script>
+<script src="/comment.js"></script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var $$=function(s){return [].slice.call(document.querySelectorAll(s));};
+
+function arr(){return window.NMARK?NMARK.list():[];}
+function esc(s){return String(s==null?'':s).replace(/[<>&]/g,function(c){
+  return {'<':'&lt;','>':'&gt;','&':'&amp;'}[c];});}
+
+function draw(){
+  var a=arr();
+  $('#cnt').textContent=a.length?a.length+' marks':'nothing yet';
+  var L=$('#list');
+  if(!a.length){
+    L.innerHTML='<div class="card"><p class="teach">Nothing marked yet. Open any instrument — '+
+      '<a href="/identify/">the rock key</a>, <a href="/meteorite/">the meteorite tests</a>, '+
+      '<a href="/compass/">the clinometer</a> — and the gold <b>MARK</b> button will be waiting '+
+      'in the corner. One tap commits the spot.</p></div>';
+    plot([]);return;
+  }
+  L.innerHTML=a.map(function(e,i){
+    return '<div class="ent" style="margin-bottom:9px">'+
+      '<div class="h"><span class="id">'+e.id+'</span><span class="m">'+e.when.replace('T',' ').slice(0,16)+' UTC</span></div>'+
+      '<div class="w">'+esc(e.what)+'</div>'+
+      '<div class="g">'+esc(e.mgrs)+'</div>'+
+      '<div class="m">'+e.lat.toFixed(6)+', '+e.lon.toFixed(6)+
+        '  ·  ±'+e.acc.toFixed(1)+' m from '+e.n+' fixes'+
+        (e.alt!=null?'  ·  '+e.alt.toFixed(0)+' m':'')+'</div>'+
+      (e.unit?'<div class="u">'+esc(e.unit)+'</div>':'')+
+      (e.notes?'<div class="m" style="color:var(--ink2)">'+esc(e.notes)+'</div>':'')+
+      '<div class="acts">'+
+        '<button data-c="'+i+'">copy</button>'+
+        '<button data-n="'+i+'">note</button>'+
+        '<button data-m="'+i+'">map</button>'+
+        '<button data-d="'+i+'">delete</button>'+
+      '</div></div>';
+  }).join('');
+  $$('#list [data-c]').forEach(function(b){b.onclick=function(){
+    var e=arr()[+b.dataset.c];
+    if(navigator.clipboard)navigator.clipboard.writeText(NMARK.text(e)).then(function(){
+      b.textContent='copied';setTimeout(function(){b.textContent='copy';},1400);});};});
+  $$('#list [data-n]').forEach(function(b){b.onclick=function(){
+    var i=+b.dataset.n,a2=arr(),cur=a2[i].notes||'';
+
+    inlineNote(b,i,cur);};});
+  $$('#list [data-m]').forEach(function(b){b.onclick=function(){
+    var e=arr()[+b.dataset.m];
+    window.open('https://www.openstreetmap.org/?mlat='+e.lat.toFixed(6)+
+      '&mlon='+e.lon.toFixed(6)+'#map=17/'+e.lat.toFixed(6)+'/'+e.lon.toFixed(6),'_blank');};});
+  $$('#list [data-d]').forEach(function(b){b.onclick=function(){
+    if(b.textContent!=='sure?'){b.textContent='sure?';
+      setTimeout(function(){if(b.textContent==='sure?')b.textContent='delete';},2600);return;}
+    var a2=arr();a2.splice(+b.dataset.d,1);NMARK.save(a2);draw();};});
+  plot(a);
+}
+function inlineNote(b,i,cur){
+  var wrap=b.closest('.ent');
+  if(wrap.querySelector('textarea'))return;
+  var t=document.createElement('textarea');
+  t.rows=2;t.value=cur;t.placeholder='what you saw, what you took, what to come back for';
+  var s=document.createElement('button');
+  s.className='btn sm';s.textContent='save note';s.style.marginTop='6px';
+  s.onclick=function(){var a2=arr();a2[i].notes=t.value.trim();NMARK.save(a2);draw();};
+  wrap.appendChild(t);wrap.appendChild(s);t.focus();
+}
+
+/* a plain plot of the marks — no tiles needed, so it works with the radio off */
+function plot(a){
+  var c=$('#mapc'),g=c.getContext('2d');
+  var W=c.clientWidth||320;c.width=W*2;c.height=400;g.scale(2,2);
+  var H=200;
+  g.fillStyle='#0A0E10';g.fillRect(0,0,W,H);
+  if(a.length<1){g.fillStyle='#69736E';g.font='12px system-ui';
+    g.fillText('marks will plot here',12,H/2);$('#spread').textContent='';return;}
+  var lats=a.map(function(e){return e.lat;}),lons=a.map(function(e){return e.lon;});
+  var la0=Math.min.apply(null,lats),la1=Math.max.apply(null,lats);
+  var lo0=Math.min.apply(null,lons),lo1=Math.max.apply(null,lons);
+  var mlat=(la0+la1)/2;
+  /* metres, so the plot is not distorted by latitude */
+  var mPerLat=111132.92-559.82*Math.cos(2*mlat*Math.PI/180);
+  var mPerLon=111412.84*Math.cos(mlat*Math.PI/180);
+  var w=Math.max(1,(lo1-lo0)*mPerLon), h=Math.max(1,(la1-la0)*mPerLat);
+  var pad=26, sc=Math.min((W-pad*2)/w,(H-pad*2)/h);
+  if(!isFinite(sc)||sc<=0)sc=1;
+  function X(lon){return W/2+(lon-(lo0+lo1)/2)*mPerLon*sc;}
+  function Y(lat){return H/2-(lat-(la0+la1)/2)*mPerLat*sc;}
+  /* scale bar in a round number of metres */
+  var target=(W-pad*2)/3/sc, step=Math.pow(10,Math.floor(Math.log10(target)));
+  var bar=[1,2,5,10].map(function(m){return m*step;}).filter(function(v){return v<=target*1.4;}).pop()||step;
+  g.strokeStyle='#2A3438';g.lineWidth=1;
+  g.beginPath();g.moveTo(12,H-14);g.lineTo(12+bar*sc,H-14);g.stroke();
+  g.beginPath();g.moveTo(12,H-18);g.lineTo(12,H-10);g.moveTo(12+bar*sc,H-18);g.lineTo(12+bar*sc,H-10);g.stroke();
+  g.fillStyle='#69736E';g.font='10px ui-monospace,monospace';
+  g.fillText(bar>=1000?(bar/1000)+' km':bar+' m',14,H-20);
+  /* north arrow */
+  g.strokeStyle='#E4553A';g.beginPath();g.moveTo(W-18,26);g.lineTo(W-18,8);g.stroke();
+  g.beginPath();g.moveTo(W-18,6);g.lineTo(W-22,13);g.lineTo(W-14,13);g.closePath();g.fillStyle='#E4553A';g.fill();
+  g.fillStyle='#98A29C';g.fillText('N',W-21,36);
+  a.forEach(function(e,i){
+    var x=X(e.lon),y=Y(e.lat);
+    g.beginPath();g.arc(x,y,Math.max(2,e.acc*sc),0,6.284);       /* the error circle, to scale */
+    g.strokeStyle='rgba(92,170,134,.35)';g.stroke();
+    g.beginPath();g.arc(x,y,3.2,0,6.284);
+    g.fillStyle=i===0?'#D9B65A':'#5CAA86';g.fill();
+    if(a.length<=14){g.fillStyle='#98A29C';g.font='9px ui-monospace,monospace';
+      g.fillText(e.id.replace('N',''),x+6,y-4);}
+  });
+  var dm=Math.round(Math.max(w,h));
+  $('#spread').innerHTML='Marks span <b>'+(dm>=1000?(dm/1000).toFixed(1)+' km':dm+' m')+
+    '</b>. Faint circles are each mark\'s own accuracy, drawn to the same scale — '+
+    'if they overlap, those marks are not distinguishable on the ground.';
+}
+
+$$('[data-x]').forEach(function(b){b.onclick=function(){
+  var a=arr();if(!a.length)return;
+  var txt=b.dataset.x==='csv'?NMARK.csv(a):(b.dataset.x==='gpx'?NMARK.gpx(a):NMARK.geojson(a));
+  if(navigator.clipboard)navigator.clipboard.writeText(txt).then(function(){
+    var o=b.textContent;b.textContent='copied';setTimeout(function(){b.textContent=o;},1500);});
+};});
+$('#all').onclick=function(){
+  var a=arr();if(!a.length)return;
+  var t=a.map(function(e){return NMARK.text(e)+(e.notes?'Notes         '+e.notes+'\n':'');}).join('\n');
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){
+    $('#all').textContent='Copied';setTimeout(function(){$('#all').textContent='Copy the whole journal as writing';},1600);});
+};
+$('#wipe').onclick=function(){
+  if($('#wipe').textContent!=='Erase it — this cannot be undone'){
+    $('#wipe').textContent='Erase it — this cannot be undone';
+    setTimeout(function(){if($('#wipe').textContent!=='Erase the journal')$('#wipe').textContent='Erase the journal';},4000);
+    return;}
+  NMARK.save([]);$('#wipe').textContent='Erase the journal';draw();
+};
+window.addEventListener('resize',function(){plot(arr());});
+draw();
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){
+      if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+
+/* ---------- sharing ---------- */
+(function(){
+  function ready(fn){ if(window.NSHARE&&window.NMARK)fn(); else setTimeout(function(){ready(fn);},200); }
+  ready(function(){
+    var st=NSHARE.stamp();
+    NSHARE.attach('#shFile',function(){
+      var a=arr(); if(!a.length)return null;
+      return {name:'journal-'+NSHARE.stamp()+'.csv',mime:'text/csv',content:NMARK.csv(a)};
+    });
+    NSHARE.attach('#shGeo',function(){
+      var a=arr(); if(!a.length)return null;
+      return {name:'journal-'+NSHARE.stamp()+'.geojson',mime:'application/geo+json',content:NMARK.geojson(a)};
+    });
+    NSHARE.attach('#shMap',function(){
+      var c=document.getElementById('mapc');
+      if(!c||!arr().length)return null;
+      c.setAttribute('data-name','field-marks');
+      return c;
+    });
+    var b=document.getElementById('shareAll');
+    b.onclick=function(){
+      b.textContent='Gathering the day…';
+      NSHARE.everything().then(function(r){
+        if(r.state==='nothing'){
+          b.textContent='Nothing recorded yet';
+          document.getElementById('shNote').textContent='There is nothing to share until you mark something.';
+        } else {
+          b.textContent = r.state==='shared'?'Shared ✓':(r.state==='downloaded'?'Saved ✓':'Share everything from today');
+          document.getElementById('shNote').innerHTML=r.count+' files: '+r.notes.join(' · ')+
+            '. <b>The bundle JSON can be opened whole by the Team sync instrument</b> on another phone.';
+        }
+        setTimeout(function(){b.textContent='Share everything from today';},2600);
+      });
+    };
+    if(!NSHARE.filesOk()){
+      document.getElementById('shNote').innerHTML='This browser cannot hand files to a share sheet, '+
+        'so everything below will <b>download as a file</b> instead. That still attaches to an email.';
+    }
+  });
+})();
+
+</script>
+</body>
+</html>

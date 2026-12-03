@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0C1012">
+<title>Piper Diagram &amp; Water Chemistry – Charge Balance | Dr. Norrie's Geology App</title>
+<meta name="description" content="Major-ion water chemistry with charge balance, Piper diagram, water type, groundwater flow from three wells and field stabilisation tests. Free.">
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:14.5px;line-height:1.45}
+.w{max-width:1240px;margin:0 auto;padding:22px 16px 80px}
+h1,h3{font-family:var(--disp);font-weight:600;margin:0;line-height:1.12}
+h1{font-size:clamp(24px,4vw,38px)}h3{font-size:15px}
+p{margin:0}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+.bar{width:44px;height:3px;background:var(--green);margin:9px 0 16px}
+.hint{font-size:11.5px;color:var(--ink3);line-height:1.5}.hint b{color:var(--ink2)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:8px;padding:10px 12px;background:var(--green);color:#08120D;font-family:var(--disp);font-size:14px;width:100%}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:8px 9px;font-size:12.5px}
+input,select,textarea{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:7px;
+  color:var(--ink);font-family:var(--mono);font-size:12.5px;padding:7px 8px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:13px;display:flex;flex-direction:column;gap:10px}
+.grid{display:grid;grid-template-columns:420px 1fr;gap:18px;align-items:start}
+@media(max-width:1040px){.grid{grid-template-columns:1fr}}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:11.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums;text-align:right}
+.row .v.hl{color:var(--green)}.row .v.bad{color:var(--red)}.row .v.warn{color:var(--oxide)}
+.tag{display:inline-flex;gap:5px;align-items:center;font-family:var(--mono);font-size:9px;letter-spacing:.09em;
+  text-transform:uppercase;padding:3px 7px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.tag.o{background:rgba(229,139,78,.16);color:var(--oxide)}
+.tag.r{background:rgba(228,85,58,.18);color:var(--red)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+#piper{width:100%;max-width:520px;margin:0 auto;display:block}
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11.5px}
+th{text-align:left;color:var(--ink3);font-weight:400;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;padding:6px 5px;border-bottom:1px solid var(--line)}
+td{padding:5px;border-bottom:1px solid var(--line);color:var(--ink2)}
+td.d{color:var(--ink);font-variant-numeric:tabular-nums}
+.sw{width:26px;height:26px;border-radius:5px;border:1px solid var(--line);cursor:pointer}
+.ochre{display:flex;gap:6px;flex-wrap:wrap}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/water/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Piper Diagram &amp; Water Chemistry – Charge Balance | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Major-ion water chemistry with charge balance, Piper diagram, water type, groundwater flow from three wells and field stabilisation tests. Free.">
+<meta property="og:url" content="https://drnorrie.org/water/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div class="w">
+  <div class="k">Dr. Norrie's Geologist App · professional module</div>
+  <h1>Water Chemistry &amp; Hydrogeology</h1>
+  <div class="bar"></div>
+  <p class="hint" style="max-width:82ch;font-size:12.5px">Field parameters with a stabilisation test, major-ion
+  chemistry with a <b>charge balance check</b>, a Piper diagram, water-type naming, groundwater flow direction from
+  three wells, and the ochre-colour pH estimate for drainage from disturbed ground.</p>
+
+  <div class="grid" style="margin-top:16px">
+    <div style="display:flex;flex-direction:column;gap:13px">
+
+      <div class="card">
+        <div class="k">Sample / station</div>
+        <div class="g2">
+          <label class="f"><span>ID</span><input id="wId" value="W-1"></label>
+          <label class="f"><span>Type</span><select id="wType">
+            <option>Monitoring well</option><option>Spring</option><option>Stream</option>
+            <option>Seep</option><option>Adit discharge</option><option>Tailings pond</option><option>Borehole</option></select></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="k">Field parameters</div>
+        <div class="g3">
+          <label class="f"><span>pH</span><input id="fpH" type="number" step="0.01"></label>
+          <label class="f"><span>EC µS/cm</span><input id="fEC" type="number" step="1"></label>
+          <label class="f"><span>Temp °C</span><input id="fT" type="number" step="0.1"></label>
+        </div>
+        <div class="g3">
+          <label class="f"><span>DO mg/L</span><input id="fDO" type="number" step="0.01"></label>
+          <label class="f"><span>Eh / ORP mV</span><input id="fEh" type="number" step="1"></label>
+          <label class="f"><span>Turbidity NTU</span><input id="fNTU" type="number" step="0.1"></label>
+        </div>
+        <button class="btn ghost sm" id="addRead">ADD PURGE READING</button>
+        <div class="row"><span class="l">Stabilised?</span><span class="v" id="stab">need 3 readings</span></div>
+        <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>pH</th><th>EC</th><th>T</th><th>DO</th><th>Eh</th></tr></thead>
+          <tbody id="purgeTb"></tbody></table></div>
+        <p class="hint">A sample taken before the parameters stabilise is a sample of the casing, not the aquifer.
+        <b>Three consecutive readings within pH ±0.1, EC ±3% and temperature ±0.5 °C</b> is the usual criterion.</p>
+      </div>
+
+      <div class="card">
+        <div class="k">Major ions — mg/L</div>
+        <div class="g4">
+          <label class="f"><span>Ca</span><input id="iCa" type="number" step="0.01"></label>
+          <label class="f"><span>Mg</span><input id="iMg" type="number" step="0.01"></label>
+          <label class="f"><span>Na</span><input id="iNa" type="number" step="0.01"></label>
+          <label class="f"><span>K</span><input id="iK" type="number" step="0.01"></label>
+        </div>
+        <div class="g4">
+          <label class="f"><span>HCO₃</span><input id="iHCO3" type="number" step="0.01"></label>
+          <label class="f"><span>CO₃</span><input id="iCO3" type="number" step="0.01"></label>
+          <label class="f"><span>SO₄</span><input id="iSO4" type="number" step="0.01"></label>
+          <label class="f"><span>Cl</span><input id="iCl" type="number" step="0.01"></label>
+        </div>
+        <div class="g2">
+          <label class="f"><span>NO₃</span><input id="iNO3" type="number" step="0.01"></label>
+          <label class="f"><span>Fe (total)</span><input id="iFe" type="number" step="0.001"></label>
+        </div>
+        <button class="btn" id="calc">ANALYSE</button>
+        <button class="btn ghost sm" id="demo">Load a demo analysis</button>
+      </div>
+
+      <div class="card">
+        <div class="k">Groundwater flow from three wells</div>
+        <p class="hint">Head is the water-table elevation: casing elevation minus depth to water.</p>
+        <div class="g3" style="font-family:var(--mono);font-size:10px;color:var(--ink3)">
+          <span>EAST m</span><span>NORTH m</span><span>HEAD m</span></div>
+        <div class="g3">
+          <input id="w1e" type="number" value="0"><input id="w1n" type="number" value="0"><input id="w1h" type="number" value="102.4">
+          <input id="w2e" type="number" value="180"><input id="w2n" type="number" value="40"><input id="w2h" type="number" value="101.1">
+          <input id="w3e" type="number" value="60"><input id="w3n" type="number" value="210"><input id="w3h" type="number" value="103.0">
+        </div>
+        <div class="row"><span class="l">Flow direction</span><span class="v hl" id="gwDir">—</span></div>
+        <div class="row"><span class="l">Hydraulic gradient</span><span class="v" id="gwGrad">—</span></div>
+        <p class="hint">Water flows <b>down</b> the head gradient. Add hydraulic conductivity and porosity and this
+        becomes a seepage velocity — which is what tells you when a plume arrives.</p>
+      </div>
+
+      <div class="card">
+        <div class="k">Ochre colour → pH</div>
+        <p class="hint">Iron precipitates in drainage from disturbed ground are pH-controlled minerals.
+        <b>The stain on the streambed estimates the chemistry before a probe leaves the bag.</b></p>
+        <div class="ochre" id="ochre"></div>
+        <div id="ochreOut"></div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:13px">
+      <div class="card">
+        <div class="row"><span class="k">Piper diagram</span><span class="k" id="wtype">—</span></div>
+        <svg id="piper" viewBox="0 0 560 520"></svg>
+      </div>
+
+      <div class="card">
+        <div class="k">Analysis</div>
+        <div class="row"><span class="l">Charge balance error</span><span class="v" id="cbe">—</span></div>
+        <div class="row"><span class="l">Σ cations</span><span class="v" id="sc">—</span></div>
+        <div class="row"><span class="l">Σ anions</span><span class="v" id="sa">—</span></div>
+        <div class="row"><span class="l">Water type</span><span class="v hl" id="wt2">—</span></div>
+        <div class="row"><span class="l">Total hardness (as CaCO₃)</span><span class="v" id="hard">—</span></div>
+        <div class="row"><span class="l">TDS from ions</span><span class="v" id="tds">—</span></div>
+        <div class="row"><span class="l">TDS estimated from EC</span><span class="v" id="tdsEC">—</span></div>
+        <div class="row"><span class="l">Ionic strength</span><span class="v" id="istr">—</span></div>
+      </div>
+
+      <div class="card" id="interp">
+        <div class="k">What it means</div>
+        <div class="hint" id="interpTxt" style="font-size:13px;line-height:1.6">Enter an analysis.</div>
+      </div>
+
+      <div class="card">
+        <div class="g2">
+          <button class="btn ghost sm" id="expCsv">Export CSV</button>
+          <button class="btn ghost sm" id="expSvg">Export Piper SVG</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= added: the geochemistry, not just the plot ================= -->
+<div class="card" style="border-color:rgba(92,170,134,.5)">
+  <div class="k">The analysis — milligrams per litre</div>
+  <div class="g4">
+    <label class="f"><span>Ca</span><input id="wCa" type="number" inputmode="decimal" placeholder="93"></label>
+    <label class="f"><span>Mg</span><input id="wMg" type="number" inputmode="decimal" placeholder="23"></label>
+    <label class="f"><span>Na</span><input id="wNa" type="number" inputmode="decimal" placeholder="19"></label>
+    <label class="f"><span>K</span><input id="wK" type="number" inputmode="decimal" placeholder="3.1"></label>
+  </div>
+  <div class="g4">
+    <label class="f"><span>HCO₃</span><input id="wHCO3" type="number" inputmode="decimal" placeholder="334"></label>
+    <label class="f"><span>SO₄</span><input id="wSO4" type="number" inputmode="decimal" placeholder="85"></label>
+    <label class="f"><span>Cl</span><input id="wCl" type="number" inputmode="decimal" placeholder="19"></label>
+    <label class="f"><span>NO₃</span><input id="wNO3" type="number" inputmode="decimal" placeholder="5.2"></label>
+  </div>
+  <div class="g3">
+    <label class="f"><span>pH</span><input id="wpH" type="number" step="0.01" inputmode="decimal" placeholder="7.4"></label>
+    <label class="f"><span>Temperature °C</span><input id="wT" type="number" step="0.1" inputmode="decimal" value="25"></label>
+    <label class="f"><span>&nbsp;</span><button class="btn sm" id="wGo" style="align-self:end">Work it out</button></label>
+  </div>
+  <div class="row"><span class="l">Cations · anions</span><span class="v" id="wEq">—</span></div>
+  <div class="row"><span class="l">Charge balance error</span><span class="v big" id="wCBE">—</span></div>
+  <div class="row"><span class="l">Water type</span><span class="v big hl" id="wType">—</span></div>
+  <div class="row"><span class="l">Total dissolved solids</span><span class="v" id="wTDS">—</span></div>
+  <div class="row"><span class="l">Hardness as CaCO₃</span><span class="v" id="wHard">—</span></div>
+  <p class="teach" id="wWord"></p>
+</div>
+
+<div class="card" style="border-color:rgba(123,169,214,.5)">
+  <div class="k">Activity and saturation — will it dissolve or precipitate?</div>
+  <div class="row"><span class="l">Ionic strength</span><span class="v" id="wI">—</span></div>
+  <div class="row"><span class="l">Activity coefficient, singly charged</span><span class="v" id="wG1">—</span></div>
+  <div class="row"><span class="l">Activity coefficient, doubly charged</span><span class="v" id="wG2">—</span></div>
+  <div class="row"><span class="l">Calcite saturation index</span><span class="v big hl" id="wSIc">—</span></div>
+  <div class="row"><span class="l">Gypsum saturation index</span><span class="v" id="wSIg">—</span></div>
+  <p class="teach" id="wSat"></p>
+  <p class="hint">Concentrations are not activities. In fresh water a doubly charged ion behaves as
+  though only about two-thirds of it were there, and <b>ignoring that puts the saturation index out by
+  a whole unit</b>. The Davies equation is used, which holds to roughly I = 0.5 molal.</p>
+</div>
+
+<div class="card">
+  <div class="k">Stiff and Schoeller</div>
+  <canvas id="stiff" height="180"></canvas>
+  <canvas id="scho" height="210"></canvas>
+  <p class="hint"><b>Stiff</b> gives every water a shape you recognise across a whole catchment at a
+  glance. <b>Schoeller</b> puts several analyses on one logarithmic scale so that waters of very
+  different strength can still be compared line for line.</p>
+</div>
+
+<div class="card">
+  <div class="k">Irrigation and use</div>
+  <div class="row"><span class="l">Sodium adsorption ratio</span><span class="v big hl" id="wSAR">—</span></div>
+  <div class="row"><span class="l">Sodium hazard</span><span class="v" id="wSARc">—</span></div>
+  <div class="row"><span class="l">Soluble sodium percentage</span><span class="v" id="wSSP">—</span></div>
+  <p class="teach" id="wIrr"></p>
+  <p class="hint">A high SAR replaces calcium with sodium on the clay, which collapses the soil
+  structure and stops it draining. <b>The water can look perfectly clean and still ruin the ground it
+  is put on.</b></p>
+</div>
+
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+/* equivalent weight = molar mass / |charge| */
+var EQ={Ca:20.04,Mg:12.15,Na:22.99,K:39.10,HCO3:61.02,CO3:30.00,SO4:48.03,Cl:35.45,NO3:62.00};
+var Z={Ca:2,Mg:2,Na:1,K:1,HCO3:1,CO3:2,SO4:2,Cl:1,NO3:1};
+function val(id){var v=parseFloat($('#'+id).value);return isNaN(v)?0:v;}
+function meq(){
+  return {Ca:val('iCa')/EQ.Ca,Mg:val('iMg')/EQ.Mg,Na:val('iNa')/EQ.Na,K:val('iK')/EQ.K,
+          HCO3:val('iHCO3')/EQ.HCO3,CO3:val('iCO3')/EQ.CO3,SO4:val('iSO4')/EQ.SO4,
+          Cl:val('iCl')/EQ.Cl,NO3:val('iNO3')/EQ.NO3};
+}
+/* ---------- purge stabilisation ---------- */
+var purge=[];
+$('#addRead').onclick=function(){
+  purge.push({pH:val('fpH'),EC:val('fEC'),T:val('fT'),DO:val('fDO'),Eh:val('fEh')});
+  var tb=$('#purgeTb');tb.innerHTML=purge.map(function(r,i){
+    return '<tr><td class="d">'+(i+1)+'</td><td class="d">'+r.pH.toFixed(2)+'</td><td class="d">'+r.EC+
+      '</td><td class="d">'+r.T.toFixed(1)+'</td><td class="d">'+r.DO.toFixed(2)+'</td><td class="d">'+r.Eh+'</td></tr>';}).join('');
+  if(purge.length<3){$('#stab').textContent='need 3 readings';return;}
+  var L=purge.slice(-3);
+  var dpH=Math.max.apply(null,L.map(function(r){return r.pH;}))-Math.min.apply(null,L.map(function(r){return r.pH;}));
+  var ecs=L.map(function(r){return r.EC;}),ecMean=(ecs[0]+ecs[1]+ecs[2])/3;
+  var dEC=ecMean>0?(Math.max.apply(null,ecs)-Math.min.apply(null,ecs))/ecMean*100:0;
+  var dT=Math.max.apply(null,L.map(function(r){return r.T;}))-Math.min.apply(null,L.map(function(r){return r.T;}));
+  var ok=dpH<=0.1&&dEC<=3&&dT<=0.5;
+  $('#stab').innerHTML=(ok?'<span style="color:var(--green)">STABILISED — sample now</span>':
+    '<span style="color:var(--oxide)">not yet — keep purging</span>')+
+    ' <span style="color:var(--ink3)">ΔpH '+dpH.toFixed(2)+' · ΔEC '+dEC.toFixed(1)+'% · ΔT '+dT.toFixed(1)+'°</span>';
+};
+/* ---------- analysis ---------- */
+function analyse(){
+  var m=meq();
+  var cat=m.Ca+m.Mg+m.Na+m.K, an=m.HCO3+m.CO3+m.SO4+m.Cl+m.NO3;
+  if(cat+an<=0){return null;}
+  var cbe=100*(cat-an)/(cat+an);
+  return {m:m,cat:cat,an:an,cbe:cbe};
+}
+function waterType(m,cat,an){
+  var C=[['Ca',m.Ca],['Mg',m.Mg],['Na+K',m.Na+m.K]].sort(function(a,b){return b[1]-a[1];});
+  var A=[['HCO₃',m.HCO3+m.CO3],['SO₄',m.SO4],['Cl',m.Cl]].sort(function(a,b){return b[1]-a[1];});
+  var cName=(C[0][1]/cat>0.5)?C[0][0]:(C[0][0]+'-'+C[1][0]);
+  var aName=(A[0][1]/an>0.5)?A[0][0]:(A[0][0]+'-'+A[1][0]);
+  return cName+'–'+aName;
+}
+function run(){
+  var r=analyse();
+  if(!r){$('#cbe').textContent='—';return;}
+  var m=r.m;
+  var abs=Math.abs(r.cbe);
+  $('#cbe').innerHTML='<span class="'+(abs<=5?'hl':(abs<=10?'warn':'bad'))+'">'+r.cbe.toFixed(2)+' %  '+
+    (abs<=5?'acceptable':(abs<=10?'marginal':'FAILS — re-check the analysis'))+'</span>';
+  $('#sc').textContent=r.cat.toFixed(3)+' meq/L';
+  $('#sa').textContent=r.an.toFixed(3)+' meq/L';
+  var wt=waterType(m,r.cat,r.an);
+  $('#wt2').textContent=wt;$('#wtype').textContent=wt;
+  var hard=2.497*val('iCa')+4.118*val('iMg');
+  $('#hard').textContent=hard.toFixed(0)+' mg/L — '+(hard<60?'soft':hard<120?'moderately hard':hard<180?'hard':'very hard');
+  var tds=val('iCa')+val('iMg')+val('iNa')+val('iK')+val('iHCO3')*0.4917+val('iCO3')+val('iSO4')+val('iCl')+val('iNO3');
+  $('#tds').textContent=tds.toFixed(0)+' mg/L';
+  var ec=val('fEC');
+  $('#tdsEC').textContent=ec?((ec*0.65).toFixed(0)+' mg/L  (EC × 0.65)'):'—';
+  var I=0;Object.keys(Z).forEach(function(k){var mol=(m[k]||0)/Z[k];I+=0.5*mol*Z[k]*Z[k];});
+  $('#istr').textContent=(I/1000).toFixed(5)+' mol/L';
+  piper(m,r.cat,r.an);
+  interp(r,wt,hard,tds);
+}
+$('#calc').onclick=run;
+function interp(r,wt,hard,tds){
+  var m=r.m,out=[],pH=val('fpH'),Eh=val('fEh'),fe=val('iFe');
+  out.push('<b style="color:var(--ink)">'+wt+'</b> water, TDS about '+tds.toFixed(0)+' mg/L — '+
+    (tds<1000?'fresh':tds<10000?'brackish':tds<35000?'saline':'brine')+'.');
+  if(/HCO₃/.test(wt)&&/Ca/.test(wt))out.push('Ca–HCO₃ is the signature of <b>recently recharged water in carbonate or weathered silicate ground</b> — usually shallow and young.');
+  if(/Na/.test(wt)&&/Cl/.test(wt))out.push('Na–Cl suggests <b>long residence, evaporite dissolution, seawater influence or road salt</b> — the setting decides which.');
+  if(/SO₄/.test(wt))out.push('Sulphate-dominant water points at <b>gypsum dissolution or sulphide oxidation</b>. If pH is also low, suspect acid drainage.');
+  if(pH&&pH<4.5)out.push('<b style="color:var(--oxide)">pH '+pH+' is strongly acidic</b> — consistent with pyrite oxidation. Expect dissolved iron, aluminium and elevated sulphate, and expect metals to stay in solution.');
+  if(pH&&pH>8.5)out.push('pH above 8.5 — carbonate equilibrium or an alkaline discharge.');
+  if(Eh&&pH){out.push('Eh '+Eh+' mV at pH '+pH+' — '+(Eh>200?'oxidising; iron will precipitate as it degasses':(Eh<0?'reducing; iron and manganese stay dissolved, and sulphide may be present':'transitional')));}
+  if(fe>1&&pH>5)out.push('Dissolved iron above 1 mg/L at this pH will <b>precipitate as ochre where the water meets air</b> — that stain is your downstream tracer.');
+  if(Math.abs(r.cbe)>10)out.push('<b style="color:var(--red)">The charge balance fails.</b> An ion is missing, mis-typed or mis-reported. Do not interpret this analysis until it balances.');
+  $('#interpTxt').innerHTML=out.join('<br><br>');
+}
+/* ---------- Piper ---------- */
+function piper(m,cat,an){
+  var S=180,h=S*Math.sqrt(3)/2,ox=40,oy=460,gap=S*0.6;
+  var g=[];
+  function tri(x0,y0,labels){
+    g.push('<path d="M'+x0+' '+y0+' L'+(x0+S)+' '+y0+' L'+(x0+S/2)+' '+(y0-h)+' Z" fill="none" stroke="#2A3438" stroke-width="1.6"/>');
+    for(var i=1;i<5;i++){var f=i/5;
+      g.push('<path d="M'+(x0+S*f)+' '+y0+' L'+(x0+S/2+S*f/2)+' '+(y0-h*f)+'" stroke="#1E272B" stroke-width=".8"/>');
+      g.push('<path d="M'+(x0+S*f)+' '+y0+' L'+(x0+S*f/2)+' '+(y0-h*f)+'" stroke="#1E272B" stroke-width=".8"/>');
+      g.push('<path d="M'+(x0+S*f/2)+' '+(y0-h*f)+' L'+(x0+S-S*f/2)+' '+(y0-h*f)+'" stroke="#1E272B" stroke-width=".8"/>');}
+    g.push('<text x="'+(x0-6)+'" y="'+(y0+14)+'" fill="#98A29C" font-size="11" font-family="ui-monospace,monospace">'+labels[0]+'</text>');
+    g.push('<text x="'+(x0+S-6)+'" y="'+(y0+14)+'" fill="#98A29C" font-size="11" font-family="ui-monospace,monospace">'+labels[1]+'</text>');
+    g.push('<text x="'+(x0+S/2-8)+'" y="'+(y0-h-6)+'" fill="#98A29C" font-size="11" font-family="ui-monospace,monospace">'+labels[2]+'</text>');
+  }
+  tri(ox,oy,['Ca','Na+K','Mg']);
+  tri(ox+S+gap,oy,['HCO₃','Cl','SO₄']);
+  // diamond
+  var bx=ox+S+gap/2, by=oy-h-40, d=S*0.62, k=Math.sqrt(3)/2;
+  var B=[bx,by],R=[bx+d,by-d*k],L=[bx-d,by-d*k],T=[bx,by-2*d*k];
+  g.push('<path d="M'+B[0]+' '+B[1]+' L'+R[0]+' '+R[1]+' L'+T[0]+' '+T[1]+' L'+L[0]+' '+L[1]+' Z" fill="none" stroke="#2A3438" stroke-width="1.6"/>');
+  for(var i=1;i<5;i++){var f=i/5;
+    g.push('<path d="M'+(B[0]+(R[0]-B[0])*f)+' '+(B[1]+(R[1]-B[1])*f)+' L'+(L[0]+(T[0]-L[0])*f)+' '+(L[1]+(T[1]-L[1])*f)+'" stroke="#1E272B" stroke-width=".8"/>');
+    g.push('<path d="M'+(B[0]+(L[0]-B[0])*f)+' '+(B[1]+(L[1]-B[1])*f)+' L'+(R[0]+(T[0]-R[0])*f)+' '+(R[1]+(T[1]-R[1])*f)+'" stroke="#1E272B" stroke-width=".8"/>');}
+  g.push('<text x="'+(T[0]-16)+'" y="'+(T[1]-8)+'" fill="#69736E" font-size="10" font-family="ui-monospace,monospace">Na-Cl</text>');
+  g.push('<text x="'+(B[0]-22)+'" y="'+(B[1]+15)+'" fill="#69736E" font-size="10" font-family="ui-monospace,monospace">Ca-HCO₃</text>');
+  if(cat>0&&an>0){
+    var na=(m.Na+m.K)/cat, mg=m.Mg/cat;
+    var cx=ox+S*na+S*mg/2, cy=oy-h*mg;
+    var so=m.SO4/an, cl=m.Cl/an;
+    var ax=ox+S+gap+S*cl+S*so/2, ay=oy-h*so;
+    var a=na, b=(m.SO4+m.Cl)/an;
+    var dx=B[0]+(R[0]-B[0])*a+(L[0]-B[0])*b, dy=B[1]+(R[1]-B[1])*a+(L[1]-B[1])*b;
+    [[cx,cy],[ax,ay]].forEach(function(p){
+      g.push('<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="6" fill="#5CAA86" stroke="#0C1012" stroke-width="1.5"/>');});
+    g.push('<circle cx="'+dx.toFixed(1)+'" cy="'+dy.toFixed(1)+'" r="8" fill="#D9B65A" stroke="#0C1012" stroke-width="1.8"/>');
+    g.push('<path d="M'+cx.toFixed(1)+' '+cy.toFixed(1)+' L'+dx.toFixed(1)+' '+dy.toFixed(1)+' L'+ax.toFixed(1)+' '+ay.toFixed(1)+
+      '" fill="none" stroke="#5CAA86" stroke-width="1" stroke-dasharray="4 4" opacity=".6"/>');
+  }
+  $('#piper').innerHTML=g.join('');
+}
+/* ---------- groundwater flow ---------- */
+function gw(){
+  function v(i){return [parseFloat($('#w'+i+'e').value)||0,parseFloat($('#w'+i+'n').value)||0,parseFloat($('#w'+i+'h').value)||0];}
+  var p1=v(1),p2=v(2),p3=v(3);
+  var a=[p2[0]-p1[0],p2[1]-p1[1],p2[2]-p1[2]],b=[p3[0]-p1[0],p3[1]-p1[1],p3[2]-p1[2]];
+  var n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  if(Math.abs(n[2])<1e-9){$('#gwDir').textContent='wells are collinear';return;}
+  // head gradient vector points UP-gradient; flow is the opposite
+  var gx=-n[0]/n[2], gy=-n[1]/n[2];
+  var mag=Math.hypot(gx,gy);
+  if(mag<1e-9){$('#gwDir').textContent='flat water table';$('#gwGrad').textContent='0';return;}
+  var flow=(Math.atan2(-gx,-gy)*180/Math.PI+360)%360;
+  $('#gwDir').textContent=String(Math.round(flow)).padStart(3,'0')+'° (toward)';
+  $('#gwGrad').textContent=mag.toFixed(5)+' m/m  ·  1 in '+Math.round(1/mag);
+}
+['w1e','w1n','w1h','w2e','w2n','w2h','w3e','w3n','w3h'].forEach(function(i){$('#'+i).oninput=gw;});
+gw();
+/* ---------- ochre ---------- */
+var OCH=[['#E8DC7A','Jarosite — pale yellow','below ~3','Very acidic. Expect high dissolved metals and sulphate. Sulphide oxidation with little neutralising capacity.'],
+ ['#C87A2C','Schwertmannite — orange-brown','~3 to 4','Acidic. The commonest acid-drainage ochre. Sulphate is being taken into the mineral structure.'],
+ ['#A03B22','Ferrihydrite — red-brown','above ~5','Near-neutral. Iron is precipitating as it degasses and oxidises; metals are dropping out with it.'],
+ ['#6E6B58','Dark grey-green — reduced','n/a','Iron still in the reduced ferrous state. Look for a sharp colour front downstream where it meets air.']];
+$('#ochre').innerHTML=OCH.map(function(o,i){return '<div class="sw" style="background:'+o[0]+'" data-i="'+i+'" title="'+o[1]+'"></div>';}).join('');
+$('#ochre').querySelectorAll('.sw').forEach(function(s){s.onclick=function(){
+  var o=OCH[+s.dataset.i];
+  $('#ochreOut').innerHTML='<div class="row"><span class="l">Mineral</span><span class="v hl">'+o[1]+'</span></div>'+
+    '<div class="row"><span class="l">Indicated pH</span><span class="v">'+o[2]+'</span></div>'+
+    '<p class="hint" style="margin-top:7px;color:var(--ink2);font-size:12.5px">'+o[3]+'</p>';};});
+/* ---------- demo + export ---------- */
+$('#demo').onclick=function(){
+  var d={iCa:82,iMg:24,iNa:31,iK:3.1,iHCO3:295,iCO3:0,iSO4:64,iCl:38,iNO3:4.2,iFe:0.08};
+  Object.keys(d).forEach(function(k){$('#'+k).value=d[k];});
+  $('#fpH').value=7.4;$('#fEC').value=680;$('#fT').value=14.2;$('#fDO').value=6.8;$('#fEh').value=245;
+  run();};
+function dl(n,t,m){var b=new Blob([t],{type:m}),u=URL.createObjectURL(b);
+  var a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(u);a.remove();},400);}
+$('#expCsv').onclick=function(){
+  var r=analyse();var m=r?r.m:{};
+  var R=[['id','type','pH','EC_uScm','temp_C','DO_mgL','Eh_mV','turbidity_NTU',
+    'Ca_mgL','Mg_mgL','Na_mgL','K_mgL','HCO3_mgL','CO3_mgL','SO4_mgL','Cl_mgL','NO3_mgL','Fe_mgL',
+    'sum_cations_meq','sum_anions_meq','charge_balance_pct','water_type'],
+   [$('#wId').value,$('#wType').value,val('fpH'),val('fEC'),val('fT'),val('fDO'),val('fEh'),val('fNTU'),
+    val('iCa'),val('iMg'),val('iNa'),val('iK'),val('iHCO3'),val('iCO3'),val('iSO4'),val('iCl'),val('iNO3'),val('iFe'),
+    r?r.cat.toFixed(4):'',r?r.an.toFixed(4):'',r?r.cbe.toFixed(2):'',r?waterType(m,r.cat,r.an):'']];
+  dl($('#wId').value+'_water.csv',R.map(function(x){return x.join(',');}).join('\n'),'text/csv');};
+$('#expSvg').onclick=function(){
+  dl('piper.svg','<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 520" width="560" height="520">'+
+    '<rect width="560" height="520" fill="#0C1012"/>'+$('#piper').innerHTML+'</svg>','image/svg+xml');};
+piper({Ca:0,Mg:0,Na:0,K:0,HCO3:0,CO3:0,SO4:0,Cl:0,NO3:0},0,0);
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){
+      if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+  <script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/share.js"></script>
+<script src="/switcher.js"></script>
+<script src="/sense.js"></script>
+<script src="/comment.js"></script>
+<script>
+/* ================= added water chemistry =================
+   Milligrams per litre in, geochemistry out. Activities via the Davies equation,
+   which holds to about I = 0.5 molal and says so when it does not.            */
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var MW={Ca:40.078,Mg:24.305,Na:22.990,K:39.098,HCO3:61.017,
+        Cl:35.453,SO4:96.06,NO3:62.004};
+var Z ={Ca:2,Mg:2,Na:1,K:1,HCO3:-1,Cl:-1,SO4:-2,NO3:-1};
+function meq(mg,ion){return mg/MW[ion]*Math.abs(Z[ion]);}
+function molal(mg,ion){return mg/MW[ion]/1000;}
+function gamma(z,I){
+  var A=0.5085, sq=Math.sqrt(I);
+  return Math.pow(10,-A*z*z*(sq/(1+sq)-0.3*I));
+}
+function read(){
+  var w={};
+  [['Ca','#wCa'],['Mg','#wMg'],['Na','#wNa'],['K','#wK'],
+   ['HCO3','#wHCO3'],['SO4','#wSO4'],['Cl','#wCl'],['NO3','#wNO3']].forEach(function(p){
+    var v=parseFloat($(p[1]).value);
+    if(!isNaN(v)&&v>=0)w[p[0]]=v;
+  });
+  return w;
+}
+function waterType(w){
+  var cats=['Ca','Mg','Na','K'].map(function(i){return {ion:i,e:w[i]?meq(w[i],i):0};});
+  var ans=['HCO3','SO4','Cl'].map(function(i){return {ion:i,e:w[i]?meq(w[i],i):0};});
+  var ct=cats.reduce(function(a,x){return a+x.e;},0)||1;
+  var at=ans.reduce(function(a,x){return a+x.e;},0)||1;
+  cats.sort(function(a,b){return b.e-a.e;});
+  ans.sort(function(a,b){return b.e-a.e;});
+  var pretty={Ca:'Ca',Mg:'Mg',Na:'Na',K:'K',HCO3:'HCO₃',SO4:'SO₄',Cl:'Cl'};
+  var c=(cats[0].e/ct>0.5)?pretty[cats[0].ion]:'mixed';
+  var a=(ans[0].e/at>0.5)?pretty[ans[0].ion]:'mixed';
+  return {name:c+'–'+a, cats:cats, ans:ans, ct:ct, at:at};
+}
+$('#wGo').onclick=function(){
+  var w=read();
+  if(!Object.keys(w).length){$('#wWord').textContent='Fill in at least the major ions.';return;}
+  var cat=0,an=0;
+  Object.keys(w).forEach(function(k){
+    var e=meq(w[k],k);
+    if(Z[k]>0)cat+=e; else an+=e;
+  });
+  var cbe=100*(cat-an)/((cat+an)||1);
+  $('#wEq').textContent=cat.toFixed(3)+' · '+an.toFixed(3)+' meq/L';
+  $('#wCBE').innerHTML=(cbe>=0?'+':'')+cbe.toFixed(2)+' %'+
+    (Math.abs(cbe)<5?'':' <span style="color:var(--oxide)">⚠</span>');
+  var t=waterType(w);
+  $('#wType').textContent=t.name;
+  var tds=Object.keys(w).reduce(function(a,k){return a+w[k];},0);
+  $('#wTDS').textContent=tds.toFixed(0)+' mg/L';
+  var hard=2.497*(w.Ca||0)+4.118*(w.Mg||0);
+  $('#wHard').textContent=hard.toFixed(0)+' mg/L  ·  '+
+    (hard<60?'soft':hard<120?'moderately hard':hard<180?'hard':'very hard');
+
+  var m=[];
+  if(Math.abs(cbe)<2)m.push('<b>The charge balance is excellent.</b> Under 2% means the analysis is internally consistent.');
+  else if(Math.abs(cbe)<5)m.push('Charge balance within 5%, which is the usual acceptance limit.');
+  else m.push('<b style="color:var(--oxide)">A charge balance error over 5% means an ion is missing or mis-measured.</b> '+
+    (cbe>0?'Cations exceed anions, so look for an unmeasured anion — carbonate, nitrate, fluoride, or organic acids.'
+          :'Anions exceed cations, so look for an unmeasured cation — iron, manganese, ammonium, or aluminium in acid water.'));
+  if(t.name.indexOf('Ca')===0&&t.name.indexOf('HCO₃')>0)
+    m.push('A <b>Ca–HCO₃</b> water is the signature of young groundwater in limestone or a freshly weathering silicate — it has not travelled far or sat long.');
+  if(t.name.indexOf('Na')===0&&t.name.indexOf('Cl')>0)
+    m.push('A <b>Na–Cl</b> water means seawater, evaporites, or a long residence time with ion exchange. Where it is not expected, it is often the first sign of intrusion.');
+  if(w.NO3>50)m.push('<b style="color:var(--red)">Nitrate above 50 mg/L exceeds the WHO drinking limit</b> and points to agriculture or sewage.');
+  $('#wWord').innerHTML=m.join(' ');
+
+  /* ---- activities and saturation ---- */
+  var I=0;
+  Object.keys(w).forEach(function(k){ I+=molal(w[k],k)*Z[k]*Z[k]; });
+  I/=2;
+  $('#wI').textContent=I.toFixed(5)+' molal';
+  $('#wG1').textContent=gamma(1,I).toFixed(4);
+  $('#wG2').textContent=gamma(2,I).toFixed(4);
+  var pH=parseFloat($('#wpH').value);
+  var sm=[];
+  if(!isNaN(pH)&&w.Ca&&w.HCO3){
+    var pK2=10.329, pKcal=8.48;
+    var aCO3=gamma(1,I)*molal(w.HCO3,'HCO3')*Math.pow(10,-pK2)/Math.pow(10,-pH);
+    var SIc=Math.log10((gamma(2,I)*molal(w.Ca,'Ca'))*aCO3)+pKcal;
+    $('#wSIc').innerHTML=(SIc>=0?'+':'')+SIc.toFixed(2)+
+      ' <span style="color:var(--ink3);font-size:11px">'+
+      (SIc>0.2?'supersaturated':SIc<-0.2?'undersaturated':'at equilibrium')+'</span>';
+    if(SIc>0.2)sm.push('<b>Calcite is supersaturated</b>, so this water will deposit lime — in the pipe, on the pump, and as tufa where it emerges. It is also why the kettle furs.');
+    else if(SIc<-0.2)sm.push('<b>Calcite is undersaturated</b>, so this water dissolves limestone. Given time and a joint, that is how a cave begins.');
+    else sm.push('Calcite is close to equilibrium — the water has come to terms with the rock it is in.');
+  } else { $('#wSIc').textContent='needs Ca, HCO₃ and pH'; }
+  if(w.Ca&&w.SO4){
+    var SIg=Math.log10((gamma(2,I)*molal(w.Ca,'Ca'))*(gamma(2,I)*molal(w.SO4,'SO4')))+4.58;
+    $('#wSIg').innerHTML=(SIg>=0?'+':'')+SIg.toFixed(2)+
+      ' <span style="color:var(--ink3);font-size:11px">'+
+      (SIg>0?'supersaturated':'undersaturated')+'</span>';
+    if(SIg>0)sm.push('Gypsum is supersaturated too, which is unusual in fresh water and suggests evaporation or an evaporite source.');
+  } else { $('#wSIg').textContent='needs Ca and SO₄'; }
+  if(I>0.5)sm.push('<b style="color:var(--oxide)">Ionic strength above 0.5 molal is beyond where the Davies equation holds.</b> '+
+    'For a brine or seawater these indices need a Pitzer model, and the numbers above should not be quoted.');
+  $('#wSat').innerHTML=sm.join(' ');
+
+  /* ---- irrigation ---- */
+  if(w.Na&&(w.Ca||w.Mg)){
+    var na=meq(w.Na,'Na'), ca=meq(w.Ca||0,'Ca'), mg=meq(w.Mg||0,'Mg');
+    var sar=na/Math.sqrt((ca+mg)/2);
+    $('#wSAR').textContent=sar.toFixed(2);
+    var cl=sar<10?'low (S1)':sar<18?'medium (S2)':sar<26?'high (S3)':'very high (S4)';
+    $('#wSARc').textContent=cl;
+    var ssp=100*na/(na+ca+mg+meq(w.K||0,'K'));
+    $('#wSSP').textContent=ssp.toFixed(1)+' %';
+    var im=[];
+    if(sar<10)im.push('<b>Safe for irrigation on almost any soil</b> as far as sodium goes.');
+    else if(sar<18)im.push('<b>Usable with care</b> — appreciable sodium hazard on fine-textured soils, less on coarse ones with good drainage.');
+    else im.push('<b style="color:var(--oxide)">A real sodium hazard.</b> On a clay soil this will disperse the structure and stop it draining.');
+    if(tds>2000)im.push('The salinity is also high at '+tds.toFixed(0)+' mg/L, and salinity usually bites before sodicity does.');
+    $('#wIrr').innerHTML=im.join(' ');
+  } else { $('#wSAR').textContent='needs Na and Ca or Mg'; }
+
+  drawStiff(w); drawScho(w);
+};
+
+/* ---------- Stiff ---------- */
+function drawStiff(w){
+  var c=$('#stiff'); if(!c)return;
+  var g=c.getContext('2d');
+  var W=c.clientWidth||340, DPR=Math.min(2,window.devicePixelRatio||1), H=180;
+  c.width=W*DPR;c.height=H*DPR;g.setTransform(DPR,0,0,DPR,0,0);
+  g.fillStyle='#0A0E10';g.fillRect(0,0,W,H);
+  var left=[['Na',meq((w.Na||0)+(w.K||0),'Na')],['Ca',meq(w.Ca||0,'Ca')],['Mg',meq(w.Mg||0,'Mg')]];
+  var right=[['Cl',meq(w.Cl||0,'Cl')],['HCO₃',meq(w.HCO3||0,'HCO3')],['SO₄',meq(w.SO4||0,'SO4')]];
+  var mx=Math.max(1,Math.max.apply(null,left.concat(right).map(function(p){return p[1];})));
+  var cx=W/2, rowH=(H-46)/3, half=(W-90)/2;
+  g.strokeStyle='#2A3438';g.lineWidth=1;
+  g.beginPath();g.moveTo(cx,18);g.lineTo(cx,H-28);g.stroke();
+  var pts=[];
+  for(var i=0;i<3;i++){
+    var y=26+rowH*(i+0.5);
+    pts.push([cx-half*left[i][1]/mx,y]);
+  }
+  for(i=2;i>=0;i--){
+    var y2=26+rowH*(i+0.5);
+    pts.push([cx+half*right[i][1]/mx,y2]);
+  }
+  g.beginPath();
+  pts.forEach(function(p,i){i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);});
+  g.closePath();
+  g.fillStyle='rgba(123,169,214,.28)';g.fill();
+  g.strokeStyle='#7BA9D6';g.lineWidth=2;g.stroke();
+  g.font='10px ui-monospace,monospace';
+  for(i=0;i<3;i++){
+    var yy=26+rowH*(i+0.5);
+    g.fillStyle='#98A29C';
+    g.textAlign='right';g.fillText(left[i][0],cx-half-6,yy+3);
+    g.textAlign='left';g.fillText(right[i][0],cx+half+6,yy+3);
+    g.strokeStyle='#161D20';g.lineWidth=1;
+    g.beginPath();g.moveTo(cx-half,yy);g.lineTo(cx+half,yy);g.stroke();
+  }
+  g.textAlign='center';g.fillStyle='#69736E';
+  g.fillText('meq/L  ·  scale to '+mx.toFixed(1),cx,H-10);
+  g.fillText('Stiff diagram',cx,12);
+  g.textAlign='left';
+}
+/* ---------- Schoeller ---------- */
+function drawScho(w){
+  var c=$('#scho'); if(!c)return;
+  var g=c.getContext('2d');
+  var W=c.clientWidth||340, DPR=Math.min(2,window.devicePixelRatio||1), H=210;
+  c.width=W*DPR;c.height=H*DPR;g.setTransform(DPR,0,0,DPR,0,0);
+  g.fillStyle='#0A0E10';g.fillRect(0,0,W,H);
+  var ions=[['Ca','Ca'],['Mg','Mg'],['Na','Na'],['Cl','Cl'],['SO₄','SO4'],['HCO₃','HCO3']];
+  var vals=ions.map(function(p){return Math.max(0.01,meq(w[p[1]]||0,p[1]));});
+  var padL=34,padB=26,padT=16,padR=10;
+  var lo=Math.min.apply(null,vals)/2, hi=Math.max.apply(null,vals)*2;
+  lo=Math.max(0.01,lo);
+  function X(i){return padL+(W-padL-padR)*i/(ions.length-1);}
+  function Y(v){return H-padB-(H-padT-padB)*(Math.log10(v)-Math.log10(lo))/(Math.log10(hi)-Math.log10(lo));}
+  g.strokeStyle='#1A2225';g.lineWidth=1;g.font='9px ui-monospace,monospace';
+  var dec=Math.floor(Math.log10(lo));
+  for(var e=dec;e<=Math.ceil(Math.log10(hi));e++){
+    var v=Math.pow(10,e);
+    if(v<lo||v>hi)continue;
+    g.beginPath();g.moveTo(padL,Y(v));g.lineTo(W-padR,Y(v));g.stroke();
+    g.fillStyle='#69736E';g.fillText(v<1?v.toFixed(2):String(v),4,Y(v)+3);
+  }
+  ions.forEach(function(p,i){
+    g.strokeStyle='#161D20';g.beginPath();g.moveTo(X(i),padT);g.lineTo(X(i),H-padB);g.stroke();
+    g.fillStyle='#98A29C';g.textAlign='center';g.fillText(p[0],X(i),H-padB+13);
+  });
+  g.textAlign='left';
+  g.strokeStyle='#5CAA86';g.lineWidth=2.2;g.beginPath();
+  vals.forEach(function(v,i){i?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v));});
+  g.stroke();
+  vals.forEach(function(v,i){g.fillStyle='#5CAA86';g.beginPath();g.arc(X(i),Y(v),3.5,0,6.284);g.fill();});
+  g.fillStyle='#69736E';g.textAlign='center';
+  g.fillText('Schoeller — meq/L on a logarithmic scale',W/2,11);
+  g.textAlign='left';
+}
+})();
+
+</script>
+</body>
+</html>

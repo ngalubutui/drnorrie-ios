@@ -1,0 +1,1120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<meta name="description" content="Free field geology app: compass-clinometer, stereonet, rock identification, offline maps and more than 50 instruments. Works offline, in 11 languages.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dr. Norrie's">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="icon" href="/icon-192.png">
+<link rel="manifest" href="/manifest.json">
+<title>Dr. Norrie's Geologist App – Free Offline Field Geology Tools</title>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.5;
+  padding:env(safe-area-inset-top) 0 0}
+a{text-decoration:none;color:inherit}
+.w{max-width:1000px;margin:0 auto;padding:22px 16px 80px}
+h1,h2{font-family:var(--disp);font-weight:600;margin:0;line-height:1.1}
+h1{font-size:clamp(28px,6vw,44px);letter-spacing:-.01em}
+h2{font-size:15px;letter-spacing:.02em}
+p{margin:0}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--ink3)}
+
+/* header */
+header{display:flex;gap:16px;align-items:center;margin-bottom:6px}
+header img{width:74px;height:74px;object-fit:cover;object-position:50% 16%;border-radius:12px;
+  border:1px solid var(--line);flex:none}
+.ded{font-family:var(--mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--green);margin-bottom:5px}
+.tagline{color:var(--ink2);font-size:14px;margin-top:6px;max-width:60ch}
+
+/* status strip */
+.strip{display:flex;flex-wrap:wrap;gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:18px 0 22px}
+.st{flex:1 1 140px;padding:11px 14px 11px 0;border-right:1px solid var(--line)}
+.st:last-child{border-right:0}
+.st .v{font-family:var(--disp);font-size:17px}
+.st .l{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);display:block;margin-top:2px}
+
+/* groups */
+.grp{margin-bottom:26px}
+.grp-h{display:flex;align-items:baseline;gap:11px;margin-bottom:11px}
+.grp-h .n{font-family:var(--mono);font-size:11px;color:var(--green);letter-spacing:.12em}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:9px}
+.tile{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:13px 14px;
+  display:flex;gap:12px;align-items:flex-start;transition:border-color .12s,background .12s}
+.tile:hover,.tile:active{border-color:var(--green);background:var(--lift)}
+.tile .ic{width:30px;height:30px;flex:none;color:var(--green);margin-top:1px}
+.tile .b{min-width:0}
+.tile .t{font-family:var(--disp);font-size:16.5px;letter-spacing:.01em}
+.tile .d{font-size:12.5px;line-height:1.42;color:var(--ink2);margin-top:3px}
+.tile.hot{border-color:rgba(228,85,58,.5)}
+.tile.hot .ic{color:var(--red)}
+.tile.hot:hover{border-color:var(--red)}
+
+.note{background:var(--surf);border-left:2px solid var(--green);border-radius:0 9px 9px 0;padding:13px 15px;
+  display:flex;flex-direction:column;gap:8px;margin:24px 0}
+.note p{font-size:13.5px;line-height:1.55;color:var(--ink2)}
+.note b{color:var(--ink)}
+
+.dedication{border-top:2px solid var(--green);background:var(--surf);border-radius:0 0 11px 11px;
+  padding:20px 22px;margin:30px 0 8px;display:flex;flex-direction:column;gap:9px}
+.dedication p{font-family:var(--disp);font-size:clamp(18px,2.6vw,24px);line-height:1.35;
+  letter-spacing:.005em;color:var(--ink);max-width:52ch}
+.dedication p b{color:var(--green)}
+
+#langBar{display:flex;align-items:center;gap:8px;justify-content:flex-end;margin-bottom:10px}
+#langBar svg{width:17px;height:17px;color:var(--ink3);flex:none}
+#langSel{background:var(--surf);border:1px solid var(--line);color:var(--ink2);border-radius:8px;
+  padding:7px 10px;font-family:var(--mono);font-size:11.5px;max-width:190px}
+footer{border-top:1px solid var(--line);padding-top:18px;margin-top:26px;display:flex;flex-direction:column;gap:9px}
+.hint{font-size:11.5px;color:var(--ink3);line-height:1.6}.hint b{color:var(--ink2)}
+
+/* the finder */
+#findWrap{position:sticky;top:0;z-index:20;background:linear-gradient(var(--bg) 78%,transparent);
+  padding:10px 0 12px;margin-bottom:4px}
+#findBox{display:flex;align-items:center;gap:9px;background:var(--surf);border:1px solid var(--line);
+  border-radius:12px;padding:11px 13px}
+#findBox svg{flex:none;opacity:.55}
+#q{flex:1;background:none;border:0;outline:none;color:var(--ink);font-family:inherit;font-size:16px}
+#q::placeholder{color:var(--ink3)}
+#qClear{display:none;background:none;border:0;color:var(--ink3);font-size:20px;line-height:1;cursor:pointer;padding:0 2px}
+#hits{margin-top:8px;display:none;flex-direction:column;gap:1px}
+.hit2{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 12px;
+  background:var(--surf);border:1px solid var(--line);border-radius:10px;text-decoration:none;color:inherit}
+.hit2:first-child{border-color:rgba(217,182,90,.5)}
+.hit2 .task{font-size:15px}
+.hit2 .who{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);white-space:nowrap}
+#recent{display:none;gap:7px;flex-wrap:wrap;margin-top:9px}
+#recent a{text-decoration:none;color:var(--ink2);font-size:12.5px;background:var(--surf);
+  border:1px solid var(--line);border-radius:99px;padding:6px 12px}
+#noHit{display:none;color:var(--ink3);font-size:13px;padding:10px 2px}
+</style>
+<script src="/i18n.js"></script>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Dr. Norrie&#x27;s Geologist App – Free Offline Field Geology Tools">
+<meta property="og:description" content="Free field geology app: compass-clinometer, stereonet, rock identification, offline maps and more than 50 instruments. Works offline, in 11 languages.">
+<meta property="og:url" content="https://drnorrie.org/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Dr. Norrie's Geologist App", "url": "https://drnorrie.org/", "applicationCategory": "EducationalApplication", "operatingSystem": "Web, Android, iOS (browser)", "description": "Free field geology app: compass-clinometer, stereonet, rock identification, offline maps and more than 50 instruments. Works offline, in 11 languages.", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "inLanguage": ["en", "zh", "es", "fr", "ar", "he", "hi", "id", "pt", "ru", "sw"]}</script>
+<!--/seo-->
+</head>
+<body>
+<div class="w">
+
+  <div id="langBar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg>
+    <select id="langSel"></select>
+  </div>
+
+  <header>
+    <img src="/icon-192.png" alt="Dr. Norrie">
+    <div>
+      <div class="ded">Named for Dr. Norrie</div>
+      <h1>Dr. Norrie's<br>Geologist App</h1>
+    </div>
+  </header>
+  <p class="tagline" data-i="tag">54 field instruments in one place. Free for every geologist, everywhere, forever —
+  and it works with the radio off.</p>
+
+  <div class="strip">
+    <div class="st"><div class="v" id="nInst">54</div><span class="l" data-i="s1">instruments</span></div>
+    <div class="st"><div class="v">0</div><span class="l" data-i="s2">accounts</span></div>
+    <div class="st"><div class="v">0</div><span class="l" data-i="s3">tracking</span></div>
+    <div class="st"><div class="v">$0</div><span class="l" data-i="s4">forever</span></div>
+  </div>
+
+
+  <div id="findWrap">
+    <div id="findBox">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="q" autocomplete="off" autocorrect="off" spellcheck="false"
+             placeholder="What do you want to do?">
+      <button id="qClear" aria-label="clear">&times;</button>
+    </div>
+    <div id="hits"></div>
+    <div id="noHit"></div>
+    <div id="recent"></div>
+  </div>
+
+  <div class="grp">
+    <div class="grp-h"><span class="n">01</span><h2 data-i="g1">Start here</h2></div>
+    <div class="tiles" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">
+      <a class="tile" href="/today/" style="border-color:rgba(217,182,90,.55)">
+        <svg class="ic" style="color:var(--gold)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>
+        <div class="b"><div class="t" data-i="t_today">Today</div><div class="d" data-i="d_today">The day as one thread — where you are standing, what you have recorded, and anything worth saying about it.</div></div></a>
+      <a class="tile" href="/identify/" style="border-color:rgba(217,182,90,.55);background:var(--lift)">
+        <svg class="ic" style="color:var(--gold)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3l7 4v6c0 4-3 7-7 8-4-1-7-4-7-8V7z"/><path d="M9.5 11.5h5M12 9v5"/></svg>
+        <div class="b"><div class="t" data-i="t_identify">What is this rock?</div><div class="d" data-i="d_identify"><b>Minerals, rocks, gemstones, beach and pan finds.</b> It asks what you can actually see and do, teaches every test, and names the one that would settle it. Plus lookup for any species by name.</div></div></a>
+      <a class="tile" href="/journal/">
+        <svg class="ic" style="color:var(--gold)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h13a2 2 0 0 1 2 2v14H6a2 2 0 0 1-2-2Z"/><path d="M8 8h7M8 12h7M8 16h4"/><circle cx="18.5" cy="5.5" r="2.5" fill="currentColor" stroke="none"/></svg>
+        <div class="b"><div class="t" data-i="t_journal">The journal</div><div class="d" data-i="d_journal">Every spot you marked, with grid reference and accuracy. Export to QGIS, a spreadsheet or a handheld GPS.</div></div></a>
+      <a class="tile" href="/meteorite/" style="border-color:rgba(217,182,90,.45)">
+        <svg class="ic" style="color:var(--gold)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="14" cy="13" r="7"/><path d="M11.5 10.5h.01M15 15h.01M16.5 11h.01"/><path d="M7 6l-3-3M9 4L8 1M5 8L2 7"/></svg>
+        <div class="b"><div class="t" data-i="t_meteorite">Meteorite or not</div><div class="d" data-i="d_meteorite">Almost everything brought in is slag or magnetite. This rules those out first — and says so plainly.</div></div></a>
+      <a class="tile" href="/spectro/" style="border-color:rgba(123,169,214,.5)">
+        <svg class="ic" style="color:var(--blue)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6l6 6-6 6"/><path d="M11 12h10"/><path d="M13 8h8M13 16h8"/></svg>
+        <div class="b"><div class="t" data-i="t_spectro">Spectrometer</div><div class="d" data-i="d_spectro">With a grating film over the lens the phone reads absorption bands — chromium, iron, cobalt, uranium. Ruby from red spinel, natural blue from cobalt glass.</div></div></a>
+      <a class="tile" href="/loupe/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M8 10.5h5M10.5 8v5"/></svg>
+        <div class="b"><div class="t" data-i="t_loupe">The Loupe</div><div class="d" data-i="d_loupe">Focus-stacked so the whole broken surface is sharp at once — then it measures the grains in millimetres instead of guessing.</div></div></a>
+      <a class="tile" href="/field/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h13l3 3v13H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+        <div class="b"><div class="t" data-i="t_field">Field notebook</div><div class="d" data-i="d_field">One press captures the position; a gold button lays it out large and clean to copy into your book. Sketch, photograph the page, voice notes.</div></div></a>
+    </div>
+  </div>
+
+  <!-- ============ FIELD ============ -->
+  <div class="grp">
+    <div class="grp-h"><span class="n">02</span><h2 data-i="g2">In the field</h2></div>
+    <div class="tiles">
+      <a class="tile" href="/map/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>
+        <div class="b"><div class="t" data-i="t_map">Map &amp; geology</div><div class="d" data-i="d_map">Offline tiles and published geological mapping cached for your project area. Tap anywhere to read the unit.</div></div></a>
+      <a class="tile" href="/compass/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>
+        <div class="b"><div class="t" data-i="t_compass">Compass</div><div class="d" data-i="d_compass">Bearings, back-bearings, interference warning, resection — and a sun compass for when the magnetometer is useless.</div></div></a>
+      <a class="tile" href="/navigate/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 11l8-7 8 7"/><path d="M7 10v9h10v-9"/></svg>
+        <div class="b"><div class="t" data-i="t_navigate">The way home</div><div class="d" data-i="d_navigate">Counts your steps and reads the earth's field, so it can walk you back leg by leg with no GPS at all.</div></div></a>
+      <a class="tile hot" href="/mercury/">
+        <svg class="ic" style="color:var(--red)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2h4v6.5l3.5 6a5.5 5.5 0 0 1-4.7 8.5h-1.6A5.5 5.5 0 0 1 6.5 14.5L10 8.5Z"/><path d="M9 2h6"/><circle cx="12" cy="16" r="2.5" fill="currentColor" stroke="none"/></svg>
+        <div class="b"><div class="t" data-i="t_mercury">Gold without poisoning yourself</div><div class="d" data-i="d_mercury">Mercury does not hurt when it harms you. A retort recovers 95% of it — and it saves you money. Read this once, properly.</div></div></a>
+      <a class="tile hot" href="/safety/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16v.5"/></svg>
+        <div class="b"><div class="t" data-i="t_safety">Safety check-in</div><div class="d" data-i="d_safety">If you do not come back, the alarm raises itself — with your route, your vehicle and your last known position.</div></div></a>
+    </div>
+  </div>
+
+  <!-- ============ MEASURE ============ -->
+  <div class="grp">
+    <div class="grp-h"><span class="n">03</span><h2 data-i="g3">Measure and interpret</h2></div>
+    <div class="tiles">
+      <a class="tile" href="/lab/">
+        <svg class="ic" style="color:var(--green)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 3v6.5L4.5 18a2 2 0 0 0 1.8 3h11.4a2 2 0 0 0 1.8-3L15 9.5V3"/><path d="M8 3h8M7.2 14h9.6"/><circle cx="11" cy="17" r="1"/><circle cx="14" cy="15.5" r=".7"/></svg>
+        <div class="b"><div class="t" data-i="t_lab">Lab companion</div><div class="d" data-i="d_lab">Point counting with real confidence limits, sieve statistics, density and porosity, reagents and their hazards.</div></div></a>
+      <a class="tile" href="/crosssection/">
+        <svg class="ic" style="color:var(--blue)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 9l4-3 5 4 4-5 7 5"/><path d="M2 9v11h20V10"/><path d="M4 14l7 3 9-4M6 18l6 2"/></svg>
+        <div class="b"><div class="t" data-i="t_xsect">Cross section</div><div class="d" data-i="d_xsect">Draw a line of section and see underneath it — apparent dips, the ground profile, and the depth to a horizon.</div></div></a>
+      <a class="tile" href="/structure/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M4 8c5 4 11 4 16 0"/><circle cx="15" cy="8" r="1.4" fill="currentColor"/></svg>
+        <div class="b"><div class="t" data-i="t_structure">Structural analysis</div><div class="d" data-i="d_structure">Eigenanalysis, Woodcock K and C, Fisher statistics with α₉₅, Kamb contouring, fold axis, publication SVG.</div></div></a>
+      <a class="tile" href="/core/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="8" y="3" width="8" height="18" rx="4"/><path d="M8 9c3 2 5 2 8 0M8 15c3 2 5 2 8 0"/></svg>
+        <div class="b"><div class="t" data-i="t_core">Core logging</div><div class="d" data-i="d_core">Alpha/beta to true orientation with hole-survey interpolation, RQD, recovery, stereonet.</div></div></a>
+      <a class="tile" href="/section/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 20V4"/><path d="M5 17h6M5 13h10M5 9h7M5 5h12"/></svg>
+        <div class="b"><div class="t" data-i="t_section">Measured sections</div><div class="d" data-i="d_section">Bed by bed with a real grain-size profile, contacts drawn correctly, true thickness, trend interpretation.</div></div></a>
+      <a class="tile" href="/professor/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 12a9 9 0 11-3.4-7"/><path d="M12 7v5l3 2"/></svg>
+        <div class="b"><div class="t" data-i="t_professor">The Professor</div><div class="d" data-i="d_professor">Bundled references and exact calculators offline; the published literature, quoted and cited, when online.</div></div></a>
+    </div>
+  </div>
+
+  <!-- ============ SPECIALIST ============ -->
+  <div class="grp">
+    <div class="grp-h"><span class="n">04</span><h2 data-i="g4">Specialist work</h2></div>
+    <div class="tiles">
+      <a class="tile" href="/wellsite/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3v18"/><path d="M6 7l6-4 6 4"/><path d="M5 21h14"/><path d="M9 12h6"/></svg>
+        <div class="b"><div class="t" data-i="t_wellsite">Wellsite &amp; mudlogging</div><div class="d" data-i="d_wellsite">Cuttings by depth, Haworth gas ratios with interpretation, a striplog that draws itself, LAS 2.0 in and out.</div></div></a>
+      <a class="tile" href="/palynology/">
+        <svg class="ic" style="color:var(--gold)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="5.6"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/><circle cx="12" cy="12" r="1.7"/></svg>
+        <div class="b"><div class="t" data-i="t_palyno">Palynology</div><div class="d" data-i="d_palyno">Count pollen down the microscope and it thinks while you count — richness, concentration, zones, and what the assemblage means.</div></div></a>
+      <a class="tile" href="/water/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3s6 7 6 11a6 6 0 01-12 0c0-4 6-11 6-11z"/></svg>
+        <div class="b"><div class="t" data-i="t_water">Water chemistry</div><div class="d" data-i="d_water">Charge balance, Piper diagram, purge stabilisation, groundwater flow from three wells, ochre pH.</div></div></a>
+      <a class="tile" href="/soil/">
+        <svg class="ic" style="color:var(--oxide)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7h18M3 12h18M3 17h18"/><path d="M3 4v16M21 4v16"/><circle cx="8" cy="9.5" r="1"/><circle cx="15" cy="14.5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+        <div class="b"><div class="t" data-i="t_soil">Soil</div><div class="d" data-i="d_soil">Texture triangle, Atterberg and USCS, phase relations, bearing capacity, settlement — and texture by feel.</div></div></a>
+      <a class="tile" href="/geotech/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 20L11 5l4 7 3-4 3 12z"/><path d="M7 20l5-6"/></svg>
+        <div class="b"><div class="t" data-i="t_geotech">Geotechnical</div><div class="d" data-i="d_geotech">Markland planar, wedge and toppling tests against the real face, with RMR and Q computed live.</div></div></a>
+      <a class="tile hot" href="/radiation/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="2.4"/><path d="M12 9.6V3.2a8.8 8.8 0 00-4.4 1.2l3.2 5.5M14.1 13.2l3.2 5.5A8.8 8.8 0 0021 13.2h-6.4M9.9 13.2L6.7 18.7A8.8 8.8 0 013 13.2h6.4"/></svg>
+        <div class="b"><div class="t" data-i="t_radiation">Radiation &amp; exposure</div><div class="d" data-i="d_radiation">Warns from the geological map before any instrument reads. Camera detector, paired dosimeters, your own lifetime record.</div></div></a>
+          <a class="tile" href="/strength/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 3l7 7-3 3-7-7z"/><path d="M11 6L3 14l4 4 8-8"/></svg>
+        <div class="b"><div class="t" data-i="t_strength">Rock strength</div><div class="d" data-i="d_strength">Point load with the ISRM size correction — the reason a small piece reads strong — the field scale that needs only a hammer, Brazilian tensile, and a Schmidt hammer calibrated against your own rock rather than somebody’s published curve.</div></div></a>
+      <a class="tile" href="/hole/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 3h16"/><path d="M9 3c0 6 6 9 6 18"/><circle cx="15" cy="21" r="1.2"/></svg>
+        <div class="b"><div class="t" data-i="t_hole">Drillhole</div><div class="d" data-i="d_hole">Desurvey by minimum curvature: true vertical depth, the coordinates at any depth, dogleg severity, and the true thickness of an intercept — the number an intercept quoted as a width always overstates.</div></div></a>
+      <a class="tile" href="/seismic/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12h4l3-8 4 16 3-8h6"/></svg>
+        <div class="b"><div class="t" data-i="t_seismic">Earthquakes</div><div class="d" data-i="d_seismic">Distance from the S minus P gap, an epicentre from three stations with its misfit, moment magnitude from a rupture you can measure in a trench, and the intensity scale as it is actually assigned.</div></div></a>
+</div>
+  </div>
+
+  <!-- ============ RECORDS ============ -->
+  <div class="grp">
+    <div class="grp-h"><span class="n">05</span><h2 data-i="g5">Records and crew</h2></div>
+    <div class="tiles">
+      <a class="tile" href="/samples/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 3h6l-1.5 5 3 10a2 2 0 01-2 3h-5a2 2 0 01-2-3l3-10z"/></svg>
+        <div class="b"><div class="t" data-i="t_samples">Samples &amp; custody</div><div class="d" data-i="d_samples">Barcoded identifiers, printable labels, an append-only custody chain, lab submission form, QC audit.</div></div></a>
+      <a class="tile" href="/feedback/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 12a8 8 0 01-8 8H8l-4 3v-4.5A8 8 0 1121 12z"/><path d="M9 10h6M9 14h4"/></svg>
+        <div class="b"><div class="t" data-i="t_feedback">Notes &amp; fixes</div><div class="d" data-i="d_feedback">Anything wrong, awkward or missing — write it here, even with no signal, and send the lot later.</div></div></a>
+      <a class="tile" href="/team/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2.4"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 20c0-2.3 1.4-4.2 3.4-4.9"/></svg>
+        <div class="b"><div class="t" data-i="t_team">Team sync</div><div class="d" data-i="d_team">Merge crew data with no server and no signal. A union, never a replacement — nothing can be overwritten.</div></div></a>
+      <a class="tile" href="/hydro/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8c3-3 6 3 9 0s6-3 9 0"/><path d="M3 14c3-3 6 3 9 0s6-3 9 0"/><path d="M3 20c3-3 6 3 9 0s6-3 9 0"/></svg>
+        <div class="b"><div class="t" data-i="t_hydro">Water moving</div><div class="d" data-i="d_hydro">Discharge by the mid-section method as a gauging station does it, Manning for a flood you did not see, Darcy through the ground with the seepage velocity that actually carries a plume, and a pumping test read off Cooper and Jacob’s straight line.</div></div></a>
+      <a class="tile" href="/assay/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 3v6l-5 9a2 2 0 001.7 3h12.6a2 2 0 001.7-3l-5-9V3"/><path d="M7.5 3h9"/><path d="M6.5 16h11"/></svg>
+        <div class="b"><div class="t" data-i="t_assay">Assays and QA/QC</div><div class="d" data-i="d_assay">Grade units converted from their exact definitions, standards judged against their own certificate, duplicate precision, blanks that reveal carry-over in the crusher, and results below detection handled honestly rather than as zeros.</div></div></a>
+      <a class="tile" href="/optics/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="9" r="4.2"/><path d="M12 13.2V21"/><path d="M7 21h10"/><path d="M12 4.8v8.4"/></svg>
+        <div class="b"><div class="t" data-i="t_optics">Under the microscope</div><div class="d" data-i="d_optics">Birefringence from the interference colour by Michel-Lévy, with the chart computed from white light through crossed polars rather than remembered — plus extinction angles, relief and the Becke line, and what a conoscopic figure settles.</div></div></a>
+      <a class="tile" href="/gravity/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c3 3 3 14 0 17"/></svg>
+        <div class="b"><div class="t" data-i="t_gravity">Gravity and magnetics</div><div class="d" data-i="d_gravity">Reduce a station properly — normal gravity on GRS80, free air, a Bouguer slab computed from G itself, terrain — then read a depth to source off the anomaly’s own half width, derived rather than looked up.</div></div></a>
+      <a class="tile" href="/dating/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 20c0-8 4-14 8-14s8 6 8 14"/><path d="M4 20h16"/><path d="M12 6v8"/></svg>
+        <div class="b"><div class="t" data-i="t_dating">Dating a rock</div><div class="d" data-i="d_dating">The decay equation used both ways, an isochron fitted to real scatter with its initial ratio as a result in itself, radiocarbon in the convention it is reported in, and concordia for zircon that has lost lead.</div></div></a>
+      <a class="tile" href="/tephra/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 21h18L15 9h-6z"/><path d="M10 9l1-6"/><path d="M14 9l-1-6"/></svg>
+        <div class="b"><div class="t" data-i="t_tephra">Ash and hazard</div><div class="d" data-i="d_tephra">Erupted volume from isopachs by exponential thinning, the roof load a thickness of ash puts on and what rain does to it, and how far a collapse runs from its own height.</div></div></a>
+      <a class="tile" href="/rockchem/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v3M12 17.5v3"/><path d="M3.5 12h3M17.5 12h3"/></svg>
+        <div class="b"><div class="t" data-i="t_rockchem">Rock chemistry</div><div class="d" data-i="d_rockchem">Name a volcanic rock on TAS from its analysis — recalculated anhydrous first, as it must be — plot AFM, normalise rare earths to chondrite and read the europium anomaly for the feldspar that left, and measure alteration.</div></div></a>
+      <a class="tile" href="/correlate/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 5h6v14H4z"/><path d="M14 5h6v14h-6z"/><path d="M4 11h6M14 9h6"/></svg>
+        <div class="b"><div class="t" data-i="t_correlate">Correlation</div><div class="d" data-i="d_correlate">Hang several logs on a datum that was once flat and see where a unit thickens or vanishes; decompact a bed back to what it was before burial; and draw the Wheeler diagram whose white space is the time nobody recorded.</div></div></a>
+      <a class="tile" href="/cave/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7c4 1 5 5 9 5s6-3 9-2"/><path d="M3 14c4 1 6 4 9 4s5-2 9-3"/></svg>
+        <div class="b"><div class="t" data-i="t_cave">Cave survey</div><div class="d" data-i="d_cave">Turn a book of shots into a surveyed passage with plan and profile, then close the loop: misclosure as a fraction of the distance walked, and a Bowditch adjustment that gives each leg back its own share of the error.</div></div></a>
+      <a class="tile" href="/glacial/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2v20M4 7l16 10M20 7L4 17"/><path d="M12 2l-3 3M12 2l3 3"/></svg>
+        <div class="b"><div class="t" data-i="t_glacial">Ice and frost</div><div class="d" data-i="d_glacial">Till fabric by eigenvalue — the same tensor the stereonet uses — clast shape and roundness that tell a glacier from a river, ice thickness from the driving stress, how deep the frost goes, and the eight marks that give the ice a direction.</div></div></a>
+      <a class="tile" href="/coast/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 16c3-4 6 2 10-2s6 2 10-2"/><path d="M2 20h20"/><path d="M6 12l3-6 3 4"/></svg>
+        <div class="b"><div class="t" data-i="t_coast">The coast</div><div class="d" data-i="d_coast">Wave length and speed from the period at any depth, where it breaks, longshore drift and why a year’s worth is a handful of storms, the equilibrium beach profile, and what a shoreline retreats by when the sea rises.</div></div></a>
+      <a class="tile" href="/resource/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 20V9l8-5 8 5v11z"/><path d="M4 14h16"/><path d="M12 4v16"/></svg>
+        <div class="b"><div class="t" data-i="t_resource">Resource estimation</div><div class="d" data-i="d_resource">Composite an intersection by length rather than by hope, cap the outliers and say what the cap removed, find the grade at which it pays, and watch tonnage and grade trade against each other as the cut-off moves.</div></div></a>
+      <a class="tile" href="/ground/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 20h18"/><path d="M6 20V9l6-5 6 5v11"/><path d="M10 20v-6h4v6"/></svg>
+        <div class="b"><div class="t" data-i="t_ground">Foundations and tunnels</div><div class="d" data-i="d_ground">Stress at depth and whether the ground will squeeze or spall, the modulus of a rock mass from its rating with two relations cross-checked, settlement of a footing, how far a tunnel closes, and what can be dug rather than blasted.</div></div></a>
+      <a class="tile" href="/land/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 18h18"/><path d="M3 18c3-6 7-9 9-9s6 3 9 9"/><path d="M12 9V4"/><path d="M12 4l3 2-3 2"/></svg>
+        <div class="b"><div class="t" data-i="t_land">Land capability</div><div class="d" data-i="d_land">How much water a soil holds for a crop once the stones are taken out, when to irrigate and by how much, soil loss against the rate soil forms, compaction against the density roots actually stop at, and what the land can carry indefinitely.</div></div></a>
+      <a class="tile" href="/fossils/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21c-5 0-8-4-8-8s3-8 8-8 8 4 8 8-3 8-8 8z"/><path d="M12 17c-2.5 0-4-2-4-4s1.5-4 4-4"/><path d="M12 13h4"/></svg>
+        <div class="b"><div class="t" data-i="t_fossils">Fossils and time</div><div class="d" data-i="d_fossils">Overlapping ranges into a concurrent range zone, two sections correlated by Shaw’s graphic method where the departures from the line are the hiatuses, how good an index fossil really is, and why the highest fossil you find is never the last one that lived.</div></div></a>
+      <a class="tile hot" href="/drainage/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16l-6 8v7l-4 2v-9z"/><path d="M8 20c-2 0-4-1-4-3"/></svg>
+        <div class="b"><div class="t" data-i="t_drainage">Acid rock drainage</div><div class="d" data-i="d_drainage">Acid-base accounting with the conversion derived from the reaction rather than quoted, the sulphate taken off before it is counted twice, the NAG test beside it, and the ochre colours that read a seep before any meter does.</div></div></a>
+      <a class="tile" href="/heat/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21c-3 0-5-2-5-5 0-3 3-4 3-8 0-2 1-4 2-5 1 2 1 3 2 4 2 2 3 5 3 9 0 3-2 5-5 5z"/></svg>
+        <div class="b"><div class="t" data-i="t_heat">Heat in the ground</div><div class="d" data-i="d_heat">Gradient and heat flow — and why only their product means anything — the heat a granite makes from its own uranium and thorium, the Horner correction a bottom-hole temperature always needs, and heat in place.</div></div></a>
+      <a class="tile hot" href="/terrain/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 18l6-9 4 5 3-4 7 8z"/><path d="M2 18h20"/><circle cx="8" cy="9" r="1"/><circle cx="15" cy="10" r="1"/></svg>
+        <div class="b"><div class="t" data-i="t_terrain">Terrain in three dimensions</div><div class="d" data-i="d_terrain">Satellite imagery draped on real elevation, turned with a finger — with your stations standing at their own height, your traverse drawn across it, and every plane you have measured lying as a disc at its own dip, so you can see whether a contact traces the way the reading says it should. A section along any line, slope and aspect anywhere, and the whole area downloadable for a valley with no signal.</div></div></a>
+      <a class="tile hot" href="/pumping/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3v18"/><path d="M6 9c2 2 4 2 6 0s4-2 6 0"/><path d="M6 14c2 2 4 2 6 0s4-2 6 0"/></svg>
+        <div class="b"><div class="t" data-i="t_pumping">Pumping tests</div><div class="d" data-i="d_pumping">Transmissivity and storativity from a drawdown series by Cooper-Jacob and by the full Theis solution, with every reading checked against the condition Cooper-Jacob actually requires; the recovery test that needs no observation well; well loss separated from aquifer loss; and a slug test.</div></div></a>
+      <a class="tile hot" href="/slope/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 20h18"/><path d="M4 20L15 6"/><path d="M9 13c3 1 6 3 7 7"/></svg>
+        <div class="b"><div class="t" data-i="t_slope">Slope stability</div><div class="d" data-i="d_slope">A shallow slide reduced to the one calculation worth knowing by heart, a rock plane with its tension crack and the uplift that floats it, a circular slip searched by Bishop and Fellenius together, and the exact depth of water that would bring the whole thing to one.</div></div></a>
+      <a class="tile" href="/exploration/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19l6-6"/><circle cx="14" cy="9" r="5"/><path d="M14 6v6"/><path d="M11 9h6"/></svg>
+        <div class="b"><div class="t" data-i="t_exploration">Geochemical exploration</div><div class="d" data-i="d_exploration">Where background stops and anomaly begins, by four methods that disagree on purpose — and the robust one finds anomalies the textbook mean-plus-two-sigma misses, because they inflated it. Plus precision from field duplicates, enrichment against crustal abundance, and whether a grid can find the target at all.</div></div></a>
+      <a class="tile hot" href="/karst/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9h18"/><path d="M8 9c0 4 1 7 4 7s4-3 4-7"/><path d="M3 15v5h18v-5"/></svg>
+        <div class="b"><div class="t" data-i="t_karst">Karst and sinkholes</div><div class="d" data-i="d_karst">Whether the rock under you can dissolve and how fast, a key that separates a cover collapse from a leaking main, the setback the ravelling geometry demands rather than the rim you can see, and whether a crack is merely widening or accelerating.</div></div></a>
+      <a class="tile" href="/geophys/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h18"/><path d="M3 6l7 12"/><path d="M10 18h11"/><path d="M6 6v3"/><path d="M12 6v2"/><path d="M18 6v2"/></svg>
+        <div class="b"><div class="t" data-i="t_geophys">Shallow geophysics</div><div class="d" data-i="d_geophys">Depth to rockhead from a refraction line by the crossover distance and the intercept time both, so the two must agree before the answer is believed; apparent resistivity from a Wenner or Schlumberger array; and the layers each method is simply blind to.</div></div></a>
+      <a class="tile" href="/processing/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 4h14l-4 7v6l-6 3v-9z"/><path d="M9 21h6"/></svg>
+        <div class="b"><div class="t" data-i="t_processing">Ore processing</div><div class="d" data-i="d_processing">Recovery and mass pull from three assays alone by conservation of mass, the grade the smelter's terms actually pay for rather than the highest one, Bond's grinding energy and what the next halving costs, and whether gravity can separate two minerals at all.</div></div></a>
+      <a class="tile" href="/survey/">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 20h18"/><path d="M5 20V8l7-4 7 4v12"/><path d="M3 12l9-5 9 5"/></svg>
+        <div class="b"><div class="t" data-i="t_survey">Measuring a face</div><div class="d" data-i="d_survey">Height from an angle and a tape, size from a photograph once it has a scale, depth from two viewpoints by parallax, and how to walk a face so the photographs will actually reconstruct rather than fail in the software.</div></div></a>
+    </div>
+  </div>
+
+  <div class="note" style="border-left:3px solid #5CAA86"><p>
+    <b>There are no accounts, and there never will be.</b> Nothing you record is sent anywhere &mdash;
+    it is held on this device, by this browser, and nobody else can read it. Because of that,
+    <b>the backup file is the account</b>: it carries every station, plane, section and log to a new
+    phone, and it is the only copy that survives a lost one. The
+    <a href="/journal/">Journal</a> keeps it in one press, tells you how many records there are and
+    whether the browser has agreed not to delete them, and reads a backup back again.</p>
+  </div>
+
+  <div class="note">
+    <div class="k" style="color:var(--green)" data-i="inst">Put it on your home screen</div>
+    <p><b>iPhone —</b> open this page in Safari, tap Share, then <b>Add to Home Screen</b>.
+    <b>Android —</b> tap the menu, then <b>Install app</b> or <b>Add to Home Screen</b>.</p>
+    <p>It then opens full screen like any app, with her portrait as the icon. <b>Everything is stored on your
+    phone.</b> No account, no sign-in, and nothing is uploaded — so export your work before you clear your browser data.</p>
+  </div>
+
+  <div class="dedication">
+    <div class="k" style="color:var(--green)" data-i="why">Why it is free</div>
+    <p data-i="whyd">Built in her honour, so that every geologist who uses it knows she cares about science —
+    and that it is given freely to <b>all pursuers of truth and science.</b></p>
+  </div>
+
+  <footer>
+    <p class="hint"><b>Dr. Norrie.</b> Research geologist with the United States Geological Survey
+    from 1967 to 2001, and later adjunct faculty at San Diego State University. In 1964 she went to Tanzania with the
+    Peace Corps and worked as a field geologist for the Geological Survey there. Her research spanned palynology,
+    geomicrobiology, iron formations and the chemistry of drainage from disturbed ground, and after retiring from the Survey she has spent
+    twenty-five years teaching outdoor science to Kumeyaay, Luiseño, Cupeño and Cahuilla children.</p>
+    <p class="hint">She has carried the field to people the field left out for sixty years, and she is still doing it. This app is free for the same reason.</p>
+    <p class="hint" style="margin-top:6px">Geological mapping from <b>Macrostrat</b> (CC BY 4.0) · basemaps ©
+    OpenStreetMap contributors (ODbL) and OpenTopoMap (CC BY-SA) · literature search via xDD and OpenAlex ·
+    portrait CC BY 4.0, Wikimedia Commons.</p>
+    <p class="hint">drnorrie.org · <span id="net"></span></p>
+  </footer>
+</div>
+<!-- install prompt -->
+
+<div class="card" id="notice" style="background:var(--surf);border:1px solid var(--line);border-radius:12px;
+  padding:14px;display:flex;flex-direction:column;gap:9px;margin:12px 0">
+  <div class="k" style="color:var(--gold)">Hear when something new is added</div>
+  <p style="font-size:14px;color:var(--ink2);line-height:1.5;margin:0" id="ntTxt">
+    New instruments arrive from time to time. If you would like to be told, switch this on &mdash;
+    it is the only message this app will ever send you.</p>
+  <button id="ntBtn" style="background:transparent;border:1px solid var(--line);color:var(--ink);
+    border-radius:10px;padding:11px;font-family:var(--disp);font-size:14.5px;cursor:pointer">Tell me about new instruments</button>
+  <details style="margin-top:2px">
+    <summary style="font-size:12px;color:var(--ink3);cursor:pointer">What this app counts</summary>
+    <p style="font-size:12px;color:var(--ink3);line-height:1.55;margin:8px 0 0">
+      So that we know whether anyone is using it, the app sends a random number that means nothing outside
+      this app, the version, which instrument you opened, your language and your time zone.
+      <b style="color:var(--ink2)">Your position, your trail, your journal, your notes, your photographs and
+      your measurements never leave the phone</b> &mdash; they are not offered to the server at all.
+      No names, no e-mail addresses, no IP addresses are kept.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px">
+      <button id="ctBtn" style="background:transparent;border:1px solid var(--line);color:var(--ink2);
+        border-radius:9px;padding:9px;font-size:12.5px;cursor:pointer">…</button>
+      <button id="fgBtn" style="background:transparent;border:1px solid var(--line);color:var(--ink2);
+        border-radius:9px;padding:9px;font-size:12.5px;cursor:pointer">Forget this phone</button>
+    </div>
+  </details>
+</div>
+<script>
+(function(){
+  function ready(fn){ if(window.NMARK)fn(); else setTimeout(function(){ready(fn);},250); }
+  ready(function(){
+    var b=document.getElementById('ntBtn'), t=document.getElementById('ntTxt');
+    var c=document.getElementById('ctBtn'), f=document.getElementById('fgBtn');
+    function paintCount(){ c.textContent=NMARK.counting()?'Stop counting my phone':'Counting is off — turn it on'; }
+    paintCount();
+    c.onclick=function(){ NMARK.setCounting(!NMARK.counting()); paintCount(); };
+    f.onclick=function(){
+      if(f.textContent.indexOf('sure')<0){f.textContent='Forget it — sure?';
+        setTimeout(function(){if(f.textContent!=='Forget this phone')f.textContent='Forget this phone';},4000);return;}
+      NMARK.forget().then(function(){f.textContent='Forgotten';});
+    };
+    function paint(){
+      var st=NMARK.noticeState();
+      if(st==='unsupported'){b.style.display='none';
+        t.innerHTML='This browser cannot receive notices. Everything else works.';return;}
+      if(st==='needs-install'){b.textContent='Add it to your home screen first';
+        t.innerHTML='Apple delivers notices only to apps that have been <b>added to the home screen</b>. '+
+          'Once it is there, come back and switch this on.';return;}
+      if(st==='denied'){b.textContent='Notices are blocked in your settings';
+        t.innerHTML='Your phone is refusing notices for this app. It can be changed in Settings, '+
+          'and nothing else is affected.';return;}
+      if(st==='granted'){b.textContent='Notices are on — switch them off';
+        b.onclick=function(){NMARK.unsubscribe().then(function(){b.textContent='Tell me about new instruments';paint();});};
+        return;}
+      b.textContent='Tell me about new instruments';
+      b.onclick=function(){
+        b.textContent='Asking…';
+        NMARK.subscribe().then(function(){b.textContent='Notices are on ✓';})
+          .catch(function(e){b.textContent='Not switched on ('+e.message+')';});
+      };
+    }
+    paint();
+  });
+})();
+</script>
+<div id="ins">
+  <div class="ins-sheet">
+    <button type="button" class="ins-x" id="insNo" aria-label="Close">&times;</button>
+    <div class="ins-head">
+      <img src="/icon-192.png" alt="">
+      <div>
+        <div class="ins-t">Put it on your home screen</div>
+        <div class="ins-s">Then it opens like any app, and works with no signal at all.</div>
+      </div>
+    </div>
+    <div id="insBody"></div>
+  </div>
+</div>
+<div id="iosArrow"></div>
+
+<script>
+(function(){
+  function n(){document.getElementById('net').textContent=navigator.onLine?'online':'offline — everything below still works';}
+  window.addEventListener('online',n);window.addEventListener('offline',n);n();
+
+  var $=function(s){return document.querySelector(s);};
+  var installed = window.matchMedia('(display-mode: standalone)').matches ||
+                  window.navigator.standalone === true;
+  var ua=navigator.userAgent;
+  var isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+  var isSafari = isIOS && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
+  var inApp = isIOS && (!/Version\/[\d.]+/.test(ua) ||
+    /FBAN|FBAV|Instagram|LinkedInApp|Twitter|MicroMessenger|Line\/|GSA\/|Outlook/.test(ua));
+  var deferred=null, SNOOZE='norrie_install_snooze';
+
+  var DONE='norrie_installed';
+  function snoozed(){
+    try{
+      if(localStorage.getItem(DONE))return true;
+      var t=+localStorage.getItem(SNOOZE)||0;return Date.now()-t < 30*86400000;
+    }catch(e){return false;}
+  }
+  function snooze(){try{localStorage.setItem(SNOOZE,String(Date.now()));}catch(e){}}
+
+  var SHARE='<svg viewBox="0 0 24 24" width="19" height="19" style="vertical-align:-4px" fill="none" '+
+    'stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+
+    '<path d="M12 15V3"/><path d="M8 6.5 12 2.5l4 4"/><path d="M5.5 11.5v8h13v-8"/></svg>';
+  var PLUS='<svg viewBox="0 0 24 24" width="17" height="17" style="vertical-align:-3px" fill="none" '+
+    'stroke="currentColor" stroke-width="1.9" stroke-linecap="round">'+
+    '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+  var DOTS='<svg viewBox="0 0 24 24" width="17" height="17" style="vertical-align:-3px" fill="currentColor">'+
+    '<circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>';
+
+  function steps(list){
+    return '<ol class="ins-steps">'+list.map(function(t){return '<li><span>'+t+'</span></li>';}).join('')+'</ol>';
+  }
+  function copyLink(label){
+    return '<button class="ins-go" id="insCopy">'+(label||'Copy the link')+'</button>';
+  }
+  function wireCopy(){
+    var b=document.getElementById('insCopy');
+    if(!b)return;
+    b.onclick=function(){
+      var url='https://drnorrie.org/';
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(url).then(function(){
+          b.textContent='Copied — now open Safari and paste it';
+        },function(){b.textContent=url;});
+      } else { b.textContent=url; }
+    };
+  }
+
+  function show(){
+    if(installed||snoozed())return;
+    var B=document.getElementById('insBody');
+    if(!B)return;
+
+    if(isIOS && inApp){
+      /* This is the one that beat her: a link opened from Mail runs in an
+         in-app browser, and Add to Home Screen simply does not exist there. */
+      B.innerHTML='<div class="ins-warn"><b>You are in a built-in browser, not Safari.</b> '+
+        'Apple only allows apps to be added to the home screen from Safari itself.</div>'+
+        steps([
+          'Tap '+DOTS+' or <b>'+SHARE+' Share</b> at the corner of this screen.',
+          'Choose <b>Open in Safari</b>. If you cannot find it, copy the link below and paste it into Safari.',
+          'Once you are in Safari, this panel will show you the last two taps.'
+        ])+copyLink();
+      wireCopy();
+    } else if(isIOS){
+      B.innerHTML=
+        steps([
+          'Tap the <b>Share</b> button '+SHARE+' &mdash; it is in the bar at the <b>bottom</b> of the screen on an iPhone, '+
+            'and at the <b>top right</b> on an iPad.',
+          'Scroll the grey list down until you see <b>Add to Home Screen</b> '+PLUS+'.',
+          'Tap <b>Add</b> at the top right. The icon appears with your other apps.'
+        ])+
+        '<div class="ins-point"><div class="ins-arrow"></div><span>the Share button is down here</span></div>'+
+        '<p class="ins-note">It is free, it takes no space worth counting, and nothing is sent anywhere.</p>';
+    } else if(deferred){
+      B.innerHTML='<p class="ins-note" style="margin-bottom:11px">One tap and it lives on your home screen.</p>'+
+        '<button class="ins-go" id="insGo">Install</button>';
+      document.getElementById('insGo').onclick=function(){
+        deferred.prompt();
+        deferred.userChoice.then(function(r){
+          if(r&&r.outcome==='accepted'){try{localStorage.setItem(DONE,'1');}catch(_){}}
+          hide();deferred=null;});
+      };
+    } else {
+      B.innerHTML=steps([
+        'Open your browser menu '+DOTS+'.',
+        'Choose <b>Install app</b> or <b>Add to Home Screen</b>.',
+        'Confirm. It then works with no signal.'
+      ])+copyLink('Copy the link');
+      wireCopy();
+    }
+    document.getElementById('ins').classList.add('on');
+  }
+
+  function hide(){
+    var o=document.getElementById('ins');
+    if(o)o.classList.remove('on');
+    snooze();
+  }
+  var sheet=document.getElementById('ins');
+  document.getElementById('insNo').addEventListener('click',function(e){e.stopPropagation();hide();});
+  sheet.addEventListener('click',function(e){if(e.target===sheet)hide();});   /* tap outside */
+  document.addEventListener('keydown',function(e){
+    if((e.key==='Escape'||e.key==='Esc')&&sheet.classList.contains('on'))hide();});
+  /* Android/desktop Chrome: keep the real install prompt for the Install button */
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;});
+  window.addEventListener('appinstalled',function(){
+    installed=true;try{localStorage.setItem(DONE,'1');}catch(_){}
+    var o=document.getElementById('ins');if(o)o.classList.remove('on');});
+
+  var howBtn=document.getElementById('howInstall');
+  if(howBtn)howBtn.onclick=function(e){e.preventDefault();try{localStorage.removeItem(SNOOZE);}catch(_){}
+    installed=false;show();};
+
+  if(!installed) setTimeout(show,2200);
+})();
+</script>
+
+<style>
+#ins{position:fixed;inset:0;z-index:9500;display:none;align-items:flex-end;justify-content:center;
+  background:rgba(6,9,10,.72);backdrop-filter:blur(3px);padding:0}
+#ins.on{display:flex}
+.ins-sheet{direction:ltr;text-align:left;position:relative;width:100%;max-width:600px;background:var(--surf);
+  border:1px solid var(--green);border-bottom:0;border-radius:18px 18px 0 0;
+  padding:20px 18px calc(22px + env(safe-area-inset-bottom));
+  box-shadow:0 -12px 50px rgba(0,0,0,.7);animation:insUp .34s cubic-bezier(.2,.8,.2,1)}
+@keyframes insUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.ins-x{position:absolute;top:6px;right:6px;z-index:2;width:44px;height:44px;display:flex;
+  align-items:center;justify-content:center;background:transparent;border:0;border-radius:50%;
+  color:var(--ink2);font-size:30px;line-height:1;cursor:pointer;padding:0;touch-action:manipulation}
+.ins-x:hover,.ins-x:focus-visible{background:rgba(255,255,255,.08);color:var(--ink)}
+.ins-head{padding-right:40px}
+.ins-steps li>span{min-width:0}
+.ins-head{display:grid;grid-template-columns:56px 1fr;gap:13px;align-items:center;margin-bottom:15px}
+.ins-head img{width:56px;height:56px;border-radius:13px;object-fit:cover;border:1px solid var(--line)}
+.ins-t{font-family:var(--disp);font-size:21px;line-height:1.15}
+.ins-s{font-size:13.5px;color:var(--ink2);line-height:1.45;margin-top:2px}
+.ins-steps{list-style:none;counter-reset:i;margin:0;padding:0;display:flex;flex-direction:column;gap:13px}
+.ins-steps li{direction:ltr;text-align:left;counter-increment:i;display:grid;grid-template-columns:27px 1fr;gap:12px;
+  font-size:15px;line-height:1.5;color:var(--ink)}
+.ins-steps li::before{content:counter(i);width:27px;height:27px;border-radius:50%;
+  background:var(--green);color:#08120D;font-family:var(--mono);font-size:13px;
+  display:flex;align-items:center;justify-content:center;font-weight:600}
+.ins-steps b{color:var(--green)}
+.ins-warn{background:rgba(229,139,78,.14);border:1px solid rgba(229,139,78,.5);border-radius:10px;
+  padding:11px 12px;font-size:14.5px;line-height:1.5;color:var(--ink);margin-bottom:14px}
+.ins-warn b{color:var(--oxide)}
+.ins-note{font-size:12.5px;color:var(--ink3);line-height:1.5;margin-top:13px}
+.ins-go{width:100%;margin-top:15px;background:var(--green);color:#08120D;border:0;border-radius:11px;
+  padding:14px;font-family:var(--disp);font-size:16px;cursor:pointer}
+.ins-point{display:flex;align-items:center;gap:9px;margin-top:17px;color:var(--green);font-size:13px}
+.ins-arrow{width:22px;height:22px;border-left:2px solid var(--green);border-bottom:2px solid var(--green);
+  transform:rotate(-45deg);animation:insBob 1.5s ease-in-out infinite}
+@keyframes insBob{0%,100%{transform:rotate(-45deg) translate(0,0)}50%{transform:rotate(-45deg) translate(-5px,5px)}}
+@media (prefers-reduced-motion:reduce){.ins-arrow{animation:none}.ins-sheet{animation:none}}
+</style>
+
+<script>
+(function(){
+  if(!window.NI18N)return;
+  var sel=document.getElementById('langSel');
+  var L=NI18N.langs, codes=Object.keys(L);
+  sel.innerHTML=codes.map(function(c){
+    return '<option value="'+c+'"'+(c===NI18N.current?' selected':'')+'>'+L[c].name+'</option>';}).join('');
+  sel.onchange=function(){ NI18N.set(this.value); };
+  NI18N.apply();
+})();
+</script>
+
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){
+      if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+
+<script>
+/* The tagline used to carry a number word that went stale every time an
+   instrument was added — it still said "Nineteen" at twenty-three. It now
+   counts the tiles on this page, so it cannot disagree with itself again. */
+(function(){
+  function countInstruments(){
+    /* .tile also matches "tile hot", the safety-critical styling — and the
+       notes page is a tile but not an instrument, so it is left out. */
+    var t=document.querySelectorAll('a.tile[href^="/"]');
+    var n=0;
+    for(var i=0;i<t.length;i++){
+      var h=t[i].getAttribute('href');
+      if(h && h!=='/feedback/' && h!=='/') n++;
+    }
+    return n;
+  }
+  function fill(){
+    var n=countInstruments();
+    if(!n)return;
+    window.NORRIE_N=n;
+    var el=document.querySelector('[data-i="tag"]');
+    if(el){
+      var tx=window.NI18N?NI18N.t('tag'):el.textContent;
+      if(tx)el.textContent=tx.replace('{n}',n);
+    }
+    var meta=document.querySelector('meta[name="description"]');
+    if(meta){ /* description-self-count: never let this go stale again */
+      meta.setAttribute('content',
+        meta.getAttribute('content').replace(/\b\d+ instruments\b/, n+' instruments'));
+    }
+    var big=document.getElementById('nInst');
+    if(big)big.textContent=n;
+  }
+  fill();
+  document.addEventListener('norrie-lang',fill);
+  document.addEventListener('langchange',fill);
+  if(window.NI18N){
+    var apply=NI18N.apply;
+    NI18N.apply=function(){ var r=apply.apply(NI18N,arguments); fill(); return r; };
+  }
+  setTimeout(fill,120); setTimeout(fill,600);
+})();
+</script>
+  <script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/switcher.js"></script>
+  <script src="/comment.js"></script>
+
+<script>
+/* A saved choice always wins — but if it disagrees with where the phone is, say
+   so once and offer the swap. Dismissed means dismissed. */
+(function(){
+  function ready(fn){ if(window.NI18N && NI18N.regionLang)fn(); else setTimeout(function(){ready(fn);},200); }
+  ready(function(){
+    var want=NI18N.regionLang();
+    if(!want || !NI18N.chosen() || want===NI18N.current) return;
+    try{ if(localStorage.getItem('norrie_lang_nudge')==='off') return; }catch(e){}
+    var name=(NI18N.langs[want]||{}).name||want;
+    var bar=document.createElement('div');
+    bar.id='langNudge';
+    bar.setAttribute('dir','ltr');
+    bar.style.cssText='direction:ltr;text-align:left;display:flex;gap:10px;align-items:center;'+
+      'justify-content:center;flex-wrap:wrap;background:rgba(92,170,134,.10);'+
+      'border:1px solid rgba(92,170,134,.45);border-radius:10px;padding:10px 13px;'+
+      'margin:0 0 12px;font-family:system-ui,sans-serif;font-size:13.5px;color:#98A29C';
+    bar.innerHTML='<span>This is showing in <b style="color:#ECE9DE">'+
+      ((NI18N.langs[NI18N.current]||{}).name||NI18N.current)+
+      '</b>. Open it in <b style="color:#5CAA86">'+name+'</b> instead?</span>';
+    var yes=document.createElement('button');
+    yes.textContent='Yes, use '+name;
+    yes.style.cssText='border:0;border-radius:8px;padding:8px 14px;background:#5CAA86;'+
+      'color:#08120D;font-family:inherit;font-size:13px;cursor:pointer';
+    yes.onclick=function(){ NI18N.set(want); bar.remove(); };
+    var no=document.createElement('button');
+    no.textContent='No, keep it';
+    no.style.cssText='border:1px solid #2A3438;border-radius:8px;padding:8px 14px;'+
+      'background:transparent;color:#69736E;font-family:inherit;font-size:13px;cursor:pointer';
+    no.onclick=function(){ try{localStorage.setItem('norrie_lang_nudge','off');}catch(e){} bar.remove(); };
+    bar.appendChild(yes); bar.appendChild(no);
+    var host=document.querySelector('#langBar');
+    if(host && host.parentNode) host.parentNode.insertBefore(bar, host.nextSibling);
+    else document.body.insertBefore(bar, document.body.firstChild);
+  });
+})();
+</script>
+<script>
+/* ================= THE FINDER =================
+   Say what you want to do. Matching runs over three things: the task phrases
+   below — the words a geologist actually uses — the instrument's own name, and
+   its description as rendered, so it keeps working in any of the eleven
+   languages even though the task list is written in English. */
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s);};
+
+/* Tasks, not features. Each one is something somebody wants done. */
+var TASKS=[
+ ['what is this rock','/identify/'],['identify a mineral','/identify/'],
+ ['name this stone','/identify/'],['what is this crystal','/identify/'],
+ ['hardness scratch test','/identify/'],['streak test','/identify/'],
+ ['does it fizz in acid','/identify/'],['is it a gemstone','/identify/'],
+ ['identify without breaking it','/identify/'],['photograph a specimen','/identify/'],
+ ['look up a mineral by name','/identify/'],['mohs hardness of a mineral','/identify/'],
+ ['formula of a mineral','/identify/'],['what is this on the beach','/identify/'],
+ ['is it a meteorite','/meteorite/'],['is this slag or magnetite','/meteorite/'],
+ ['how big are these grains','/loupe/'],['measure grain size','/loupe/'],
+ ['sand silt or clay','/loupe/'],['is it sandstone or siltstone','/loupe/'],
+ ['sorting of a sediment','/loupe/'],['use a coin for scale','/loupe/'],
+ ['hand lens','/loupe/'],['magnify a surface','/loupe/'],
+ ['strike and dip','/compass/'],['measure a plane','/compass/'],
+ ['bearing to something','/compass/'],['dip of a bed','/compass/'],
+ ['plunge of a lineation','/compass/'],['sun compass','/compass/'],
+ ['magnetic declination','/compass/'],['clinometer','/compass/'],
+ ['stereonet','/structure/'],['poles to bedding','/structure/'],
+ ['fold axis','/structure/'],['fisher statistics','/structure/'],
+ ['unfold my data','/structure/'],['two planes intersecting','/structure/'],
+ ['rake to trend and plunge','/structure/'],['kamb contours','/structure/'],
+ ['fault kinematics p and t axes','/structure/'],
+ ['is the face kinematically stable','/geotech/'],['wedge failure','/geotech/'],
+ ['toppling','/geotech/'],['rock mass rating rmr','/geotech/'],
+ ['barton q','/geotech/'],['hoek brown gsi','/geotech/'],
+ ['scanline joint survey','/geotech/'],['daylighting joints','/geotech/'],
+ ['terzaghi correction','/geotech/'],
+ ['water chemistry','/water/'],['is this water safe','/water/'],
+ ['piper diagram','/water/'],['hardness of water','/water/'],
+ ['saturation index calcite','/water/'],['sodium adsorption ratio','/water/'],
+ ['mine water chemistry','/water/'],['stiff diagram','/water/'],
+ ['soil classification','/soil/'],['atterberg limits','/soil/'],
+ ['uscs or aashto','/soil/'],['proctor compaction','/soil/'],
+ ['bearing capacity','/soil/'],['spt blow counts','/soil/'],
+ ['texture triangle','/soil/'],['settlement','/soil/'],
+ ['texture by feel','/soil/'],
+ ['pollen counting','/palynology/'],['spores','/palynology/'],
+ ['rarefaction','/palynology/'],['coniss zones','/palynology/'],
+ ['pollen diagram','/palynology/'],['modern analogue','/palynology/'],
+ ['point counting','/lab/'],['sieve analysis','/lab/'],
+ ['folk and ward','/lab/'],['density and porosity','/lab/'],
+ ['loss on ignition','/lab/'],['make up a solution','/lab/'],
+ ['staining carbonates','/lab/'],['hydrofluoric acid safety','/lab/'],
+ ['qapf naming','/lab/'],
+ ['core logging','/core/'],['alpha and beta angles','/core/'],
+ ['rqd','/core/'],['orient a core','/core/'],
+ ['mud logging','/wellsite/'],['gas ratios wetness','/wellsite/'],
+ ['read a las file','/wellsite/'],['drilling break','/wellsite/'],
+ ['radiation check','/radiation/'],['uranium','/radiation/'],
+ ['radon underground','/radiation/'],['is this rock radioactive','/radiation/'],
+ ['spectrum of a stone','/spectro/'],['absorption bands','/spectro/'],
+ ['ruby or spinel','/spectro/'],['diffraction grating','/spectro/'],
+ ['draw a cross section','/crosssection/'],['apparent dip','/crosssection/'],
+ ['three point problem','/crosssection/'],['depth to a horizon','/crosssection/'],
+ ['ground profile','/crosssection/'],
+ ['log a stratigraphic section','/section/'],['bed thickness','/section/'],
+ ['graphic log','/section/'],
+ ['number a sample','/samples/'],['sample bag label','/samples/'],
+ ['chain of custody','/samples/'],
+ ['where am i','/today/'],['grid reference','/today/'],
+ ['what have i done today','/today/'],['when does the sun set','/today/'],
+ ['my marks and trail','/journal/'],['export to qgis','/journal/'],
+ ['gpx for a handheld gps','/journal/'],['csv of my points','/journal/'],
+ ['get me back to the car','/navigate/'],['no signal navigation','/navigate/'],
+ ['emergency number here','/navigate/'],['backtrack my route','/navigate/'],
+ ['tell someone where i am','/safety/'],['if i do not come back','/safety/'],
+ ['check in','/safety/'],
+ ['offline map','/map/'],['load a geological sheet','/map/'],
+ ['georeference a photograph of a map','/map/'],['draw a contact','/map/'],
+ ['geotiff','/map/'],
+ ['write field notes','/field/'],['sketch an outcrop','/field/'],
+ ['voice note','/field/'],['photograph my notebook page','/field/'],
+ ['gold without mercury','/mercury/'],['amalgam retort','/mercury/'],
+ ['mercury poisoning symptoms','/mercury/'],['borax smelting','/mercury/'],
+ ['artisanal mining','/mercury/'],
+ ['ask a geological question','/professor/'],['look something up','/professor/'],
+ ['find a paper','/professor/'],['convert feet to metres','/professor/'],
+ ['true thickness','/professor/'],['grain size class','/professor/'],
+ ['share with a colleague','/team/'],['send my day to someone','/team/'],
+ ['point load test','/strength/'],['how strong is this rock','/strength/'],
+ ['unconfined compressive strength','/strength/'],['schmidt hammer','/strength/'],
+ ['rebound hammer','/strength/'],['brazilian tensile test','/strength/'],
+ ['is50','/strength/'],['rock hardness for engineering','/strength/'],
+ ['can i break it with a hammer','/strength/'],['ucs','/strength/'],
+ ['desurvey a drillhole','/hole/'],['minimum curvature','/hole/'],
+ ['true vertical depth','/hole/'],['dogleg severity','/hole/'],
+ ['where is the hole at depth','/hole/'],['true thickness of an intercept','/hole/'],
+ ['drill hole deviation','/hole/'],['collar coordinates','/hole/'],
+ ['earthquake distance','/seismic/'],['s minus p','/seismic/'],
+ ['locate an epicentre','/seismic/'],['moment magnitude','/seismic/'],
+ ['how big was that earthquake','/seismic/'],['mercalli intensity','/seismic/'],
+ ['seismic moment','/seismic/'],['fault rupture magnitude','/seismic/'],
+ ['stream discharge','/hydro/'],['gauge a river','/hydro/'],
+ ['how much water is in this creek','/hydro/'],['mannings equation','/hydro/'],
+ ['channel roughness','/hydro/'],['flood discharge from a channel','/hydro/'],
+ ['darcy flow','/hydro/'],['hydraulic conductivity','/hydro/'],
+ ['seepage velocity','/hydro/'],['how fast will a plume travel','/hydro/'],
+ ['quick pumping test','/hydro/'],['transmissivity and storativity','/hydro/'],
+ ['straight line drawdown','/hydro/'],['well drawdown','/hydro/'],
+ ['grams per tonne to ounces','/assay/'],['ppm to per cent','/assay/'],
+ ['contained ounces','/assay/'],['assay quality control','/assay/'],
+ ['certified reference material','/assay/'],['standards and blanks','/assay/'],
+ ['duplicate precision','/assay/'],['is the laboratory drifting','/assay/'],
+ ['below detection limit','/assay/'],['crusher contamination','/assay/'],
+ ['thin section','/optics/'],['interference colour','/optics/'],
+ ['birefringence','/optics/'],['michel levy','/optics/'],
+ ['extinction angle','/optics/'],['optic sign','/optics/'],
+ ['becke line','/optics/'],['relief under the microscope','/optics/'],
+ ['uniaxial or biaxial','/optics/'],['petrography','/optics/'],
+ ['gravity survey','/gravity/'],['bouguer anomaly','/gravity/'],
+ ['free air correction','/gravity/'],['reduce a gravity reading','/gravity/'],
+ ['depth to source','/gravity/'],['half width rule','/gravity/'],
+ ['eotvos correction','/gravity/'],['rock density table','/gravity/'],
+ ['magnetic susceptibility','/gravity/'],['potential field','/gravity/'],
+ ['how old is this rock','/dating/'],['radiometric dating','/dating/'],
+ ['half life','/dating/'],['isochron','/dating/'],
+ ['radiocarbon age','/dating/'],['carbon 14','/dating/'],
+ ['concordia','/dating/'],['zircon age','/dating/'],
+ ['closure temperature','/dating/'],['cooling history','/dating/'],
+ ['volcanic ash','/tephra/'],['isopach volume','/tephra/'],
+ ['eruption size','/tephra/'],['volcanic explosivity index','/tephra/'],
+ ['ash load on a roof','/tephra/'],['pyroclastic flow runout','/tephra/'],
+ ['tephra','/tephra/'],['how far will a lahar go','/tephra/'],
+ ['tas diagram','/rockchem/'],['name a volcanic rock','/rockchem/'],
+ ['total alkali silica','/rockchem/'],['afm diagram','/rockchem/'],
+ ['rare earth elements','/rockchem/'],['chondrite normalised','/rockchem/'],
+ ['europium anomaly','/rockchem/'],['spider diagram','/rockchem/'],
+ ['alteration index','/rockchem/'],['whole rock analysis','/rockchem/'],
+ ['mg number','/rockchem/'],['tholeiitic or calc alkaline','/rockchem/'],
+ ['correlate two logs','/correlate/'],['wheeler diagram','/correlate/'],
+ ['stratigraphic correlation','/correlate/'],['hiatus','/correlate/'],
+ ['decompaction','/correlate/'],['sedimentation rate','/correlate/'],
+ ['does the unit thicken','/correlate/'],['datum for correlation','/correlate/'],
+ ['cave survey','/cave/'],['loop closure','/cave/'],
+ ['misclosure','/cave/'],['bowditch adjustment','/cave/'],
+ ['survey a passage','/cave/'],['underground survey','/cave/'],
+ ['tunnel traverse','/cave/'],['compass and tape','/cave/'],
+ ['till fabric','/glacial/'],['ice flow direction','/glacial/'],
+ ['glacial striae','/glacial/'],['which way did the ice go','/glacial/'],
+ ['clast shape','/glacial/'],['zingg','/glacial/'],
+ ['moraine','/glacial/'],['ice thickness','/glacial/'],
+ ['frost depth','/glacial/'],['permafrost active layer','/glacial/'],
+ ['is this till or river gravel','/glacial/'],['erratic','/glacial/'],
+ ['wave length from period','/coast/'],['where does a wave break','/coast/'],
+ ['longshore drift','/coast/'],['beach profile','/coast/'],
+ ['sea level rise retreat','/coast/'],['bruun rule','/coast/'],
+ ['sea level indicator','/coast/'],['raised beach','/coast/'],
+ ['coastal erosion','/coast/'],['surf zone','/coast/'],
+ ['composite a drill intersection','/resource/'],['cut off grade','/resource/'],
+ ['grade tonnage curve','/resource/'],['how many ounces','/resource/'],
+ ['top cut outliers','/resource/'],['dilution and recovery','/resource/'],
+ ['measured indicated inferred','/resource/'],['is it a reserve','/resource/'],
+ ['stress at depth','/ground/'],['will the tunnel squeeze','/ground/'],
+ ['rock mass modulus','/ground/'],['settlement of a footing','/ground/'],
+ ['tunnel convergence','/ground/'],['tunnel support pressure','/ground/'],
+ ['can it be ripped or blasted','/ground/'],['excavatability','/ground/'],
+ ['foundation on rock','/ground/'],['seismic velocity digging','/ground/'],
+ ['available water capacity','/land/'],['when to irrigate','/land/'],
+ ['soil erosion rate','/land/'],['rusle soil loss','/land/'],
+ ['soil compaction','/land/'],['bulk density porosity','/land/'],
+ ['land capability class','/land/'],['what can this land grow','/land/'],
+ ['rooting depth','/land/'],['is the soil droughty','/land/'],
+ ['biostratigraphy','/fossils/'],['index fossil','/fossils/'],
+ ['concurrent range zone','/fossils/'],['first and last appearance','/fossils/'],
+ ['graphic correlation','/fossils/'],['signor lipps','/fossils/'],
+ ['how old is this bed from fossils','/fossils/'],['fossil ranges','/fossils/'],
+ ['acid rock drainage','/drainage/'],['acid mine drainage','/drainage/'],
+ ['acid base accounting','/drainage/'],['net neutralising potential','/drainage/'],
+ ['will this waste turn acid','/drainage/'],['nag test','/drainage/'],
+ ['sulphide sulphur','/drainage/'],['ochre colour','/drainage/'],
+ ['npr ratio','/drainage/'],['waste rock dump','/drainage/'],
+ ['geothermal gradient','/heat/'],['heat flow','/heat/'],
+ ['temperature at depth','/heat/'],['radiogenic heat production','/heat/'],
+ ['bottom hole temperature','/heat/'],['horner correction','/heat/'],
+ ['heat in place','/heat/'],['how hot is it down there','/heat/'],
+ ['3d view','/terrain/'],['three dimensions','/terrain/'],
+ ['satellite view','/terrain/'],['satellite imagery','/terrain/'],
+ ['terrain','/terrain/'],['elevation model','/terrain/'],
+ ['digital elevation model','/terrain/'],['height of the ground','/terrain/'],
+ ['elevation profile','/terrain/'],['cross section along a line','/terrain/'],
+ ['slope and aspect','/terrain/'],['which way does this hillside face','/terrain/'],
+ ['vertical exaggeration','/terrain/'],['see my stations on the ground','/terrain/'],
+ ['show my planes in 3d','/terrain/'],['does the contact trace right','/terrain/'],
+ ['download maps for offline','/terrain/'],['maps with no signal','/terrain/'],
+ ['relief','/terrain/'],['drape imagery on elevation','/terrain/'],
+ ['pumping test','/pumping/'],['transmissivity','/pumping/'],
+ ['storativity','/pumping/'],['cooper jacob','/pumping/'],
+ ['theis','/pumping/'],['well function','/pumping/'],
+ ['drawdown','/pumping/'],['recovery test','/pumping/'],
+ ['well efficiency','/pumping/'],['step drawdown','/pumping/'],
+ ['slug test','/pumping/'],['hydraulic conductivity from a well','/pumping/'],
+ ['how much water will this well give','/pumping/'],['radius of influence','/pumping/'],
+ ['will my neighbours well be affected','/pumping/'],
+ ['factor of safety','/slope/'],['slope stability','/slope/'],
+ ['will this slope fail','/slope/'],['infinite slope','/slope/'],
+ ['plane failure','/slope/'],['tension crack','/slope/'],
+ ['bishop method','/slope/'],['method of slices','/slope/'],
+ ['circular slip','/slope/'],['landslide','/slope/'],
+ ['how far will it slide','/slope/'],['rock bolt force','/slope/'],
+ ['angle of repose','/slope/'],['pore pressure ratio','/slope/'],
+ ['background and anomaly','/exploration/'],['geochemical threshold','/exploration/'],
+ ['is this an anomaly','/exploration/'],['median absolute deviation','/exploration/'],
+ ['tukey fence','/exploration/'],['field duplicates','/exploration/'],
+ ['analytical precision','/exploration/'],['pathfinder elements','/exploration/'],
+ ['crustal abundance','/exploration/'],['enrichment factor','/exploration/'],
+ ['soil survey design','/exploration/'],['will my grid find it','/exploration/'],
+ ['line spacing','/exploration/'],['nugget effect','/exploration/'],
+ ['am i in karst','/karst/'],['sinkhole','/karst/'],['is this a sinkhole','/karst/'],
+ ['cover collapse','/karst/'],['dissolution','/karst/'],['swallow hole','/karst/'],
+ ['how far to stand back','/karst/'],['is the crack getting worse','/karst/'],
+ ['ground collapse','/karst/'],['dewatering','/karst/'],['limestone dissolves','/karst/'],
+ ['hole in the ground','/karst/'],['subsidence','/karst/'],['crown hole','/karst/'],
+ ['seismic refraction','/geophys/'],['depth to rockhead','/geophys/'],
+ ['first arrival','/geophys/'],['crossover distance','/geophys/'],
+ ['apparent resistivity','/geophys/'],['wenner array','/geophys/'],
+ ['schlumberger sounding','/geophys/'],['archie law','/geophys/'],
+ ['formation factor','/geophys/'],['hidden layer','/geophys/'],
+ ['how deep is bedrock','/geophys/'],['p wave velocity','/geophys/'],
+ ['two product formula','/processing/'],['recovery and grade','/processing/'],
+ ['mass balance from assays','/processing/'],['mass pull','/processing/'],
+ ['enrichment ratio','/processing/'],['bond work index','/processing/'],
+ ['grinding energy','/processing/'],['concentration criterion','/processing/'],
+ ['can gravity separate it','/processing/'],['panning','/processing/'],
+ ['smelter terms','/processing/'],['treatment charge','/processing/'],
+ ['grade recovery curve','/processing/'],['which separation method','/processing/'],
+ ['height of a cliff','/survey/'],['measure something i cannot reach','/survey/'],
+ ['size from a photograph','/survey/'],['ground sample distance','/survey/'],
+ ['parallax depth','/survey/'],['photogrammetry planning','/survey/'],
+ ['how many photographs','/survey/'],['scale bar for a model','/survey/'],
+ ['report a problem','/feedback/'],['suggest something','/feedback/'],
+ /* the obvious words, which were missing precisely because they are obvious */
+ ['safety check in','/safety/'],['am i overdue','/safety/'],
+ ['someone should know where i am','/safety/'],['raise the alarm','/safety/'],
+ ['gps position','/today/'],['altitude','/today/'],['elevation','/today/'],
+ ['utm coordinates','/today/'],['mgrs','/today/'],
+ ['photograph an outcrop','/field/'],['take notes','/field/'],
+ ['offline maps','/map/'],['download an area','/map/'],
+ ['mercury','/mercury/'],['gold','/mercury/'],['cyanide','/mercury/'],
+ ['grain size from a photograph','/identify/'],['a coin for scale','/loupe/'],
+ ['measure with a bank card','/loupe/'],['sorting','/loupe/'],
+ ['dip direction','/compass/'],['azimuth','/compass/'],
+ ['rose diagram','/structure/'],['palaeocurrent','/structure/'],
+ ['rock mass classification','/geotech/'],['joint spacing','/geotech/'],
+ ['ph and conductivity','/water/'],['irrigation water','/water/'],
+ ['clay minerals','/soil/'],['plasticity','/soil/'],
+ ['point count a photomicrograph','/lab/'],['microscope','/optics/'],
+ ['drill hole','/core/'],['borehole','/core/'],
+ ['well site','/wellsite/'],['geiger counter','/radiation/'],
+ ['ultraviolet fluorescence','/identify/'],['magnet test','/identify/']
+];
+
+var tiles=[].slice.call(document.querySelectorAll('a.tile[href^="/"]'));
+var index=tiles.map(function(a){
+  var t=a.querySelector('.t'), d=a.querySelector('.d');
+  return {a:a, href:a.getAttribute('href'),
+          name:(t?t.textContent:'').trim(),
+          text:((t?t.textContent:'')+' '+(d?d.textContent:'')).toLowerCase()};
+});
+function nameFor(href){
+  for(var i=0;i<index.length;i++)if(index[i].href===href)return index[i].name;
+  return href;
+}
+function words(s){return String(s||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);}
+/* The box asks a question, so it gets answered in sentences. These words carry
+   nothing about which instrument is wanted, and requiring them to match is what
+   made every question come back empty. */
+var STOP={how:1,do:1,does:1,did:1,i:1,me:1,my:1,a:1,an:1,the:1,is:1,are:1,was:1,
+  this:1,that:1,these:1,those:1,it:1,to:1,of:1,in:1,on:1,at:1,for:1,and:1,or:1,
+  with:1,from:1,can:1,could:1,should:1,would:1,what:1,which:1,want:1,need:1,
+  please:1,get:1,got:1,find:1,know:1,tell:1,show:1,here:1,there:1,some:1,any:1,
+  you:1,we:1,us:1,be:1,am:1,so:1,if:1,out:1};
+function keyWords(s){
+  var w=words(s).filter(function(x){return !STOP[x];});
+  return w.length?w:words(s);        /* a query of nothing but small words still tries */
+}
+/* Enough of the query, not all of it: two words in three is a match worth
+   offering, ranked by how much of the question it accounts for. */
+var ENOUGH=0.6;
+
+function score(qw,hay){
+  var n=0;
+  for(var i=0;i<qw.length;i++)if(hay.indexOf(qw[i])>=0)n++;
+  return n/qw.length;
+}
+function search(q){
+  var qw=keyWords(q); if(!qw.length)return [];
+  var out=[];
+  TASKS.forEach(function(t){
+    var s=score(qw,t[0]);
+    if(t[0].indexOf(q.toLowerCase().trim())>=0)s+=0.7;      /* the phrase itself */
+    if(s>=ENOUGH)out.push({kind:'task',label:t[0],href:t[1],s:s+0.5});
+  });
+  index.forEach(function(x){
+    var s=score(qw,x.text);
+    /* if somebody types the NAME of an instrument they want that instrument,
+       above any task phrase that happens to share a word with it */
+    if(x.name.toLowerCase().indexOf(q.toLowerCase().trim())>=0)s+=1.4;
+    if(s>=ENOUGH)out.push({kind:'tile',label:x.name,href:x.href,s:s});
+  });
+  /* one line per instrument, best reason first */
+  var seen={},uniq=[];
+  out.sort(function(a,b){return b.s-a.s;}).forEach(function(o){
+    if(seen[o.href])return; seen[o.href]=1; uniq.push(o);});
+  return uniq.slice(0,6);
+}
+
+/* where you have been — any one person uses five of these */
+function remember(href){
+  try{
+    var r=JSON.parse(localStorage.getItem('norrie.recent')||'[]')
+      .filter(function(h){return h!==href;});
+    r.unshift(href);
+    localStorage.setItem('norrie.recent',JSON.stringify(r.slice(0,5)));
+  }catch(e){}
+}
+tiles.forEach(function(a){a.addEventListener('click',function(){remember(a.getAttribute('href'));});});
+function paintRecent(){
+  var el=$('#recent');
+  var r=[];
+  try{r=JSON.parse(localStorage.getItem('norrie.recent')||'[]');}catch(e){}
+  r=r.filter(function(h){return index.some(function(x){return x.href===h;});});
+  if(!r.length){el.style.display='none';return;}
+  el.style.display='flex';
+  el.innerHTML='<span style="font-family:var(--mono);font-size:10px;letter-spacing:.1em;'+
+    'text-transform:uppercase;color:var(--ink3);align-self:center">where you were</span>'+
+    r.map(function(h){return '<a href="'+h+'">'+nameFor(h)+'</a>';}).join('');
+}
+
+function apply(q){
+  var hits=$('#hits'), no=$('#noHit');
+  $('#qClear').style.display=q?'block':'none';
+  if(!q.trim()){
+    hits.style.display='none'; no.style.display='none';
+    index.forEach(function(x){x.a.style.display='';});
+    document.querySelectorAll('.grp').forEach(function(g){g.style.display='';});
+    paintRecent();
+    return;
+  }
+  $('#recent').style.display='none';
+  var r=search(q);
+  hits.style.display=r.length?'flex':'none';
+  hits.innerHTML=r.map(function(o){
+    return '<a class="hit2" href="'+o.href+'"><span class="task">'+
+      (o.kind==='task'?o.label:o.label)+'</span><span class="who">'+
+      (o.kind==='task'?nameFor(o.href):'open')+'</span></a>';}).join('');
+  [].forEach.call(hits.querySelectorAll('.hit2'),function(a,i){
+    a.addEventListener('click',function(){remember(r[i].href);});});
+  /* and narrow the grid to the same answer */
+  var keep={}; r.forEach(function(o){keep[o.href]=1;});
+  index.forEach(function(x){x.a.style.display=keep[x.href]?'':'none';});
+  document.querySelectorAll('.grp').forEach(function(g){
+    var any=[].some.call(g.querySelectorAll('a.tile'),function(a){return a.style.display!=='none';});
+    g.style.display=any?'':'none';});
+  no.style.display=r.length?'none':'block';
+  no.textContent='Nothing matches that. Try what you want to DO — "measure a plane", '+
+    '"how big are these grains", "will this slope fail".';
+}
+
+$('#q').addEventListener('input',function(){apply(this.value);});
+$('#qClear').addEventListener('click',function(){$('#q').value='';apply('');$('#q').focus();});
+$('#q').addEventListener('keydown',function(e){
+  if(e.key==='Enter'){var f=document.querySelector('#hits .hit2'); if(f)f.click();}
+  if(e.key==='Escape'){$('#q').value='';apply('');}
+});
+paintRecent();
+})();
+</script>
+</body>
+</html>

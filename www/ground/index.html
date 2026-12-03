@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Rock Foundations &amp; Tunnels – Settlement and Stress at Depth | Dr. Norrie's Geology App</title>
+<meta name="description" content="Stress at depth, the modulus of a rock mass from its rating, settlement of a footing on rock, how far a tunnel closes, and what holds it open.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+ display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:20px}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:9px 14px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+main{flex:1;overflow-y:auto;padding:6px 14px 96px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:14px;display:flex;flex-direction:column;gap:11px}
+.card.warn{border-color:rgba(229,139,78,.55);background:rgba(229,139,78,.06)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:11px;background:var(--green);color:#08120D;font-family:var(--disp);
+ font-size:14.5px;width:100%;text-align:center;display:block}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:9px;font-size:12.5px}
+.seg{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;flex:none}
+.seg button{background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:8px 13px;
+ font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.seg button.on{background:var(--lift);border-color:var(--gold);color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--gold)}.row .v.big{font-size:20px;color:var(--ink)}
+.hint{font-size:12px;color:var(--ink3);line-height:1.55}.hint b{color:var(--ink2)}
+.teach{font-size:14.5px;line-height:1.6;color:var(--ink2)}.teach b{color:var(--ink)}
+input,select,textarea{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+ font-family:var(--mono);font-size:14px;padding:9px 10px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+ text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.tag.o{background:rgba(229,139,78,.16);color:var(--oxide)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--ink3);font-weight:400;font-size:9px;letter-spacing:.09em;text-transform:uppercase;padding:5px 4px;border-bottom:1px solid var(--line)}
+td{padding:5px 4px;border-bottom:1px solid var(--line);color:var(--ink2)}
+td.n{font-family:var(--mono);text-align:right;color:var(--ink)}
+.pane{display:none;flex-direction:column;gap:11px}.pane.on{display:flex}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/ground/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Rock Foundations &amp; Tunnels – Settlement and Stress at Depth | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Stress at depth, the modulus of a rock mass from its rating, settlement of a footing on rock, how far a tunnel closes, and what holds it open.">
+<meta property="og:url" content="https://drnorrie.org/ground/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>Foundations and tunnels</h1><span class="k">engineering</span></div>
+<main>
+
+<div class="seg" id="tabs">
+  <button class="on" data-p="stress">Stress at depth</button>
+  <button data-p="mod">Rock mass modulus</button>
+  <button data-p="found">A footing on rock</button>
+  <button data-p="tun">A tunnel</button>
+  <button data-p="dig">Can it be dug</button>
+</div>
+
+<!-- ============ STRESS ============ -->
+<div class="pane on" id="p-stress">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>where every calculation starts</span>
+    <p class="teach">Vertical stress is the weight of what is above: <b>ρgz</b>, about 27 kilopascals
+    for every metre of ordinary rock. Horizontal stress is not — it can be half the vertical or three
+    times it, and <b>which one it is decides whether a tunnel squeezes or spalls</b>.</p>
+    <div class="g3">
+      <label class="f"><span>depth, m</span><input id="sZ" inputmode="decimal" value="450"></label>
+      <label class="f"><span>density, kg/m³</span><input id="sR" inputmode="decimal" value="2700"></label>
+      <label class="f"><span>k = σh/σv</span><input id="sK" inputmode="decimal" value="1.5"></label>
+    </div>
+    <div class="g2">
+      <label class="f"><span>rock UCS, MPa</span><input id="sU" inputmode="decimal" value="85"></label>
+      <button class="btn sm" id="sGo" style="align-self:end">Stress</button>
+    </div>
+    <div id="sOut"></div>
+  </div>
+</div>
+
+<!-- ============ MODULUS ============ -->
+<div class="pane" id="p-mod">
+  <div class="card">
+    <p class="teach">A rock mass is far softer than the rock in it, because most of the movement
+    happens on the joints. Two published relations turn a rating into a modulus, and <b>the honest
+    thing is to run both</b> — where they agree you have a number, and where they diverge you have a
+    warning.</p>
+    <div class="g2">
+      <label class="f"><span>RMR</span><input id="mR" inputmode="decimal" value="65"></label>
+      <label class="f"><span>intact modulus Ei, GPa</span><input id="mE" inputmode="decimal" value="45"></label>
+    </div>
+    <button class="btn sm" id="mGo">Modulus</button>
+    <div id="mOut"></div>
+  </div>
+</div>
+
+<!-- ============ FOUNDATION ============ -->
+<div class="pane" id="p-found">
+  <div class="card">
+    <p class="teach">On competent rock a footing almost never fails in bearing — <b>it fails the
+    settlement check first</b>, or it fails because of one discontinuity nobody logged. The elastic
+    settlement is straightforward; the discontinuity is the reason a geologist is there at all.</p>
+    <div class="g3">
+      <label class="f"><span>bearing pressure q, kPa</span><input id="fQ" inputmode="decimal" value="600"></label>
+      <label class="f"><span>footing width B, m</span><input id="fB" inputmode="decimal" value="2.5"></label>
+      <label class="f"><span>mass modulus Em, GPa</span><input id="fE" inputmode="decimal" value="8"></label>
+    </div>
+    <div class="g3">
+      <label class="f"><span>Poisson's ratio</span><input id="fV" inputmode="decimal" value="0.25"></label>
+      <label class="f"><span>shape factor I</span>
+        <select id="fI">
+          <option value="0.82">rigid square — 0.82</option>
+          <option value="0.88">flexible square, centre — 0.88</option>
+          <option value="0.79">rigid circle — 0.79</option>
+          <option value="1.12">flexible rectangle 2:1 — 1.12</option>
+        </select></label>
+      <button class="btn sm" id="fGo" style="align-self:end">Settlement</button>
+    </div>
+    <div id="fOut"></div>
+  </div>
+</div>
+
+<!-- ============ TUNNEL ============ -->
+<div class="pane" id="p-tun">
+  <div class="card">
+    <p class="teach">Cut a hole in stressed ground and the ground moves into it. How much, in the
+    elastic case, is <b>u = p·a/(2G)</b> — a closed form that needs no software. Beyond that the rock
+    yields, and then the support does not resist the load so much as <b>control the deformation</b>.</p>
+    <div class="g3">
+      <label class="f"><span>tunnel radius a, m</span><input id="tA" inputmode="decimal" value="4"></label>
+      <label class="f"><span>in-situ stress p, MPa</span><input id="tP" inputmode="decimal" value="12"></label>
+      <label class="f"><span>mass modulus Em, GPa</span><input id="tE" inputmode="decimal" value="8"></label>
+    </div>
+    <div class="g3">
+      <label class="f"><span>Poisson's ratio</span><input id="tV" inputmode="decimal" value="0.25"></label>
+      <label class="f"><span>rock mass strength, MPa</span><input id="tS" inputmode="decimal" value="20"></label>
+      <button class="btn sm" id="tGo" style="align-self:end">Convergence</button>
+    </div>
+    <div id="tOut"></div>
+  </div>
+  <div class="card">
+    <span class="tag o"><span class="dot"></span>empirical, and labelled as such</span>
+    <div class="k">Support pressure from Q</div>
+    <div class="g3">
+      <label class="f"><span>Barton Q</span><input id="qQ" inputmode="decimal" value="4"></label>
+      <label class="f"><span>Jr — joint roughness</span><input id="qJ" inputmode="decimal" value="2"></label>
+      <button class="btn ghost sm" id="qGo" style="align-self:end">Support</button>
+    </div>
+    <div id="qOut"></div>
+    <p class="hint">Barton's relation is fitted to case histories, not derived, and it is quoted here
+    with its inputs on show. <b>It tells you the order of the support, not the design</b> — and the
+    Q value itself is worth more argument than the arithmetic that follows it.</p>
+  </div>
+</div>
+
+<!-- ============ EXCAVATABILITY ============ -->
+<div class="pane" id="p-dig">
+  <div class="card">
+    <p class="teach">Whether ground can be dug, ripped or must be blasted is decided in the field and
+    settles the programme and the price. <b>Seismic velocity is the usual proxy</b> because it can be
+    measured over a whole site in a morning, and because it responds to the joints as well as to the
+    rock.</p>
+    <div class="g2">
+      <label class="f"><span>seismic P velocity, m/s</span><input id="dV" inputmode="decimal" value="1800"></label>
+      <label class="f"><span>UCS, MPa</span><input id="dU" inputmode="decimal" value="35"></label>
+    </div>
+    <button class="btn sm" id="dGo">How it comes out</button>
+    <div id="dOut"></div>
+    <table style="margin-top:4px">
+      <tr><th>velocity m/s</th><th>usually</th></tr>
+      <tbody id="digT"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="k">Next door</div>
+  <p class="hint">RMR and Q themselves are computed in <a href="/geotech/">Geotechnical</a>, from the
+  joints you logged; the UCS behind them belongs in <a href="/strength/">Rock strength</a>; and on
+  soil rather than rock, bearing and settlement are in <a href="/soil/">Soil</a>. This instrument
+  takes those numbers and asks what can be built.</p>
+</div>
+
+<p class="hint" style="text-align:center"><a href="/">← all the instruments</a></p>
+</main>
+
+<script src="/share.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/switcher.js"></script>
+<script src="/comment.js"></script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var num=function(id){var v=parseFloat($(id).value);return isFinite(v)?v:NaN;};
+var GRAV=9.80665;
+function row(l,v,cls){return '<div class="row"><span class="l">'+l+'</span><span class="v'+
+  (cls?' '+cls:'')+'">'+v+'</span></div>';}
+
+document.querySelectorAll('#tabs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
+    document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.p);});
+  };
+});
+
+/* ---------- stress ----------
+   sigma_v = rho g z, and the horizontal stress is k times it. The ratio of the
+   stress to the strength is what says whether the ground will behave: below
+   about 0.15 an opening is elastic, above about 0.4 it is squeezing or
+   spalling ground and needs designing for that. */
+function verticalStress(depth,density){
+  if(!(depth>=0)||!(density>0))return null;
+  return density*GRAV*depth/1e6;                  /* MPa */
+}
+function stressField(depth,density,k,ucs){
+  var sv=verticalStress(depth,density);
+  if(sv==null)return null;
+  var sh=k*sv;
+  var ratio=(ucs>0)?Math.max(sv,sh)/ucs:null;
+  var behaviour=ratio==null?'unknown':
+    ratio<0.15?'elastic — the opening will stand on its own':
+    ratio<0.25?'minor spalling from the walls or crown':
+    ratio<0.40?'yielding ground — support must be installed close to the face':
+    'severe squeezing or violent spalling — a design problem, not a support problem';
+  return {sv:sv, sh:sh, ratio:ratio, behaviour:behaviour,
+          perMetre:density*GRAV/1000};            /* kPa per metre */
+}
+$('#sGo').onclick=function(){
+  var r=stressField(num('#sZ'),num('#sR'),num('#sK'),num('#sU'));
+  if(!r){$('#sOut').innerHTML='<p class="hint">A depth and a density.</p>';return;}
+  $('#sOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('stress per metre of depth',r.perMetre.toFixed(1)+' kPa/m')+
+    row('<b>vertical stress σv = ρgz</b>',r.sv.toFixed(2)+' MPa','hl big')+
+    row('horizontal stress',r.sh.toFixed(2)+' MPa')+
+    (r.ratio!=null?row('stress / strength',r.ratio.toFixed(3),'hl'):'')+
+    row('expect',r.behaviour)+
+    '</div><p class="hint" style="margin-top:7px">k is measured, never assumed. Near the surface it '+
+    'is commonly greater than one — <b>horizontal stress does not vanish at the top, it is locked '+
+    'in</b> — which is why shallow tunnels can spall where deep ones stand.</p>';
+};
+
+/* ---------- rock mass modulus ----------
+   Two published relations. Bieniawski's is a straight line valid above RMR 50;
+   Serafim and Pereira's is exponential and works lower down. Running both is
+   the check: where they disagree, neither should be trusted alone. */
+function modulusBieniawski(rmr){
+  if(!(rmr>=0))return null;
+  return (rmr>50)?(2*rmr-100):null;              /* GPa, only above 50 */
+}
+function modulusSerafim(rmr){
+  if(!(rmr>=0))return null;
+  return Math.pow(10,(rmr-10)/40);               /* GPa */
+}
+function modulusRatio(rmr,Ei){
+  var s=modulusSerafim(rmr);
+  return (Ei>0&&s!=null)?s/Ei:null;
+}
+$('#mGo').onclick=function(){
+  var rmr=num('#mR'), Ei=num('#mE');
+  var b=modulusBieniawski(rmr), s=modulusSerafim(rmr);
+  if(s==null){$('#mOut').innerHTML='<p class="hint">An RMR.</p>';return;}
+  var spread=(b!=null&&s>0)?Math.abs(b-s)/Math.max(b,s)*100:null;
+  $('#mOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('Serafim and Pereira 10^((RMR−10)/40)',s.toFixed(1)+' GPa','hl')+
+    row('Bieniawski 2·RMR − 100',b!=null?b.toFixed(1)+' GPa':'not valid below RMR 50')+
+    (spread!=null?row('they differ by',spread.toFixed(0)+' %',spread>30?'hl':''):'')+
+    row('<b>mass modulus, taken as</b>',(b!=null?((b+s)/2).toFixed(1):s.toFixed(1))+' GPa','hl big')+
+    (Ei>0?row('as a fraction of the intact rock',(modulusRatio(rmr,Ei)*100).toFixed(0)+' %'):'')+
+    '</div><p class="hint" style="margin-top:7px">A mass at RMR 65 is a fraction of the rock it is '+
+    'made of. <b>Every settlement calculated on the intact modulus is wrong by that fraction</b>, '+
+    'and always in the unsafe direction.</p>';
+};
+
+/* ---------- settlement ----------
+   Elastic: s = q B (1 - nu^2) I / E. Linear in pressure and in width, and
+   inversely in modulus — which is why halving the modulus doubles the
+   settlement and no amount of extra footing width helps. */
+function settlement(qkPa,B,EGPa,nu,I){
+  if(!(EGPa>0)||!(B>0))return null;
+  var q=qkPa*1000, E=EGPa*1e9;
+  return q*B*(1-nu*nu)*I/E*1000;                 /* millimetres */
+}
+$('#fGo').onclick=function(){
+  var s=settlement(num('#fQ'),num('#fB'),num('#fE'),num('#fV'),parseFloat($('#fI').value));
+  if(s==null){$('#fOut').innerHTML='<p class="hint">A width and a modulus.</p>';return;}
+  var half=settlement(num('#fQ'),num('#fB'),num('#fE')/2,num('#fV'),parseFloat($('#fI').value));
+  $('#fOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('<b>elastic settlement</b>',s.toFixed(2)+' mm','hl big')+
+    row('if the mass modulus were half',half.toFixed(2)+' mm','hl')+
+    row('a wider footing at the same pressure','settles MORE, not less')+
+    row('typical limit for a structure','25 mm total, 1 in 500 differential')+
+    row('this is',s<25?'within it':'over it — reduce the pressure or found deeper')+
+    '</div><p class="hint" style="margin-top:7px">Settlement on rock is nearly always about the '+
+    'weakest layer within a depth of about twice the footing width. <b>Drill to that depth at least</b>, '+
+    'and remember a cavity or a clay seam below it makes every number here meaningless.</p>';
+};
+
+/* ---------- tunnel ----------
+   Elastic radial convergence of a circular opening: u = p a / (2G), with
+   G = E / (2(1+nu)). Exact for an elastic isotropic ground under hydrostatic
+   stress — the reference case every numerical model should reproduce. */
+function shearModulus(EGPa,nu){
+  if(!(EGPa>0))return null;
+  return EGPa/(2*(1+nu));                        /* GPa */
+}
+function elasticConvergence(aM,pMPa,EGPa,nu){
+  var G=shearModulus(EGPa,nu);
+  if(G==null||!(aM>0))return null;
+  return pMPa*aM/(2*G*1000)*1000;                /* millimetres */
+}
+function competence(pMPa,strengthMPa){
+  return (strengthMPa>0)?pMPa/strengthMPa:null;
+}
+$('#tGo').onclick=function(){
+  var u=elasticConvergence(num('#tA'),num('#tP'),num('#tE'),num('#tV'));
+  if(u==null){$('#tOut').innerHTML='<p class="hint">A radius, a stress and a modulus.</p>';return;}
+  var c=competence(num('#tP'),num('#tS'));
+  var strain=100*u/(num('#tA')*1000);
+  $('#tOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('shear modulus G = E/2(1+ν)',shearModulus(num('#tE'),num('#tV')).toFixed(2)+' GPa')+
+    row('<b>elastic wall movement u = pa/2G</b>',u.toFixed(1)+' mm','hl big')+
+    row('as a strain of the radius',strain.toFixed(3)+' %')+
+    (c!=null?row('stress / rock mass strength',c.toFixed(2),'hl'):'')+
+    row('behaviour',c==null?'—':c<0.5?'elastic — this figure is the answer':
+      c<1?'some yielding — the real movement exceeds this':
+      'yielding well beyond elastic — expect several times this movement')+
+    '</div><p class="hint" style="margin-top:7px">Strain above about one per cent of the radius is '+
+    'where squeezing becomes a construction problem rather than a number. <b>The elastic value is a '+
+    'floor</b>: real ground never moves less than this, and yielding ground moves a great deal more.</p>';
+};
+/* Barton: support pressure roughly 2 Q^(-1/3) / Jr, in MPa. Empirical. */
+function bartonSupport(Q,Jr){
+  if(!(Q>0)||!(Jr>0))return null;
+  return 2/(Jr*Math.pow(Q,1/3));                 /* MPa */
+}
+$('#qGo').onclick=function(){
+  var p=bartonSupport(num('#qQ'),num('#qJ'));
+  if(p==null){$('#qOut').innerHTML='<p class="hint">A Q and a joint roughness.</p>';return;}
+  var better=bartonSupport(num('#qQ')*10,num('#qJ'));
+  $('#qOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('<b>roof support pressure</b>',p.toFixed(3)+' MPa','hl big')+
+    row('which is',(p*100).toFixed(1)+' tonnes per square metre')+
+    row('ten times the Q would need',better.toFixed(3)+' MPa','hl')+
+    row('the ratio',(p/better).toFixed(2)+'× — the cube root')+
+    '</div>';
+};
+
+/* ---------- excavatability ---------- */
+var DIG=[['under 450','dug by hand or a small excavator'],
+ ['450 – 1000','excavated by machine without difficulty'],
+ ['1000 – 1800','rippable by a large dozer'],
+ ['1800 – 2500','marginal — ripping is slow and costly'],
+ ['2500 – 3000','blasting, or a heavy hammer'],
+ ['over 3000','drill and blast, or a tunnel boring machine']];
+$('#digT').innerHTML=DIG.map(function(r){
+  return '<tr><td class="n">'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('');
+function excavatability(vp,ucs){
+  if(!(vp>0))return null;
+  var band=vp<450?'dug':vp<1000?'excavated by machine':vp<1800?'ripped by a large dozer':
+           vp<2500?'marginal for ripping':vp<3000?'hammer or light blasting':'drill and blast';
+  var note=(ucs>0&&ucs<25&&vp>2000)?
+    'The velocity is high for such weak rock — that usually means it is massive rather than strong, '+
+    'and it may rip more easily than the velocity suggests.':
+    (ucs>0&&ucs>100&&vp<1500)?
+    'Strong rock with a low velocity means it is heavily jointed — it will come out far more easily '+
+    'than its strength implies.':'';
+  return {band:band, note:note};
+}
+$('#dGo').onclick=function(){
+  var e=excavatability(num('#dV'),num('#dU'));
+  if(!e){$('#dOut').innerHTML='<p class="hint">A seismic velocity.</p>';return;}
+  $('#dOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('<b>expect it to be</b>',e.band,'hl big')+
+    '</div>'+(e.note?'<p class="hint" style="margin-top:7px">'+e.note+'</p>':
+    '<p class="hint" style="margin-top:7px">Velocity responds to the joints as much as to the rock, '+
+    'which is exactly why it predicts digging better than strength does.</p>');
+};
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+<script>/*count*/(function(){try{if(localStorage.getItem("norrie.count")==="off")return;var k="norrie.iid",v=localStorage.getItem(k);if(!v){v=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+String(Math.random()).slice(2));localStorage.setItem(k,v);}setTimeout(function(){fetch("/api/ping",{method:"POST",headers:{"Content-Type":"application/json"},keepalive:true,body:JSON.stringify({id:v,p:location.pathname.slice(0,40),lang:navigator.language||"",tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||""),sa:(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)?1:0,wd:navigator.webdriver?1:0})}).catch(function(){});},1200);}catch(e){}})();</script>
+</body>
+</html>

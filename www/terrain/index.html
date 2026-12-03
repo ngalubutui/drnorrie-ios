@@ -1,0 +1,1367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>3D Terrain Viewer – Satellite Imagery on Elevation | Dr. Norrie's Geology App</title>
+<meta name="description" content="Satellite imagery draped on real elevation, with your stations at their true height, your traverse, and your measured planes drawn as discs so you can see whether the contact traces where the dip says it should.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+ display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:20px}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:9px 14px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+main{flex:1;overflow-y:auto;padding:6px 14px 96px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:14px;display:flex;flex-direction:column;gap:11px}
+.card.warn{border-color:rgba(229,139,78,.55);background:rgba(229,139,78,.06)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:11px;background:var(--green);color:#08120D;font-family:var(--disp);
+ font-size:14.5px;width:100%;text-align:center;display:block}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:9px;font-size:12.5px}
+.seg{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;flex:none}
+.seg button{background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:8px 13px;
+ font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.seg button.on{background:var(--lift);border-color:var(--gold);color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--gold)}.row .v.big{font-size:20px;color:var(--ink)}
+.hint{font-size:12px;color:var(--ink3);line-height:1.55}.hint b{color:var(--ink2)}
+.teach{font-size:14.5px;line-height:1.6;color:var(--ink2)}.teach b{color:var(--ink)}
+input,select{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+ font-family:var(--mono);font-size:14px;padding:9px 10px}
+input[type=range]{padding:0;height:26px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+ text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.tag.o{background:rgba(229,139,78,.16);color:var(--oxide)}
+.tag.r{background:rgba(228,85,58,.2);color:var(--red)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--ink3);font-weight:400;font-size:9px;letter-spacing:.09em;text-transform:uppercase;padding:5px 4px;border-bottom:1px solid var(--line)}
+td{padding:5px 4px;border-bottom:1px solid var(--line);color:var(--ink2)}
+td.n{font-family:var(--mono);text-align:right;color:var(--ink)}
+.pane{display:none;flex-direction:column;gap:11px}.pane.on{display:flex}
+canvas{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:9px;display:block}
+#gl{height:58vh;min-height:280px;touch-action:none;cursor:grab}
+#gl:active{cursor:grabbing}
+.mtr{height:6px;background:var(--lift);border-radius:3px;overflow:hidden}
+.mtr i{display:block;height:100%;background:var(--green);width:0%}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/terrain/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="3D Terrain Viewer – Satellite Imagery on Elevation | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Satellite imagery draped on real elevation, with your stations at their true height, your traverse, and your measured planes drawn as discs so you can see whether the contact traces where the dip says it should.">
+<meta property="og:url" content="https://drnorrie.org/terrain/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>Terrain in three dimensions</h1><span class="k">imagery on real height</span></div>
+<main>
+
+<div class="seg" id="tabs">
+  <button class="on" data-p="view">The view</button>
+  <button data-p="prof">Profile</button>
+  <button data-p="slope">Slope and aspect</button>
+  <button data-p="off">Take it offline</button>
+  <button data-p="limits">What it is not</button>
+</div>
+
+<!-- ============ THE VIEW ============ -->
+<div class="pane on" id="p-view">
+  <div class="card" style="padding:0;overflow:hidden">
+    <canvas id="gl"></canvas>
+  </div>
+  <div class="card">
+    <div id="loadRow" class="row"><span class="l">State</span><span class="v" id="vState">nothing loaded</span></div>
+    <div class="mtr"><i id="vBar"></i></div>
+    <div class="g3">
+      <label class="f"><span>latitude</span><input id="vLat" inputmode="decimal" value=""></label>
+      <label class="f"><span>longitude</span><input id="vLon" inputmode="decimal" value=""></label>
+      <label class="f"><span>span, km</span>
+        <select id="vSpan">
+          <option value="2">2</option><option value="5" selected>5</option>
+          <option value="10">10</option><option value="20">20</option><option value="40">40</option>
+        </select></label>
+    </div>
+    <div class="g2">
+      <button class="btn sm" id="vHere">Where I am</button>
+      <button class="btn sm" id="vGo">Load the terrain</button>
+    </div>
+    <label class="f"><span>vertical exaggeration — <b id="vExLbl">1.5</b>×</span>
+      <input type="range" id="vEx" min="1" max="5" step="0.1" value="1.5"></label>
+    <div class="g3">
+      <label class="f"><span>imagery</span>
+        <select id="vImg">
+          <option value="esri" selected>satellite</option>
+          <option value="topo">USGS topographic</option>
+          <option value="otm">OpenTopoMap</option>
+          <option value="osm">OpenStreetMap</option>
+          <option value="none">none — bare relief</option>
+        </select></label>
+      <label class="f"><span>show</span>
+        <select id="vShow">
+          <option value="all" selected>stations, track, planes</option>
+          <option value="stations">stations only</option>
+          <option value="planes">planes only</option>
+          <option value="bare">terrain only</option>
+        </select></label>
+      <label class="f"><span>disc size, m</span><input id="vDisc" inputmode="decimal" value="120"></label>
+    </div>
+    <button class="btn ghost sm" id="vSave">Save this view as a picture</button>
+    <p class="hint">Drag to turn it. Two fingers, or the wheel, to come closer. Drag up and down with
+    two fingers to tilt. <b>Everything you have recorded is on it</b> — stations at the height the
+    elevation model gives them, your traverse as a line, and every plane you have measured as a disc
+    lying at its own dip.</p>
+  </div>
+  <div id="vLegend"></div>
+</div>
+
+<!-- ============ PROFILE ============ -->
+<div class="pane" id="p-prof">
+  <div class="card">
+    <p class="teach">A section along a line, with your stations projected onto it. <b>This is the
+    quickest way to find out whether a contact is where you think it is</b> — if two stations on the
+    same horizon come out at different heights on the profile, either the unit is dipping or one of
+    the observations is wrong.</p>
+    <div class="g2">
+      <label class="f"><span>from — lat, lon</span><input id="pA" value=""></label>
+      <label class="f"><span>to — lat, lon</span><input id="pB" value=""></label>
+    </div>
+    <div class="g2">
+      <button class="btn ghost sm" id="pTrack">Along my traverse</button>
+      <button class="btn sm" id="pGo">Draw the profile</button>
+    </div>
+    <div id="pOut"></div>
+    <canvas id="pcv" width="760" height="330" style="margin-top:9px;display:none"></canvas>
+  </div>
+</div>
+
+<!-- ============ SLOPE ============ -->
+<div class="pane" id="p-slope">
+  <div class="card">
+    <p class="teach">Slope, aspect and curvature straight from the elevation model. <b>Aspect is the
+    direction water runs</b>, which is also the direction a slide would go and the direction a
+    hillside faces the sun — three different questions with the same answer.</p>
+    <div class="g3">
+      <label class="f"><span>latitude</span><input id="sLat" inputmode="decimal" value=""></label>
+      <label class="f"><span>longitude</span><input id="sLon" inputmode="decimal" value=""></label>
+      <label class="f"><span>window, m</span>
+        <select id="sWin"><option value="30">30 — one cell</option>
+        <option value="90" selected>90 — three cells</option>
+        <option value="270">270 — hillside</option></select></label>
+    </div>
+    <button class="btn sm" id="sGo">Read the ground</button>
+    <div id="sOut"></div>
+  </div>
+</div>
+
+<!-- ============ OFFLINE ============ -->
+<div class="pane" id="p-off">
+  <div class="card">
+    <span class="tag o"><span class="dot"></span>this is the part that matters in the field</span>
+    <p class="teach">Everything else in this app works with no signal. <b>This page does not, unless
+    you bring the tiles with you.</b> Choose an area before you leave and it is stored on the device
+    — after that the terrain loads in an aeroplane, in a canyon, or in a country whose network you
+    are not paying for.</p>
+    <div class="g3">
+      <label class="f"><span>span, km</span>
+        <select id="oSpan"><option value="5">5</option><option value="10" selected>10</option>
+        <option value="20">20</option><option value="40">40</option><option value="80">80</option></select></label>
+      <label class="f"><span>detail</span>
+        <select id="oZoom">
+          <option value="12">coarse — 40 m</option>
+          <option value="13" selected>medium — 20 m</option>
+          <option value="14">fine — 10 m</option>
+          <option value="15">finest — 5 m</option>
+        </select></label>
+      <label class="f"><span>imagery too?</span>
+        <select id="oImg"><option value="1" selected>yes</option><option value="0">elevation only</option></select></label>
+    </div>
+    <button class="btn sm" id="oEst">How big would that be?</button>
+    <div id="oOut"></div>
+    <div class="mtr" style="margin-top:8px"><i id="oBar"></i></div>
+    <button class="btn" id="oGo" style="display:none">Download it</button>
+    <button class="btn ghost sm" id="oClear">What is already stored, and clear it</button>
+    <div id="oStore"></div>
+  </div>
+</div>
+
+<!-- ============ LIMITS ============ -->
+<div class="pane" id="p-limits">
+  <div class="card warn">
+    <span class="tag o"><span class="dot"></span>what it is not</span>
+    <table><tr><th>the limit</th><th>what it means for you</th></tr><tbody id="limT"></tbody></table>
+  </div>
+  <div class="card">
+    <div class="k">Where the data comes from</div>
+    <table><tr><th>layer</th><th>source</th><th>resolution</th></tr><tbody id="srcT"></tbody></table>
+    <p class="hint">All of it is open and free, and <b>none of it asks you for a key or an
+    account</b>. Attribution is carried on the view itself, because these people gave the data away
+    and the least anyone can do is say so.</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="k">Next door</div>
+  <p class="hint">The flat map, with geology from Macrostrat over it, is <a href="/map/">Map</a>.
+  Measuring a plane in the field so it can appear here is <a href="/compass/">Compass and
+  clinometer</a>, and what the planes mean once you have several is
+  <a href="/structure/">Structure</a>. A slope angle read here can be carried straight into
+  <a href="/slope/">Slope stability</a>.</p>
+</div>
+
+<p class="hint" style="text-align:center"><a href="/">← all the instruments</a></p>
+</main>
+
+<script src="/share.js"></script>
+<script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/sense.js"></script>
+<script src="/switcher.js"></script>
+<script src="/comment.js"></script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var num=function(id){var v=parseFloat($(id).value);return isFinite(v)?v:NaN;};
+var D2R=Math.PI/180, R2D=180/Math.PI;
+function row(l,v,cls){return '<div class="row"><span class="l">'+l+'</span><span class="v'+
+  (cls?' '+cls:'')+'">'+v+'</span></div>';}
+document.querySelectorAll('#tabs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
+    document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.p);});
+    if(b.dataset.p==='view')resize();
+  };
+});
+
+/* ==================================================================
+   WEB MERCATOR
+   The whole tiled world rests on these four lines. They are exact,
+   invertible, and the first thing the calibration checks.
+   ================================================================== */
+var EQUATOR=40075016.685578488;                 /* metres, WGS84 */
+function lonToTileX(lon,z){return (lon+180)/360*Math.pow(2,z);}
+function latToTileY(lat,z){
+  var r=Math.max(-85.05112878,Math.min(85.05112878,lat))*D2R;
+  return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Math.pow(2,z);
+}
+function tileXToLon(x,z){return x/Math.pow(2,z)*360-180;}
+function tileYToLat(y,z){
+  var n=Math.PI-2*Math.PI*y/Math.pow(2,z);
+  return R2D*Math.atan(0.5*(Math.exp(n)-Math.exp(-n)));
+}
+function metresPerPixel(lat,z){
+  return EQUATOR*Math.cos(lat*D2R)/(256*Math.pow(2,z));
+}
+/* the zoom at which a given span fills a given number of pixels */
+function zoomForSpan(lat,spanMetres,pixels){
+  if(!(spanMetres>0)||!(pixels>0))return null;
+  var mpp=spanMetres/pixels;
+  var z=Math.log(EQUATOR*Math.cos(lat*D2R)/(256*mpp))/Math.LN2;
+  return Math.max(0,Math.min(15,Math.round(z)));
+}
+/* how many tiles cover a bounding box at a zoom — an exact count, so the
+   download size on the offline tab is arithmetic and not a guess */
+function tileCount(bbox,z){
+  var x0=Math.floor(lonToTileX(bbox.w,z)), x1=Math.floor(lonToTileX(bbox.e,z));
+  var y0=Math.floor(latToTileY(bbox.n,z)), y1=Math.floor(latToTileY(bbox.s,z));
+  return (Math.abs(x1-x0)+1)*(Math.abs(y1-y0)+1);
+}
+/* the finest zoom whose mosaic fits BOTH a tile budget and a texture size.
+   Asking for a zoom that needs hundreds of tiles does not give a sharper
+   picture, it gives a picture with holes in it. */
+function pickZoom(bbox,preferred,maxTiles,maxPixels){
+  for(var z=preferred;z>=1;z--){
+    var n=tileCount(bbox,z);
+    var x0=Math.floor(lonToTileX(bbox.w,z)), x1=Math.floor(lonToTileX(bbox.e,z));
+    var y0=Math.floor(latToTileY(bbox.n,z)), y1=Math.floor(latToTileY(bbox.s,z));
+    var w=(Math.abs(x1-x0)+1)*256, h=(Math.abs(y1-y0)+1)*256;
+    if(n<=maxTiles&&w<=maxPixels&&h<=maxPixels)return z;
+  }
+  return 1;
+}
+function bboxAround(lat,lon,spanMetres){
+  var half=spanMetres/2;
+  var dLat=half/111320;
+  var dLon=half/(111320*Math.cos(lat*D2R));
+  return {n:lat+dLat, s:lat-dLat, e:lon+dLon, w:lon-dLon, lat:lat, lon:lon, span:spanMetres};
+}
+function haversine(a,b,c,d){
+  var R=6371008.8, p1=a*D2R, p2=c*D2R;
+  var dp=(c-a)*D2R, dl=(d-b)*D2R;
+  var h=Math.sin(dp/2)*Math.sin(dp/2)+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)*Math.sin(dl/2);
+  return 2*R*Math.asin(Math.min(1,Math.sqrt(h)));
+}
+
+/* ==================================================================
+   TERRARIUM
+   Elevation packed into RGB. Nothing subtle, but a single wrong term
+   moves whole mountain ranges, so it is checked against known bytes.
+   ================================================================== */
+function decodeTerrarium(r,g,b){return (r*256+g+b/256)-32768;}
+function encodeTerrarium(h){
+  var v=Math.round((h+32768)*256);
+  return [(v>>16)&255,(v>>8)&255,v&255];
+}
+
+/* ==================================================================
+   SLOPE AND ASPECT — Horn's 3x3
+   Derived here rather than recalled: dzdE is the rate of change per
+   metre EASTWARD, dzdN per metre NORTHWARD. Aspect is the azimuth of
+   the direction of steepest DESCENT, which is minus that gradient.
+   A surface falling to the east must come out as aspect 90.
+   ================================================================== */
+function slopeAspect(grid,cell){
+  /* grid is [[a,b,c],[d,e,f],[g,h,i]] with row 0 NORTH and column 0 WEST */
+  if(!grid||grid.length!==3||grid[0].length!==3||!(cell>0))return null;
+  var a=grid[0][0],b=grid[0][1],c=grid[0][2];
+  var d=grid[1][0],e=grid[1][1],f=grid[1][2];
+  var g=grid[2][0],h=grid[2][1],i=grid[2][2];
+  var dzdE=((c+2*f+i)-(a+2*d+g))/(8*cell);
+  var dzdN=((a+2*b+c)-(g+2*h+i))/(8*cell);
+  var mag=Math.hypot(dzdE,dzdN);
+  var slope=Math.atan(mag)*R2D;
+  /* steepest descent is the negative gradient; azimuth clockwise from north
+     is atan2(east component, north component) */
+  var aspect=(mag<1e-12)?null:(Math.atan2(-dzdE,-dzdN)*R2D+360)%360;
+  return {slope:slope, aspect:aspect, dzdE:dzdE, dzdN:dzdN, gradient:mag,
+          risePerRun:mag, percent:mag*100, elevation:e};
+}
+function aspectName(deg){
+  if(deg==null)return 'flat — no aspect';
+  var names=['north','north-east','east','south-east','south','south-west','west','north-west'];
+  return names[Math.round(((deg%360)+360)%360/45)%8];
+}
+function slopeClass(deg){
+  if(deg<2)return 'flat';
+  if(deg<5)return 'gentle — machinery works freely';
+  if(deg<10)return 'moderate — comfortable to walk';
+  if(deg<17)return 'steep for walking, easy for a tracked machine';
+  if(deg<27)return 'steep — near the angle of repose of loose material';
+  if(deg<35)return 'very steep — loose ground will not stay';
+  if(deg<45)return 'severe — hands needed';
+  return 'cliff';
+}
+
+/* ==================================================================
+   A PLANE AS A DISC
+   The upward normal of a plane LEANS DOWNSLOPE. That is not obvious
+   and I have had it backwards before, so the calibration builds a
+   plane from three points and checks the normal against it rather
+   than against this formula.
+   ================================================================== */
+function planeNormal(dipDeg,dipDirDeg){
+  if(!(dipDeg>=0)||!(dipDeg<=90))return null;
+  var d=dipDeg*D2R, a=dipDirDeg*D2R;
+  return [Math.sin(d)*Math.sin(a), Math.sin(d)*Math.cos(a), Math.cos(d)];  /* E,N,Up */
+}
+function downDipVector(dipDeg,dipDirDeg){
+  if(!(dipDeg>=0)||!(dipDeg<=90))return null;
+  var d=dipDeg*D2R, a=dipDirDeg*D2R;
+  return [Math.sin(a)*Math.cos(d), Math.cos(a)*Math.cos(d), -Math.sin(d)];
+}
+function strikeVector(dipDirDeg){
+  /* strike is 90 degrees anticlockwise of dip direction, horizontal */
+  var s=(dipDirDeg-90)*D2R;
+  return [Math.sin(s), Math.cos(s), 0];
+}
+/* the outline of a disc of given radius lying IN the plane */
+function discOutline(dipDeg,dipDirDeg,radius,segments){
+  var n=planeNormal(dipDeg,dipDirDeg);
+  if(!n)return null;
+  var u=strikeVector(dipDirDeg);
+  var v=downDipVector(dipDeg,dipDirDeg);
+  var pts=[], k=segments||24;
+  for(var i=0;i<k;i++){
+    var t=i/k*2*Math.PI, ct=Math.cos(t), st=Math.sin(t);
+    pts.push([radius*(u[0]*ct+v[0]*st), radius*(u[1]*ct+v[1]*st), radius*(u[2]*ct+v[2]*st)]);
+  }
+  return {points:pts, normal:n, strike:u, downDip:v};
+}
+/* where a plane through a point would cut a given elevation — the question
+   behind every "does the contact trace where the dip says" argument */
+function planeTrace(dipDeg,dipDirDeg,originE,originN,originZ,targetZ){
+  var d=dipDeg*D2R;
+  if(Math.abs(Math.sin(d))<1e-9)return null;
+  var dz=targetZ-originZ;
+  var horiz=-dz/Math.tan(d);           /* positive means down-dip from the origin */
+  var a=dipDirDeg*D2R;
+  return {east:originE+horiz*Math.sin(a), north:originN+horiz*Math.cos(a),
+          distance:Math.abs(horiz), downDip:horiz>0};
+}
+
+/* ==================================================================
+   MATRICES — just enough for one camera
+   ================================================================== */
+function matMul(a,b){
+  var o=new Float32Array(16);
+  for(var r=0;r<4;r++)for(var c=0;c<4;c++){
+    var s=0;
+    for(var k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];
+    o[c*4+r]=s;
+  }
+  return o;
+}
+function perspective(fovDeg,aspect,near,far){
+  var f=1/Math.tan(fovDeg*D2R/2), o=new Float32Array(16);
+  o[0]=f/aspect; o[5]=f; o[10]=(far+near)/(near-far); o[11]=-1;
+  o[14]=2*far*near/(near-far);
+  return o;
+}
+function lookAt(eye,at,up){
+  var z=[eye[0]-at[0],eye[1]-at[1],eye[2]-at[2]];
+  var zl=Math.hypot(z[0],z[1],z[2])||1; z=[z[0]/zl,z[1]/zl,z[2]/zl];
+  var x=[up[1]*z[2]-up[2]*z[1], up[2]*z[0]-up[0]*z[2], up[0]*z[1]-up[1]*z[0]];
+  var xl=Math.hypot(x[0],x[1],x[2])||1; x=[x[0]/xl,x[1]/xl,x[2]/xl];
+  var y=[z[1]*x[2]-z[2]*x[1], z[2]*x[0]-z[0]*x[2], z[0]*x[1]-z[1]*x[0]];
+  return new Float32Array([
+    x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0,
+    -(x[0]*eye[0]+x[1]*eye[1]+x[2]*eye[2]),
+    -(y[0]*eye[0]+y[1]*eye[1]+y[2]*eye[2]),
+    -(z[0]*eye[0]+z[1]*eye[1]+z[2]*eye[2]), 1]);
+}
+/* the camera position for an orbit — azimuth clockwise from north, tilt from
+   the horizontal, distance from the target */
+function orbitEye(target,azimuthDeg,tiltDeg,distance){
+  var a=azimuthDeg*D2R, t=Math.max(2,Math.min(88,tiltDeg))*D2R;
+  return [target[0]-distance*Math.cos(t)*Math.sin(a),
+          target[1]-distance*Math.cos(t)*Math.cos(a),
+          target[2]+distance*Math.sin(t)];
+}
+
+/* ==================================================================
+   THE DATA
+   Two open, keyless sources. Nothing here asks anyone for an account.
+   ================================================================== */
+var SOURCES={
+  dem:{url:'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png',
+       credit:'Elevation: Terrarium tiles, AWS Open Data (SRTM, ASTER, NED and national sources)'},
+  esri:{url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        credit:'Imagery: Esri World Imagery'},
+  topo:{url:'https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}',
+        credit:'USGS The National Map'},
+  otm:{url:'https://tile.opentopomap.org/{z}/{x}/{y}.png',
+       credit:'OpenTopoMap (CC-BY-SA), data © OpenStreetMap contributors'},
+  osm:{url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+       credit:'© OpenStreetMap contributors'}
+};
+function tileURL(which,x,y,z){
+  var s=SOURCES[which];
+  if(!s)return null;
+  return s.url.replace('{z}',z).replace('{x}',x).replace('{y}',y);
+}
+var LIMITS=[
+ ['The elevation is 30 metre data','It comes from SRTM and its successors. It draws a valley and a ridge honestly; it has never seen your outcrop, and asking it about a two-metre bench is asking a question it cannot hear.'],
+ ['It needs a network, once','Nothing else in this app does. Download the area before you go — the offline tab does it, and after that this works with no signal at all.'],
+ ['Heights are above sea level, GPS is not','The model gives height above the geoid. A phone often reports height above the ellipsoid, and the two differ by tens of metres in places. Never subtract one from the other and call it a measurement.'],
+ ['The imagery has a date, and it is not today','Satellite mosaics are assembled over months or years. A quarry, a landslide or a new road may be missing, or may be there and long gone.'],
+ ['Trees are terrain here','This is a surface model in forest — the elevation is the canopy, not the ground. In dense woodland it can read tens of metres high.'],
+ ['A disc is a measurement, not a surface','A plane drawn here is your reading, projected. It says what you measured at that point; it does not say the unit continues that way, and over a fold it certainly does not.']
+];
+$('#limT').innerHTML=LIMITS.map(function(r){
+  return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('');
+$('#srcT').innerHTML=[
+ ['Elevation','Terrarium, AWS Open Data','~30 m, global'],
+ ['Satellite','Esri World Imagery','varies, often &lt;1 m'],
+ ['Topographic','USGS The National Map','United States'],
+ ['Contours','OpenTopoMap','global'],
+ ['Street','OpenStreetMap','global']
+].map(function(r){
+  return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td class="n">'+r[2]+'</td></tr>';}).join('');
+
+/* ------------------------------------------------------------------ loading */
+var DEM=null;            /* {w,h,data:Float32Array,bbox,cell} */
+var TEX=null;            /* an ImageBitmap or canvas of the draped imagery */
+var CREDIT='';
+function setState(t,frac){
+  $('#vState').textContent=t;
+  if(frac!=null)$('#vBar').style.width=Math.round(frac*100)+'%';
+}
+function loadImage(url){
+  return new Promise(function(res,rej){
+    var im=new Image();
+    im.crossOrigin='anonymous';
+    im.onload=function(){res(im);};
+    im.onerror=function(){rej(new Error('tile'));};
+    im.src=url;
+  });
+}
+function tileRange(bbox,z){
+  var x0=Math.floor(lonToTileX(bbox.w,z)), x1=Math.floor(lonToTileX(bbox.e,z));
+  var y0=Math.floor(latToTileY(bbox.n,z)), y1=Math.floor(latToTileY(bbox.s,z));
+  return {x0:Math.min(x0,x1), x1:Math.max(x0,x1), y0:Math.min(y0,y1), y1:Math.max(y0,y1), z:z};
+}
+function mosaic(which,range,onStep){
+  var nx=range.x1-range.x0+1, ny=range.y1-range.y0+1;
+  var cv=document.createElement('canvas');
+  cv.width=nx*256; cv.height=ny*256;
+  var g=cv.getContext('2d',{willReadFrequently:true});
+  g.fillStyle='#1E272B';g.fillRect(0,0,cv.width,cv.height);
+  /* eight at a time. Firing hundreds of requests at a free tile server gets
+     most of them refused, and a mosaic with holes looks exactly like a mosaic
+     without any. */
+  var queue=[], done=0, failed=0, total=nx*ny;
+  for(var ty=range.y0;ty<=range.y1;ty++)
+    for(var tx=range.x0;tx<=range.x1;tx++)queue.push([tx,ty]);
+  var next=function(){
+    if(!queue.length)return Promise.resolve();
+    var job=queue.shift(), tx=job[0], ty=job[1];
+    return loadImage(tileURL(which,tx,ty,range.z))
+      .then(function(im){g.drawImage(im,(tx-range.x0)*256,(ty-range.y0)*256);})
+      .catch(function(){failed++;})
+      .then(function(){done++;if(onStep)onStep(done/total);return next();});
+  };
+  var lanes=[];
+  for(var L=0;L<Math.min(8,total);L++)lanes.push(next());
+  return Promise.all(lanes).then(function(){
+    return {canvas:cv,g:g,nx:nx,ny:ny,range:range,failed:failed,total:total};});
+}
+function demFromMosaic(m){
+  var w=m.canvas.width, h=m.canvas.height;
+  var px=m.g.getImageData(0,0,w,h).data;
+  var out=new Float32Array(w*h);
+  for(var i=0,p=0;i<out.length;i++,p+=4)
+    out[i]=decodeTerrarium(px[p],px[p+1],px[p+2]);
+  var r=m.range, z=r.z;
+  return {w:w, h:h, data:out, z:z,
+          west:tileXToLon(r.x0,z), east:tileXToLon(r.x1+1,z),
+          north:tileYToLat(r.y0,z), south:tileYToLat(r.y1+1,z)};
+}
+function sampleDEM(dem,lat,lon){
+  if(!dem)return null;
+  var fx=(lonToTileX(lon,dem.z)-lonToTileX(dem.west,dem.z))*256;
+  var fy=(latToTileY(lat,dem.z)-latToTileY(dem.north,dem.z))*256;
+  /* the extent runs to w, but the last SAMPLE is at w-1. Anything inside the
+     extent is answerable; clamping the last fraction of a cell to the edge
+     sample is what interpolation at a boundary means, and refusing it left a
+     one-cell strip blank along two sides of everything loaded. */
+  if(!(fx>=0&&fy>=0&&fx<=dem.w&&fy<=dem.h))return null;
+  fx=Math.min(fx,dem.w-1); fy=Math.min(fy,dem.h-1);
+  var x0=Math.floor(fx), y0=Math.floor(fy);
+  var x1=Math.min(dem.w-1,x0+1), y1=Math.min(dem.h-1,y0+1);
+  var tx=fx-x0, ty=fy-y0;
+  var a=dem.data[y0*dem.w+x0], b=dem.data[y0*dem.w+x1];
+  var c=dem.data[y1*dem.w+x0], d=dem.data[y1*dem.w+x1];
+  return (a*(1-tx)+b*tx)*(1-ty)+(c*(1-tx)+d*tx)*ty;
+}
+function demStats(dem){
+  if(!dem)return null;
+  var lo=Infinity, hi=-Infinity, sum=0;
+  for(var i=0;i<dem.data.length;i++){
+    var v=dem.data[i];
+    if(v<lo)lo=v; if(v>hi)hi=v; sum+=v;
+  }
+  return {min:lo, max:hi, mean:sum/dem.data.length, relief:hi-lo};
+}
+
+/* ------------------------------------------------------------------ WebGL */
+var GL=null, prog=null, buffers=null, texture=null;
+var cam={az:20, tilt:35, dist:1, target:[0,0,0]};
+var overlays={points:[], track:[], discs:[]};
+function initGL(){
+  var cv=$('#gl');
+  /* preserveDrawingBuffer, so the picture survives long enough to be
+     screenshotted or shared. Without it the canvas reads back black the moment
+     the frame has been composited. */
+  var opts={antialias:true,alpha:false,preserveDrawingBuffer:true};
+  var gl=cv.getContext('webgl',opts)||cv.getContext('experimental-webgl',opts);
+  if(!gl)return null;
+  var vs=gl.createShader(gl.VERTEX_SHADER);
+  gl.shaderSource(vs,
+    'attribute vec3 aPos;attribute vec2 aUV;attribute vec3 aNrm;'+
+    'uniform mat4 uMVP;varying vec2 vUV;varying float vShade;varying float vH;'+
+    'void main(){vUV=aUV;'+
+    'vec3 L=normalize(vec3(-0.4,0.5,0.75));'+
+    'vShade=0.55+0.45*max(0.0,dot(normalize(aNrm),L));'+
+    'vH=aPos.z;'+
+    'gl_Position=uMVP*vec4(aPos,1.0);}');
+  gl.compileShader(vs);
+  var fs=gl.createShader(gl.FRAGMENT_SHADER);
+  gl.shaderSource(fs,
+    'precision mediump float;varying vec2 vUV;varying float vShade;varying float vH;'+
+    'uniform sampler2D uTex;uniform float uHasTex;uniform vec3 uFlat;'+
+    'void main(){vec3 c=uHasTex>0.5?texture2D(uTex,vUV).rgb:uFlat;'+
+    'gl_FragColor=vec4(c*vShade,1.0);}');
+  gl.compileShader(fs);
+  var p=gl.createProgram();
+  gl.attachShader(p,vs);gl.attachShader(p,fs);gl.linkProgram(p);
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS))return null;
+  gl.useProgram(p);
+  gl.enable(gl.DEPTH_TEST);
+  GL=gl; prog=p;
+  return gl;
+}
+/* the mesh: a regular grid in metres east and north of the centre, with the
+   elevation as z. Vertical exaggeration multiplies z and nothing else. */
+function buildMesh(dem,ex,n){
+  var N=n||160;
+  var lat0=(dem.north+dem.south)/2, lon0=(dem.west+dem.east)/2;
+  var mPerDegLat=111132.92-559.82*Math.cos(2*lat0*D2R);
+  var mPerDegLon=111412.84*Math.cos(lat0*D2R)-93.5*Math.cos(3*lat0*D2R);
+  var pos=[], uv=[], idx=[], nrm=[];
+  var elev=new Float32Array((N+1)*(N+1));
+  for(var j=0;j<=N;j++){
+    var lat=dem.north+(dem.south-dem.north)*j/N;
+    for(var i=0;i<=N;i++){
+      var lon=dem.west+(dem.east-dem.west)*i/N;
+      var h=sampleDEM(dem,lat,lon);
+      if(h==null)h=0;
+      elev[j*(N+1)+i]=h;
+      pos.push((lon-lon0)*mPerDegLon,(lat-lat0)*mPerDegLat,h*ex);
+      uv.push(i/N,j/N);
+    }
+  }
+  /* normals from the exaggerated surface, so the shading matches what is drawn */
+  var dx=(dem.east-dem.west)*mPerDegLon/N, dy=(dem.north-dem.south)*mPerDegLat/N;
+  for(var j2=0;j2<=N;j2++){
+    for(var i2=0;i2<=N;i2++){
+      var l=elev[j2*(N+1)+Math.max(0,i2-1)]*ex, r=elev[j2*(N+1)+Math.min(N,i2+1)]*ex;
+      var u=elev[Math.max(0,j2-1)*(N+1)+i2]*ex, d=elev[Math.min(N,j2+1)*(N+1)+i2]*ex;
+      var nx=-(r-l)/(2*dx), ny=(u-d)/(2*dy);
+      var m=Math.hypot(nx,ny,1);
+      nrm.push(nx/m,-ny/m,1/m);
+    }
+  }
+  for(var j3=0;j3<N;j3++){
+    for(var i3=0;i3<N;i3++){
+      var a=j3*(N+1)+i3, b=a+1, c=a+(N+1), d2=c+1;
+      idx.push(a,c,b, b,c,d2);
+    }
+  }
+  return {pos:new Float32Array(pos), uv:new Float32Array(uv),
+          nrm:new Float32Array(nrm), idx:new Uint32Array(idx),
+          count:idx.length, lat0:lat0, lon0:lon0,
+          mPerDegLat:mPerDegLat, mPerDegLon:mPerDegLon, N:N};
+}
+var MESH=null;
+function uploadMesh(mesh){
+  var gl=GL;
+  if(!gl)return;
+  var ext=gl.getExtension('OES_element_index_uint');
+  var mk=function(data,target){
+    var b=gl.createBuffer();
+    gl.bindBuffer(target,b);
+    gl.bufferData(target,data,gl.STATIC_DRAW);
+    return b;
+  };
+  buffers={
+    pos:mk(mesh.pos,gl.ARRAY_BUFFER),
+    uv:mk(mesh.uv,gl.ARRAY_BUFFER),
+    nrm:mk(mesh.nrm,gl.ARRAY_BUFFER),
+    idx:mk(ext?mesh.idx:new Uint16Array(mesh.idx),gl.ELEMENT_ARRAY_BUFFER),
+    count:mesh.count, uint:!!ext
+  };
+}
+function uploadTexture(canvas){
+  var gl=GL;
+  if(!gl)return;
+  if(!texture)texture=gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D,texture);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,canvas);
+}
+function resize(){
+  var cv=$('#gl');
+  if(!cv)return;
+  var r=cv.getBoundingClientRect();
+  var dpr=Math.min(2,window.devicePixelRatio||1);
+  cv.width=Math.max(1,Math.round(r.width*dpr));
+  cv.height=Math.max(1,Math.round(r.height*dpr));
+  if(GL)GL.viewport(0,0,cv.width,cv.height);
+  draw();
+}
+window.addEventListener('resize',resize);
+function draw(){
+  var gl=GL, cv=$('#gl');
+  /* NEVER reach for a 2d context here. A canvas hands out one kind of context
+     for its whole life, and taking a 2d one at startup made WebGL impossible
+     for the rest of the session — which is precisely what used to happen. */
+  if(!gl||!buffers||!MESH)return;
+  gl.clearColor(0.047,0.063,0.071,1);
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  var aspect=cv.width/Math.max(1,cv.height);
+  var P=perspective(45,aspect,Math.max(1,cam.dist*0.01),cam.dist*8);
+  var eye=orbitEye(cam.target,cam.az,cam.tilt,cam.dist);
+  var V=lookAt(eye,cam.target,[0,0,1]);
+  var MVP=matMul(P,V);
+  gl.useProgram(prog);
+  gl.uniformMatrix4fv(gl.getUniformLocation(prog,'uMVP'),false,MVP);
+  gl.uniform1f(gl.getUniformLocation(prog,'uHasTex'),texture?1:0);
+  gl.uniform3f(gl.getUniformLocation(prog,'uFlat'),0.55,0.58,0.54);
+  if(texture){
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D,texture);
+    gl.uniform1i(gl.getUniformLocation(prog,'uTex'),0);
+  }
+  var bind=function(name,buf,size){
+    var loc=gl.getAttribLocation(prog,name);
+    if(loc<0)return;
+    gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc,size,gl.FLOAT,false,0,0);
+  };
+  bind('aPos',buffers.pos,3);
+  bind('aUV',buffers.uv,2);
+  bind('aNrm',buffers.nrm,3);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buffers.idx);
+  gl.drawElements(gl.TRIANGLES,buffers.count,
+    buffers.uint?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT,0);
+  drawOverlays(MVP);
+}
+/* the overlays are drawn in 2D on top, because a marker that scales with
+   perspective is unreadable and a marker that does not is a marker */
+function project(MVP,p,cv){
+  var x=MVP[0]*p[0]+MVP[4]*p[1]+MVP[8]*p[2]+MVP[12];
+  var y=MVP[1]*p[0]+MVP[5]*p[1]+MVP[9]*p[2]+MVP[13];
+  var w=MVP[3]*p[0]+MVP[7]*p[1]+MVP[11]*p[2]+MVP[15];
+  if(w<=0)return null;
+  return {x:(x/w*0.5+0.5)*cv.width, y:(1-(y/w*0.5+0.5))*cv.height, w:w};
+}
+var OVER=null;
+function drawOverlays(MVP){
+  var cv=$('#gl');
+  if(!OVER){
+    OVER=document.createElement('canvas');
+    OVER.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none';
+    cv.parentNode.style.position='relative';
+    cv.parentNode.appendChild(OVER);
+  }
+  OVER.width=cv.width; OVER.height=cv.height;
+  var g=OVER.getContext('2d');
+  var mode=$('#vShow').value;
+  g.clearRect(0,0,OVER.width,OVER.height);
+  var dpr=Math.min(2,window.devicePixelRatio||1);
+  if(mode==='bare'){paintCredit(g,dpr);return;}
+  /* the traverse */
+  if((mode==='all')&&overlays.track.length>1){
+    g.strokeStyle='rgba(123,169,214,.9)';g.lineWidth=2.2*dpr;g.beginPath();
+    var started=false;
+    overlays.track.forEach(function(p){
+      var s=project(MVP,p,OVER);
+      if(!s){started=false;return;}
+      started?g.lineTo(s.x,s.y):g.moveTo(s.x,s.y);
+      started=true;
+    });
+    g.stroke();
+  }
+  /* the discs */
+  if(mode==='all'||mode==='planes'){
+    overlays.discs.forEach(function(d){
+      var pts=d.outline.map(function(p){return project(MVP,p,OVER);});
+      if(pts.some(function(p){return !p;}))return;
+      g.beginPath();
+      pts.forEach(function(p,i){i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y);});
+      g.closePath();
+      g.fillStyle='rgba(229,139,78,.30)';g.fill();
+      g.strokeStyle='rgba(229,139,78,.95)';g.lineWidth=1.6*dpr;g.stroke();
+      /* the down-dip tick — the single mark that tells you which way it dips */
+      var c=project(MVP,d.centre,OVER), t=project(MVP,d.dipTick,OVER);
+      if(c&&t){
+        g.strokeStyle='#E4553A';g.lineWidth=2.4*dpr;
+        g.beginPath();g.moveTo(c.x,c.y);g.lineTo(t.x,t.y);g.stroke();
+      }
+      if(c){
+        g.fillStyle='#ECE9DE';g.font=(11*dpr)+'px ui-monospace,monospace';
+        g.fillText(d.label,c.x+6*dpr,c.y-6*dpr);
+      }
+    });
+  }
+  /* the stations */
+  if(mode==='all'||mode==='stations'){
+    overlays.points.forEach(function(p){
+      var s=project(MVP,p.xyz,OVER);
+      if(!s)return;
+      g.beginPath();g.arc(s.x,s.y,4.5*dpr,0,Math.PI*2);
+      g.fillStyle=p.colour;g.fill();
+      g.strokeStyle='#0C1012';g.lineWidth=1.5*dpr;g.stroke();
+      if(p.label){
+        g.fillStyle='#ECE9DE';g.font=(11*dpr)+'px ui-monospace,monospace';
+        g.fillText(p.label,s.x+7*dpr,s.y+4*dpr);
+      }
+    });
+  }
+  paintCredit(g,dpr);
+}
+function paintCredit(g,dpr){
+  if(!CREDIT)return;
+  g.font=(10*dpr)+'px ui-monospace,monospace';
+  var w=g.measureText(CREDIT).width;
+  g.fillStyle='rgba(12,16,18,.72)';
+  g.fillRect(OVER.width-w-10*dpr,OVER.height-18*dpr,w+10*dpr,18*dpr);
+  g.fillStyle='#98A29C';
+  g.fillText(CREDIT,OVER.width-w-5*dpr,OVER.height-5*dpr);
+}
+/* ------------------------------------------------------------- interaction */
+(function wireGestures(){
+  var cv=$('#gl');
+  if(!cv)return;
+  var last=null, pinch=null;
+  cv.addEventListener('pointerdown',function(e){
+    cv.setPointerCapture(e.pointerId);
+    last={x:e.clientX,y:e.clientY,id:e.pointerId,shift:e.shiftKey};
+  });
+  cv.addEventListener('pointermove',function(e){
+    if(!last||e.pointerId!==last.id)return;
+    var dx=e.clientX-last.x, dy=e.clientY-last.y;
+    last.x=e.clientX; last.y=e.clientY;
+    if(e.shiftKey||last.shift){cam.tilt=Math.max(3,Math.min(88,cam.tilt+dy*0.3));}
+    else{cam.az=(cam.az+dx*0.4+360)%360; cam.tilt=Math.max(3,Math.min(88,cam.tilt+dy*0.25));}
+    draw();
+  });
+  ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
+    cv.addEventListener(ev,function(){last=null;});
+  });
+  cv.addEventListener('wheel',function(e){
+    e.preventDefault();
+    cam.dist*=Math.exp(e.deltaY*0.0012);
+    draw();
+  },{passive:false});
+  var touches={};
+  cv.addEventListener('touchstart',function(e){
+    if(e.touches.length===2){
+      pinch=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,
+                       e.touches[0].clientY-e.touches[1].clientY);
+    }
+  },{passive:true});
+  cv.addEventListener('touchmove',function(e){
+    if(e.touches.length===2&&pinch){
+      var d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,
+                       e.touches[0].clientY-e.touches[1].clientY);
+      if(d>0){cam.dist*=pinch/d;pinch=d;draw();}
+    }
+  },{passive:true});
+  cv.addEventListener('touchend',function(){pinch=null;},{passive:true});
+})();
+
+/* ------------------------------------------------------------- the overlays */
+function readPlanes(){
+  try{return JSON.parse(localStorage.getItem('norrie_planes')||'[]');}catch(e){return [];}
+}
+function buildOverlays(mesh,dem,ex,discRadius){
+  var pts=[], track=[], discs=[];
+  var toXYZ=function(lat,lon,extra){
+    var h=sampleDEM(dem,lat,lon);
+    if(h==null)return null;
+    return [(lon-mesh.lon0)*mesh.mPerDegLon,(lat-mesh.lat0)*mesh.mPerDegLat,
+            (h+(extra||0))*ex];
+  };
+  /* stations */
+  try{
+    (NMARK.list()||[]).slice(0,400).forEach(function(e){
+      if(!(isFinite(e.lat)&&isFinite(e.lon)))return;
+      var p=toXYZ(e.lat,e.lon,4);
+      if(p)pts.push({xyz:p, colour:'#5CAA86',
+        label:(e.what||e.module||'').slice(0,18), lat:e.lat, lon:e.lon, entry:e});
+    });
+  }catch(err){}
+  /* anchors */
+  try{
+    (NMARK.anchors()||[]).forEach(function(a){
+      if(!(isFinite(a.lat)&&isFinite(a.lon)))return;
+      var p=toXYZ(a.lat,a.lon,4);
+      if(p)pts.push({xyz:p, colour:'#D9B65A', label:(a.name||'anchor').slice(0,18)});
+    });
+  }catch(err){}
+  /* the traverse */
+  try{
+    (NMARK.track()||[]).forEach(function(t){
+      if(t.gap||!(isFinite(t.lat)&&isFinite(t.lon)))return;
+      var p=toXYZ(t.lat,t.lon,2);
+      if(p)track.push(p);
+    });
+  }catch(err){}
+  /* the measured planes */
+  readPlanes().slice(0,120).forEach(function(pl,i){
+    var pos=pl.pos||{};
+    if(!(isFinite(pos.lat)&&isFinite(pos.lon)))return;
+    var c=toXYZ(pos.lat,pos.lon,6);
+    if(!c)return;
+    var o=discOutline(pl.dip,pl.dipDir,discRadius,28);
+    if(!o)return;
+    var outline=o.points.map(function(p){
+      return [c[0]+p[0], c[1]+p[1], c[2]+p[2]*ex];
+    });
+    var dd=o.downDip;
+    discs.push({outline:outline, centre:c,
+      dipTick:[c[0]+dd[0]*discRadius*1.35, c[1]+dd[1]*discRadius*1.35,
+               c[2]+dd[2]*discRadius*1.35*ex],
+      label:Math.round(pl.dip)+'/'+String(Math.round(pl.dipDir)).padStart(3,'0'),
+      dip:pl.dip, dipDir:pl.dipDir});
+  });
+  return {points:pts, track:track, discs:discs};
+}
+
+/* ------------------------------------------------------------- load it all */
+function currentCentre(){
+  var la=num('#vLat'), lo=num('#vLon');
+  if(isFinite(la)&&isFinite(lo))return {lat:la,lon:lo};
+  return null;
+}
+$('#vHere').onclick=function(){
+  var p=(window.NMARK&&NMARK.pos&&NMARK.pos())||null;
+  if(p&&isFinite(p.lat)){
+    $('#vLat').value=p.lat.toFixed(6);
+    $('#vLon').value=p.lon.toFixed(6);
+    setState('position taken from the app',null);
+    return;
+  }
+  if(!navigator.geolocation){setState('no position available',null);return;}
+  setState('asking for a position…',null);
+  navigator.geolocation.getCurrentPosition(function(g){
+    $('#vLat').value=g.coords.latitude.toFixed(6);
+    $('#vLon').value=g.coords.longitude.toFixed(6);
+    setState('position taken',null);
+  },function(){setState('the position was refused',null);},{enableHighAccuracy:true,timeout:12000});
+};
+$('#vEx').oninput=function(){
+  $('#vExLbl').textContent=(+this.value).toFixed(1);
+  if(DEM){rebuild();}
+};
+$('#vShow').onchange=function(){draw();};
+$('#vDisc').onchange=function(){if(DEM)rebuild();};
+function rebuild(){
+  if(!DEM)return;
+  var ex=parseFloat($('#vEx').value)||1;
+  MESH=buildMesh(DEM,ex,160);
+  uploadMesh(MESH);
+  overlays=buildOverlays(MESH,DEM,ex,Math.max(20,num('#vDisc')||120));
+  draw();
+}
+$('#vGo').onclick=function(){
+  var c=currentCentre();
+  if(!c){setState('a latitude and a longitude first',0);return;}
+  var span=parseFloat($('#vSpan').value)*1000;
+  var bbox=bboxAround(c.lat,c.lon,span);
+  var maxTex=Math.min(8192,GL?GL.getParameter(GL.MAX_TEXTURE_SIZE):4096);
+  var zDem=pickZoom(bbox,Math.min(14,zoomForSpan(c.lat,span,1024)),64,maxTex);
+  var zImg=pickZoom(bbox,Math.min(17,zDem+2),100,maxTex);
+  var which=$('#vImg').value;
+  if(!GL){setState('this browser has no WebGL — the profile and slope tabs still work',0);return;}
+  setState('elevation…',0.02);
+  var missing={dem:0,demTotal:0,img:0,imgTotal:0};
+  mosaic('dem',tileRange(bbox,zDem),function(f){setState('elevation…',0.02+f*0.45);})
+  .then(function(m){
+    missing.dem=m.failed; missing.demTotal=m.total;
+    DEM=demFromMosaic(m);
+    if(which==='none'){texture=null;CREDIT=SOURCES.dem.credit;return null;}
+    setState('imagery…',0.5);
+    return mosaic(which,tileRange(bbox,zImg),function(f){setState('imagery…',0.5+f*0.45);})
+      .then(function(im){
+        missing.img=im.failed; missing.imgTotal=im.total;
+        uploadTexture(im.canvas);
+        var e=GL?GL.getError():0;
+        if(e)throw new Error('the imagery was too large for this device to hold');
+        CREDIT=SOURCES[which].credit+' · '+SOURCES.dem.credit;
+      });
+  })
+  .then(function(){
+    var ex=parseFloat($('#vEx').value)||1;
+    MESH=buildMesh(DEM,ex,160);
+    uploadMesh(MESH);
+    overlays=buildOverlays(MESH,DEM,ex,Math.max(20,num('#vDisc')||120));
+    var st=demStats(DEM);
+    cam.target=[0,0,st.mean*ex];
+    cam.dist=span*1.15;
+    cam.az=20; cam.tilt=32;
+    resize();
+    setState('loaded',1);
+    var reliefPct=st.relief/span*100;
+    $('#vLegend').innerHTML='<div class="card" style="gap:0">'+
+      row('centre',c.lat.toFixed(5)+', '+c.lon.toFixed(5))+
+      row('area shown',(span/1000).toFixed(0)+' × '+(span/1000).toFixed(0)+' km')+
+      row('elevation model',DEM.w+' × '+DEM.h+' samples at zoom '+DEM.z)+
+      row('ground sample distance',metresPerPixel(c.lat,DEM.z).toFixed(1)+' m','hl')+
+      row('lowest',st.min.toFixed(0)+' m')+
+      row('highest',st.max.toFixed(0)+' m')+
+      row('<b>relief</b>',st.relief.toFixed(0)+' m','hl big')+
+      row('stations plotted',overlays.points.length,'hl')+
+      row('traverse points',overlays.track.length)+
+      row('planes drawn',overlays.discs.length,'hl')+
+      row('elevation tiles',(missing.demTotal-missing.dem)+' of '+missing.demTotal,
+          missing.dem?'bad':'')+
+      (missing.imgTotal?row('imagery tiles',(missing.imgTotal-missing.img)+' of '+missing.imgTotal,
+          missing.img?'bad':''):'')+
+      '</div>'+
+      ((missing.dem||missing.img)?'<p class="hint" style="margin-top:7px"><b>'+
+      (missing.dem+missing.img)+' tiles would not load</b>, so parts of this view are missing rather '+
+      'than flat or dark. Try again on a better connection, or take a smaller area — and do not read '+
+      'anything into a hole.</p>':'')+
+      (overlays.discs.length?'<p class="hint" style="margin-top:7px">Each disc lies at the dip you '+
+      'measured, and <b>the red tick points down-dip</b>. If a contact you can see in the imagery '+
+      'runs across the ticks rather than along them, either the bedding is not the contact or one of '+
+      'the readings is out.</p>':'')+
+      (reliefPct<1?'<p class="hint" style="margin-top:7px">The relief here is under one per cent of '+
+      'the width shown, so <b>it will look flat until you exaggerate it</b>. That is the ground being '+
+      'flat, not the model failing.</p>':'');
+    if(!$('#sLat').value){$('#sLat').value=c.lat.toFixed(6);$('#sLon').value=c.lon.toFixed(6);}
+    if(!$('#pA').value){
+      $('#pA').value=bbox.s.toFixed(5)+', '+bbox.w.toFixed(5);
+      $('#pB').value=bbox.n.toFixed(5)+', '+bbox.e.toFixed(5);
+    }
+  })
+  .catch(function(){setState('the tiles would not load — check the connection, or use a stored area',0);});
+};
+
+/* ---- keeping the picture ---------------------------------------------------
+   Two canvases have to be flattened into one, or half the information - the
+   stations, the traverse, the discs - is missing from whatever is saved. */
+function flattenView(){
+  var cv=$('#gl');
+  if(!cv||!GL||!MESH)return null;
+  draw();                                    /* make sure the buffer is current */
+  var out=document.createElement('canvas');
+  out.width=cv.width; out.height=cv.height;
+  var g=out.getContext('2d');
+  g.drawImage(cv,0,0);
+  if(OVER)g.drawImage(OVER,0,0);
+  /* stamp it, so a picture found later still says what it is */
+  var la=num('#vLat'), lo=num('#vLon');
+  var stamp=(isFinite(la)?la.toFixed(5)+', '+lo.toFixed(5):'')+
+    '   ·   '+$('#vSpan').value+' km across   ·   ×'+
+    (+$('#vEx').value).toFixed(1)+' vertical   ·   '+new Date().toISOString().slice(0,16).replace('T',' ');
+  var dpr=Math.min(2,window.devicePixelRatio||1);
+  g.font=(11*dpr)+'px ui-monospace,monospace';
+  var w=g.measureText(stamp).width;
+  g.fillStyle='rgba(12,16,18,.75)';
+  g.fillRect(6*dpr,6*dpr,w+12*dpr,20*dpr);
+  g.fillStyle='#ECE9DE';
+  g.fillText(stamp,12*dpr,20*dpr);
+  return out;
+}
+$('#vSave').onclick=function(){
+  var out=flattenView();
+  if(!out){setState('load the terrain first',null);return;}
+  var name='terrain '+(num('#vLat')||0).toFixed(4)+' '+(num('#vLon')||0).toFixed(4)+'.png';
+  out.toBlob(function(blob){
+    if(!blob)return;
+    var file=null;
+    try{file=new File([blob],name,{type:'image/png'});}catch(e){}
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+      navigator.share({files:[file],title:'Terrain'}).catch(function(){});
+      return;
+    }
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=name;
+    document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},2000);
+  },'image/png');
+};
+
+/* ------------------------------------------------------------- the profile */
+function parseLatLon(s){
+  var m=String(s||'').match(/-?\d+(?:\.\d+)?/g);
+  return (m&&m.length>=2)?{lat:parseFloat(m[0]),lon:parseFloat(m[1])}:null;
+}
+function profileAlong(dem,a,b,n){
+  if(!dem||!a||!b)return null;
+  var k=n||220, out=[];
+  for(var i=0;i<=k;i++){
+    var t=i/k;
+    var lat=a.lat+(b.lat-a.lat)*t, lon=a.lon+(b.lon-a.lon)*t;
+    var h=sampleDEM(dem,lat,lon);
+    out.push({t:t, lat:lat, lon:lon, d:haversine(a.lat,a.lon,lat,lon), z:h});
+  }
+  var have=out.filter(function(p){return p.z!=null;});
+  if(have.length<2)return null;
+  var lo=Math.min.apply(null,have.map(function(p){return p.z;}));
+  var hi=Math.max.apply(null,have.map(function(p){return p.z;}));
+  var gain=0, loss=0;
+  for(var j=1;j<have.length;j++){
+    var d=have[j].z-have[j-1].z;
+    if(d>0)gain+=d; else loss-=d;
+  }
+  var total=out[out.length-1].d;
+  return {points:out, min:lo, max:hi, relief:hi-lo, gain:gain, loss:loss,
+          length:total, meanGrade:total>0?(have[have.length-1].z-have[0].z)/total*100:0};
+}
+$('#pTrack').onclick=function(){
+  var t=[];
+  try{t=(NMARK.track()||[]).filter(function(p){return !p.gap&&isFinite(p.lat);});}catch(e){}
+  if(t.length<2){$('#pOut').innerHTML='<p class="hint">No traverse recorded yet.</p>';return;}
+  $('#pA').value=t[0].lat.toFixed(5)+', '+t[0].lon.toFixed(5);
+  $('#pB').value=t[t.length-1].lat.toFixed(5)+', '+t[t.length-1].lon.toFixed(5);
+  $('#pGo').click();
+};
+$('#pGo').onclick=function(){
+  var a=parseLatLon($('#pA').value), b=parseLatLon($('#pB').value);
+  if(!a||!b){$('#pOut').innerHTML='<p class="hint">Two points, each a latitude and a longitude.</p>';return;}
+  if(!DEM){$('#pOut').innerHTML='<p class="hint">Load the terrain on the first tab, then come back — '+
+    'the profile is cut from the elevation that was loaded.</p>';return;}
+  var pr=profileAlong(DEM,a,b,240);
+  if(!pr){$('#pOut').innerHTML='<p class="hint">That line falls outside the area that was loaded. '+
+    'Widen the span, or centre it on the line.</p>';return;}
+  /* stations near the line */
+  var near=[];
+  overlays.points.forEach(function(p){
+    if(!p.lat)return;
+    var best=null;
+    pr.points.forEach(function(q){
+      var d=haversine(p.lat,p.lon,q.lat,q.lon);
+      if(!best||d<best.off)best={off:d, along:q.d, z:q.z};
+    });
+    if(best&&best.off<pr.length*0.06)near.push({label:p.label, off:best.off, along:best.along, z:best.z});
+  });
+  $('#pOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('length',(pr.length/1000).toFixed(2)+' km','hl')+
+    row('lowest',pr.min.toFixed(0)+' m')+
+    row('highest',pr.max.toFixed(0)+' m')+
+    row('<b>relief along the line</b>',pr.relief.toFixed(0)+' m','hl big')+
+    row('climb',pr.gain.toFixed(0)+' m')+
+    row('descent',pr.loss.toFixed(0)+' m')+
+    row('overall grade',pr.meanGrade.toFixed(2)+' %','hl')+
+    row('stations within '+(pr.length*0.06).toFixed(0)+' m of the line',near.length)+
+    '</div>'+
+    (near.length?'<div class="card" style="gap:0;background:var(--lift);margin-top:9px">'+
+      near.slice(0,10).map(function(s){
+        return row(s.label||'station',(s.along/1000).toFixed(2)+' km · '+s.z.toFixed(0)+' m · '+
+          s.off.toFixed(0)+' m off');}).join('')+'</div>':'')+
+    '<p class="hint" style="margin-top:7px">Climb and descent are summed from a 30 metre model, so '+
+    '<b>they are always an underestimate</b> — every bump shorter than the cell size is invisible to '+
+    'it. Treat them as the shape of the walk, not as the effort.</p>';
+  drawProfile(pr,near);
+};
+function drawProfile(pr,near){
+  var cv=$('#pcv');cv.style.display='block';
+  var g=cv.getContext('2d'),W=cv.width,H=cv.height,m=56;
+  g.clearRect(0,0,W,H);
+  var pad=Math.max(5,(pr.max-pr.min)*0.15);
+  var lo=pr.min-pad, hi=pr.max+pad;
+  var X=function(d){return m+d/pr.length*(W-m-16);};
+  var Y=function(z){return H-m+16-(z-lo)/(hi-lo)*(H-m);};
+  g.strokeStyle='#2A3438';g.beginPath();
+  g.moveTo(m,10);g.lineTo(m,H-m+16);g.lineTo(W-16,H-m+16);g.stroke();
+  /* the ground, filled */
+  g.beginPath();g.moveTo(X(0),H-m+16);
+  pr.points.forEach(function(p){if(p.z!=null)g.lineTo(X(p.d),Y(p.z));});
+  g.lineTo(X(pr.length),H-m+16);g.closePath();
+  g.fillStyle='rgba(92,170,134,.22)';g.fill();
+  g.strokeStyle='#5CAA86';g.lineWidth=2;g.beginPath();
+  var started=false;
+  pr.points.forEach(function(p){
+    if(p.z==null){started=false;return;}
+    started?g.lineTo(X(p.d),Y(p.z)):g.moveTo(X(p.d),Y(p.z));started=true;});
+  g.stroke();
+  /* the stations */
+  g.font='10px ui-monospace,monospace';
+  near.slice(0,14).forEach(function(s){
+    g.fillStyle='#D9B65A';
+    g.beginPath();g.arc(X(s.along),Y(s.z),4,0,Math.PI*2);g.fill();
+    g.strokeStyle='rgba(217,182,90,.4)';g.lineWidth=1;
+    g.beginPath();g.moveTo(X(s.along),Y(s.z));g.lineTo(X(s.along),H-m+16);g.stroke();
+    if(s.label){g.fillStyle='#98A29C';g.save();
+      g.translate(X(s.along)+4,Y(s.z)-8);g.rotate(-Math.PI/4);
+      g.fillText(s.label,0,0);g.restore();}
+  });
+  g.fillStyle='#69736E';g.font='11px ui-monospace,monospace';
+  g.fillText('metres',6,20);
+  g.fillText((pr.length/1000).toFixed(2)+' km',W-80,H-8);
+  g.fillText(lo.toFixed(0),8,H-m+16);
+  g.fillText(hi.toFixed(0),8,22);
+}
+
+/* ------------------------------------------------------------- slope tab */
+$('#sGo').onclick=function(){
+  var la=num('#sLat'), lo=num('#sLon'), win=parseFloat($('#sWin').value);
+  if(!isFinite(la)||!isFinite(lo)){$('#sOut').innerHTML='<p class="hint">A latitude and a longitude.</p>';return;}
+  if(!DEM){$('#sOut').innerHTML='<p class="hint">Load the terrain on the first tab first.</p>';return;}
+  /* build a 3x3 window at the requested spacing, sampled from the model */
+  var dLat=win/111320, dLon=win/(111320*Math.cos(la*D2R));
+  var grid=[], ok=true;
+  for(var j=-1;j<=1;j++){
+    var rowv=[];
+    for(var i=-1;i<=1;i++){
+      var h=sampleDEM(DEM,la-j*dLat,lo+i*dLon);   /* j = -1 is NORTH */
+      if(h==null){ok=false;h=0;}
+      rowv.push(h);
+    }
+    grid.push(rowv);
+  }
+  if(!ok){$('#sOut').innerHTML='<p class="hint">That point is outside the loaded area, or too near '+
+    'its edge for a window this wide.</p>';return;}
+  var r=slopeAspect(grid,win);
+  $('#sOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('elevation',r.elevation.toFixed(1)+' m')+
+    row('<b>slope</b>',r.slope.toFixed(1)+'°','hl big')+
+    row('as a gradient',r.percent.toFixed(1)+' % — 1 in '+
+        (r.gradient>0?(1/r.gradient).toFixed(1):'∞'),'hl')+
+    row('<b>aspect</b>',(r.aspect==null?'flat':r.aspect.toFixed(0)+'° — faces '+aspectName(r.aspect)),'hl')+
+    row('which is',slopeClass(r.slope))+
+    row('rate of change eastward',r.dzdE.toFixed(4)+' m/m')+
+    row('rate of change northward',r.dzdN.toFixed(4)+' m/m')+
+    '</div><p class="hint" style="margin-top:7px">Measured over a '+win+' m window. <b>A wider window '+
+    'gives the hillside, a narrower one gives the bump you are standing on</b> — and on 30 metre data '+
+    'the narrowest window is already at the limit of what the model knows.</p>'+
+    (r.slope>25?'<p class="hint" style="margin-top:7px">At '+r.slope.toFixed(0)+'° this is at or past '+
+    'the angle of repose of loose material. <b>Carry the number into '+
+    '<a href="/slope/">Slope stability</a></b> if anything is going to be built, cut or dug here.</p>':'');
+  if(window.NMARK&&NMARK.set)try{
+    NMARK.set(null,{slope_deg:+r.slope.toFixed(1),aspect_deg:r.aspect==null?null:+r.aspect.toFixed(0)});
+  }catch(e){}
+};
+
+/* ------------------------------------------------------------- offline */
+var TILE_KB={dem:110, esri:22, topo:30, otm:28, osm:20};
+function downloadEstimate(bbox,zDem,withImagery,imgWhich){
+  var nDem=tileCount(bbox,zDem);
+  var zImg=Math.min(17,zDem+2);
+  var nImg=withImagery?tileCount(bbox,zImg):0;
+  var kb=nDem*TILE_KB.dem+nImg*(TILE_KB[imgWhich]||25);
+  return {demTiles:nDem, imgTiles:nImg, zDem:zDem, zImg:zImg,
+          tiles:nDem+nImg, megabytes:kb/1024};
+}
+$('#oEst').onclick=function(){
+  var c=currentCentre();
+  if(!c){$('#oOut').innerHTML='<p class="hint">Set a centre on the first tab.</p>';return;}
+  var span=parseFloat($('#oSpan').value)*1000;
+  var bbox=bboxAround(c.lat,c.lon,span);
+  var z=parseInt($('#oZoom').value,10);
+  var withImg=$('#oImg').value==='1';
+  var e=downloadEstimate(bbox,z,withImg,$('#vImg').value);
+  window.__plan={bbox:bbox, z:z, withImg:withImg, which:$('#vImg').value, est:e};
+  $('#oOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('area',(span/1000)+' × '+(span/1000)+' km')+
+    row('elevation tiles',e.demTiles+' at zoom '+e.zDem)+
+    (withImg?row('imagery tiles',e.imgTiles+' at zoom '+e.zImg):'')+
+    row('ground sample distance',metresPerPixel(c.lat,e.zDem).toFixed(1)+' m','hl')+
+    row('<b>about</b>',e.megabytes.toFixed(1)+' MB','hl big')+
+    row('tiles in total',e.tiles)+
+    '</div>'+
+    (e.megabytes>250?'<p class="hint" style="margin-top:7px"><b>That is a lot to hold on a phone.</b> '+
+    'Halve the span or drop one level of detail — at this size the download will also take a while '+
+    'and some tile servers will start refusing.</p>':
+    '<p class="hint" style="margin-top:7px">Sizes are estimated from typical tiles and will vary. '+
+    '<b>Do it on a connection you are not paying for.</b></p>');
+  $('#oGo').style.display='block';
+};
+$('#oGo').onclick=function(){
+  var plan=window.__plan;
+  if(!plan)return;
+  if(!('caches' in window)){$('#oOut').innerHTML='<p class="hint">This browser has no cache storage, '+
+    'so an area cannot be stored.</p>';return;}
+  var urls=[];
+  var rd=tileRange(plan.bbox,plan.z);
+  for(var y=rd.y0;y<=rd.y1;y++)for(var x=rd.x0;x<=rd.x1;x++)urls.push(tileURL('dem',x,y,plan.z));
+  if(plan.withImg){
+    var ri=tileRange(plan.bbox,plan.est.zImg);
+    for(var y2=ri.y0;y2<=ri.y1;y2++)for(var x2=ri.x0;x2<=ri.x1;x2++)
+      urls.push(tileURL(plan.which,x2,y2,plan.est.zImg));
+  }
+  $('#oGo').textContent='downloading…';
+  caches.open('norrie-terrain').then(function(cache){
+    var done=0, failed=0, i=0;
+    var next=function(){
+      if(i>=urls.length)return Promise.resolve();
+      var batch=urls.slice(i,i+6); i+=6;
+      return Promise.all(batch.map(function(u){
+        return fetch(u,{mode:'cors'}).then(function(r){
+          if(r.ok)return cache.put(u,r.clone());
+          failed++;
+        }).catch(function(){failed++;});
+      })).then(function(){
+        done+=batch.length;
+        $('#oBar').style.width=Math.round(done/urls.length*100)+'%';
+        return next();
+      });
+    };
+    return next().then(function(){
+      $('#oGo').textContent='Download it';
+      $('#oOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+        row('<b>stored</b>',(urls.length-failed)+' tiles','hl big')+
+        (failed?row('would not download',failed,'hl'):'')+
+        row('this area now works','with no signal at all','hl')+
+        '</div><p class="hint" style="margin-top:7px">The tiles are in the cache the browser keeps, which '+
+        '<b>a phone can evict when it runs short of space</b>. Check before you leave, not after you '+
+        'arrive.</p>';
+    });
+  }).catch(function(){
+    $('#oGo').textContent='Download it';
+    $('#oOut').innerHTML='<p class="hint">The download failed. Some tile servers refuse bulk '+
+      'requests — try a smaller area.</p>';
+  });
+};
+$('#oClear').onclick=function(){
+  if(!('caches' in window)){$('#oStore').innerHTML='<p class="hint">No cache storage here.</p>';return;}
+  caches.open('norrie-terrain').then(function(c){return c.keys();}).then(function(keys){
+    if(!keys.length){$('#oStore').innerHTML='<p class="hint" style="margin-top:8px">Nothing stored '+
+      'yet.</p>';return;}
+    $('#oStore').innerHTML='<div class="card" style="gap:9px;background:var(--lift);margin-top:9px">'+
+      row('<b>tiles stored</b>',keys.length,'hl big')+
+      '<button class="btn ghost sm" id="oWipe">Delete them all</button></div>';
+    $('#oWipe').onclick=function(){
+      caches.delete('norrie-terrain').then(function(){
+        $('#oStore').innerHTML='<p class="hint" style="margin-top:8px">Cleared.</p>';});
+    };
+  });
+};
+
+/* ------------------------------------------------------------- start up */
+(function start(){
+  /* take the graphics context FIRST and once, so nothing else can claim the
+     canvas, and so the page can say straight away whether this device can
+     draw at all */
+  if(!initGL()){
+    var cv=$('#gl');
+    if(cv){cv.style.display='none';}
+    var w=document.createElement('p');
+    w.className='hint';
+    w.style.padding='14px';
+    w.innerHTML='<b>This browser cannot draw in three dimensions</b> — it has no WebGL. '+
+      'Everything else on this page still works: the profile, the slope and aspect, and the '+
+      'offline download all read the same elevation model without drawing it.';
+    if(cv&&cv.parentNode)cv.parentNode.appendChild(w);
+  }
+  /* offer the position the app already has, without asking for anything */
+  var p=(window.NMARK&&NMARK.pos&&NMARK.pos())||null;
+  if(p&&isFinite(p.lat)){
+    $('#vLat').value=p.lat.toFixed(6);
+    $('#vLon').value=p.lon.toFixed(6);
+    setState('ready — press load',0);
+  } else {
+    setState('set a position, or press "where I am"',0);
+  }
+  resize();
+})();
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>

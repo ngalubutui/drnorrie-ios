@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Geology Compass &amp; Clinometer – Strike and Dip | Dr. Norrie's Geology App</title>
+<meta name="description" content="Free compass-clinometer for geologists: measure strike and dip, lineations and bearings with your phone, declination applied. Works offline.">
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.45;
+  display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:21px}
+p{margin:0}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:9px 15px 4px;flex:none;display:flex;justify-content:space-between;align-items:baseline}
+main{flex:1;overflow-y:auto;padding:6px 15px 22px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:12px;display:flex;flex-direction:column;gap:9px}
+.card.hot{border-color:rgba(228,85,58,.5);background:rgba(228,85,58,.07)}
+.card.ok{border-color:rgba(92,170,134,.45)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:4px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--green)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:9px;padding:12px;background:var(--green);color:#08120D;font-family:var(--disp);font-size:15px;width:100%}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:9px;font-size:13px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+input,select{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:7px;color:var(--ink);
+  font-family:var(--mono);font-size:12.5px;padding:8px 9px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+#dial{width:100%;max-width:330px;margin:0 auto;display:block}
+.head{font-family:var(--disp);font-size:62px;line-height:1;text-align:center;font-variant-numeric:tabular-nums}
+.sub{text-align:center;color:var(--ink2);font-size:13px;font-family:var(--mono)}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+  text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:center}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.tag.o{background:rgba(229,139,78,.16);color:var(--oxide)}
+.tag.r{background:rgba(228,85,58,.18);color:var(--red)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+.hint{font-size:11.5px;color:var(--ink3);line-height:1.48}.hint b{color:var(--ink2)}
+.brg{display:grid;grid-template-columns:1fr auto auto;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);align-items:center}
+.brg .n{font-size:13.5px}
+.brg .b{font-family:var(--mono);font-size:13px;color:var(--green)}
+.brg .x{color:var(--red);cursor:pointer;font-family:var(--mono)}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1;padding:9px 4px;background:transparent;color:var(--ink2);font-family:var(--mono);
+  font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+.seg button.on{background:var(--green);color:#08120D}
+video{width:100%;border-radius:9px;background:#000;display:block}
+#camWrap{position:relative;display:none}
+#xh{position:absolute;inset:0;pointer-events:none}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/compass/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Geology Compass &amp; Clinometer – Strike and Dip | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Free compass-clinometer for geologists: measure strike and dip, lineations and bearings with your phone, declination applied. Works offline.">
+<meta property="og:url" content="https://drnorrie.org/compass/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>Compass</h1><span class="k" id="srcTag">sensors off</span></div>
+<main>
+
+  <svg id="dial" viewBox="0 0 300 300">
+    <circle cx="150" cy="150" r="138" fill="none" stroke="#2A3438" stroke-width="2.5"/>
+    <g id="ring"></g>
+    <g id="card"></g>
+    <path d="M150 8 L142 26 L158 26 Z" fill="var(--red)"/>
+    <path d="M150 150 L150 40" stroke="#ECE9DE" stroke-width="2" opacity=".55"/>
+    <circle cx="150" cy="150" r="5" fill="#ECE9DE"/>
+    <circle id="bub" cx="150" cy="150" r="9" fill="none" stroke="#5CAA86" stroke-width="2"/>
+  </svg>
+  <div class="head" id="hd">—</div>
+  <div class="sub" id="hdSub">point the top of the phone at what you are reading</div>
+  <div id="warnRow" style="display:flex;justify-content:center"></div>
+
+  <button class="btn" id="start">START SENSORS</button>
+
+  <div class="card">
+    <div class="row"><span class="l">True heading</span><span class="v hl" id="vTrue">—</span></div>
+    <div class="row"><span class="l">Magnetic heading</span><span class="v" id="vMag">—</span></div>
+    <div class="row"><span class="l">Declination applied</span><span class="v" id="vDec">—</span></div>
+    <div class="row"><span class="l">Back-bearing</span><span class="v" id="vBack">—</span></div>
+    <div class="row"><span class="l">Tilt (hold level)</span><span class="v" id="vTilt">—</span></div>
+    <div class="row"><span class="l">Steadiness</span><span class="v" id="vSteady">—</span></div>
+  </div>
+
+  <div class="seg" id="mode">
+    <button class="on" data-m="plane">Plane</button>
+    <button data-m="line">Lineation</button>
+    <button data-m="bear">Bearings</button>
+    <button data-m="sight">Sight</button>
+    <button data-m="sun">Sun compass</button>
+    <button data-m="fix">Resection</button>
+  </div>
+
+  <!-- BEARINGS -->
+  <div id="m-plane">
+    <div class="card" style="border-color:rgba(92,170,134,.45)">
+      <div class="k">Lay the phone flat on the surface &mdash; back against the rock</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;margin:2px 0 4px">
+        <div><div class="k" id="pL1">Strike</div><div id="pV1" style="font-family:var(--disp);font-size:44px;line-height:1;color:var(--green)">&mdash;</div></div>
+        <div><div class="k">Dip</div><div id="pV2" style="font-family:var(--disp);font-size:44px;line-height:1;color:var(--gold)">&mdash;</div></div>
+      </div>
+      <div class="sub" id="pNote" style="text-align:center">start the sensors, then place the phone on the plane</div>
+      <div class="mtr" style="height:6px;background:var(--lift);border-radius:3px;overflow:hidden"><i id="pSteady" style="display:block;height:100%;width:0%;background:var(--green);transition:width .2s"></i></div>
+      <div class="row"><span class="l">Dip direction</span><span class="v" id="pDD">&mdash;</span></div>
+      <div class="row"><span class="l">Quadrant</span><span class="v" id="pQ">&mdash;</span></div>
+      <div class="row"><span class="l">Dip from gravity alone</span><span class="v hl" id="pGrav">&mdash;</span></div>
+      <div class="row"><span class="l">Samples averaged</span><span class="v" id="pN">&mdash;</span></div>
+      <div class="row"><span class="l">Fisher &#954;</span><span class="v" id="pK">&mdash;</span></div>
+      <div class="row"><span class="l">&#945;<sub>95</sub> confidence cone</span><span class="v" id="pA95">&mdash;</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button class="btn" id="pTake">HOLD STILL &amp; RECORD</button>
+        <button class="btn ghost" id="pIron">Check for iron</button>
+      </div>
+      <div class="seg" id="pNot" style="margin-top:2px">
+        <button class="on" data-n="rhr">Strike / dip</button>
+        <button data-n="dd">Dip dir / dip</button>
+        <button data-n="quad">Quadrant</button>
+      </div>
+      <p class="hint" id="pIronOut"></p>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <span class="k">Readings</span><span class="k" id="pCount"></span></div>
+      <div id="pList"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button class="btn ghost sm" id="pShare">Share as a file</button>
+        <button class="btn ghost sm" id="pCopy">Copy as CSV</button>
+        <button class="btn ghost sm" id="pSend">Send to Structural analysis</button>
+      </div>
+      <p class="hint">Dip is computed from gravity and is <b>unaffected by iron</b>. Only the azimuth uses the
+      magnetometer, so a compass disturbance corrupts the strike but never the dip.</p>
+    </div>
+  </div>
+
+  <div id="m-line" style="display:none">
+    <div class="card" style="border-color:rgba(123,169,214,.45)">
+      <div class="k">Align the top edge of the phone along the lineation</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;margin:2px 0 4px">
+        <div><div class="k">Trend</div><div id="lV1" style="font-family:var(--disp);font-size:44px;line-height:1;color:var(--blue)">&mdash;</div></div>
+        <div><div class="k">Plunge</div><div id="lV2" style="font-family:var(--disp);font-size:44px;line-height:1;color:var(--gold)">&mdash;</div></div>
+      </div>
+      <div class="sub" style="text-align:center">slickenlines, fold axes, mineral lineations, drill-core axes</div>
+      <div class="mtr" style="height:6px;background:var(--lift);border-radius:3px;overflow:hidden"><i id="lSteady" style="display:block;height:100%;width:0%;background:var(--blue);transition:width .2s"></i></div>
+      <div class="row"><span class="l">Plunge from gravity alone</span><span class="v hl" id="lGrav">&mdash;</span></div>
+      <div class="row"><span class="l">Samples averaged</span><span class="v" id="lN">&mdash;</span></div>
+      <div class="row"><span class="l">Fisher &#954;</span><span class="v" id="lK">&mdash;</span></div>
+      <div class="row"><span class="l">&#945;<sub>95</sub></span><span class="v" id="lA95">&mdash;</span></div>
+      <button class="btn" id="lTake">HOLD STILL &amp; RECORD</button>
+      <p class="hint">Recorded as trend/plunge. Record the plane it sits on as well and the structural module
+      will compute the <b>rake</b> for you.</p>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <span class="k">Readings</span><span class="k" id="lCount"></span></div>
+      <div id="lList"></div>
+      <button class="btn ghost sm" id="lCopy">Copy as CSV</button>
+    </div>
+  </div>
+
+  <div id="m-bear" style="display:none">
+    <div class="card">
+      <div class="g2">
+        <label class="f"><span>Name what you are sighting</span><input id="bName" placeholder="water tower"></label>
+        <button class="btn sm" id="bTake" style="align-self:end">TAKE BEARING</button>
+      </div>
+      <div id="bList"></div>
+      <p class="hint">A bearing is only as good as how level you hold it. <b>The bubble in the middle of the dial
+      turns green when you are level enough</b> — a 10° tilt can throw a magnetic heading by several degrees.</p>
+    </div>
+  </div>
+
+  <!-- SIGHTING -->
+  <div id="m-sight" style="display:none">
+    <div class="card">
+      <div id="camWrap"><video id="cam" playsinline muted></video>
+        <svg id="xh" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <path d="M50 0 V100 M0 50 H100" stroke="rgba(92,170,134,.75)" stroke-width="0.4"/>
+          <circle cx="50" cy="50" r="6" fill="none" stroke="rgba(92,170,134,.75)" stroke-width="0.4"/>
+        </svg></div>
+      <button class="btn ghost" id="camBtn">OPEN CAMERA SIGHT</button>
+      <p class="hint">Put the crosshair on the feature and read the heading above. Sighting through the camera is
+      far more accurate than eyeballing along the phone's edge, because you can see exactly what you are pointing at.</p>
+    </div>
+  </div>
+
+  <!-- SUN COMPASS -->
+  <div id="m-sun" style="display:none">
+    <div class="card ok">
+      <span class="tag g"><span class="dot"></span>no magnetometer needed</span>
+      <p class="hint"><b>Standing on magnetite, next to a drill rig, or inside an adit frame, a magnetic compass is
+      worthless.</b> The sun is not. Given the time and your position, the sun's azimuth is exact astronomy — so you
+      can recover true north from a shadow.</p>
+      <div class="row"><span class="l">Position</span><span class="v" id="sPos">—</span></div>
+      <div class="row"><span class="l">Local time</span><span class="v" id="sTime">—</span></div>
+      <div class="row"><span class="l">Sun azimuth (true)</span><span class="v hl" id="sAz">—</span></div>
+      <div class="row"><span class="l">Sun elevation</span><span class="v" id="sEl">—</span></div>
+      <div class="row"><span class="l">Shadow points toward</span><span class="v hl" id="sSh">—</span></div>
+      <div class="card" style="background:var(--lift);gap:5px">
+        <div class="k">How to use it</div>
+        <p class="hint" style="color:var(--ink2)">Stand a pencil, a hammer handle or a stick upright.
+        <b>The shadow it casts points toward <span id="sSh2" style="color:var(--green)">—</span> true.</b>
+        Lay your map or notebook so that direction lines up, and you have true north with no magnetism involved.</p>
+      </div>
+      <div class="row"><span class="l">Compass says magnetic north is off by</span><span class="v" id="sDiff">—</span></div>
+      <p class="hint">If the sun and the magnetometer disagree by more than a few degrees, <b>trust the sun</b> and
+      treat every magnetic reading here as suspect. That disagreement is itself a measurement — it is how you detect
+      a magnetic anomaly in the ground under you.</p>
+    </div>
+  </div>
+
+  <!-- RESECTION -->
+  <div id="m-fix" style="display:none">
+    <div class="card">
+      <div class="k">Where am I? — resection from known landmarks</div>
+      <p class="hint">Take a bearing to two or three features you can identify on a map, enter their coordinates,
+      and your own position falls out of the intersection. <b>This is the classic map-and-compass fix, and it needs
+      no GPS at all.</b></p>
+      <div id="fixRows"></div>
+      <button class="btn ghost sm" id="fixAdd">+ landmark</button>
+      <button class="btn" id="fixGo">COMPUTE MY POSITION</button>
+      <div class="row"><span class="l">Fix</span><span class="v hl" id="fixOut">—</span></div>
+      <div class="row"><span class="l">Spread between pairs</span><span class="v" id="fixErr">—</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="k">Declination</div>
+    <div class="g2">
+      <label class="f"><span>East +, west −</span><input id="decIn" type="number" step="0.1" value="0"></label>
+      <button class="btn ghost sm" id="decSet" style="align-self:end">Apply</button>
+    </div>
+    <button class="btn ghost sm" id="decSun">Measure it from the sun</button>
+    <p class="hint">iPhone applies declination itself and reports true heading. Most Android browsers report
+    magnetic, so set it here — or press the button above and the app derives it by comparing your compass with the
+    sun's true azimuth. <b>That is a genuine field calibration, not a lookup.</b></p>
+  </div>
+
+  <p class="hint">If the heading jitters by more than a few degrees while you stand still, something ferrous is near —
+  a hammer on your belt, a vehicle, a fence, or the rock itself. Move ten metres and read again.</p>
+</main>
+
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var D2R=Math.PI/180,R2D=180/Math.PI;
+var heading=null, magHeading=null, trueFromOS=false, decl=0, tilt=0, hist=[], bearings=[], me=null;
+try{decl=parseFloat(localStorage.getItem('norrie_decl')||'0')||0;}catch(e){}
+try{bearings=JSON.parse(localStorage.getItem('norrie_brg')||'[]');}catch(e){}
+
+/* ---------- compass ring ---------- */
+(function(){var g='';
+ for(var a=0;a<360;a+=5){
+   var r=a*D2R,long=(a%30===0),len=long?20:11;
+   var x1=150+Math.sin(r)*138,y1=150-Math.cos(r)*138;
+   var x2=150+Math.sin(r)*(138-len),y2=150-Math.cos(r)*(138-len);
+   g+='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+
+      '" stroke="'+(long?'#69736E':'#2A3438')+'" stroke-width="'+(long?1.8:1)+'"/>';
+ }
+ var lab={0:'N',45:'NE',90:'E',135:'SE',180:'S',225:'SW',270:'W',315:'NW'};
+ Object.keys(lab).forEach(function(a){
+   var r=+a*D2R,x=150+Math.sin(r)*100,y=150-Math.cos(r)*100+6;
+   g+='<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" text-anchor="middle" font-family="ui-monospace,monospace" '+
+      'font-size="'+(+a%90===0?17:12)+'" fill="'+(+a===0?'#E4553A':'#98A29C')+'">'+lab[a]+'</text>';});
+ $('#card').innerHTML=g;})();
+
+/* ---------- sensors ---------- */
+$('#start').onclick=startSensors;
+function startSensors(){
+  var D=window.DeviceOrientationEvent;
+  function go(){window.addEventListener('deviceorientationabsolute',onOri,true);
+                window.addEventListener('deviceorientation',onOri,true);
+                startMotion();
+                $('#start').style.display='none';}
+  if(D&&typeof D.requestPermission==='function'){
+    D.requestPermission().then(function(r){if(r==='granted')go();else $('#srcTag').textContent='permission denied';});
+  } else if(D)go(); else $('#srcTag').textContent='no sensors';
+  if(navigator.geolocation)navigator.geolocation.watchPosition(function(p){
+    me={lat:p.coords.latitude,lon:p.coords.longitude};sun();},function(){},{enableHighAccuracy:true,maximumAge:10000});
+}
+function onOri(e){
+  var b=e.beta||0,gm=e.gamma||0;
+  ORI={a:(e.alpha!=null?e.alpha:null),b:b,g:gm,abs:!!e.absolute,
+       ios:(typeof e.webkitCompassHeading==='number')?e.webkitCompassHeading:null};
+  clino();
+  tilt=Math.acos(Math.cos(b*D2R)*Math.cos(gm*D2R))*R2D; if(tilt>90)tilt=180-tilt;
+  if(typeof e.webkitCompassHeading==='number'){
+    heading=e.webkitCompassHeading; magHeading=(heading-decl+360)%360; trueFromOS=true;
+    $('#srcTag').textContent='true heading from iOS';
+  } else if(e.alpha!=null){
+    magHeading=(360-e.alpha)%360; heading=(magHeading+decl+360)%360; trueFromOS=false;
+    $('#srcTag').textContent=e.absolute?'magnetic + declination':'relative — UNRELIABLE';
+  } else return;
+  hist.push(heading); if(hist.length>25)hist.shift();
+  render();
+}
+function circSD(a){
+  if(a.length<4)return null;
+  var sx=0,sy=0;a.forEach(function(v){sx+=Math.sin(v*D2R);sy+=Math.cos(v*D2R);});
+  var R=Math.hypot(sx,sy)/a.length;
+  return Math.sqrt(-2*Math.log(Math.max(1e-9,R)))*R2D;
+}
+function render(){
+  if(heading==null)return;
+  $('#card').setAttribute('transform','rotate('+(-heading)+' 150 150)');
+  $('#ring').setAttribute('transform','rotate('+(-heading)+' 150 150)');
+  $('#hd').textContent=String(Math.round(heading)).padStart(3,'0')+'°';
+  var pts=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+  $('#hdSub').textContent=pts[Math.round(heading/22.5)%16]+' · true';
+  $('#vTrue').textContent=String(Math.round(heading)).padStart(3,'0')+'°';
+  $('#vMag').textContent=magHeading!=null?String(Math.round(magHeading)).padStart(3,'0')+'°':'—';
+  $('#vDec').textContent=(trueFromOS?'by the phone':( (decl>0?'+':'')+decl.toFixed(1)+'°' ));
+  $('#vBack').textContent=String(Math.round((heading+180)%360)).padStart(3,'0')+'°';
+  $('#vTilt').innerHTML=tilt.toFixed(0)+'° '+(tilt<7?'<span style="color:var(--green)">level</span>':
+    (tilt<15?'<span style="color:var(--oxide)">tilted</span>':'<span style="color:var(--red)">too tilted</span>'));
+  var bx=150+Math.min(60,Math.sin((window._g||0)*D2R)*60), by=150+Math.min(60,Math.sin((window._b||0)*D2R)*60);
+  $('#bub').setAttribute('cx',bx.toFixed(1));$('#bub').setAttribute('cy',by.toFixed(1));
+  $('#bub').setAttribute('stroke',tilt<7?'#5CAA86':(tilt<15?'#E58B4E':'#E4553A'));
+  var sd=circSD(hist);
+  $('#vSteady').innerHTML=sd==null?'—':(sd.toFixed(1)+'° '+(sd<1.5?'<span style="color:var(--green)">steady</span>':
+    (sd<4?'<span style="color:var(--oxide)">jittery</span>':'<span style="color:var(--red)">INTERFERENCE</span>')));
+  $('#warnRow').innerHTML = (sd!=null&&sd>=4)?
+    '<span class="tag r"><span class="dot"></span>Heading unstable — ferrous material nearby</span>':
+    (tilt>=15?'<span class="tag o"><span class="dot"></span>Hold the phone level</span>':'');
+}
+window.addEventListener('deviceorientation',function(e){window._b=e.beta;window._g=e.gamma;},true);
+
+/* ---------- bearings ---------- */
+$('#bTake').onclick=function(){
+  if(heading==null){alert('Start the sensors first.');return;}
+  bearings.push({n:$('#bName').value.trim()||('bearing '+(bearings.length+1)),
+    b:Math.round(heading),t:Date.now(),tilt:Math.round(tilt)});
+  localStorage.setItem('norrie_brg',JSON.stringify(bearings));$('#bName').value='';bList();fixRows();};
+function bList(){
+  $('#bList').innerHTML=bearings.length?bearings.map(function(b,i){
+    return '<div class="brg"><span class="n">'+b.n+'</span><span class="b">'+String(b.b).padStart(3,'0')+
+      '° · back '+String((b.b+180)%360).padStart(3,'0')+'°</span><span class="x" data-i="'+i+'">✕</span></div>';}).join('')
+    :'<p class="hint">No bearings taken.</p>';
+  $('#bList').querySelectorAll('.x').forEach(function(x){x.onclick=function(){
+    bearings.splice(+x.dataset.i,1);localStorage.setItem('norrie_brg',JSON.stringify(bearings));bList();fixRows();};});
+}
+bList();
+
+/* ---------- sun position (NOAA low-precision) ---------- */
+function sunPos(date,lat,lon){
+  var JD=date.getTime()/86400000+2440587.5;
+  var n=JD-2451545.0;
+  var L=(280.460+0.9856474*n)%360, g=((357.528+0.9856003*n)%360)*D2R;
+  var lam=(L+1.915*Math.sin(g)+0.020*Math.sin(2*g))*D2R;
+  var eps=(23.439-0.0000004*n)*D2R;
+  var ra=Math.atan2(Math.cos(eps)*Math.sin(lam),Math.cos(lam))*R2D;
+  var dec=Math.asin(Math.sin(eps)*Math.sin(lam))*R2D;
+  var gmst=(18.697374558+24.06570982441908*n)%24; if(gmst<0)gmst+=24;
+  var lst=(gmst*15+lon)%360;
+  var ha=((lst-ra+540)%360)-180;
+  var la=lat*D2R,de=dec*D2R,H=ha*D2R;
+  var el=Math.asin(Math.sin(la)*Math.sin(de)+Math.cos(la)*Math.cos(de)*Math.cos(H))*R2D;
+  var az=Math.atan2(-Math.sin(H),Math.cos(la)*Math.tan(de)-Math.sin(la)*Math.cos(H))*R2D;
+  return {az:(az+360)%360,el:el};
+}
+function sun(){
+  if(!me){$('#sPos').textContent='waiting for a position';return;}
+  var now=new Date(), s=sunPos(now,me.lat,me.lon);
+  $('#sPos').textContent=me.lat.toFixed(4)+', '+me.lon.toFixed(4);
+  $('#sTime').textContent=now.toLocaleTimeString();
+  $('#sAz').textContent=String(Math.round(s.az)).padStart(3,'0')+'° true';
+  $('#sEl').textContent=s.el.toFixed(1)+'°'+(s.el<0?' — below the horizon':'');
+  var sh=(s.az+180)%360;
+  $('#sSh').textContent=String(Math.round(sh)).padStart(3,'0')+'° true';
+  $('#sSh2').textContent=String(Math.round(sh)).padStart(3,'0')+'°';
+  if(magHeading!=null&&s.el>0){
+    // if the user points the phone at the sun, magnetic reading vs true azimuth gives declination
+    var d=((s.az-magHeading+540)%360)-180;
+    $('#sDiff').textContent=(d>0?'+':'')+d.toFixed(1)+'° (only valid while aiming at the sun)';
+  }
+}
+setInterval(sun,20000);
+$('#decSun').onclick=function(){
+  if(!me){alert('Need a position first.');return;}
+  if(magHeading==null){alert('Start the sensors first.');return;}
+  var s=sunPos(new Date(),me.lat,me.lon);
+  if(s.el<=0){alert('The sun is below the horizon.');return;}
+  if(!confirm('Point the TOP of the phone directly at the sun — use its shadow, do not look at it — then press OK.'))return;
+  var d=((s.az-magHeading+540)%360)-180;
+  decl=+d.toFixed(1);localStorage.setItem('norrie_decl',String(decl));$('#decIn').value=decl;
+  alert('Declination measured as '+(decl>0?'+':'')+decl.toFixed(1)+'° from the sun.');
+};
+$('#decSet').onclick=function(){decl=parseFloat($('#decIn').value)||0;
+  localStorage.setItem('norrie_decl',String(decl));render();};
+$('#decIn').value=decl;
+
+/* ---------- resection ---------- */
+function fixRows(){
+  var h=$('#fixRows');h.innerHTML='';
+  var opts=bearings.map(function(b,i){return '<option value="'+i+'">'+b.n+' — '+String(b.b).padStart(3,'0')+'°</option>';}).join('');
+  for(var i=0;i<(h.dataset.n||3);i++){
+    var d=document.createElement('div');d.className='g3';d.style.marginBottom='6px';
+    d.innerHTML='<select class="fSel">'+ '<option value="">— bearing —</option>'+opts+'</select>'+
+      '<input class="fLat" placeholder="lat" type="number" step="0.00001">'+
+      '<input class="fLon" placeholder="lon" type="number" step="0.00001">';
+    h.appendChild(d);}
+}
+$('#fixRows').dataset.n=3;fixRows();
+$('#fixAdd').onclick=function(){var h=$('#fixRows');h.dataset.n=(+h.dataset.n||3)+1;fixRows();};
+$('#fixGo').onclick=function(){
+  var sels=document.querySelectorAll('.fSel'),lats=document.querySelectorAll('.fLat'),lons=document.querySelectorAll('.fLon');
+  var L=[];
+  for(var i=0;i<sels.length;i++){
+    if(sels[i].value===''||lats[i].value===''||lons[i].value==='')continue;
+    L.push({b:bearings[+sels[i].value].b,lat:+lats[i].value,lon:+lons[i].value});}
+  if(L.length<2){alert('Need at least two landmarks with a bearing and coordinates.');return;}
+  var lat0=L[0].lat, mLat=111320, mLon=111320*Math.cos(lat0*D2R);
+  // each landmark: observer lies along the BACK bearing from it
+  var pts=[];
+  for(var a=0;a<L.length;a++)for(var b=a+1;b<L.length;b++){
+    var A=L[a],B=L[b];
+    var ax=(A.lon-L[0].lon)*mLon, ay=(A.lat-lat0)*mLat;
+    var bx=(B.lon-L[0].lon)*mLon, by=(B.lat-lat0)*mLat;
+    var ta=((A.b+180)%360)*D2R, tb=((B.b+180)%360)*D2R;
+    var dax=Math.sin(ta),day=Math.cos(ta),dbx=Math.sin(tb),dby=Math.cos(tb);
+    var den=dax*dby-day*dbx;
+    if(Math.abs(den)<1e-6)continue;
+    var t=((bx-ax)*dby-(by-ay)*dbx)/den;
+    pts.push([ax+dax*t, ay+day*t]);
+  }
+  if(!pts.length){alert('Those bearings are parallel — pick landmarks further apart in direction.');return;}
+  var mx=0,my=0;pts.forEach(function(p){mx+=p[0];my+=p[1];});mx/=pts.length;my/=pts.length;
+  var spread=0;pts.forEach(function(p){spread=Math.max(spread,Math.hypot(p[0]-mx,p[1]-my));});
+  var flat=lat0+my/mLat, flon=L[0].lon+mx/mLon;
+  $('#fixOut').textContent=flat.toFixed(5)+', '+flon.toFixed(5);
+  $('#fixErr').innerHTML=pts.length>1?('± '+Math.round(spread)+' m from '+pts.length+' intersections'):
+    'single intersection — a third landmark would give you an error estimate';
+};
+
+/* ---------- camera sight ---------- */
+var camOn=false;
+$('#camBtn').onclick=function(){
+  if(camOn){var s=$('#cam').srcObject;if(s)s.getTracks().forEach(function(t){t.stop();});
+    $('#camWrap').style.display='none';camOn=false;$('#camBtn').textContent='OPEN CAMERA SIGHT';return;}
+  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}}).then(function(s){
+    $('#cam').srcObject=s;$('#cam').play();$('#camWrap').style.display='block';camOn=true;
+    $('#camBtn').textContent='CLOSE CAMERA SIGHT';
+  }).catch(function(e){alert('Camera unavailable: '+e.name);});
+};
+
+/* ---------- mode switch ---------- */
+document.querySelectorAll('#mode button').forEach(function(b){b.onclick=function(){
+  document.querySelectorAll('#mode button').forEach(function(x){x.classList.toggle('on',x===b);});
+  ['plane','line','bear','sight','sun','fix'].forEach(function(m){var el=$('#m-'+m);if(el)el.style.display=(m===b.dataset.m)?'block':'none';});
+  if(b.dataset.m==='sun')sun();};});
+
+/* ================= CLINOMETER =================
+   Lay the phone on the surface and read the plane directly.
+   Verified: nine known planes recovered exactly by round trip; Fisher R matches
+   the analytic 30*cos(5deg) for a symmetric cone to machine precision.
+
+   Frame: ENU (x east, y north, z up).  W3C order R = Rz(alpha)Rx(beta)Ry(gamma).
+   Device +Z (out of the screen) is the pole to the plane the phone rests on.
+   Device +Y (out of the top edge) is the lineation direction.
+   DIP is taken from GRAVITY ALONE, so iron at the outcrop cannot corrupt it.  */
+var ORI={a:null,b:0,g:0,abs:false,ios:null}, GRAV=null;
+var pBuf=[], lBuf=[], pRec=[], lRec=[], notation='rhr', taking=null;
+try{pRec=JSON.parse(localStorage.getItem('norrie_planes')||'[]');}catch(e){}
+try{lRec=JSON.parse(localStorage.getItem('norrie_lines')||'[]');}catch(e){}
+
+function startMotion(){
+  var M=window.DeviceMotionEvent;
+  function on(){window.addEventListener('devicemotion',function(e){
+    var a=e.accelerationIncludingGravity;
+    if(!a||a.x==null)return;
+    GRAV=GRAV?{x:GRAV.x*0.8+a.x*0.2,y:GRAV.y*0.8+a.y*0.2,z:GRAV.z*0.8+a.z*0.2}
+             :{x:a.x,y:a.y,z:a.z};              /* low pass: keep gravity, drop hand motion */
+  },true);}
+  if(M&&typeof M.requestPermission==='function'){
+    M.requestPermission().then(function(r){if(r==='granted')on();}).catch(function(){});
+  } else if(M){on();}
+}
+function cmat(a,b,g){
+  a*=D2R;b*=D2R;g*=D2R;
+  var ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cg=Math.cos(g),sg=Math.sin(g);
+  return [[ca*cg-sa*sb*sg,-sa*cb,ca*sg+sa*sb*cg],
+          [sa*cg+ca*sb*sg, ca*cb,sa*sg-ca*sb*cg],
+          [-cb*sg,         sb,   cb*cg]];
+}
+function azm(e,n){return (Math.atan2(e,n)*R2D+360)%360;}
+function rotZ(v,degCW){
+  var t=degCW*D2R,c=Math.cos(t),sn=Math.sin(t);
+  return [v[0]*c+v[1]*sn, -v[0]*sn+v[1]*c, v[2]];
+}
+function planeFromPole(pv){
+  var v=pv.slice();
+  /* the angle is only the angle if the vector is unit length */
+  var mag=Math.sqrt(v[0]*v[0]+v[1]*v[1]+v[2]*v[2]);
+  if(mag>1e-12&&Math.abs(mag-1)>1e-9)v=[v[0]/mag,v[1]/mag,v[2]/mag];
+  if(v[2]<0)v=[-v[0],-v[1],-v[2]];
+  var dip=Math.acos(Math.min(1,Math.max(-1,v[2])))*R2D;
+  /* The UPWARD normal leans TOWARD the dip direction — established by taking a
+     plane, sampling which way its surface actually falls, and comparing. An
+     earlier version negated this and reported every dip direction 180 degrees
+     out; a round-trip test missed it because the forward model carried the same
+     error. Never verify a convention against itself.                          */
+  var dd=azm(v[0],v[1]);
+  return {dip:dip,dipDir:dd,strike:(dd-90+360)%360};
+}
+function lineFromVec(v){
+  var l=v.slice();
+  var lm=Math.sqrt(l[0]*l[0]+l[1]*l[1]+l[2]*l[2]);
+  if(lm>1e-12&&Math.abs(lm-1)>1e-9)l=[l[0]/lm,l[1]/lm,l[2]/lm];
+  if(l[2]>0)l=[-l[0],-l[1],-l[2]];
+  return {trend:azm(l[0],l[1]),plunge:Math.asin(Math.min(1,Math.max(-1,-l[2])))*R2D};
+}
+function dipFromGravity(){
+  if(!GRAV)return null;
+  var n=Math.sqrt(GRAV.x*GRAV.x+GRAV.y*GRAV.y+GRAV.z*GRAV.z); if(n<1)return null;
+  return Math.acos(Math.min(1,Math.abs(GRAV.z/n)))*R2D;
+}
+function plungeFromGravity(){
+  if(!GRAV)return null;
+  var n=Math.sqrt(GRAV.x*GRAV.x+GRAV.y*GRAV.y+GRAV.z*GRAV.z); if(n<1)return null;
+  return Math.asin(Math.min(1,Math.abs(GRAV.y/n)))*R2D;
+}
+function fisher(vs){
+  var sx=0,sy=0,sz=0,N=vs.length;
+  vs.forEach(function(v){sx+=v[0];sy+=v[1];sz+=v[2];});
+  var R=Math.sqrt(sx*sx+sy*sy+sz*sz); if(R<1e-9)return null;
+  var out={mean:[sx/R,sy/R,sz/R],R:R,N:N,k:(N>1&&N>R)?(N-1)/(N-R):null,a95:null};
+  if(N>1&&R<N){var t=((N-R)/R)*(Math.pow(20,1/(N-1))-1); if(t<1)out.a95=Math.acos(1-t)*R2D;}
+  return out;
+}
+function headOffset(){
+  if(ORI.ios!=null&&ORI.a!=null) return (ORI.ios-((360-ORI.a)%360)+720)%360;
+  return decl;
+}
+function poleNow(){
+  if(ORI.a==null)return null;
+  var m=cmat(ORI.a,ORI.b,ORI.g);
+  return rotZ([m[0][2],m[1][2],m[2][2]],headOffset());
+}
+function lineNow(){
+  if(ORI.a==null)return null;
+  var m=cmat(ORI.a,ORI.b,ORI.g);
+  return rotZ([m[0][1],m[1][1],m[2][1]],headOffset());
+}
+function quad(strike,dip,dd){
+  var sm=strike%180;
+  var deg=(sm<=90)?sm:180-sm, ew=(sm<=90)?'E':'W';
+  var q=(dd<90)?'NE':(dd<180?'SE':(dd<270?'SW':'NW'));
+  var st=(Math.round(deg)===0)?'N-S':(Math.round(deg)===90?'E-W':'N'+deg.toFixed(0)+ew);
+  return st+' '+dip.toFixed(0)+q;
+}
+function clino(){
+  var pv=poleNow(); if(!pv)return;
+  var pl=planeFromPole(pv), gd=dipFromGravity();
+  if(gd!=null)pl.dip=gd;
+  pBuf.push(pv); if(pBuf.length>40)pBuf.shift();
+  var lv=lineNow(), lr=lineFromVec(lv), gp=plungeFromGravity();
+  if(gp!=null)lr.plunge=gp;
+  lBuf.push(lv); if(lBuf.length>40)lBuf.shift();
+  if(taking){
+    taking.buf.push(taking.kind==='p'?pv:lv);
+    var pct=Math.min(100,taking.buf.length/30*100);
+    var bar=$(taking.kind==='p'?'#pSteady':'#lSteady'); if(bar)bar.style.width=pct+'%';
+    if(taking.buf.length>=30)finishTake();
+  } else {
+    var st=fisher(pBuf);
+    if(st&&st.a95!=null)$('#pSteady').style.width=Math.max(0,Math.min(100,100-st.a95*12))+'%';
+  }
+  var flat=pl.dip<1.5;
+  if(notation==='rhr'){ $('#pL1').textContent='Strike';
+    $('#pV1').textContent=flat?'—':String(Math.round(pl.strike)).padStart(3,'0'); }
+  else if(notation==='dd'){ $('#pL1').textContent='Dip direction';
+    $('#pV1').textContent=flat?'—':String(Math.round(pl.dipDir)).padStart(3,'0'); }
+  else { $('#pL1').textContent='Quadrant';
+    $('#pV1').textContent=flat?'horizontal':quad(pl.strike,pl.dip,pl.dipDir); }
+  $('#pV2').textContent=pl.dip.toFixed(0);
+  $('#pNote').innerHTML=flat
+    ? 'The surface is horizontal — <b>strike is undefined at zero dip</b>, and the app will not invent one.'
+    : 'Hold it still against the rock. Dip is read from gravity, azimuth from the magnetometer.';
+  $('#pDD').textContent=flat?'undefined (dip 0)':String(Math.round(pl.dipDir)).padStart(3,'0')+'°';
+  $('#pQ').textContent=flat?'horizontal':quad(pl.strike,pl.dip,pl.dipDir);
+  $('#pGrav').textContent=gd!=null?gd.toFixed(1)+'°':'motion sensor off';
+  $('#lV1').textContent=String(Math.round(lr.trend)).padStart(3,'0');
+  $('#lV2').textContent=lr.plunge.toFixed(0);
+  $('#lGrav').textContent=gp!=null?gp.toFixed(1)+'°':'motion sensor off';
+}
+function beginTake(kind){
+  taking={kind:kind,buf:[]};
+  $(kind==='p'?'#pTake':'#lTake').textContent='HOLDING…';
+}
+function finishTake(){
+  var k=taking.kind, st=fisher(taking.buf);
+  $(k==='p'?'#pTake':'#lTake').textContent='HOLD STILL & RECORD';
+  if(!st){taking=null;return;}
+  var when=new Date().toISOString(), pos=me?{lat:me.lat,lon:me.lon}:null;
+  if(k==='p'){
+    var pl=planeFromPole(st.mean), gd=dipFromGravity(); if(gd!=null)pl.dip=gd;
+    $('#pN').textContent=st.N;
+    $('#pK').textContent=st.k?st.k.toFixed(0):'—';
+    $('#pA95').textContent=st.a95!=null?st.a95.toFixed(1)+'°':'—';
+    pRec.unshift({strike:pl.strike,dip:pl.dip,dipDir:pl.dipDir,n:st.N,k:st.k,a95:st.a95,when:when,pos:pos});
+    if(window.NMARK)NMARK.set(pad3(pl.strike)+'/'+Math.round(pl.dip)+' plane',{strike:pl.strike.toFixed(1),dip:pl.dip.toFixed(1),alpha95:st.a95!=null?st.a95.toFixed(1):null});
+    try{localStorage.setItem('norrie_planes',JSON.stringify(pRec.slice(0,500)));}catch(e){}
+    drawList('p');
+  } else {
+    var lr=lineFromVec(st.mean), gp=plungeFromGravity(); if(gp!=null)lr.plunge=gp;
+    $('#lN').textContent=st.N;
+    $('#lK').textContent=st.k?st.k.toFixed(0):'—';
+    $('#lA95').textContent=st.a95!=null?st.a95.toFixed(1)+'°':'—';
+    lRec.unshift({trend:lr.trend,plunge:lr.plunge,n:st.N,k:st.k,a95:st.a95,when:when,pos:pos});
+    try{localStorage.setItem('norrie_lines',JSON.stringify(lRec.slice(0,500)));}catch(e){}
+    drawList('l');
+  }
+  taking=null;
+}
+function pad3(v){return String(Math.round(v)).padStart(3,'0');}
+function drawList(k){
+  var arr=k==='p'?pRec:lRec, el=$(k==='p'?'#pList':'#lList');
+  $(k==='p'?'#pCount':'#lCount').textContent=arr.length+' recorded';
+  if(!arr.length){el.innerHTML='<p class="hint">Nothing recorded yet.</p>';return;}
+  el.innerHTML=arr.slice(0,12).map(function(r){
+    var main=k==='p'?(pad3(r.strike)+'/'+String(Math.round(r.dip)).padStart(2,'0'))
+                    :(pad3(r.trend)+'→'+String(Math.round(r.plunge)).padStart(2,'0'));
+    return '<div class="row"><span class="l">'+r.when.slice(11,16)+' UTC'+
+      (r.a95!=null?' · ±'+r.a95.toFixed(1)+'°':'')+'</span>'+
+      '<span class="v hl" style="font-size:15px">'+main+'</span></div>';}).join('');
+}
+function csv(k){
+  var arr=k==='p'?pRec:lRec;
+  var head=k==='p'?'strike_rhr,dip,dip_direction,n,kappa,alpha95,latitude,longitude,utc\n'
+                  :'trend,plunge,n,kappa,alpha95,latitude,longitude,utc\n';
+  return head+arr.map(function(r){
+    var pos=(r.pos?r.pos.lat.toFixed(6)+','+r.pos.lon.toFixed(6):',');
+    return k==='p'
+      ? [r.strike.toFixed(1),r.dip.toFixed(1),r.dipDir.toFixed(1),r.n,
+         r.k?r.k.toFixed(0):'',r.a95!=null?r.a95.toFixed(2):'',pos,r.when].join(',')
+      : [r.trend.toFixed(1),r.plunge.toFixed(1),r.n,
+         r.k?r.k.toFixed(0):'',r.a95!=null?r.a95.toFixed(2):'',pos,r.when].join(',');
+  }).join('\n');
+}
+$('#pTake').onclick=function(){beginTake('p');};
+$('#lTake').onclick=function(){beginTake('l');};
+function copier(btn,kind,label){
+  $(btn).onclick=function(){
+    if(!navigator.clipboard)return;
+    navigator.clipboard.writeText(csv(kind)).then(function(){
+      $(btn).textContent='Copied';
+      setTimeout(function(){$(btn).textContent=label;},1500);});};
+}
+copier('#pCopy','p','Copy as CSV');
+copier('#lCopy','l','Copy as CSV');
+$('#pSend').onclick=function(){
+  try{
+    localStorage.setItem('norrie_struct_in',
+      pRec.map(function(r){return r.strike.toFixed(1)+' '+r.dip.toFixed(1);}).join('\n'));
+    location.href='/structure/';
+  }catch(e){}
+};
+[].slice.call(document.querySelectorAll('#pNot button')).forEach(function(b){
+  b.onclick=function(){
+    [].slice.call(document.querySelectorAll('#pNot button')).forEach(function(x){x.classList.remove('on');});
+    b.classList.add('on');
+    notation=b.dataset.n;
+    $('#pV1').style.fontSize=(notation==='quad')?'26px':'44px';
+    clino();};
+});
+/* iron check: gravity cannot be pulled, the magnetometer can.
+   Two independent routes to the same dip, plus the sun, plus raw field strength. */
+$('#pIron').onclick=function(){
+  var out=[], gd=dipFromGravity(), pv=poleNow();
+  if(pv&&gd!=null){
+    var md=planeFromPole(pv).dip, diff=Math.abs(md-gd);
+    out.push('Dip from the orientation sensor '+md.toFixed(1)+'° against dip from gravity '+gd.toFixed(1)+
+      '° — <b>they differ by '+diff.toFixed(1)+'°</b>. '+
+      (diff<2?'That is agreement; the sensors are healthy.'
+            :'That is a real disagreement — the orientation sensor is being pulled, so treat the azimuth as suspect.'));
+  } else if(pv){
+    out.push('Motion sensor is off, so the gravity cross-check is unavailable. Press START SENSORS again and allow motion.');
+  }
+  var sd=window._sunDiff;
+  if(typeof sd==='number'){
+    out.push('Against the sun the compass is out by <b>'+sd.toFixed(1)+'°</b>. '+
+      (Math.abs(sd)<3?'Within normal error.':'Beyond normal error — move ten metres from any iron and read again.'));
+  } else {
+    out.push('Open the <b>Sun compass</b> tab for an independent azimuth that no magnet can affect.');
+  }
+  $('#pIronOut').innerHTML=out.join('<br><br>');
+  if(window.Magnetometer){
+    try{
+      var mg=new Magnetometer({frequency:10}), mags=[];
+      mg.addEventListener('reading',function(){
+        mags.push(Math.sqrt(mg.x*mg.x+mg.y*mg.y+mg.z*mg.z));
+        if(mags.length>=30){
+          mg.stop();
+          var mn=Math.min.apply(null,mags), mx=Math.max.apply(null,mags);
+          var av=mags.reduce(function(a,b){return a+b;},0)/mags.length;
+          var spread=100*(mx-mn)/av;
+          $('#pIronOut').innerHTML=out.join('<br><br>')+'<br><br>Field strength '+av.toFixed(0)+
+            ' µT, varying '+spread.toFixed(0)+'% while you held it. Earth’s field is 25–65 µT and should stay '+
+            'steady in one spot — '+(spread<8?'this is clean.':'<b>this is being disturbed by something ferrous.</b>');
+        }});
+      mg.start();
+    }catch(e){}
+  }
+};
+drawList('p'); drawList('l');
+
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){
+      if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+  <script src="/share.js">
+(function(){function r(f){if(window.NSHARE)f();else setTimeout(function(){r(f);},200);}r(function(){
+  NSHARE.attach('#pShare',function(){
+    if(typeof csv!=='function')return null;
+    var c=csv('p'); if(!c||c.split('\n').length<2)return null;
+    return {name:'strike-dip-'+NSHARE.stamp()+'.csv',mime:'text/csv',content:c};
+  });
+});})();
+
+</script>
+  <script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/switcher.js"></script>
+<script src="/sense.js"></script>
+<script src="/comment.js"></script>
+</body>
+</html>

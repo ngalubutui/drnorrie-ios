@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Optical Mineralogy – Birefringence &amp; Michel-Lévy Chart | Dr. Norrie's Geology App</title>
+<meta name="description" content="Birefringence from the interference colour by Michel-Lévy, a chart drawn rather than remembered, extinction angles, relief from refractive index, and what a conoscopic figure tells you.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+ display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:20px}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:9px 14px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+main{flex:1;overflow-y:auto;padding:6px 14px 96px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:14px;display:flex;flex-direction:column;gap:11px}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:11px;background:var(--green);color:#08120D;font-family:var(--disp);
+ font-size:14.5px;width:100%;text-align:center;display:block}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:9px;font-size:12.5px}
+.seg{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;flex:none}
+.seg button{background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:8px 13px;
+ font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.seg button.on{background:var(--lift);border-color:var(--gold);color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--gold)}.row .v.big{font-size:20px;color:var(--ink)}
+.hint{font-size:12px;color:var(--ink3);line-height:1.55}.hint b{color:var(--ink2)}
+.teach{font-size:14.5px;line-height:1.6;color:var(--ink2)}.teach b{color:var(--ink)}
+input,select,textarea{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+ font-family:var(--mono);font-size:14px;padding:9px 10px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+ text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--ink3);font-weight:400;font-size:9px;letter-spacing:.09em;text-transform:uppercase;padding:5px 4px;border-bottom:1px solid var(--line)}
+td{padding:5px 4px;border-bottom:1px solid var(--line);color:var(--ink2)}
+td.n{font-family:var(--mono);text-align:right;color:var(--ink)}
+.pane{display:none;flex-direction:column;gap:11px}.pane.on{display:flex}
+canvas{width:100%;background:#000;border:1px solid var(--line);border-radius:9px}
+.sw{display:inline-block;width:26px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:8px;border:1px solid rgba(255,255,255,.15)}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/optics/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Optical Mineralogy – Birefringence &amp; Michel-Lévy Chart | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Birefringence from the interference colour by Michel-Lévy, a chart drawn rather than remembered, extinction angles, relief from refractive index, and what a conoscopic figure tells you.">
+<meta property="og:url" content="https://drnorrie.org/optics/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>Under the microscope</h1><span class="k">optics</span></div>
+<main>
+
+<div class="seg" id="tabs">
+  <button class="on" data-p="bi">Birefringence</button>
+  <button data-p="chart">The chart</button>
+  <button data-p="ext">Extinction</button>
+  <button data-p="rel">Relief</button>
+  <button data-p="fig">The figure</button>
+</div>
+
+<!-- ============ BIREFRINGENCE ============ -->
+<div class="pane on" id="p-bi">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>Michel-Lévy</span>
+    <p class="teach">The interference colour is not a property of the mineral. It is the
+    <b>retardation</b> — how far the slow ray has fallen behind the fast one — and that is
+    birefringence multiplied by thickness. Read the colour, know the thickness, and the birefringence
+    follows. Get the thickness wrong and every mineral in the slide is misidentified together.</p>
+    <div class="g2">
+      <label class="f"><span>highest interference colour seen</span>
+        <select id="biC"></select></label>
+      <label class="f"><span>section thickness, µm</span><input id="biT" inputmode="decimal" value="30"></label>
+    </div>
+    <button class="btn sm" id="biGo">Birefringence</button>
+    <div id="biOut"></div>
+  </div>
+  <div class="card">
+    <div class="k">The other way round</div>
+    <div class="g2">
+      <label class="f"><span>birefringence δ</span><input id="rvB" inputmode="decimal" value="0.009"></label>
+      <label class="f"><span>thickness, µm</span><input id="rvT" inputmode="decimal" value="30"></label>
+    </div>
+    <button class="btn ghost sm" id="rvGo">What colour will it show?</button>
+    <div id="rvOut"></div>
+  </div>
+  <div class="card">
+    <div class="k">Calibrate the slide first</div>
+    <p class="hint">A standard section is 30 µm, and the way to know yours is quartz: at 30 µm quartz
+    shows <b>first-order white to pale yellow</b>, retardation about 0.009 × 30 = 270 nm. If the quartz
+    in your slide is grey, the section is thin; if it reaches first-order red, it is thick. Every
+    other birefringence in the slide scales with that error.</p>
+  </div>
+</div>
+
+<!-- ============ CHART ============ -->
+<div class="pane" id="p-chart">
+  <div class="card">
+    <div class="k">Interference colours, drawn from the retardation</div>
+    <canvas id="cv" width="720" height="150"></canvas>
+    <p class="hint">This is computed, not a photograph of somebody's chart: white light through
+    crossed polars, each wavelength extinguished where the retardation is a whole number of its own
+    wavelengths, the survivors added back together. <b>The orders repeat and wash out</b> — beyond
+    the third the colours become the pale pinks and greens everybody stops trying to name, which is
+    why high-birefringence minerals are recognised by their washed-out look rather than a colour.</p>
+    <div id="chartLegend"></div>
+  </div>
+</div>
+
+<!-- ============ EXTINCTION ============ -->
+<div class="pane" id="p-ext">
+  <div class="card">
+    <p class="teach">Between crossed polars a grain goes black four times in a full turn, whenever a
+    vibration direction lines up with a polariser. <b>The angle between extinction and a crystal
+    direction</b> — a cleavage, a twin plane, a face — is diagnostic, and for the plagioclases it
+    is the composition.</p>
+    <div class="g2">
+      <label class="f"><span>stage reading at extinction</span><input id="eE" inputmode="decimal" value="318"></label>
+      <label class="f"><span>stage reading with the cleavage north–south</span><input id="eC" inputmode="decimal" value="292"></label>
+    </div>
+    <button class="btn sm" id="eGo">Extinction angle</button>
+    <div id="eOut"></div>
+  </div>
+  <div class="card">
+    <div class="k">What the angle tends to mean</div>
+    <table>
+      <tr><th>extinction</th><th>who does it</th></tr>
+      <tbody id="extT"></tbody>
+    </table>
+    <p class="hint">Straight or inclined is a property of the crystal system and the section, so it
+    is only diagnostic when the grain is in a known orientation — an elongate section parallel to the
+    length, most usefully.</p>
+  </div>
+</div>
+
+<!-- ============ RELIEF ============ -->
+<div class="pane" id="p-rel">
+  <div class="card">
+    <p class="teach">A grain stands out because its refractive index differs from what surrounds it.
+    In a standard slide that is the mounting medium, near <b>1.54</b> — which is why quartz almost
+    disappears in it and garnet looks like it has been drawn in ink.</p>
+    <div class="g2">
+      <label class="f"><span>mineral n</span><input id="rN" inputmode="decimal" value="1.72"></label>
+      <label class="f"><span>medium n</span><input id="rM" inputmode="decimal" value="1.54"></label>
+    </div>
+    <button class="btn sm" id="rGo">Relief</button>
+    <div id="rOut"></div>
+    <p class="hint" style="margin-top:4px">Which side the index falls is settled by the <b>Becke
+    line</b>: rack the focus up and the bright line moves into the material of higher index. It costs
+    two seconds and settles what relief alone cannot.</p>
+  </div>
+</div>
+
+<!-- ============ FIGURE ============ -->
+<div class="pane" id="p-fig">
+  <div class="card">
+    <p class="teach">Conoscopic light — the condenser in, a high power lens, the Bertrand lens or the
+    pinhole — turns the field into a picture of directions rather than of the grain. It answers the
+    two questions a plane-polarised view cannot: <b>how many optic axes, and is the mineral positive
+    or negative</b>.</p>
+    <table>
+      <tr><th>what you see</th><th>what it means</th></tr>
+      <tbody id="figT"></tbody>
+    </table>
+    <p class="teach" style="margin-top:6px">The sign comes from the accessory plate: insert the
+    gypsum plate into an off-centre figure and watch the quadrants. <b>Blue where the slow direction
+    of the plate lies along the slow direction of the mineral</b>, yellow where they oppose — and in
+    a uniaxial figure blue in the north-east quadrant means positive.</p>
+    <div class="g2">
+      <label class="f"><span>quadrant that turned blue</span>
+        <select id="fQ"><option value="ne">north-east</option><option value="nw">north-west</option></select></label>
+      <label class="f"><span>figure</span>
+        <select id="fT"><option value="uni">uniaxial</option><option value="bi">biaxial</option></select></label>
+    </div>
+    <button class="btn ghost sm" id="fGo">Sign</button>
+    <div id="fOut"></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="k">Next door</div>
+  <p class="hint">Counting what the slide is made of, with real confidence limits, is in the
+  <a href="/lab/">Lab companion</a> — its point counter takes a photomicrograph and a grid and gives
+  the modal composition with the error that a count of that size actually carries.</p>
+</div>
+
+<p class="hint" style="text-align:center"><a href="/">← all the instruments</a></p>
+</main>
+
+<script src="/share.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/switcher.js"></script>
+<script src="/comment.js"></script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var num=function(id){var v=parseFloat($(id).value);return isFinite(v)?v:NaN;};
+function row(l,v,cls){return '<div class="row"><span class="l">'+l+'</span><span class="v'+
+  (cls?' '+cls:'')+'">'+v+'</span></div>';}
+
+document.querySelectorAll('#tabs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
+    document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.p);});
+    if(b.dataset.p==='chart')drawChart();
+  };
+});
+
+/* ================= MICHEL-LEVY =================
+   Retardation, in nanometres, is birefringence times thickness:
+     Gamma = delta · t      with t in nanometres
+   A 30 µm section is 30 000 nm, so quartz at delta = 0.009 retards 270 nm.
+   Everything on this page is that one line, used in both directions. */
+function retardation(delta,tMicron){
+  if(!(delta>=0)||!(tMicron>0))return null;
+  return delta*tMicron*1000;                 /* nm */
+}
+function birefringence(gammaNm,tMicron){
+  if(!(gammaNm>=0)||!(tMicron>0))return null;
+  return gammaNm/(tMicron*1000);
+}
+/* named colours as retardations — the boundaries every chart is printed with */
+var COLOURS=[
+ ['dark grey (near extinction)',50],['grey',150],['grey-white',220],
+ ['white',260],['pale yellow',330],['yellow',430],['orange',480],
+ ['red — first order',530],['deep red / violet (sensitive tint)',565],
+ ['indigo',575],['blue — second order',620],['green',700],['yellow-green',800],
+ ['yellow (2nd)',900],['orange (2nd)',1000],['red (2nd)',1120],
+ ['green (3rd)',1350],['pink (3rd)',1500],['pale green (4th)',1800],
+ ['washed-out high order',2400]
+];
+function nameFor(gamma){
+  for(var i=0;i<COLOURS.length;i++)if(gamma<=COLOURS[i][1])return COLOURS[i][0];
+  return 'high order — pale, near white';
+}
+function orderOf(gamma){
+  var o=Math.floor(gamma/551)+1;             /* orders are ~551 nm apart */
+  return o;
+}
+$('#biC').innerHTML=COLOURS.map(function(c){
+  return '<option value="'+c[1]+'">'+c[0]+' — about '+c[1]+' nm</option>';}).join('');
+$('#biC').value='530';
+
+$('#biGo').onclick=function(){
+  var g=parseFloat($('#biC').value), t=num('#biT');
+  var d=birefringence(g,t);
+  if(d==null){$('#biOut').innerHTML='<p class="hint">A thickness, please.</p>';return;}
+  var cls=d<0.010?'low — greys and whites':d<0.020?'moderate':d<0.040?'high':'extreme';
+  $('#biOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('retardation Γ',g+' nm')+
+    row('order',orderOf(g))+
+    row('thickness',t+' µm = '+(t*1000)+' nm')+
+    row('<b>birefringence δ = Γ / t</b>',d.toFixed(4),'hl big')+
+    row('which is',cls)+
+    '</div><p class="hint" style="margin-top:7px">Take the <b>highest</b> colour any grain of that '+
+    'mineral shows in the slide. A random section shows less than the true maximum, and only the '+
+    'section cut parallel to the optic plane shows all of it — so the brightest grain is the one to '+
+    'read, not the average.</p>';
+};
+$('#rvGo').onclick=function(){
+  var g=retardation(num('#rvB'),num('#rvT'));
+  if(g==null){$('#rvOut').innerHTML='<p class="hint">A birefringence and a thickness.</p>';return;}
+  $('#rvOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('retardation Γ = δ · t',g.toFixed(0)+' nm','hl')+
+    row('<b>colour</b>','<span class="sw" style="background:'+rgbFor(g)+'"></span>'+nameFor(g),'big')+
+    row('order',orderOf(g))+
+    '</div>';
+};
+
+/* ---------- the chart, computed ----------
+   White light, crossed polars. Each wavelength is extinguished where the
+   retardation is a whole number of its own wavelengths: I(lambda) goes as
+   sin²(pi·Gamma/lambda). Summing the survivors against colour matching
+   functions gives the colour that is actually seen. */
+function cieFit(x,a,b,c){return a*Math.exp(-0.5*Math.pow((x-b)/c,2));}
+function cie(lambda){
+  /* single-lobe Gaussian fits to the CIE 1931 observer — close enough that the
+     orders come out where a printed chart puts them */
+  var X=cieFit(lambda,1.056,599.8,37.9)+cieFit(lambda,0.362,442.0,16.0)-cieFit(lambda,0.065,501.1,20.4);
+  var Y=cieFit(lambda,0.821,568.8,46.9)+cieFit(lambda,0.286,530.9,16.3);
+  var Z=cieFit(lambda,1.217,437.0,11.8)+cieFit(lambda,0.681,459.0,26.0);
+  return [X,Y,Z];
+}
+function colourAt(gamma){
+  var X=0,Y=0,Z=0,N=0;
+  for(var l=400;l<=700;l+=5){
+    var I=Math.pow(Math.sin(Math.PI*gamma/l),2);
+    var c=cie(l);
+    X+=I*c[0];Y+=I*c[1];Z+=I*c[2];N+=c[1];
+  }
+  X/=N;Y/=N;Z/=N;
+  /* XYZ to sRGB */
+  var r= 3.2406*X-1.5372*Y-0.4986*Z,
+      g=-0.9689*X+1.8758*Y+0.0415*Z,
+      b= 0.0557*X-0.2040*Y+1.0570*Z;
+  function gam(v){v=Math.max(0,Math.min(1,v));
+    return v<=0.0031308?12.92*v:1.055*Math.pow(v,1/2.4)-0.055;}
+  return [Math.round(gam(r)*255),Math.round(gam(g)*255),Math.round(gam(b)*255)];
+}
+function rgbFor(gamma){var c=colourAt(gamma);return 'rgb('+c[0]+','+c[1]+','+c[2]+')';}
+function drawChart(){
+  var cv=$('#cv');if(!cv)return;
+  var g=cv.getContext('2d'),W=cv.width,H=cv.height,MAX=2200;
+  for(var x=0;x<W;x++){
+    var gamma=x/W*MAX;
+    g.fillStyle=rgbFor(gamma);
+    g.fillRect(x,0,1,H-26);
+  }
+  g.fillStyle='#0C1012';g.fillRect(0,H-26,W,26);
+  g.fillStyle='#69736E';g.font='11px ui-monospace,monospace';
+  /* the first order line would sit on the extinction edge and grey it out */
+  for(var nm=551;nm<=MAX;nm+=551){
+    var X=nm/MAX*W;
+    g.strokeStyle='rgba(255,255,255,.35)';g.beginPath();
+    g.moveTo(X,0);g.lineTo(X,H-26);g.stroke();
+    g.fillText('order '+(nm/551|0),X+3,H-9);
+  }
+  $('#chartLegend').innerHTML='<p class="hint">Orders are about 551 nm apart — the wavelength at '+
+    'which the eye is most sensitive, which is why the sensitive tint plate is cut to it.</p>';
+}
+drawChart();
+
+/* ================= EXTINCTION ================= */
+function extinctionAngle(atExtinction,atReference){
+  if(!isFinite(atExtinction)||!isFinite(atReference))return null;
+  var d=Math.abs(atExtinction-atReference)%180;
+  if(d>90)d=180-d;
+  return d;
+}
+var EXT=[['0° — straight','orthorhombic minerals in longitudinal section; and the micas, near enough'],
+ ['under 10°','the orthopyroxenes; sillimanite'],
+ ['12–20°','hornblende, in sections parallel to the length'],
+ ['35–48°','augite and the clinopyroxenes'],
+ ['symmetrical','a section cut across a prism, extinguishing symmetrically about the cleavages'],
+ ['undulose','strained quartz — extinction sweeps across the grain instead of leaving it at once']];
+$('#extT').innerHTML=EXT.map(function(r){
+  return '<tr><td class="n">'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('');
+$('#eGo').onclick=function(){
+  var a=extinctionAngle(num('#eE'),num('#eC'));
+  if(a==null){$('#eOut').innerHTML='<p class="hint">Two stage readings.</p>';return;}
+  $('#eOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('<b>extinction angle</b>',a.toFixed(1)+'°','hl big')+
+    row('character',a<3?'straight':a<10?'slightly inclined':'inclined')+
+    '</div><p class="hint" style="margin-top:7px">Measure it on several grains and take the '+
+    '<b>maximum</b>: as with birefringence, a random section under-reads, and only the correctly '+
+    'oriented section shows the true angle.</p>';
+};
+
+/* ================= RELIEF ================= */
+function relief(n,medium){
+  if(!(n>0)||!(medium>0))return null;
+  var d=n-medium;
+  var a=Math.abs(d);
+  var word=a<0.005?'none — the grain nearly vanishes':
+           a<0.02?'low':a<0.05?'moderate':a<0.12?'high':'very high';
+  return {diff:d, mag:a, word:word, sense:d>0?'higher than the medium':'lower than the medium'};
+}
+$('#rGo').onclick=function(){
+  var r=relief(num('#rN'),num('#rM'));
+  if(!r){$('#rOut').innerHTML='<p class="hint">Two refractive indices.</p>';return;}
+  $('#rOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('difference n − medium',(r.diff>=0?'+':'')+r.diff.toFixed(3))+
+    row('<b>relief</b>',r.word,'hl big')+
+    row('the Becke line moves',r.sense.indexOf('higher')===0?'into the grain on raising focus':
+      'out of the grain on raising focus')+
+    '</div>';
+};
+
+/* ================= THE FIGURE ================= */
+var FIG=[['a black cross that stays put as the stage turns',
+  'uniaxial — one optic axis. Tetragonal, trigonal or hexagonal.'],
+ ['a cross that breaks into two hyperbolae and rotates',
+  'biaxial — two optic axes. Orthorhombic, monoclinic or triclinic.'],
+ ['isochromes as circles round the cross centre','a centred uniaxial figure; the more rings, the higher the birefringence'],
+ ['no figure at all, the field stays dark','the grain is cut close to perpendicular to nothing useful — try another'],
+ ['a figure that stays bright through a full turn','the section is normal to an optic axis, which is the best section for the sign']];
+$('#figT').innerHTML=FIG.map(function(r){
+  return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('');
+function opticSign(quadrant,type){
+  /* gypsum plate, slow direction NE-SW. Blue is addition. */
+  var positive=(quadrant==='ne');
+  return {sign:positive?'positive':'negative',
+          note:type==='uni'
+            ? (positive?'uniaxial positive — the extraordinary ray is the slow one'
+                       :'uniaxial negative — the extraordinary ray is the fast one')
+            : (positive?'biaxial positive — the acute bisectrix is Z'
+                       :'biaxial negative — the acute bisectrix is X')};
+}
+$('#fGo').onclick=function(){
+  var r=opticSign($('#fQ').value,$('#fT').value);
+  $('#fOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('<b>optic sign</b>',r.sign,'hl big')+row('',r.note)+
+    '</div><p class="hint" style="margin-top:7px">Check the plate itself first: its slow direction '+
+    'is marked, and it is the direction that must lie north-east for this reading to hold.</p>';
+};
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+<script>/*count*/(function(){try{if(localStorage.getItem("norrie.count")==="off")return;var k="norrie.iid",v=localStorage.getItem(k);if(!v){v=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+String(Math.random()).slice(2));localStorage.setItem(k,v);}setTimeout(function(){fetch("/api/ping",{method:"POST",headers:{"Content-Type":"application/json"},keepalive:true,body:JSON.stringify({id:v,p:location.pathname.slice(0,40),lang:navigator.language||"",tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||""),sa:(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)?1:0,wd:navigator.webdriver?1:0})}).catch(function(){});},1200);}catch(e){}})();</script>
+</body>
+</html>

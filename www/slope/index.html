@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Slope Stability – Factor of Safety &amp; Bishop Method | Dr. Norrie's Geology App</title>
+<meta name="description" content="Factor of safety for an infinite slope, a plane failure with a tension crack, and a circular slip by Bishop and Fellenius — plus the water pressure that would bring it to one.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+ display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:20px}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:9px 14px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+main{flex:1;overflow-y:auto;padding:6px 14px 96px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:14px;display:flex;flex-direction:column;gap:11px}
+.card.warn{border-color:rgba(229,139,78,.55);background:rgba(229,139,78,.06)}
+.card.danger{border-color:rgba(228,85,58,.65);background:rgba(228,85,58,.07)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:11px;background:var(--green);color:#08120D;font-family:var(--disp);
+ font-size:14.5px;width:100%;text-align:center;display:block}
+.btn.sm{padding:9px;font-size:12.5px}
+.seg{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;flex:none}
+.seg button{background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:8px 13px;
+ font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.seg button.on{background:var(--lift);border-color:var(--gold);color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--gold)}.row .v.big{font-size:22px;color:var(--ink)}
+.row .v.bad{color:var(--red)}.row .v.good{color:var(--green)}
+.hint{font-size:12px;color:var(--ink3);line-height:1.55}.hint b{color:var(--ink2)}
+.teach{font-size:14.5px;line-height:1.6;color:var(--ink2)}.teach b{color:var(--ink)}
+input,select{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+ font-family:var(--mono);font-size:14px;padding:9px 10px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+ text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.tag.o{background:rgba(229,139,78,.16);color:var(--oxide)}
+.tag.r{background:rgba(228,85,58,.2);color:var(--red)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--ink3);font-weight:400;font-size:9px;letter-spacing:.09em;text-transform:uppercase;padding:5px 4px;border-bottom:1px solid var(--line)}
+td{padding:5px 4px;border-bottom:1px solid var(--line);color:var(--ink2)}
+td.n{font-family:var(--mono);text-align:right;color:var(--ink)}
+.pane{display:none;flex-direction:column;gap:11px}.pane.on{display:flex}
+canvas{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:9px}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/slope/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Slope Stability – Factor of Safety &amp; Bishop Method | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Factor of safety for an infinite slope, a plane failure with a tension crack, and a circular slip by Bishop and Fellenius — plus the water pressure that would bring it to one.">
+<meta property="og:url" content="https://drnorrie.org/slope/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>Slope stability</h1><span class="k">what holds and what does not</span></div>
+<main>
+
+<div class="seg" id="tabs">
+  <button class="on" data-p="inf">Shallow slide</button>
+  <button data-p="plane">Plane failure</button>
+  <button data-p="circ">Circular slip</button>
+  <button data-p="water">What water does</button>
+  <button data-p="judge">Reading a slope</button>
+</div>
+
+<!-- ============ INFINITE SLOPE ============ -->
+<div class="pane on" id="p-inf">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>the commonest failure there is</span>
+    <p class="teach">A skin of soil sliding on rock or on a stiffer layer beneath. Because the slide is
+    long compared with its depth, the ends do not matter and <b>the whole problem collapses to one
+    slice</b> — which is why this is the one slope calculation worth being able to do in your head.</p>
+    <div class="g3">
+      <label class="f"><span>slope angle β, °</span><input id="iB" inputmode="decimal" value="24"></label>
+      <label class="f"><span>depth to the slip z, m</span><input id="iZ" inputmode="decimal" value="2.0"></label>
+      <label class="f"><span>unit weight γ, kN/m³</span><input id="iG" inputmode="decimal" value="19"></label>
+    </div>
+    <div class="g3">
+      <label class="f"><span>cohesion c′, kPa</span><input id="iC" inputmode="decimal" value="5"></label>
+      <label class="f"><span>friction φ′, °</span><input id="iP" inputmode="decimal" value="30"></label>
+      <label class="f"><span>water table, m of z</span>
+        <select id="iM">
+          <option value="0" selected>dry — 0</option>
+          <option value="0.25">a quarter saturated</option>
+          <option value="0.5">half saturated</option>
+          <option value="0.75">three quarters</option>
+          <option value="1">saturated to the surface — 1</option>
+        </select></label>
+    </div>
+    <label class="f"><span>earthquake coefficient k<sub>h</sub> — leave at 0 for static</span>
+      <input id="iK" inputmode="decimal" value="0"></label>
+    <button class="btn sm" id="iGo">Factor of safety</button>
+    <div id="iOut"></div>
+  </div>
+  <div class="card">
+    <div class="k">What a factor of safety is worth</div>
+    <table><tr><th>FS</th><th>what it means</th></tr><tbody id="fsT"></tbody></table>
+    <p class="hint"><b>A factor of safety is not a probability.</b> It is the ratio of what resists to
+    what drives, computed from parameters that are themselves uncertain — and the friction angle is
+    usually known to within a few degrees at best. An FS of 1.3 built on a guessed φ is worth less
+    than an FS of 1.1 built on a measured one.</p>
+  </div>
+</div>
+
+<!-- ============ PLANE FAILURE ============ -->
+<div class="pane" id="p-plane">
+  <div class="card">
+    <p class="teach">A rock slope sliding on one discontinuity — a bedding plane, a joint, a fault.
+    <b>It only happens when the plane daylights in the face and dips less steeply than the face but
+    more steeply than its own friction angle</b>, and the panel checks those conditions before it
+    computes anything, because a factor of safety for a failure that cannot occur is worse than
+    useless.</p>
+    <div class="g3">
+      <label class="f"><span>face height H, m</span><input id="pH" inputmode="decimal" value="30"></label>
+      <label class="f"><span>face angle ψf, °</span><input id="pF" inputmode="decimal" value="60"></label>
+      <label class="f"><span>plane dip ψp, °</span><input id="pP" inputmode="decimal" value="35"></label>
+    </div>
+    <div class="g3">
+      <label class="f"><span>cohesion on the plane, kPa</span><input id="pC" inputmode="decimal" value="25"></label>
+      <label class="f"><span>friction on the plane, °</span><input id="pPhi" inputmode="decimal" value="32"></label>
+      <label class="f"><span>rock unit weight, kN/m³</span><input id="pG" inputmode="decimal" value="26"></label>
+    </div>
+    <div class="g3">
+      <label class="f"><span>tension crack depth, m</span><input id="pZ" inputmode="decimal" value="8"></label>
+      <label class="f"><span>water in the crack, m</span><input id="pW" inputmode="decimal" value="4"></label>
+      <label class="f"><span>bolt force, kN/m</span><input id="pT" inputmode="decimal" value="0"></label>
+    </div>
+    <button class="btn sm" id="pGo">Factor of safety</button>
+    <div id="pOut"></div>
+    <canvas id="pcv" width="720" height="300" style="margin-top:9px;display:none"></canvas>
+  </div>
+</div>
+
+<!-- ============ CIRCULAR SLIP ============ -->
+<div class="pane" id="p-circ">
+  <div class="card">
+    <p class="teach">In soil the slip is curved, so the mass is cut into slices and every slice is
+    weighed. <b>Two methods are run and both are shown</b> — Fellenius, which ignores the forces
+    between slices and is therefore always conservative, and Bishop, which does not and is closer to
+    the truth. The search finds the worst circle, not a circle you chose.</p>
+    <div class="g3">
+      <label class="f"><span>slope height H, m</span><input id="sH" inputmode="decimal" value="10"></label>
+      <label class="f"><span>slope angle, °</span><input id="sB" inputmode="decimal" value="30"></label>
+      <label class="f"><span>unit weight, kN/m³</span><input id="sG" inputmode="decimal" value="19"></label>
+    </div>
+    <div class="g3">
+      <label class="f"><span>cohesion c′, kPa</span><input id="sC" inputmode="decimal" value="12"></label>
+      <label class="f"><span>friction φ′, °</span><input id="sP" inputmode="decimal" value="26"></label>
+      <label class="f"><span>pore pressure ratio r<sub>u</sub></span><input id="sR" inputmode="decimal" value="0.25"></label>
+    </div>
+    <button class="btn sm" id="sGo">Search for the critical circle</button>
+    <div id="sOut"></div>
+    <canvas id="scv" width="720" height="360" style="margin-top:9px;display:none"></canvas>
+  </div>
+</div>
+
+<!-- ============ WATER ============ -->
+<div class="pane" id="p-water">
+  <div class="card danger">
+    <span class="tag r"><span class="dot"></span>almost always the trigger</span>
+    <p class="teach">Slopes that stood for a century fail in a wet week. Water does two things at
+    once — it adds weight, and it takes away the friction that was holding the grains together — and
+    <b>the second is much the larger effect</b>. This works out how much water it would take.</p>
+    <div class="g3">
+      <label class="f"><span>slope angle β, °</span><input id="wB" inputmode="decimal" value="24"></label>
+      <label class="f"><span>depth z, m</span><input id="wZ" inputmode="decimal" value="2.0"></label>
+      <label class="f"><span>unit weight, kN/m³</span><input id="wG" inputmode="decimal" value="19"></label>
+    </div>
+    <div class="g2">
+      <label class="f"><span>cohesion c′, kPa</span><input id="wC" inputmode="decimal" value="5"></label>
+      <label class="f"><span>friction φ′, °</span><input id="wP" inputmode="decimal" value="30"></label>
+    </div>
+    <button class="btn sm" id="wGo">How much water brings it to one?</button>
+    <div id="wOut"></div>
+    <canvas id="wcv" width="720" height="290" style="margin-top:9px;display:none"></canvas>
+  </div>
+</div>
+
+<!-- ============ JUDGE ============ -->
+<div class="pane" id="p-judge">
+  <div class="card">
+    <div class="k">What a slope tells you before any calculation</div>
+    <table><tr><th>what you see</th><th>what it means</th></tr><tbody id="signT"></tbody></table>
+  </div>
+  <div class="card warn">
+    <span class="tag o"><span class="dot"></span>what this page cannot do</span>
+    <p class="teach">It assumes the ground is one material with one strength, that the slip surface is
+    the shape it was told, and that the water pressure is what you typed. <b>Real failures are
+    usually about the thing that was not in the model</b> — a clay seam, a relict shear surface, an
+    old landslide reactivating, a leaking drain. A calculation cannot find those; walking the ground
+    and reading the history can.</p>
+    <p class="teach">And it computes <b>drained</b> stability throughout, with c′ and φ′. A rapid load
+    on clay is an undrained problem with φ = 0 and a quite different answer.</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="k">Next door</div>
+  <p class="hint">Whether a wedge of rock can slide at all, from the orientations of the joints, is
+  the Markland test in <a href="/geotech/">Rock mass and stability</a>. Bearing capacity and
+  settlement are <a href="/ground/">Foundations and tunnels</a>, and the rainfall that puts the water
+  there is in <a href="/hydro/">Groundwater flow</a>.</p>
+</div>
+
+<p class="hint" style="text-align:center"><a href="/">← all the instruments</a></p>
+</main>
+
+<script src="/share.js"></script>
+<script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/switcher.js"></script>
+<script src="/comment.js"></script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var num=function(id){var v=parseFloat($(id).value);return isFinite(v)?v:NaN;};
+var D2R=Math.PI/180, GAMMA_W=9.80665;
+function row(l,v,cls){return '<div class="row"><span class="l">'+l+'</span><span class="v'+
+  (cls?' '+cls:'')+'">'+v+'</span></div>';}
+
+document.querySelectorAll('#tabs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
+    document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.p);});
+  };
+});
+
+/* ---------- infinite slope ----------
+   Take a slice of width b. Its weight is gamma z b; the base is b/cos(beta)
+   long. With a horizontal earthquake force k_h W added,
+
+     N = W(cos B - k_h sin B),  driving = W(sin B + k_h cos B)
+     FS = [c' l + (N - u l) tan phi'] / driving
+
+   With m the fraction of z that is saturated and seepage parallel to the
+   slope, u = m gamma_w z cos^2(beta). Everything divides by b, so the answer
+   does not depend on how wide a slice you imagined. */
+function infiniteSlope(beta,z,gamma,c,phi,m,kh){
+  if(!(beta>0)||!(beta<90)||!(z>0)||!(gamma>0))return null;
+  var B=beta*D2R, P=phi*D2R;
+  var k=(kh>=0)?kh:0;
+  var mm=(m>=0)?Math.min(m,1):0;
+  var u=mm*GAMMA_W*z*Math.cos(B)*Math.cos(B);
+  var l=1/Math.cos(B);                       /* base length, per unit slice width */
+  var W=gamma*z;                             /* weight, per unit slice width */
+  var N=W*(Math.cos(B)-k*Math.sin(B));
+  var driving=W*(Math.sin(B)+k*Math.cos(B));
+  if(!(driving>0))return null;
+  var effective=N-u*l;
+  var resisting=c*l+Math.max(0,effective)*Math.tan(P);
+  return {FS:resisting/driving, driving:driving, resisting:resisting,
+          normal:N, uplift:u*l, effectiveNormal:effective, u:u,
+          baseLength:l, weight:W,
+          cohesionPart:c*l/driving,
+          frictionPart:Math.max(0,effective)*Math.tan(P)/driving};
+}
+/* the saturation that brings it to one — solved by bisection on m, because the
+   answer is what people actually want and reading it off a graph is guesswork */
+function criticalSaturation(beta,z,gamma,c,phi){
+  var f=function(m){var r=infiniteSlope(beta,z,gamma,c,phi,m,0);return r?r.FS:NaN;};
+  var dry=f(0), wet=f(1);
+  if(!isFinite(dry)||!isFinite(wet))return null;
+  if(dry<1)return {m:0, alreadyFailing:true, dryFS:dry, wetFS:wet};
+  if(wet>1)return {m:null, neverFails:true, dryFS:dry, wetFS:wet};
+  var lo=0, hi=1;
+  for(var i=0;i<80;i++){
+    var mid=(lo+hi)/2;
+    if(f(mid)>1)lo=mid; else hi=mid;
+  }
+  return {m:(lo+hi)/2, dryFS:dry, wetFS:wet};
+}
+var FST=[['below 1.0','Already moving, or held by something not in the calculation.'],
+ ['1.0 – 1.2','Marginal. A wet week, a vibration or a small excavation can end it.'],
+ ['1.2 – 1.3','The usual minimum for a temporary works slope with good ground data.'],
+ ['1.3 – 1.5','The usual requirement for a permanent slope in soil.'],
+ ['above 1.5','Comfortable — provided the parameters are real and not optimistic.']];
+$('#fsT').innerHTML=FST.map(function(r){
+  return '<tr><td class="n">'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('');
+function fsColour(FS){return FS<1?'bad':(FS<1.3?'hl':'good');}
+$('#iGo').onclick=function(){
+  var r=infiniteSlope(num('#iB'),num('#iZ'),num('#iG'),num('#iC'),num('#iP'),
+                      parseFloat($('#iM').value),num('#iK'));
+  if(!r){$('#iOut').innerHTML='<p class="hint">A slope angle between 0 and 90, and a real depth.</p>';return;}
+  var dry=infiniteSlope(num('#iB'),num('#iZ'),num('#iG'),num('#iC'),num('#iP'),0,num('#iK'));
+  var sat=infiniteSlope(num('#iB'),num('#iZ'),num('#iG'),num('#iC'),num('#iP'),1,num('#iK'));
+  $('#iOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('<b>factor of safety</b>',r.FS.toFixed(3),fsColour(r.FS)+' big')+
+    row('driving stress',r.driving.toFixed(2)+' kPa')+
+    row('resisting stress',r.resisting.toFixed(2)+' kPa')+
+    row('water pressure on the slip',r.u.toFixed(2)+' kPa','hl')+
+    row('of the resistance, cohesion gives',(r.cohesionPart/r.FS*100).toFixed(0)+' %')+
+    row('and friction gives',(r.frictionPart/r.FS*100).toFixed(0)+' %')+
+    '</div>'+
+    '<div class="card" style="gap:0;background:var(--lift);margin-top:9px">'+
+    row('if it were fully dry',dry.FS.toFixed(3),fsColour(dry.FS))+
+    row('if it were saturated to the surface',sat.FS.toFixed(3),fsColour(sat.FS))+
+    row('<b>so water alone can cost</b>',
+        ((1-sat.FS/dry.FS)*100).toFixed(0)+' % of the safety','hl big')+
+    '</div><p class="hint" style="margin-top:7px">'+
+    (r.FS<1?'<b>This does not stand.</b> If the slope is nonetheless standing, something is holding '+
+    'it that is not in the calculation — root strength, suction in partly saturated soil, or a '+
+    'stronger layer — and none of those can be relied on.':
+    (r.FS<1.3?'<b>Marginal.</b> This is the range where a slope stands for years and then does not.':
+    'Adequate for the parameters given. <b>Now ask how well you know φ′</b> — a few degrees of error '+
+    'moves this more than anything else on the panel.'))+'</p>'+
+    (num('#iC')>0?'<p class="hint" style="margin-top:7px"><b>Cohesion is doing '+
+    (r.cohesionPart/r.FS*100).toFixed(0)+' per cent of the work here.</b> In a weathered soil that '+
+    'cohesion is often apparent rather than real — it comes from suction, and the first wet season '+
+    'takes it away.</p>':'');
+  if(window.NMARK&&NMARK.set)try{NMARK.set(null,{slopeFS:+r.FS.toFixed(3)});}catch(e){}
+};
+
+/* ---------- plane failure ----------
+   Hoek & Bray. With a tension crack of depth zc behind the crest and water zw
+   deep in it:
+     A = (H - zc)/sin(psi_p)                        the sliding plane area
+     U = 0.5 gamma_w zw A                           uplift on the plane
+     V = 0.5 gamma_w zw^2                           thrust in the crack
+     W = 0.5 gamma H^2 [(1 - (zc/H)^2) cot(psi_p) - cot(psi_f)]
+     FS = (cA + (W cos psi_p - U - V sin psi_p) tan phi) / (W sin psi_p + V cos psi_p) */
+function planeFailure(H,psiF,psiP,c,phi,gamma,zc,zw,bolt){
+  if(!(H>0)||!(psiP>0)||!(psiP<90)||!(psiF>psiP))return null;
+  var zcc=Math.max(0,Math.min(zc||0,H*0.999));
+  var zww=Math.max(0,Math.min(zw||0,zcc));
+  var pF=psiF*D2R, pP=psiP*D2R, ph=phi*D2R;
+  var A=(H-zcc)/Math.sin(pP);
+  var U=0.5*GAMMA_W*zww*A;
+  var V=0.5*GAMMA_W*zww*zww;
+  var W=0.5*gamma*H*H*((1-Math.pow(zcc/H,2))/Math.tan(pP)-1/Math.tan(pF));
+  if(!(W>0))return null;
+  var T=bolt||0;
+  /* a bolt installed along the plane's dip direction adds directly to resistance */
+  var normal=W*Math.cos(pP)-U-V*Math.sin(pP);
+  var driving=W*Math.sin(pP)+V*Math.cos(pP);
+  if(!(driving>0))return null;
+  var resisting=c*A+Math.max(0,normal)*Math.tan(ph)+T;
+  return {FS:resisting/driving, A:A, U:U, V:V, W:W,
+          normal:normal, driving:driving, resisting:resisting,
+          daylights:psiP<psiF, canSlide:psiP>phi};
+}
+$('#pGo').onclick=function(){
+  var H=num('#pH'), psiF=num('#pF'), psiP=num('#pP'), phi=num('#pPhi');
+  var r=planeFailure(H,psiF,psiP,num('#pC'),phi,num('#pG'),num('#pZ'),num('#pW'),num('#pT'));
+  if(!r){$('#pOut').innerHTML='<p class="hint">The plane must dip less steeply than the face, or it '+
+    'does not daylight and cannot slide out.</p>';return;}
+  var dry=planeFailure(H,psiF,psiP,num('#pC'),phi,num('#pG'),num('#pZ'),0,num('#pT'));
+  var full=planeFailure(H,psiF,psiP,num('#pC'),phi,num('#pG'),num('#pZ'),num('#pZ'),num('#pT'));
+  /* the bolt force that would reach 1.5 */
+  var need=null;
+  if(r.FS<1.5)need=(1.5*r.driving-(r.resisting-(num('#pT')||0)));
+  $('#pOut').innerHTML=
+    (!r.canSlide?'<span class="tag g"><span class="dot"></span>friction alone holds it</span>':
+     '<span class="tag '+(r.FS<1?'r':r.FS<1.3?'o':'g')+'"><span class="dot"></span>'+
+     (r.FS<1?'unstable':r.FS<1.3?'marginal':'stable')+'</span>')+
+    '<div class="card" style="gap:0;background:var(--lift);margin-top:9px">'+
+    row('<b>factor of safety</b>',r.FS.toFixed(3),fsColour(r.FS)+' big')+
+    row('weight of the block',r.W.toFixed(0)+' kN/m')+
+    row('sliding plane area',r.A.toFixed(1)+' m²/m')+
+    row('uplift on the plane U',r.U.toFixed(0)+' kN/m','hl')+
+    row('thrust in the crack V',r.V.toFixed(0)+' kN/m','hl')+
+    row('effective normal force',r.normal.toFixed(0)+' kN/m',r.normal<0?'bad':'')+
+    '</div>'+
+    '<div class="card" style="gap:0;background:var(--lift);margin-top:9px">'+
+    row('with the crack dry',dry.FS.toFixed(3),fsColour(dry.FS))+
+    row('with the crack full',full.FS.toFixed(3),fsColour(full.FS))+
+    row('<b>a full crack costs</b>',((1-full.FS/dry.FS)*100).toFixed(0)+' % of the safety','hl big')+
+    (need!=null&&need>0?row('bolt force to reach FS 1.5',need.toFixed(0)+' kN/m','hl'):'')+
+    '</div>'+
+    (!r.canSlide?'<p class="hint" style="margin-top:7px"><b>The plane dips at '+psiP+'° and friction '+
+    'alone is '+phi+'°.</b> It cannot slide on friction, whatever the water does — the factor above '+
+    'is arithmetic rather than a hazard.</p>':'')+
+    (r.normal<0?'<p class="hint" style="margin-top:7px"><b>The water has lifted the block clear of '+
+    'the plane.</b> Effective normal force is negative, so friction contributes nothing at all — this '+
+    'is floating, not sliding, and it is how a slope fails suddenly after rain.</p>':'')+
+    '<p class="hint" style="margin-top:7px"><b>Drain the crack and most of this problem goes away.</b> '+
+    'A drilled drain hole is the cheapest stabilisation there is, and on this geometry it is worth '+
+    'more than '+((1-full.FS/dry.FS)*100).toFixed(0)+' per cent of the factor of safety.</p>';
+  drawPlane(H,psiF,psiP,num('#pZ'),num('#pW'));
+};
+function drawPlane(H,psiF,psiP,zc,zw){
+  var cv=$('#pcv');cv.style.display='block';
+  var g=cv.getContext('2d'),W=cv.width,Hc=cv.height,m=26;
+  g.clearRect(0,0,W,Hc);
+  var toe={x:0,y:0}, crest={x:H/Math.tan(psiF*D2R), y:H};
+  var crackX=(H-zc)/Math.tan(psiP*D2R);
+  var span=Math.max(crest.x,crackX)*1.5+6;
+  var sc=Math.min((W-2*m)/span,(Hc-2*m)/(H*1.25));
+  var X=function(x){return m+x*sc;}, Y=function(y){return Hc-m-y*sc;};
+  /* the rock mass */
+  g.fillStyle='#1E272B';g.beginPath();
+  g.moveTo(X(0),Y(0));g.lineTo(X(crest.x),Y(H));g.lineTo(X(span),Y(H));g.lineTo(X(span),Y(0));
+  g.closePath();g.fill();
+  /* the sliding block */
+  g.fillStyle='rgba(229,139,78,.28)';g.beginPath();
+  g.moveTo(X(0),Y(0));g.lineTo(X(crackX),Y(H-zc));g.lineTo(X(crackX),Y(H));g.lineTo(X(crest.x),Y(H));
+  g.closePath();g.fill();
+  /* the failure plane */
+  g.strokeStyle='#E4553A';g.lineWidth=2.5;g.beginPath();
+  g.moveTo(X(0),Y(0));g.lineTo(X(crackX),Y(H-zc));g.stroke();
+  /* the tension crack, and water in it */
+  g.strokeStyle='#98A29C';g.lineWidth=2;g.beginPath();
+  g.moveTo(X(crackX),Y(H-zc));g.lineTo(X(crackX),Y(H));g.stroke();
+  if(zw>0){
+    g.strokeStyle='#7BA9D6';g.lineWidth=4;g.beginPath();
+    g.moveTo(X(crackX),Y(H-zc));g.lineTo(X(crackX),Y(H-zc+zw));g.stroke();
+  }
+  g.fillStyle='#69736E';g.font='11px ui-monospace,monospace';
+  g.fillText('ψp '+psiP+'°',X(crackX*0.45),Y(0)-6);
+  g.fillText('ψf '+psiF+'°',X(crest.x*0.3)-8,Y(H*0.55));
+  if(zw>0){g.fillStyle='#7BA9D6';g.fillText(zw+' m water',X(crackX)+6,Y(H-zc+zw/2));}
+}
+
+/* ---------- circular slip ----------
+   Slices under a trial circle. Fellenius ignores the forces between slices;
+   Bishop keeps their vertical component, which means FS appears on both sides
+   and has to be iterated.
+
+     Fellenius:  FS = SUM[c'l + (W cos a - u l) tan p] / SUM[W sin a]
+     Bishop:     FS = SUM[(c'b + (W - u b) tan p)/m_a] / SUM[W sin a]
+                 m_a = cos a (1 + tan a tan p / FS) */
+function groundY(x,H,betaDeg){
+  /* crest is flat at y = H for x <= 0; the face runs down to the toe at
+     x = H/tan(beta); flat at y = 0 beyond it */
+  var toe=H/Math.tan(betaDeg*D2R);
+  if(x<=0)return H;
+  if(x>=toe)return 0;
+  return H-x*Math.tan(betaDeg*D2R);
+}
+function makeSlices(xc,yc,R,H,betaDeg,nSlices){
+  /* where the circle cuts the ground, left and right, by bisection on the
+     signed difference between the ground and the circle's lower arc */
+  var below=function(x){
+    var dx=x-xc, inside=R*R-dx*dx;
+    if(inside<=0)return null;
+    return yc-Math.sqrt(inside);            /* the lower half of the circle */
+  };
+  var f=function(x){var b=below(x);return (b==null)?null:groundY(x,H,betaDeg)-b;};
+  var xL=xc-R, xR=xc+R;
+  /* scan for the two crossings of f = 0 */
+  var steps=400, prevX=xL, prevV=f(xL+1e-9), roots=[];
+  for(var i=1;i<=steps;i++){
+    var x=xL+(xR-xL)*i/steps;
+    var v=f(Math.min(x,xR-1e-9));
+    if(prevV!=null&&v!=null&&prevV*v<0){
+      var a=prevX,b=x;
+      for(var k=0;k<60;k++){
+        var mid=(a+b)/2, vm=f(mid);
+        if(vm==null)break;
+        if(vm*f(a)<=0)b=mid; else a=mid;
+      }
+      roots.push((a+b)/2);
+    }
+    prevX=x;prevV=v;
+  }
+  if(roots.length<2)return null;
+  var x1=roots[0], x2=roots[roots.length-1];
+  if(!(x2>x1))return null;
+  var n=nSlices||30, b=(x2-x1)/n, slices=[];
+  for(var s=0;s<n;s++){
+    var xm=x1+b*(s+0.5);
+    var top=groundY(xm,H,betaDeg), bot=below(xm);
+    if(bot==null)return null;
+    var h=top-bot;
+    if(h<=0)continue;
+    /* The base angle, positive where the base dips the way the mass is going.
+       This profile descends to the RIGHT, so the driving portion of the arc is
+       the part LEFT of the centre, where the surface descends rightward — hence
+       the negation. Without it every circle drives uphill, the sum comes out
+       negative, and both methods refuse to answer. */
+    var alpha=-Math.asin(Math.max(-1,Math.min(1,(xm-xc)/R)));
+    slices.push({x:xm, h:h, b:b, alpha:alpha, top:top, bot:bot});
+  }
+  return (slices.length>=3)?{slices:slices, x1:x1, x2:x2, xc:xc, yc:yc, R:R}:null;
+}
+function fellenius(sl,gamma,c,phiDeg,ru){
+  var p=phiDeg*D2R, numer=0, denom=0;
+  for(var i=0;i<sl.length;i++){
+    var s=sl[i], W=gamma*s.h*s.b, l=s.b/Math.cos(s.alpha);
+    var u=(ru||0)*gamma*s.h;
+    var N=W*Math.cos(s.alpha)-u*l;
+    numer+=c*l+Math.max(0,N)*Math.tan(p);
+    denom+=W*Math.sin(s.alpha);
+  }
+  return (denom>0)?{FS:numer/denom, driving:denom, resisting:numer}:null;
+}
+function bishop(sl,gamma,c,phiDeg,ru,seed){
+  var p=phiDeg*D2R, denom=0;
+  for(var i=0;i<sl.length;i++)denom+=gamma*sl[i].h*sl[i].b*Math.sin(sl[i].alpha);
+  if(!(denom>0))return null;
+  var FS=(seed>0)?seed:1.3, last=FS, iters=0;
+  for(var k=0;k<200;k++){
+    var numer=0;
+    for(var j=0;j<sl.length;j++){
+      var s=sl[j], W=gamma*s.h*s.b, u=(ru||0)*gamma*s.h;
+      var ma=Math.cos(s.alpha)*(1+Math.tan(s.alpha)*Math.tan(p)/FS);
+      if(Math.abs(ma)<1e-9)return null;
+      numer+=(c*s.b+Math.max(0,(W-u*s.b))*Math.tan(p))/ma;
+    }
+    last=FS;
+    FS=numer/denom;
+    iters=k+1;
+    if(Math.abs(FS-last)<1e-10)break;
+    if(!isFinite(FS)||FS>100||FS<0)return null;
+  }
+  /* the residual of its own equation — a Bishop that has not converged is not
+     an answer, and this is the only way to know */
+  var check=0;
+  for(var q=0;q<sl.length;q++){
+    var s2=sl[q], W2=gamma*s2.h*s2.b, u2=(ru||0)*gamma*s2.h;
+    var ma2=Math.cos(s2.alpha)*(1+Math.tan(s2.alpha)*Math.tan(p)/FS);
+    check+=(c*s2.b+Math.max(0,(W2-u2*s2.b))*Math.tan(p))/ma2;
+  }
+  return {FS:FS, iterations:iters, residual:Math.abs(check/denom-FS), driving:denom};
+}
+/* the undrained case has a closed form, and it is worth having because it can
+   be checked by hand: with phi = 0, FS = c R L / SUM(W x) */
+function undrainedArc(geom,gamma,c){
+  var sl=geom.slices, moment=0, arc=0;
+  for(var i=0;i<sl.length;i++){
+    var s=sl[i], W=gamma*s.h*s.b;
+    /* the lever arm has the same sense as the base angle above: mass upslope
+       of the centre is what drives the rotation */
+    moment+=W*(geom.xc-s.x);
+    arc+=s.b/Math.cos(s.alpha);
+  }
+  return (moment>0)?{FS:c*geom.R*arc/moment, arc:arc, moment:moment}:null;
+}
+function searchCircle(H,betaDeg,gamma,c,phiDeg,ru){
+  var toe=H/Math.tan(betaDeg*D2R);
+  var best=null;
+  /* a grid over centres above and behind the face, and radii that reach the toe */
+  for(var fx=-0.4;fx<=1.4;fx+=0.15){
+    for(var fy=1.0;fy<=2.6;fy+=0.2){
+      var xc=toe*fx, yc=H*fy;
+      for(var fr=0.9;fr<=2.4;fr+=0.1){
+        /* radii scaled to the centre's distance from the toe, so every trial
+           circle actually reaches the slope */
+        var R=Math.hypot(xc,yc)*fr;
+        var geom=makeSlices(xc,yc,R,H,betaDeg,30);
+        if(!geom)continue;
+        var bi=bishop(geom.slices,gamma,c,phiDeg,ru,best?best.bishop:1.3);
+        if(!bi||!isFinite(bi.FS))continue;
+        var fe=fellenius(geom.slices,gamma,c,phiDeg,ru);
+        if(!fe)continue;
+        if(!best||bi.FS<best.bishop)
+          best={bishop:bi.FS, fellenius:fe.FS, geom:geom, iterations:bi.iterations,
+                residual:bi.residual, xc:xc, yc:yc, R:R};
+      }
+    }
+  }
+  return best;
+}
+$('#sGo').onclick=function(){
+  var H=num('#sH'), be=num('#sB'), ga=num('#sG'), c=num('#sC'), p=num('#sP'), ru=num('#sR');
+  var best=searchCircle(H,be,ga,c,p,ru);
+  if(!best){$('#sOut').innerHTML='<p class="hint">No trial circle could be built on that geometry. '+
+    'Check the height and the slope angle.</p>';return;}
+  var dry=searchCircle(H,be,ga,c,p,0);
+  $('#sOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('<b>factor of safety — Bishop</b>',best.bishop.toFixed(3),fsColour(best.bishop)+' big')+
+    row('Fellenius, which is always lower',best.fellenius.toFixed(3),fsColour(best.fellenius))+
+    row('the difference',((best.bishop/best.fellenius-1)*100).toFixed(1)+' %','hl')+
+    row('critical circle centre',best.xc.toFixed(1)+', '+best.yc.toFixed(1)+' m')+
+    row('radius',best.R.toFixed(1)+' m')+
+    row('Bishop converged in',best.iterations+' iterations')+
+    row('residual on its own equation',best.residual.toExponential(2),
+        best.residual<1e-8?'good':'bad')+
+    '</div>'+
+    (dry?'<div class="card" style="gap:0;background:var(--lift);margin-top:9px">'+
+    row('with no pore pressure at all',dry.bishop.toFixed(3),fsColour(dry.bishop))+
+    row('<b>so this water costs</b>',
+        ((1-best.bishop/dry.bishop)*100).toFixed(0)+' % of the safety','hl big')+
+    '</div>':'')+
+    '<p class="hint" style="margin-top:7px"><b>Fellenius is always the lower of the two</b> because '+
+    'it throws away the forces between slices, and throwing away forces that help you is what makes '+
+    'a method conservative. The gap between them is typically five to fifteen per cent; if it is '+
+    'much larger here, the circle is deep and steep and neither method is comfortable.</p>'+
+    '<p class="hint" style="margin-top:7px">The search covers ordinary circles through the toe and '+
+    'below it. <b>It will not find a slip on a weak layer you have not told it about</b> — and in '+
+    'real ground that is usually where the failure goes.</p>';
+  drawCircle(H,be,best);
+};
+function drawCircle(H,betaDeg,best){
+  var cv=$('#scv');cv.style.display='block';
+  var g=cv.getContext('2d'),W=cv.width,Hc=cv.height,m=28;
+  g.clearRect(0,0,W,Hc);
+  var toe=H/Math.tan(betaDeg*D2R);
+  var spanX=Math.max(best.geom.x2,toe)*1.35+4, spanY=Math.max(H*1.3,best.yc*1.05);
+  var sc=Math.min((W-2*m)/(spanX+Math.abs(Math.min(0,best.geom.x1))),(Hc-2*m)/spanY);
+  var ox=Math.max(0,-best.geom.x1);
+  var X=function(x){return m+(x+ox)*sc;}, Y=function(y){return Hc-m-y*sc;};
+  /* the ground */
+  g.strokeStyle='#98A29C';g.lineWidth=2;g.beginPath();
+  g.moveTo(X(-ox),Y(H));g.lineTo(X(0),Y(H));g.lineTo(X(toe),Y(0));g.lineTo(X(spanX),Y(0));g.stroke();
+  /* the slip surface */
+  g.strokeStyle='#E4553A';g.lineWidth=2.5;g.beginPath();
+  for(var i=0;i<=120;i++){
+    var x=best.geom.x1+(best.geom.x2-best.geom.x1)*i/120;
+    var dx=x-best.xc, inside=best.R*best.R-dx*dx;
+    if(inside<=0)continue;
+    var y=best.yc-Math.sqrt(inside);
+    i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y));
+  }
+  g.stroke();
+  /* the slices */
+  g.strokeStyle='rgba(217,182,90,.35)';g.lineWidth=1;
+  best.geom.slices.forEach(function(s,i){
+    if(i%2)return;
+    g.beginPath();g.moveTo(X(s.x),Y(s.top));g.lineTo(X(s.x),Y(s.bot));g.stroke();
+  });
+  /* the centre */
+  g.fillStyle='#D9B65A';g.beginPath();g.arc(X(best.xc),Y(best.yc),4,0,Math.PI*2);g.fill();
+  g.fillStyle='#69736E';g.font='11px ui-monospace,monospace';
+  g.fillText('centre',X(best.xc)+7,Y(best.yc)+4);
+  g.fillStyle='#E4553A';g.fillText('FS '+best.bishop.toFixed(2),W-90,24);
+}
+
+/* ---------- what water does ---------- */
+$('#wGo').onclick=function(){
+  var be=num('#wB'), z=num('#wZ'), ga=num('#wG'), c=num('#wC'), p=num('#wP');
+  var cr=criticalSaturation(be,z,ga,c,p);
+  if(!cr){$('#wOut').innerHTML='<p class="hint">Check the slope angle and the depth.</p>';return;}
+  var body='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('dry',cr.dryFS.toFixed(3),fsColour(cr.dryFS))+
+    row('saturated to the surface',cr.wetFS.toFixed(3),fsColour(cr.wetFS));
+  if(cr.alreadyFailing)
+    body+=row('<b>it does not stand even dry</b>','—','bad big')+'</div>';
+  else if(cr.neverFails)
+    body+=row('<b>it stands even saturated</b>','—','good big')+'</div>';
+  else
+    body+=row('<b>it reaches FS = 1 when the water table is</b>',
+        (cr.m*100).toFixed(1)+' % of the way up','hl big')+
+      row('which is a water table',(cr.m*z).toFixed(2)+' m above the slip','hl')+
+      row('leaving only',((1-cr.m)*z).toFixed(2)+' m of unsaturated soil')+
+      '</div>';
+  /* three branches, because the arithmetic has three cases. A slope that fails
+     at 97 per cent saturation IS failed by water — saying otherwise underneath
+     a line that just said it reaches one is a contradiction on the page. */
+  body+='<p class="hint" style="margin-top:7px">'+
+    (cr.alreadyFailing?
+      '<b>It does not stand even dry</b>, so water is not the question here. Something is holding '+
+      'this slope that is not in the calculation, and nothing that is not in a calculation should '+
+      'be relied on.':
+     cr.neverFails?
+      '<b>Water alone cannot fail this slope on these parameters</b> — it still stands with the '+
+      'water table at the surface. Ask what else could change: a cut at the toe, a fill at the '+
+      'crest, or a friction angle lower than the one assumed.':
+     cr.m<0.35?
+      '<b>A rise of only '+(cr.m*z).toFixed(2)+' m ends this slope.</b> That is one heavy storm, or '+
+      'a blocked drain, and it is why the trigger so often looks trivial afterwards.':
+     cr.m<0.8?
+      '<b>It takes a substantial rise — '+(cr.m*z).toFixed(2)+' m — but a wet season will deliver '+
+      'it.</b> Slopes in this band are the ones that stand for years and then go.':
+      '<b>It takes very nearly full saturation.</b> That is a real but uncommon condition — a '+
+      'prolonged wet spell, or drainage that has stopped working. Keeping the water table down is '+
+      'the whole of the stabilisation here, and it is cheap.')+
+    '</p>';
+  $('#wOut').innerHTML=body;
+  drawWater(be,z,ga,c,p,cr);
+};
+function drawWater(be,z,ga,c,p,cr){
+  var cv=$('#wcv');cv.style.display='block';
+  var g=cv.getContext('2d'),W=cv.width,H=cv.height,m=52;
+  g.clearRect(0,0,W,H);
+  var pts=[];
+  for(var i=0;i<=100;i++){
+    var mm=i/100, r=infiniteSlope(be,z,ga,c,p,mm,0);
+    if(r)pts.push([mm,r.FS]);
+  }
+  if(!pts.length)return;
+  var y1=Math.max(2,Math.max.apply(null,pts.map(function(q){return q[1];}))*1.1);
+  var X=function(v){return m+v*(W-m-16);};
+  var Y=function(v){return H-m+16-v/y1*(H-m);};
+  g.strokeStyle='#2A3438';g.beginPath();g.moveTo(m,10);g.lineTo(m,H-m+16);g.lineTo(W-16,H-m+16);g.stroke();
+  g.strokeStyle='#E4553A';g.setLineDash([5,4]);g.beginPath();
+  g.moveTo(m,Y(1));g.lineTo(W-16,Y(1));g.stroke();g.setLineDash([]);
+  g.fillStyle='#E4553A';g.font='11px ui-monospace,monospace';g.fillText('FS = 1',W-70,Y(1)-6);
+  g.strokeStyle='#5CAA86';g.lineWidth=2.5;g.beginPath();
+  pts.forEach(function(q,i){i?g.lineTo(X(q[0]),Y(q[1])):g.moveTo(X(q[0]),Y(q[1]));});
+  g.stroke();
+  if(cr.m!=null&&!cr.neverFails&&!cr.alreadyFailing){
+    g.strokeStyle='#D9B65A';g.setLineDash([4,4]);g.beginPath();
+    g.moveTo(X(cr.m),10);g.lineTo(X(cr.m),H-m+16);g.stroke();g.setLineDash([]);
+    g.fillStyle='#D9B65A';g.fillText((cr.m*100).toFixed(0)+'%',X(cr.m)+5,24);
+  }
+  g.fillStyle='#69736E';
+  g.fillText('FS',8,20);g.fillText('fraction saturated',W-140,H-8);
+}
+
+var SIGNS=[
+ ['Trees leaning downslope, then straightening','Slow creep that has stopped, or paused. The bend records when it moved.'],
+ ['A crescent-shaped crack at the crest','The back scarp of a slip that has already started. The circle it belongs to is the slide.'],
+ ['Hummocky ground with no drainage pattern','An old landslide, probably ancient. Reactivating one is far easier than starting a new one.'],
+ ['Springs or wet ground in a line across the slope','A permeable layer over an impermeable one — and that contact is where the slip will go.'],
+ ['A fresh cut at the toe','The single commonest human trigger. The toe is where the resistance is, and it has been removed.'],
+ ['Fill tipped over the crest','The second commonest. Weight added exactly where it does most harm.'],
+ ['Bulging or heave at the toe','The slide is already moving and this is its foot. Do not stand there.'],
+ ['Fences and walls out of line','Displacement, measurable and datable if anyone photographed them before.'],
+ ['Dark, polished, striated clay in an exposure','A relict shear surface at RESIDUAL strength — which can be half the peak φ and is the reason old landslides move again.']
+];
+$('#signT').innerHTML=SIGNS.map(function(r){
+  return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('');
+$('#iGo').click();
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>

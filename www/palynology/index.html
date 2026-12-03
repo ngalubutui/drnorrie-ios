@@ -1,0 +1,1467 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Pollen Counter – Palynology Counts &amp; Pollen Diagrams | Dr. Norrie's Geology App</title>
+<meta name="description" content="Count pollen grains with one tap each, track the pollen sum and exotic markers, compute concentration and diversity, and draw a pollen diagram with zones. Free.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+  display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:20px}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:9px 14px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+main{flex:1;overflow-y:auto;padding:6px 14px 90px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:13px;display:flex;flex-direction:column;gap:10px}
+.card.live{border-color:rgba(92,170,134,.5)}
+.card.warn{border-color:rgba(229,139,78,.5);background:rgba(229,139,78,.06)}
+.card.hot{border-color:rgba(228,85,58,.55);background:rgba(228,85,58,.07)}
+.card.think{border-color:rgba(123,169,214,.45);background:rgba(123,169,214,.06)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:11px;background:var(--green);color:#08120D;font-family:var(--disp);
+  font-size:14.5px;width:100%;text-align:center;display:block}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:9px;font-size:12.5px}
+.btn.gold{background:var(--gold);color:#141005}
+.btn:disabled{opacity:.45}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px}
+.seg{display:flex;background:var(--lift);border-radius:9px;padding:3px;gap:3px;overflow-x:auto}
+.seg button{flex:1;min-width:72px;padding:9px 6px;border-radius:7px;font-size:11.5px;color:var(--ink3);
+  background:transparent;white-space:nowrap}
+.seg button.on{background:var(--surf);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:4px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:12.5px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--gold)}
+.row .v.big{font-size:18px;color:var(--ink)}
+.hint{font-size:11.5px;color:var(--ink3);line-height:1.5}.hint b{color:var(--ink2)}
+.teach{font-size:14px;line-height:1.55;color:var(--ink2)}.teach b{color:var(--ink)}
+input,select,textarea{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+  font-family:var(--mono);font-size:13.5px;padding:8px 9px}
+textarea{font-family:var(--ui);min-height:64px;resize:vertical}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+canvas{width:100%;border-radius:9px;background:#0A0E10;display:block}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+  text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.tag.o{background:rgba(229,139,78,.16);color:var(--oxide)}
+.tag.r{background:rgba(228,85,58,.16);color:var(--red)}
+.tag.b{background:rgba(123,169,214,.16);color:var(--blue)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+.big{font-family:var(--disp);font-size:30px;line-height:1.1;color:var(--gold)}
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11.5px}
+th{text-align:left;color:var(--ink3);font-weight:400;font-size:9.5px;letter-spacing:.09em;
+  text-transform:uppercase;padding:4px 5px;border-bottom:1px solid var(--line)}
+td{padding:4px 5px;border-bottom:1px solid rgba(42,52,56,.5);font-variant-numeric:tabular-nums}
+td.n{text-align:right}
+tr.sumin td:first-child{color:var(--ink)}
+tr.out td{color:var(--ink3)}
+/* the counting board — built for one hand, because the other is on the stage */
+#board{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
+.tx{background:var(--lift);border:1px solid var(--line);border-radius:9px;padding:9px 7px;
+  display:flex;flex-direction:column;gap:2px;align-items:flex-start;min-height:54px;text-align:left}
+.tx:active{background:var(--green);color:#08120D}
+.tx .nm{font-size:12px;line-height:1.2;font-style:italic}
+.tx .ct{font-family:var(--mono);font-size:15px;font-variant-numeric:tabular-nums;color:var(--gold)}
+.tx.zero .ct{color:var(--ink3)}
+.tx.mk{border-color:rgba(217,182,90,.5)}
+.tx.mk .nm{font-style:normal}
+.grp{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ink3);padding:6px 0 2px}
+.bar{height:5px;background:var(--lift);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);border-radius:3px;transition:width .25s}
+.bar i.over{background:var(--gold)}
+.pill{font-family:var(--mono);font-size:10px;padding:3px 7px;border-radius:4px;background:var(--lift);color:var(--ink2)}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/palynology/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Pollen Counter – Palynology Counts &amp; Pollen Diagrams | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Count pollen grains with one tap each, track the pollen sum and exotic markers, compute concentration and diversity, and draw a pollen diagram with zones. Free.">
+<meta property="og:url" content="https://drnorrie.org/palynology/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>Palynology</h1><span class="k" id="stat">no count yet</span></div>
+<main>
+
+<div class="seg" id="tab">
+  <button class="on" data-t="count">Count</button>
+  <button data-t="sum">The sum</button>
+  <button data-t="read">Read it</button>
+  <button data-t="conc">Concentration</button>
+  <button data-t="div">Diversity</button>
+  <button data-t="diag">Diagram</button>
+  <button data-t="zone">Zones</button>
+  <button data-t="key">Key</button>
+  <button data-t="prep">Preparation</button>
+</div>
+
+<!-- ============================ COUNT ============================ -->
+<div id="p-count" style="display:flex;flex-direction:column;gap:11px">
+
+  <div class="card">
+    <div class="g3">
+      <label class="f"><span>Sample</span><select id="cSample"></select></label>
+      <label class="f"><span>Depth cm</span><input id="cDepth" type="number" inputmode="decimal" placeholder="142"></label>
+      <label class="f"><span>Target sum</span><input id="cTarget" type="number" inputmode="numeric" value="300"></label>
+    </div>
+    <div class="g3">
+      <button class="btn ghost sm" id="cNew">New sample</button>
+      <button class="btn ghost sm" id="cUndo">Undo last</button>
+      <button class="btn ghost sm" id="cDel">Delete</button>
+    </div>
+  </div>
+
+  <div class="card live">
+    <div class="row"><span class="l">Pollen sum</span><span class="v big" id="cSum">0</span></div>
+    <div class="bar"><i id="cBar" style="width:0%"></i></div>
+    <div class="row"><span class="l">Taxa seen</span><span class="v" id="cTaxa">0</span></div>
+    <div class="row"><span class="l">Exotic marker</span><span class="v" id="cMark">0</span></div>
+    <div class="row"><span class="l">Last</span><span class="v" id="cLast">—</span></div>
+  </div>
+
+  <!-- the part that thinks while she counts -->
+  <div class="card think" id="cThink" style="display:none">
+    <span class="tag b"><i class="dot"></i>while you count</span>
+    <div class="teach" id="cThinkBody"></div>
+  </div>
+
+  <div class="card">
+    <label class="f"><span>Find a taxon</span><input id="cFind" placeholder="type to filter, or add a new name"></label>
+    <div class="g2">
+      <button class="btn ghost sm" id="cAdd">Add this name</button>
+      <button class="btn ghost sm" id="cShowAll">Show every taxon</button>
+    </div>
+    <div id="board"></div>
+  </div>
+
+  <div class="card">
+    <div class="hint"><b>One press is one grain.</b> The board keeps your own taxa at the top once you
+    have used them, so the list gets shorter as the slide goes on rather than longer. Everything is
+    saved as you go — you can close the phone mid-count and come back to it.</div>
+  </div>
+</div>
+
+<!-- ============================ THE SUM ============================ -->
+<div id="p-sum" style="display:none;flex-direction:column;gap:11px">
+  <div class="card">
+    <span class="tag g"><i class="dot"></i>the decision that matters most</span>
+    <div class="teach">A pollen diagram is a set of percentages, and a percentage needs a
+    denominator. <b>What goes into the sum is the most consequential choice in the whole exercise</b>,
+    and two workers who choose differently will draw different diagrams from the same slide.
+    The convention here is the usual one: terrestrial pollen in, everything else out. Change it if
+    your material calls for it, but change it deliberately.</div>
+    <div id="sumGroups"></div>
+  </div>
+
+  <div class="card">
+    <div class="row"><span class="l">Pollen sum</span><span class="v big" id="sTotal">0</span></div>
+    <div class="row"><span class="l">Trees and shrubs (AP)</span><span class="v" id="sAP">—</span></div>
+    <div class="row"><span class="l">Herbs (NAP)</span><span class="v" id="sNAP">—</span></div>
+    <div class="row"><span class="l">AP : NAP</span><span class="v hl" id="sRatio">—</span></div>
+    <div class="hint" id="sOpen"></div>
+  </div>
+
+  <div class="card">
+    <table id="sTable"></table>
+    <div class="hint">A taxon kept <b>out</b> of the sum is shown against the sum plus its own group —
+    a spore cannot sensibly be a percentage of a total it was excluded from.</div>
+  </div>
+  <button class="btn ghost sm" id="sShare">Share this count</button>
+</div>
+
+<!-- ============================ READ IT ============================ -->
+<div id="p-read" style="display:none;flex-direction:column;gap:11px">
+
+  <div class="card" id="rBiome">
+    <span class="tag g"><i class="dot"></i>nearest modern analogue</span>
+    <div id="rBiomeBody" class="teach">Count something first.</div>
+    <div class="hint">Matched by <b>squared chord distance</b> against reference assemblages —
+    the same measure used in the modern analogue technique. Below about 0.15 is a close analogue;
+    above 0.30 there is <b>no good modern equivalent</b>, which is itself a real and interesting
+    result rather than a failure.</div>
+  </div>
+
+  <div class="card" id="rHuman">
+    <span class="tag o"><i class="dot"></i>the human signal</span>
+    <div id="rHumanBody" class="teach"></div>
+    <div class="hint">The indicator set is Behre's: <i>Plantago lanceolata</i>, <i>Rumex</i>,
+    <i>Artemisia</i>, <i>Urtica</i>, <i>Centaurea cyanus</i> and cereal-type pollen. Cereal-type is
+    the strong one — grass pollen above about 40 µm with a thick annulus. <b>It is also the easiest
+    to over-call</b>, because several wild grasses reach that size.</div>
+  </div>
+
+  <div class="card" id="rRep">
+    <span class="tag o"><i class="dot"></i>what the percentages hide</span>
+    <div id="rRepBody" class="teach"></div>
+    <div class="hint">Pollen production and dispersal differ by more than an order of magnitude
+    between taxa, so <b>an assemblage is not a vegetation census</b>. The correction below uses
+    relative pollen productivity estimates, which are approximate and regionally variable — treat
+    the direction as reliable and the magnitude as indicative.</div>
+  </div>
+
+  <div class="card think">
+    <span class="tag b"><i class="dot"></i>ask about this assemblage</span>
+    <textarea id="rQ" placeholder="What would cause Corylus to fall while Alnus rises here?"></textarea>
+    <button class="btn sm" id="rAsk">Ask</button>
+    <div id="rAns" class="teach" style="display:none"></div>
+    <div class="hint" id="rLeft">The counts, percentages and diversity of the current sample are sent
+    with your question. <b>Nothing else leaves the phone</b> — no position, no notes, no photographs.</div>
+  </div>
+</div>
+
+<!-- ============================ CONCENTRATION ============================ -->
+<div id="p-conc" style="display:none;flex-direction:column;gap:11px">
+  <div class="card">
+    <span class="tag g"><i class="dot"></i>Stockmarr exotic marker</span>
+    <div class="teach">Percentages are relative, so they can only ever tell you about proportions.
+    <b>Concentration is the absolute number</b>, and it is the only way to tell a real decline from
+    a taxon being crowded out of the percentages by something else rising.</div>
+    <div class="g2">
+      <label class="f"><span>Tablet batch</span><input id="kBatch" type="number" inputmode="numeric" value="10679"></label>
+      <label class="f"><span>Tablets added</span><input id="kTabs" type="number" inputmode="decimal" value="1"></label>
+    </div>
+    <div class="g2">
+      <label class="f"><span>Sediment volume cm³</span><input id="kVol" type="number" inputmode="decimal" value="1"></label>
+      <label class="f"><span>Sedimentation cm/yr</span><input id="kRate" type="number" inputmode="decimal" placeholder="0.05"></label>
+    </div>
+  </div>
+  <div class="card live">
+    <div class="row"><span class="l">Concentration</span><span class="v big" id="kC">—</span></div>
+    <div class="row"><span class="l">95% interval</span><span class="v" id="kCI">—</span></div>
+    <div class="row"><span class="l">Relative error</span><span class="v hl" id="kErr">—</span></div>
+    <div class="row"><span class="l">Influx</span><span class="v" id="kInflux">—</span></div>
+    <div class="hint" id="kWord"></div>
+  </div>
+</div>
+
+<!-- ============================ DIVERSITY ============================ -->
+<div id="p-div" style="display:none;flex-direction:column;gap:11px">
+  <div class="card">
+    <span class="tag g"><i class="dot"></i>richness, corrected for effort</span>
+    <div class="teach">Count longer and you will find more taxa. That is arithmetic, not ecology.
+    <b>Rarefaction</b> asks how many taxa you would have seen had you stopped at a common count,
+    which is the only fair way to compare one sample with another.</div>
+    <canvas id="rareC" height="200"></canvas>
+    <label class="f"><span>Compare every sample at this count</span><input id="dBase" type="number" inputmode="numeric" value="300"></label>
+  </div>
+  <div class="card">
+    <div class="row"><span class="l">Counted</span><span class="v" id="dN">—</span></div>
+    <div class="row"><span class="l">Taxa observed</span><span class="v" id="dS">—</span></div>
+    <div class="row"><span class="l">Rarefied richness</span><span class="v big" id="dE">—</span></div>
+    <div class="row"><span class="l">Shannon H</span><span class="v" id="dH">—</span></div>
+    <div class="row"><span class="l">Evenness J</span><span class="v" id="dJ">—</span></div>
+    <div class="row"><span class="l">Hill N1 / N2</span><span class="v" id="dHill">—</span></div>
+    <div class="hint" id="dWord"></div>
+  </div>
+  <div class="card"><table id="dTable"></table></div>
+</div>
+
+<!-- ============================ DIAGRAM ============================ -->
+<div id="p-diag" style="display:none;flex-direction:column;gap:11px">
+  <div class="card">
+    <div class="g3">
+      <label class="f"><span>Min %</span><input id="gMin" type="number" inputmode="decimal" value="2"></label>
+      <label class="f"><span>Exaggeration</span><select id="gEx"><option value="0">none</option><option value="5">×5</option><option value="10" selected>×10</option></select></label>
+      <label class="f"><span>Order</span><select id="gOrd"><option value="group">by group</option><option value="abund">by abundance</option></select></label>
+    </div>
+    <canvas id="diagC" height="460"></canvas>
+    <div class="hint" id="gWord">A stratigraphic diagram needs at least two samples with depths.</div>
+    <button class="btn ghost sm" id="gShare">Share the diagram</button>
+  </div>
+</div>
+
+<!-- ============================ ZONES ============================ -->
+<div id="p-zone" style="display:none;flex-direction:column;gap:11px">
+  <div class="card">
+    <span class="tag g"><i class="dot"></i>CONISS, stratigraphically constrained</span>
+    <div class="teach">Samples are joined only to their neighbours, because a core has an order and
+    a zonation that ignores it is not a zonation. Distance is the chord distance on square-root
+    proportions; clusters join by the <b>smallest increase in within-zone sum of squares</b>.</div>
+    <canvas id="dendC" height="230"></canvas>
+    <label class="f"><span>Zones</span><input id="zK" type="number" inputmode="numeric" value="3" min="2"></label>
+  </div>
+  <div class="card">
+    <span class="tag b"><i class="dot"></i>how many are real</span>
+    <table id="zTable"></table>
+    <div class="hint">Compared against the <b>broken stick</b> model. A split that explains less than
+    a random partition would is not a zone boundary, however tidy it looks on the dendrogram.</div>
+  </div>
+  <div class="card" id="zNarr" style="display:none">
+    <span class="tag g"><i class="dot"></i>what changes at each boundary</span>
+    <div id="zNarrBody" class="teach"></div>
+  </div>
+</div>
+
+<!-- ============================ KEY ============================ -->
+<div id="p-key" style="display:none;flex-direction:column;gap:11px">
+  <div class="card">
+    <span class="tag g"><i class="dot"></i>what am I looking at</span>
+    <div class="teach">Pollen is keyed on <b>apertures first</b> — how many, and of what kind — then
+    on sculpture, then size. Get the aperture right and the field narrows to a handful.</div>
+    <label class="f"><span>Apertures</span><select id="kAp"></select></label>
+    <label class="f"><span>Sculpture</span><select id="kSc"></select></label>
+    <label class="f"><span>Longest axis µm</span><input id="kSz" type="number" inputmode="decimal" placeholder="28"></label>
+  </div>
+  <div class="card" id="kOut"></div>
+  <div class="card">
+    <div class="hint"><b>Two cautions that catch everyone.</b> Grains swell in glycerol and shrink in
+    silicone oil, so a size quoted without the mountant is nearly meaningless. And a crumpled or
+    folded grain can hide an aperture entirely — roll it before you call it inaperturate.</div>
+  </div>
+</div>
+
+<!-- ============================ PREPARATION ============================ -->
+<div id="p-prep" style="display:none;flex-direction:column;gap:11px">
+  <div class="card hot">
+    <span class="tag r"><i class="dot"></i>hydrofluoric acid</span>
+    <div class="teach"><b>HF dissolves silicate, and it dissolves you without hurting at the time.</b>
+    A splash on skin can be painless for hours while fluoride strips calcium from the blood; the
+    cardiac arrest that follows a large exposure is the usual cause of death, not the burn.
+    <b>Calcium gluconate gel must be in the room before the bottle is opened</b>, and somebody else
+    must know you are working. Never alone, never in a glass vessel, never without a face shield.</div>
+    <a href="/lab/" class="btn ghost sm" style="text-decoration:none">The full reagent hazards →</a>
+  </div>
+  <div class="card hot">
+    <span class="tag r"><i class="dot"></i>acetolysis</span>
+    <div class="teach">Acetic anhydride with concentrated sulphuric acid reacts <b>violently with
+    water</b>. Everything that touches the mixture must be dry — the sample must be washed through
+    glacial acetic acid first, and the tubes must be dry. A wet tube is how acetolysis mixtures end
+    up on the ceiling.</div>
+  </div>
+  <div class="card">
+    <span class="tag g"><i class="dot"></i>the order of operations</span>
+    <div id="prepSteps" class="teach"></div>
+  </div>
+  <div class="card">
+    <span class="tag o"><i class="dot"></i>the marker goes in FIRST</span>
+    <div class="teach">The <i>Lycopodium</i> tablet must be dissolved into the sample <b>before any
+    step that could lose material</b>. A marker added late counts only the losses after it arrived,
+    and the concentration it gives you will be wrong in a direction you cannot estimate.
+    Dissolve the tablet in dilute HCl, and record the batch number — it is printed on the tube and
+    it is the number the whole concentration rests on.</div>
+  </div>
+</div>
+<script src="/share.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/switcher.js"></script>
+<script src="/sense.js"></script>
+<script src="/comment.js"></script>
+<script>
+/* ===================== PALYNOLOGY =====================
+   The arithmetic in here was written and verified before any of it was drawn:
+   rarefaction against brute-force enumeration of every possible subsample,
+   CONISS against the Ward identity and against a sequence with boundaries
+   planted in it and then buried under real multinomial counting noise, the
+   broken stick against the harmonic sum that defines it. See the calibration
+   suite. Nothing below is checked against my own expectation of the answer. */
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s));};
+
+/* ---------------------------------------------------------------- taxa
+   Deliberately not a northern-European list. She worked in North America and
+   in Tanzania, and most of the world's palynology is done outside Europe.
+   rep = relative pollen productivity, Poaceae = 1. Above 1 is over-represented
+   in the trap and under-represented on the ground.                          */
+var TAXA=[
+ /* --- temperate and boreal trees --- */
+ {n:'Pinus',g:'AP',rep:5.0,t:['boreal','conifer']},
+ {n:'Picea',g:'AP',rep:2.0,t:['boreal','conifer']},
+ {n:'Abies',g:'AP',rep:1.0,t:['boreal','conifer']},
+ {n:'Tsuga',g:'AP',rep:1.5,t:['conifer']},
+ {n:'Larix',g:'AP',rep:0.4,t:['boreal','conifer']},
+ {n:'Cupressaceae',g:'AP',rep:1.2,t:['conifer','dry']},
+ {n:'Betula',g:'AP',rep:3.5,t:['boreal','pioneer']},
+ {n:'Alnus',g:'AP',rep:4.0,t:['wet']},
+ {n:'Corylus',g:'AP',rep:2.5,t:['temperate']},
+ {n:'Quercus',g:'AP',rep:1.8,t:['temperate']},
+ {n:'Fagus',g:'AP',rep:1.0,t:['temperate']},
+ {n:'Ulmus',g:'AP',rep:0.8,t:['temperate']},
+ {n:'Tilia',g:'AP',rep:0.5,t:['temperate','insect']},
+ {n:'Carpinus',g:'AP',rep:2.0,t:['temperate']},
+ {n:'Fraxinus',g:'AP',rep:0.7,t:['temperate']},
+ {n:'Acer',g:'AP',rep:0.2,t:['temperate','insect']},
+ {n:'Salix',g:'AP',rep:0.3,t:['wet','insect']},
+ {n:'Populus',g:'AP',rep:0.3,t:['wet','fragile']},
+ {n:'Juglans',g:'AP',rep:1.0,t:['temperate']},
+ {n:'Carya',g:'AP',rep:1.0,t:['temperate','namerica']},
+ {n:'Castanea',g:'AP',rep:0.6,t:['temperate']},
+ {n:'Olea',g:'AP',rep:1.2,t:['mediterranean']},
+ {n:'Pistacia',g:'AP',rep:0.6,t:['mediterranean']},
+ {n:'Ericaceae',g:'AP',rep:0.5,t:['heath','acid']},
+ /* --- tropical and African --- */
+ {n:'Podocarpus',g:'AP',rep:2.5,t:['afromontane','conifer']},
+ {n:'Juniperus procera',g:'AP',rep:2.0,t:['afromontane','conifer']},
+ {n:'Hagenia',g:'AP',rep:1.5,t:['afromontane']},
+ {n:'Celtis',g:'AP',rep:1.2,t:['tropical']},
+ {n:'Moraceae',g:'AP',rep:1.5,t:['tropical','forest']},
+ {n:'Alchornea',g:'AP',rep:1.5,t:['tropical','forest']},
+ {n:'Macaranga',g:'AP',rep:1.2,t:['tropical','pioneer']},
+ {n:'Combretaceae',g:'AP',rep:0.6,t:['savanna']},
+ {n:'Acalypha',g:'AP',rep:0.8,t:['tropical','disturbed']},
+ {n:'Elaeis',g:'AP',rep:0.7,t:['tropical','human']},
+ {n:'Syzygium',g:'AP',rep:0.5,t:['tropical','insect']},
+ {n:'Myrica',g:'AP',rep:1.5,t:['wet']},
+ {n:'Rhizophora',g:'AP',rep:2.0,t:['mangrove','coastal']},
+ /* --- herbs --- */
+ {n:'Poaceae',g:'NAP',rep:1.0,t:['open','grass']},
+ {n:'Cerealia-type',g:'NAP',rep:0.6,t:['human','crop']},
+ {n:'Cyperaceae',g:'NAP',rep:0.9,t:['wet','open']},
+ {n:'Artemisia',g:'NAP',rep:2.0,t:['dry','steppe','human']},
+ {n:'Amaranthaceae',g:'NAP',rep:1.5,t:['dry','saline','steppe']},
+ {n:'Asteraceae (tubuliflorae)',g:'NAP',rep:0.6,t:['open']},
+ {n:'Asteraceae (liguliflorae)',g:'NAP',rep:0.5,t:['open','disturbed']},
+ {n:'Plantago lanceolata',g:'NAP',rep:1.5,t:['human','pasture']},
+ {n:'Rumex',g:'NAP',rep:1.2,t:['human','disturbed']},
+ {n:'Urtica',g:'NAP',rep:1.0,t:['human','nitrogen']},
+ {n:'Centaurea cyanus',g:'NAP',rep:0.3,t:['human','arable']},
+ {n:'Ranunculaceae',g:'NAP',rep:0.5,t:['open']},
+ {n:'Caryophyllaceae',g:'NAP',rep:0.5,t:['open','dry']},
+ {n:'Apiaceae',g:'NAP',rep:0.4,t:['open','insect']},
+ {n:'Brassicaceae',g:'NAP',rep:0.4,t:['disturbed','insect']},
+ {n:'Fabaceae',g:'NAP',rep:0.2,t:['insect']},
+ {n:'Armeria',g:'NAP',rep:0.6,t:['coastal','saltmarsh']},
+ {n:'Ambrosia',g:'NAP',rep:2.5,t:['disturbed','namerica']},
+ {n:'Sarcobatus',g:'NAP',rep:1.8,t:['dry','saline','namerica']},
+ {n:'Ephedra',g:'NAP',rep:1.5,t:['dry','desert']},
+ /* --- spores --- */
+ {n:'Polypodiaceae (monolete)',g:'spore',rep:1.0,t:['fern']},
+ {n:'Pteridium',g:'spore',rep:1.5,t:['fern','fire','human']},
+ {n:'Dryopteris-type',g:'spore',rep:1.0,t:['fern']},
+ {n:'Osmunda',g:'spore',rep:0.8,t:['fern','wet']},
+ {n:'Selaginella',g:'spore',rep:0.8,t:['fern','wet']},
+ {n:'Sphagnum',g:'spore',rep:1.0,t:['bog','acid']},
+ {n:'Trilete spore indet.',g:'spore',rep:1.0,t:['fern']},
+ /* --- aquatics and algae --- */
+ {n:'Typha',g:'aquatic',rep:1.0,t:['wet']},
+ {n:'Nymphaea',g:'aquatic',rep:0.3,t:['open water']},
+ {n:'Potamogeton',g:'aquatic',rep:0.5,t:['open water']},
+ {n:'Myriophyllum',g:'aquatic',rep:0.5,t:['open water']},
+ {n:'Pediastrum',g:'aquatic',rep:1.0,t:['alga','open water']},
+ {n:'Botryococcus',g:'aquatic',rep:1.0,t:['alga','shallow']},
+ /* --- the rest --- */
+ {n:'Indeterminable',g:'indet',rep:1.0,t:['preservation']},
+ {n:'Corroded',g:'indet',rep:1.0,t:['preservation']},
+ {n:'Crumpled',g:'indet',rep:1.0,t:['preservation']},
+ {n:'Reworked (pre-Quaternary)',g:'indet',rep:1.0,t:['reworked']},
+ {n:'Charcoal fragment',g:'indet',rep:1.0,t:['fire']},
+ {n:'Lycopodium (marker)',g:'marker',rep:1.0,t:['marker']}
+];
+var GROUPS=[
+ {k:'AP',    label:'Trees and shrubs',  inSum:true},
+ {k:'NAP',   label:'Herbs',             inSum:true},
+ {k:'spore', label:'Spores',            inSum:false},
+ {k:'aquatic',label:'Aquatics and algae',inSum:false},
+ {k:'indet', label:'Indeterminable',    inSum:false},
+ {k:'marker',label:'Exotic marker',     inSum:false}
+];
+var TAXMAP={}; TAXA.forEach(function(t){TAXMAP[t.n]=t;});
+
+/* ------------------------------------------------- reference assemblages
+   Matched by squared chord distance, the modern analogue technique measure.
+   These are idealised, not a training set, so the honest reading is "which
+   of these is it nearest to, and is it near ANY of them".                  */
+var BIOMES=[
+ {n:'Boreal conifer forest', a:{'Pinus':40,'Picea':25,'Betula':18,'Alnus':6,'Poaceae':4,'Cyperaceae':4,'Artemisia':3}},
+ {n:'Temperate deciduous woodland', a:{'Quercus':28,'Corylus':16,'Ulmus':9,'Tilia':8,'Alnus':12,'Betula':8,'Poaceae':10,'Fraxinus':4,'Pinus':5}},
+ {n:'Open steppe or dry grassland', a:{'Artemisia':30,'Amaranthaceae':24,'Poaceae':26,'Asteraceae (tubuliflorae)':8,'Pinus':7,'Ephedra':5}},
+ {n:'Tundra or high alpine', a:{'Cyperaceae':26,'Poaceae':20,'Betula':15,'Salix':11,'Artemisia':10,'Ericaceae':11,'Caryophyllaceae':7}},
+ {n:'Mediterranean scrub', a:{'Quercus':28,'Olea':15,'Pistacia':8,'Poaceae':21,'Artemisia':11,'Amaranthaceae':8,'Pinus':9}},
+ {n:'Afromontane forest', a:{'Podocarpus':30,'Juniperus procera':15,'Olea':12,'Hagenia':8,'Poaceae':15,'Cyperaceae':10,'Celtis':6,'Myrica':4}},
+ {n:'Tropical lowland forest', a:{'Moraceae':26,'Alchornea':13,'Macaranga':10,'Celtis':11,'Elaeis':7,'Poaceae':10,'Syzygium':6,'Acalypha':6,'Cyperaceae':5}},
+ {n:'Savanna and wooded grassland', a:{'Poaceae':45,'Cyperaceae':12,'Combretaceae':11,'Acalypha':6,'Celtis':5,'Artemisia':4,'Amaranthaceae':7,'Podocarpus':4}},
+ {n:'Saltmarsh or coastal', a:{'Amaranthaceae':34,'Poaceae':26,'Cyperaceae':15,'Armeria':9,'Asteraceae (tubuliflorae)':6,'Pinus':6}},
+ {n:'Mangrove', a:{'Rhizophora':52,'Poaceae':14,'Cyperaceae':11,'Moraceae':8,'Elaeis':5,'Acalypha':4}},
+ {n:'Raised bog or mire', a:{'Cyperaceae':28,'Ericaceae':20,'Sphagnum':20,'Poaceae':11,'Betula':10,'Pinus':8}},
+ {n:'Cleared and farmed land', a:{'Poaceae':29,'Cerealia-type':12,'Plantago lanceolata':10,'Rumex':8,'Artemisia':8,'Urtica':5,'Quercus':8,'Betula':6,'Asteraceae (liguliflorae)':5,'Pteridium':6}}
+];
+var HUMAN=['Plantago lanceolata','Rumex','Urtica','Centaurea cyanus','Cerealia-type','Artemisia','Pteridium','Elaeis'];
+
+/* ================= the verified arithmetic ================= */
+function lgamma(x){
+  var g=[0.99999999999980993,676.5203681218851,-1259.1392167224028,
+         771.32342877765313,-176.61502916214059,12.507343278686905,
+         -0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+  if(x<0.5)return Math.log(Math.PI/Math.sin(Math.PI*x))-lgamma(1-x);
+  x-=1;var a=g[0],t=x+7.5;
+  for(var i=1;i<9;i++)a+=g[i]/(x+i);
+  return 0.5*Math.log(2*Math.PI)+(x+0.5)*Math.log(t)-t+Math.log(a);
+}
+function lchoose(n,k){if(k<0||k>n)return -Infinity;return lgamma(n+1)-lgamma(k+1)-lgamma(n-k+1);}
+function rarefy(counts,n){
+  var N=counts.reduce(function(a,b){return a+b;},0);
+  if(n>N||n<1)return null;
+  var e=0;
+  counts.forEach(function(Ni){
+    if(Ni<=0)return;
+    if(N-Ni<n){e+=1;return;}
+    e+=1-Math.exp(lchoose(N-Ni,n)-lchoose(N,n));
+  });
+  return e;
+}
+function diversity(counts){
+  var N=counts.reduce(function(a,b){return a+b;},0);
+  if(!N)return null;
+  var S=0,H=0,D=0;
+  counts.forEach(function(c){if(c<=0)return;S++;var p=c/N;H+=-p*Math.log(p);D+=p*p;});
+  return {N:N,S:S,H:H,J:S>1?H/Math.log(S):(S===1?1:0),
+          N1:Math.exp(H),N2:D>0?1/D:0,simpson:1-D};
+}
+function concentration(nF,nM,added,vol){
+  if(!(nM>0)||!(vol>0))return null;
+  var C=(nF/nM)*(added/vol);
+  var rse=Math.sqrt(1/Math.max(nF,1e-9)+1/nM);
+  return {C:C,rse:rse,lo:C*(1-1.96*rse),hi:C*(1+1.96*rse),
+          limiting:nM<nF?'marker':'fossil'};
+}
+function chordTransform(rows){
+  return rows.map(function(r){
+    var s=r.reduce(function(a,b){return a+b;},0)||1;
+    return r.map(function(v){return Math.sqrt(v/s);});
+  });
+}
+function centroid(rows,idx){
+  var m=rows[0].length,c=new Array(m);
+  for(var j=0;j<m;j++)c[j]=0;
+  idx.forEach(function(i){for(var j2=0;j2<m;j2++)c[j2]+=rows[i][j2];});
+  for(var j3=0;j3<m;j3++)c[j3]/=idx.length;
+  return c;
+}
+function dispersion(rows,idx){
+  var c=centroid(rows,idx),d=0;
+  idx.forEach(function(i){for(var j=0;j<rows[i].length;j++){var e=rows[i][j]-c[j];d+=e*e;}});
+  return d;
+}
+function coniss(rows){
+  var X=chordTransform(rows),n=X.length;
+  if(n<2)return null;
+  var cl=[],i;
+  for(i=0;i<n;i++)cl.push({idx:[i],disp:0});
+  var all=[];for(i=0;i<n;i++)all.push(i);
+  var merges=[],totalSS=dispersion(X,all);
+  while(cl.length>1){
+    var best=-1,bestCost=Infinity;
+    for(var k=0;k<cl.length-1;k++){
+      var joined=cl[k].idx.concat(cl[k+1].idx);
+      var cost=dispersion(X,joined)-cl[k].disp-cl[k+1].disp;
+      if(cost<bestCost){bestCost=cost;best=k;}
+    }
+    var ji=cl[best].idx.concat(cl[best+1].idx);
+    merges.push({at:best,cost:bestCost,size:ji.length,
+                 boundary:Math.max.apply(null,cl[best].idx)});
+    cl.splice(best,2,{idx:ji,disp:dispersion(X,ji)});
+  }
+  return {merges:merges,totalSS:totalSS,n:n};
+}
+function brokenStick(n){
+  var b=[];
+  for(var i=1;i<=n;i++){var s=0;for(var k=i;k<=n;k++)s+=1/k;b.push(s/n);}
+  return b;
+}
+function significantZones(con){
+  if(!con)return null;
+  var rev=con.merges.slice().reverse(),bs=brokenStick(con.n);
+  var out=[],nsig=0,still=true;
+  rev.forEach(function(m,i){
+    var p=m.cost/con.totalSS,ex=bs[i],sig=p>ex;
+    if(still&&sig)nsig=i+1;else still=false;
+    out.push({split:i+1,zones:i+2,explains:p,expected:ex,significant:sig});
+  });
+  return {table:out,zones:nsig+1};
+}
+function zoneBoundaries(con,k){
+  if(!con||k<2)return [];
+  return con.merges.slice(-(k-1)).map(function(m){return m.boundary;})
+            .sort(function(a,b){return a-b;});
+}
+/* squared chord distance — the modern analogue technique measure */
+function scd(a,b){
+  var keys={},d=0;
+  Object.keys(a).forEach(function(k){keys[k]=1;});
+  Object.keys(b).forEach(function(k){keys[k]=1;});
+  Object.keys(keys).forEach(function(k){
+    var x=Math.sqrt((a[k]||0)/100),y=Math.sqrt((b[k]||0)/100);
+    d+=(x-y)*(x-y);
+  });
+  return d;
+}
+
+/* ================= state ================= */
+var KEY='norrie.palyno';
+var ST={samples:[],cur:0,sumGroups:{AP:1,NAP:1,spore:0,aquatic:0,indet:0,marker:0},recent:[]};
+function load(){
+  /* mutate, never reassign: other modules hold a reference to this object */
+  try{
+    var s=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(s&&s.samples&&s.samples.length){
+      ST.samples=s.samples; ST.cur=Math.min(s.cur||0,s.samples.length-1);
+      if(s.sumGroups)ST.sumGroups=s.sumGroups;
+      ST.recent=s.recent||[];
+    }
+  }catch(e){}
+  if(!ST.samples.length)newSample(true);
+  if(!ST.sumGroups)ST.sumGroups={AP:1,NAP:1,spore:0,aquatic:0,indet:0,marker:0};
+  if(!ST.recent)ST.recent=[];
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(ST));}catch(e){}}
+function newSample(quiet){
+  ST.samples.push({label:'Sample '+(ST.samples.length+1),depth:null,
+                   counts:{},order:[],batch:10679,tabs:1,vol:1,rate:null});
+  ST.cur=ST.samples.length-1;
+  if(!quiet){save();renderAll();}
+}
+function cur(){return ST.samples[ST.cur];}
+function countsOf(s){return s.counts||{};}
+function sumOf(s){
+  var t=0;Object.keys(s.counts).forEach(function(k){
+    var tx=TAXMAP[k];var g=tx?tx.g:'NAP';
+    if(ST.sumGroups[g])t+=s.counts[k];});
+  return t;
+}
+function groupTotal(s,g){
+  var t=0;Object.keys(s.counts).forEach(function(k){
+    var tx=TAXMAP[k];if((tx?tx.g:'NAP')===g)t+=s.counts[k];});
+  return t;
+}
+function markersOf(s){return s.counts['Lycopodium (marker)']||0;}
+/* percentages, with an excluded group measured against the sum PLUS itself */
+function pctOf(s){
+  var sum=sumOf(s),out=[];
+  Object.keys(s.counts).forEach(function(k){
+    if(!s.counts[k])return;
+    var tx=TAXMAP[k]||{n:k,g:'NAP',rep:1,t:[]};
+    var inS=!!ST.sumGroups[tx.g];
+    var base=inS?sum:sum+groupTotal(s,tx.g);
+    out.push({name:k,n:s.counts[k],g:tx.g,rep:tx.rep||1,inSum:inS,
+              base:base,pct:base>0?100*s.counts[k]/base:0});
+  });
+  out.sort(function(a,b){return b.pct-a.pct;});
+  return out;
+}
+function sumPctMap(s){
+  var m={};pctOf(s).forEach(function(p){if(p.inSum)m[p.name]=p.pct;});
+  return m;
+}
+/* the arithmetic and the state, handed to the parts that draw */
+window.__PALY={
+  TAXA:TAXA, GROUPS:GROUPS, TAXMAP:TAXMAP, BIOMES:BIOMES, HUMAN:HUMAN, ST:ST,
+  lgamma:lgamma, lchoose:lchoose, rarefy:rarefy, diversity:diversity,
+  concentration:concentration, chordTransform:chordTransform, centroid:centroid,
+  dispersion:dispersion, coniss:coniss, brokenStick:brokenStick,
+  significantZones:significantZones, zoneBoundaries:zoneBoundaries, scd:scd,
+  load:load, save:save, newSample:newSample, cur:cur, sumOf:sumOf,
+  groupTotal:groupTotal, markersOf:markersOf, pctOf:pctOf, sumPctMap:sumPctMap
+};
+})();
+</script>
+<script>
+/* ===================== PALYNOLOGY, part two: what it says ===================== */
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s));};
+var A=window.__PALY;                       /* the arithmetic and the state */
+
+/* ---------------------------------------------------------- the board */
+function board(){
+  var s=A.cur(),el=$('#board'),f=($('#cFind').value||'').toLowerCase();
+  var used=Object.keys(s.counts).filter(function(k){return s.counts[k]>0;});
+  var list=A.TAXA.slice();
+  /* her own taxa float to the top, so the list shortens as the slide goes on */
+  list.sort(function(a,b){
+    var ua=used.indexOf(a.n)>=0?1:0, ub=used.indexOf(b.n)>=0?1:0;
+    if(ua!==ub)return ub-ua;
+    return 0;
+  });
+  if(f)list=list.filter(function(t){return t.n.toLowerCase().indexOf(f)>=0;});
+  else if(!window.__PALYSHOWALL)list=list.filter(function(t){
+    return used.indexOf(t.n)>=0 || t.g==='marker' ||
+           ['Pinus','Betula','Quercus','Alnus','Corylus','Poaceae','Cyperaceae',
+            'Artemisia','Amaranthaceae','Podocarpus','Moraceae','Indeterminable'].indexOf(t.n)>=0;
+  });
+  el.innerHTML=list.map(function(t){
+    var n=s.counts[t.n]||0;
+    return '<button class="tx'+(n?'':' zero')+(t.g==='marker'?' mk':'')+
+      '" data-n="'+esc(t.n)+'"><span class="nm">'+esc(t.n)+'</span>'+
+      '<span class="ct">'+n+'</span></button>';
+  }).join('');
+  $$('#board .tx').forEach(function(b){
+    b.onclick=function(){tap(b.dataset.n);};
+  });
+}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function tap(name){
+  var s=A.cur();
+  s.counts[name]=(s.counts[name]||0)+1;
+  s.order.push(name);
+  if(s.order.length>4000)s.order.shift();
+  A.save();
+  paintCount();
+  var b=document.querySelector('#board .tx[data-n="'+name.replace(/"/g,'\\"')+'"]');
+  if(b){var c=b.querySelector('.ct');if(c){c.textContent=s.counts[name];b.classList.remove('zero');}}
+}
+function undo(){
+  var s=A.cur();
+  if(!s.order.length)return;
+  var last=s.order.pop();
+  s.counts[last]=Math.max(0,(s.counts[last]||0)-1);
+  if(!s.counts[last])delete s.counts[last];
+  A.save();board();paintCount();
+}
+
+/* ------------------------------------------- the part that thinks live
+   This is the reason to count on a phone rather than a tally counter.    */
+function think(){
+  var s=A.cur(), sum=A.sumOf(s), mk=A.markersOf(s);
+  var target=parseFloat($('#cTarget').value)||300;
+  var counts=A.pctOf(s).filter(function(p){return p.inSum;}).map(function(p){return p.n;});
+  var out=[];
+  if(sum<25){
+    $('#cThink').style.display='none';return;
+  }
+  $('#cThink').style.display='flex';
+
+  /* 1. is the count enough? the slope of the rarefaction curve answers it */
+  if(sum>=40){
+    var here=A.rarefy(counts,sum), back=A.rarefy(counts,Math.max(1,sum-25));
+    var per100=(here-back)/25*100;
+    if(per100>1.5)
+      out.push('The richness curve is <b>still climbing</b> — another hundred grains would find '+
+        'roughly <b>'+per100.toFixed(1)+' more taxa</b>. This assemblage is not yet described.');
+    else if(per100>0.5)
+      out.push('The curve is <b>flattening</b>: another hundred grains would add about '+
+        per100.toFixed(1)+' taxa. You are close to having described it.');
+    else
+      out.push('The richness curve has <b>flattened</b>. Another hundred grains would add well under '+
+        'one taxon, so counting on will sharpen the percentages but tell you nothing new about what is here.');
+  }
+  /* 2. the marker, which is nearly always what limits the concentration */
+  if(mk>0){
+    var rse=Math.sqrt(1/Math.max(sum,1)+1/mk);
+    var need=Math.ceil(1/(Math.pow(rse/2,2)-1/Math.max(sum,1)));
+    out.push('Concentration currently carries <b>±'+(196*rse).toFixed(0)+'%</b> at 95%. '+
+      (mk<sum? 'The <b>marker</b> is what limits it, not the pollen'+
+        (isFinite(need)&&need>mk&&need<100000?' — about <b>'+need+'</b> marker grains would halve the error':'')+'.'
+       : 'The pollen count is the limiting one here, which is unusual.'));
+  } else if(sum>150){
+    out.push('No <b>exotic marker</b> counted yet. Without it this slide can give percentages but '+
+      '<b>no concentration and no influx</b>, so a fall in one taxon can never be told from a rise in another.');
+  }
+  /* 3. dominance — the hidden small sum */
+  var pc=A.pctOf(s).filter(function(p){return p.inSum;});
+  if(pc.length&&pc[0].pct>55){
+    var rest=sum-pc[0].n;
+    out.push('<b>'+esc(pc[0].name)+'</b> is taking '+pc[0].pct.toFixed(0)+'% of the sum, so everything '+
+      'else is being described by only <b>'+rest+' grains</b>. Consider counting to a larger sum, or '+
+      'excluding it and saying so.');
+  }
+  /* 4. preservation */
+  var ind=A.groupTotal(s,'indet');
+  if(ind>0&&sum>0&&ind/(sum+ind)>0.15)
+    out.push('<b>'+(100*ind/(sum+ind)).toFixed(0)+'% indeterminable.</b> Above about 15% the assemblage '+
+      'is being filtered by preservation, and thin-walled taxa are the ones going missing.');
+  /* 5. reworking */
+  if(s.counts['Reworked (pre-Quaternary)']>0)
+    out.push('Reworked pre-Quaternary grains are present — <b>the catchment is eroding older sediment</b>, '+
+      'and a proportion of everything else may be reworked too.');
+  /* 6. progress */
+  if(sum<target)
+    out.push('<b>'+(target-sum)+'</b> to your target of '+target+'.');
+  $('#cThinkBody').innerHTML=out.join(' ');
+}
+function paintCount(){
+  var s=A.cur(),sum=A.sumOf(s),mk=A.markersOf(s);
+  var target=parseFloat($('#cTarget').value)||300;
+  $('#cSum').textContent=sum;
+  $('#cTaxa').textContent=A.pctOf(s).filter(function(p){return p.inSum;}).length;
+  $('#cMark').textContent=mk;
+  $('#cLast').textContent=s.order.length?s.order[s.order.length-1]:'—';
+  var pctBar=Math.min(100,100*sum/Math.max(1,target));
+  var bar=$('#cBar');bar.style.width=pctBar+'%';
+  bar.classList.toggle('over',sum>=target);
+  $('#stat').textContent=sum?(sum+' grains · '+ST_label()):'no count yet';
+  think();
+}
+function ST_label(){var s=A.cur();return s.depth!=null?(s.depth+' cm'):s.label;}
+
+/* ---------------------------------------------------------- the sum tab */
+function paintSum(){
+  var s=A.cur(),sum=A.sumOf(s);
+  $('#sumGroups').innerHTML=A.GROUPS.map(function(g){
+    return '<label class="row" style="cursor:pointer"><span class="l">'+esc(g.label)+
+      ' <span class="pill">'+A.groupTotal(s,g.k)+'</span></span>'+
+      '<span class="v"><input type="checkbox" data-g="'+g.k+'" style="width:auto"'+
+      (A.ST.sumGroups[g.k]?' checked':'')+'> in the sum</span></label>';
+  }).join('');
+  $$('#sumGroups input').forEach(function(i){
+    i.onchange=function(){A.ST.sumGroups[i.dataset.g]=i.checked?1:0;A.save();
+      if(window.__PALYRENDER)window.__PALYRENDER();};
+  });
+  var ap=A.groupTotal(s,'AP'),nap=A.groupTotal(s,'NAP');
+  $('#sTotal').textContent=sum;
+  $('#sAP').textContent=sum?ap+'  ('+(100*ap/sum).toFixed(1)+'%)':'—';
+  $('#sNAP').textContent=sum?nap+'  ('+(100*nap/sum).toFixed(1)+'%)':'—';
+  $('#sRatio').textContent=(ap&&nap)?(ap/nap).toFixed(2):'—';
+  var apPct=sum?100*ap/sum:0;
+  $('#sOpen').innerHTML=!sum?'':
+    apPct>80?'Above 80% tree pollen: <b>closed forest</b>, or a site so small that the local canopy drowns everything else.':
+    apPct>50?'<b>Woodland with openings.</b> The herb curve is doing real work at this ratio.':
+    apPct>20?'<b>Open woodland or scattered trees.</b> ':
+    '<b>Open ground.</b> Below about 20% tree pollen, most of what arboreal pollen there is may have blown in from far away — Pinus especially travels.';
+  var pc=A.pctOf(s);
+  $('#sTable').innerHTML='<tr><th>Taxon</th><th class="n">n</th><th class="n">%</th><th class="n">of</th></tr>'+
+    pc.map(function(p){
+      return '<tr class="'+(p.inSum?'sumin':'out')+'"><td>'+esc(p.name)+'</td>'+
+        '<td class="n">'+p.n+'</td><td class="n">'+p.pct.toFixed(1)+'</td>'+
+        '<td class="n">'+p.base+'</td></tr>';
+    }).join('');
+}
+
+/* ---------------------------------------------------------- read it */
+function paintRead(){
+  var s=A.cur(),sum=A.sumOf(s);
+  if(sum<20){
+    $('#rBiomeBody').innerHTML='Count at least twenty grains and this will start to mean something.';
+    $('#rHumanBody').innerHTML='';$('#rRepBody').innerHTML='';return;
+  }
+  var mine=A.sumPctMap(s);
+  var scored=A.BIOMES.map(function(b){return {n:b.n,d:A.scd(mine,b.a)};})
+                     .sort(function(a,b){return a.d-b.d;});
+  var best=scored[0];
+  var verdict=best.d<0.15?'a <b>close</b> match':best.d<0.30?'a <b>fair</b> match':'<b>no good modern match</b>';
+  $('#rBiomeBody').innerHTML=
+    'Nearest reference assemblage: <b style="color:var(--gold)">'+esc(best.n)+'</b> — '+verdict+
+    ' (squared chord distance '+best.d.toFixed(3)+').<br><br>'+
+    scored.slice(1,4).map(function(x){
+      return '<span class="pill">'+esc(x.n)+' &nbsp;'+x.d.toFixed(3)+'</span>';}).join(' ')+
+    (best.d>=0.30?'<br><br>A distance this large usually means one of three things: a <b>no-analogue '+
+      'assemblage</b>, a strong local over-representation from the basin itself, or a flora these '+
+      'reference sets simply do not cover. All three are worth knowing.':'');
+
+  /* the human signal */
+  var hits=A.HUMAN.map(function(h){return {n:h,p:mine[h]||0};}).filter(function(x){return x.p>0;});
+  var cer=mine['Cerealia-type']||0, pl=mine['Plantago lanceolata']||0;
+  var hb=[];
+  if(!hits.length)hb.push('None of the indicator taxa are present. That is <b>not</b> evidence of absence of people — '+
+    'it is evidence that this particular set of indicators is absent.');
+  else{
+    hb.push('Present: '+hits.map(function(x){return '<b>'+esc(x.n)+'</b> '+x.p.toFixed(1)+'%';}).join(', ')+'.');
+    if(cer>=0.5)hb.push('<b style="color:var(--oxide)">Cereal-type pollen at '+cer.toFixed(1)+'% is a strong '+
+      'statement.</b> Cereal pollen travels very poorly, so even a fraction of a percent usually means '+
+      'cultivation within a few hundred metres. Check the annulus and the size before you commit to it.');
+    if(pl>=2&&cer<0.5)hb.push('<i>Plantago lanceolata</i> above 2% without cereals is the classic <b>pasture</b> '+
+      'signature rather than arable.');
+    if((mine['Ulmus']||0)<1&&pl>1)hb.push('Low <i>Ulmus</i> with ribwort plantain present is the shape of a '+
+      '<b>landnam</b> horizon. Charcoal and a concentration record would test it.');
+  }
+  $('#rHumanBody').innerHTML=hb.join(' ');
+
+  /* representation correction */
+  var pc=A.pctOf(s).filter(function(p){return p.inSum&&p.pct>0;});
+  var corr=pc.map(function(p){return {name:p.name,pct:p.pct,c:p.pct/(p.rep||1)};});
+  var ct=corr.reduce(function(a,x){return a+x.c;},0)||1;
+  corr.forEach(function(x){x.c=100*x.c/ct;});
+  corr.sort(function(a,b){return (b.c-b.pct)-(a.c-a.pct);});
+  var up=corr.filter(function(x){return x.c-x.pct>1.5;}).slice(0,4);
+  var dn=corr.slice().sort(function(a,b){return (a.c-a.pct)-(b.c-b.pct);})
+             .filter(function(x){return x.pct-x.c>1.5;}).slice(0,4);
+  var rb=[];
+  if(up.length)rb.push('Almost certainly <b>commoner on the ground than in the count</b>: '+
+    up.map(function(x){return '<b>'+esc(x.name)+'</b> ('+x.pct.toFixed(1)+'% counted → about '+
+      x.c.toFixed(1)+'% of the vegetation)';}).join(', ')+'.');
+  if(dn.length)rb.push('And <b>over-stated by the count</b>: '+
+    dn.map(function(x){return '<b>'+esc(x.name)+'</b> ('+x.pct.toFixed(1)+'% → about '+
+      x.c.toFixed(1)+'%)';}).join(', ')+'.');
+  if(!rb.length)rb.push('Nothing in this assemblage is badly distorted by differential pollen production.');
+  rb.push('<br><br>The classic trap: <b>a few per cent of <i>Tilia</i> or <i>Acer</i> can mean as much '+
+    'standing timber as a large percentage of <i>Betula</i> or <i>Alnus</i></b>, because insect-pollinated '+
+    'trees barely shed into the record at all.');
+  $('#rRepBody').innerHTML=rb.join(' ');
+}
+
+/* ---------------------------------------------------------- concentration */
+function paintConc(){
+  var s=A.cur();
+  s.batch=parseFloat($('#kBatch').value)||0;
+  s.tabs=parseFloat($('#kTabs').value)||0;
+  s.vol=parseFloat($('#kVol').value)||0;
+  s.rate=parseFloat($('#kRate').value)||null;
+  A.save();
+  var sum=A.sumOf(s),mk=A.markersOf(s),added=s.batch*s.tabs;
+  var c=A.concentration(sum,mk,added,s.vol);
+  if(!c){
+    $('#kC').textContent='—';$('#kCI').textContent='—';$('#kErr').textContent='—';$('#kInflux').textContent='—';
+    $('#kWord').innerHTML=mk?'Give the tablet batch, how many tablets, and the volume.':
+      '<b>No marker counted.</b> Concentration needs the exotic spike — count <i>Lycopodium</i> on the board.';
+    return;
+  }
+  $('#kC').textContent=Math.round(c.C).toLocaleString()+' /cm³';
+  $('#kCI').textContent=Math.round(c.lo).toLocaleString()+' – '+Math.round(c.hi).toLocaleString();
+  $('#kErr').textContent='±'+(196*c.rse).toFixed(0)+'%';
+  var inf=s.rate?c.C*s.rate:null;
+  $('#kInflux').textContent=inf!=null?Math.round(inf).toLocaleString()+' /cm²/yr':'needs a sedimentation rate';
+  $('#kWord').innerHTML='The <b>'+c.limiting+'</b> count is what limits this figure. '+
+    (c.limiting==='marker'
+      ? 'Counting more marker grains is the cheapest way to tighten it — they are quick to recognise and you '+
+        'are looking at them anyway.'
+      : 'Unusually, the pollen count is the limiting one; more pollen would tighten it.');
+}
+
+/* ---------------------------------------------------------- diversity */
+function paintDiv(){
+  var s=A.cur();
+  var counts=A.pctOf(s).filter(function(p){return p.inSum;}).map(function(p){return p.n;});
+  var d=A.diversity(counts);
+  var base=parseInt($('#dBase').value,10)||300;
+  if(!d){$('#dN').textContent='—';$('#dWord').textContent='';drawRare(null);return;}
+  $('#dN').textContent=d.N;$('#dS').textContent=d.S;
+  var e=d.N>=base?A.rarefy(counts,base):null;
+  $('#dE').textContent=e!=null?e.toFixed(2)+' at '+base:'count to '+base+' first';
+  $('#dH').textContent=d.H.toFixed(3);
+  $('#dJ').textContent=d.J.toFixed(3);
+  $('#dHill').textContent=d.N1.toFixed(2)+' / '+d.N2.toFixed(2);
+  $('#dWord').innerHTML='<b>N1</b> is the number of "common" taxa and <b>N2</b> the number of very '+
+    'abundant ones. When N1 and N2 are close the assemblage is even; when N1 is far larger, a long '+
+    'tail of rare taxa is carrying the richness — and a long tail is exactly what a short count misses.';
+  /* every sample at a common base, which is the only fair comparison */
+  var rows=A.ST.samples.map(function(sm){
+    var cc=[];Object.keys(sm.counts).forEach(function(k){
+      var tx=A.TAXMAP[k];if(A.ST.sumGroups[tx?tx.g:'NAP'])cc.push(sm.counts[k]);});
+    var N=cc.reduce(function(a,b){return a+b;},0);
+    var dd=A.diversity(cc);
+    return {label:sm.depth!=null?sm.depth+' cm':sm.label,N:N,S:dd?dd.S:0,
+            E:N>=base?A.rarefy(cc,base):null,H:dd?dd.H:0};
+  });
+  $('#dTable').innerHTML='<tr><th>Sample</th><th class="n">n</th><th class="n">taxa</th>'+
+    '<th class="n">E(S<sub>'+base+'</sub>)</th><th class="n">H</th></tr>'+
+    rows.map(function(r){
+      return '<tr><td>'+esc(r.label)+'</td><td class="n">'+r.N+'</td><td class="n">'+r.S+'</td>'+
+        '<td class="n">'+(r.E!=null?r.E.toFixed(1):'—')+'</td><td class="n">'+r.H.toFixed(2)+'</td></tr>';
+    }).join('');
+  drawRare(counts);
+}
+function drawRare(counts){
+  var c=$('#rareC');if(!c)return;
+  var W=c.clientWidth||340,DPR=Math.min(2,window.devicePixelRatio||1),H=200;
+  c.width=W*DPR;c.height=H*DPR;
+  var g=c.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);
+  g.fillStyle='#0A0E10';g.fillRect(0,0,W,H);
+  if(!counts||!counts.length)return;
+  var N=counts.reduce(function(a,b){return a+b;},0);
+  if(N<5)return;
+  var pad={l:34,r:10,t:12,b:24};
+  var pts=[],step=Math.max(1,Math.round(N/60));
+  for(var n=1;n<=N;n+=step)pts.push([n,A.rarefy(counts,n)]);
+  if(pts[pts.length-1][0]!==N)pts.push([N,A.rarefy(counts,N)]);
+  var maxE=pts[pts.length-1][1];
+  var X=function(n){return pad.l+(W-pad.l-pad.r)*n/N;};
+  var Y=function(e){return H-pad.b-(H-pad.t-pad.b)*e/Math.max(1,maxE*1.08);};
+  g.strokeStyle='#2A3438';g.lineWidth=1;
+  [0,0.25,0.5,0.75,1].forEach(function(f){
+    var y=Y(maxE*1.08*f);g.beginPath();g.moveTo(pad.l,y);g.lineTo(W-pad.r,y);g.stroke();});
+  g.strokeStyle='#5CAA86';g.lineWidth=2;g.beginPath();
+  pts.forEach(function(p,i){i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1]));});
+  g.stroke();
+  g.fillStyle='#69736E';g.font='9px ui-monospace,monospace';
+  g.fillText('0',pad.l-6,H-pad.b+12);
+  g.fillText(String(N),W-pad.r-14,H-pad.b+12);
+  g.fillText(maxE.toFixed(0),4,Y(maxE)+3);
+  g.fillText('taxa',4,pad.t+6);
+  g.fillText('grains counted',W/2-28,H-4);
+}
+window.__PALY2={board:board,paintCount:paintCount,paintSum:paintSum,paintRead:paintRead,
+  paintConc:paintConc,paintDiv:paintDiv,undo:undo,esc:esc,drawRare:drawRare};
+})();
+</script>
+<script>
+/* ============ PALYNOLOGY, part three: the diagram, the zones, the key ============ */
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s));};
+var A=window.__PALY, B=window.__PALY2, esc=B.esc;
+
+/* samples that actually carry a depth, in stratigraphic order */
+function ordered(){
+  return A.ST.samples.map(function(s,i){return {s:s,i:i};})
+    .filter(function(x){return x.s.depth!=null&&A.sumOf(x.s)>0;})
+    .sort(function(a,b){return a.s.depth-b.s.depth;});
+}
+function matrix(rows,taxa){
+  return rows.map(function(x){
+    return taxa.map(function(t){return x.s.counts[t]||0;});
+  });
+}
+function taxaAcross(rows,minPct){
+  var seen={};
+  rows.forEach(function(x){
+    A.pctOf(x.s).forEach(function(p){
+      if(p.inSum&&p.pct>=minPct)seen[p.name]=Math.max(seen[p.name]||0,p.pct);
+    });
+  });
+  var list=Object.keys(seen);
+  var ord=$('#gOrd')?$('#gOrd').value:'group';
+  if(ord==='abund')list.sort(function(a,b){return seen[b]-seen[a];});
+  else list.sort(function(a,b){
+    var ga=A.TAXMAP[a]?A.TAXMAP[a].g:'NAP', gb=A.TAXMAP[b]?A.TAXMAP[b].g:'NAP';
+    var oa=['AP','NAP','spore','aquatic','indet'].indexOf(ga);
+    var ob=['AP','NAP','spore','aquatic','indet'].indexOf(gb);
+    if(oa!==ob)return oa-ob;
+    return seen[b]-seen[a];
+  });
+  return list;
+}
+
+/* ------------------------------------------------------- the diagram */
+function paintDiag(){
+  var rows=ordered(), c=$('#diagC');
+  var minPct=parseFloat($('#gMin').value)||0;
+  var ex=parseFloat($('#gEx').value)||0;
+  if(rows.length<2){
+    $('#gWord').innerHTML='A stratigraphic diagram needs at least <b>two samples with depths</b>. '+
+      'Give each sample its depth on the Count tab.';
+    var g0=c.getContext('2d');c.width=c.clientWidth;c.height=60;
+    g0.fillStyle='#0A0E10';g0.fillRect(0,0,c.width,60);return;
+  }
+  var taxa=taxaAcross(rows,minPct);
+  if(!taxa.length){$('#gWord').textContent='Nothing reaches '+minPct+'%.';return;}
+  var W=c.clientWidth||340, DPR=Math.min(2,window.devicePixelRatio||1);
+  var colW=Math.max(46,Math.min(78,(W-56)/Math.min(taxa.length,6)));
+  var need=56+taxa.length*colW;
+  var H=Math.max(300,60+rows.length*26+90);
+  c.width=Math.max(W,need)*DPR; c.height=H*DPR;
+  c.style.width='100%';
+  var g=c.getContext('2d'); g.setTransform(DPR,0,0,DPR,0,0);
+  var CW=Math.max(W,need);
+  g.fillStyle='#0A0E10'; g.fillRect(0,0,CW,H);
+  var padT=86, padB=18, padL=50;
+  var d0=rows[0].s.depth, d1=rows[rows.length-1].s.depth;
+  var Y=function(d){return padT+(H-padT-padB)*(d-d0)/Math.max(1e-9,(d1-d0));};
+
+  /* zone bands behind everything, if a zonation exists */
+  var con=rows.length>2?A.coniss(matrix(rows,taxa)):null;
+  var k=parseInt($('#zK')?$('#zK').value:3,10)||3;
+  if(con&&k>1){
+    var bnd=A.zoneBoundaries(con,Math.min(k,rows.length));
+    g.strokeStyle='rgba(217,182,90,.45)';g.lineWidth=1;g.setLineDash([4,3]);
+    bnd.forEach(function(b){
+      if(b<0||b>=rows.length-1)return;
+      var y=(Y(rows[b].s.depth)+Y(rows[b+1].s.depth))/2;
+      g.beginPath();g.moveTo(padL-8,y);g.lineTo(CW-4,y);g.stroke();
+    });
+    g.setLineDash([]);
+  }
+  /* depth axis */
+  g.fillStyle='#69736E';g.font='9px ui-monospace,monospace';
+  rows.forEach(function(x){
+    var y=Y(x.s.depth);
+    g.fillText(String(x.s.depth),4,y+3);
+    g.strokeStyle='rgba(42,52,56,.7)';g.beginPath();g.moveTo(padL-6,y);g.lineTo(CW-4,y);g.stroke();
+  });
+  g.save();g.translate(12,padT-14);g.fillStyle='#98A29C';g.font='9px ui-monospace,monospace';
+  g.fillText('cm',0,0);g.restore();
+
+  var GC={AP:'#5CAA86',NAP:'#D9B65A',spore:'#7BA9D6',aquatic:'#4E9BE5',indet:'#69736E'};
+  taxa.forEach(function(t,ti){
+    var x0=padL+ti*colW;
+    var grp=A.TAXMAP[t]?A.TAXMAP[t].g:'NAP';
+    var col=GC[grp]||'#5CAA86';
+    var maxP=0;
+    rows.forEach(function(x){
+      var p=A.pctOf(x.s).filter(function(q){return q.name===t;})[0];
+      maxP=Math.max(maxP,p?p.pct:0);
+    });
+    var scale=Math.max(5,Math.ceil(maxP/5)*5);
+    var w=colW-10;
+    /* the exaggerated ghost behind, so rare taxa are visible at all */
+    if(ex>1){
+      g.fillStyle=col+'33';
+      g.beginPath();g.moveTo(x0,Y(d0));
+      rows.forEach(function(x){
+        var p=A.pctOf(x.s).filter(function(q){return q.name===t;})[0];
+        var v=Math.min(scale,(p?p.pct:0)*ex);
+        g.lineTo(x0+w*v/scale,Y(x.s.depth));
+      });
+      g.lineTo(x0,Y(d1));g.closePath();g.fill();
+    }
+    g.fillStyle=col+'cc';
+    g.beginPath();g.moveTo(x0,Y(d0));
+    rows.forEach(function(x){
+      var p=A.pctOf(x.s).filter(function(q){return q.name===t;})[0];
+      g.lineTo(x0+w*(p?p.pct:0)/scale,Y(x.s.depth));
+    });
+    g.lineTo(x0,Y(d1));g.closePath();g.fill();
+    g.strokeStyle='#2A3438';g.lineWidth=1;
+    g.beginPath();g.moveTo(x0,padT-4);g.lineTo(x0,H-padB);g.stroke();
+    /* name, written up the page as on a real diagram */
+    g.save();
+    g.translate(x0+9,padT-8);g.rotate(-Math.PI/3);
+    g.fillStyle='#ECE9DE';g.font='italic 10px system-ui,sans-serif';
+    g.fillText(t.length>22?t.slice(0,21)+'…':t,0,0);
+    g.restore();
+    g.fillStyle='#69736E';g.font='8px ui-monospace,monospace';
+    g.fillText(scale+'%',x0,H-6);
+  });
+  $('#gWord').innerHTML=rows.length+' samples, '+taxa.length+' taxa at or above '+minPct+'%. '+
+    (ex>1?'The pale silhouette behind each curve is <b>×'+ex+' exaggeration</b> — it is there so a '+
+      'taxon at half a per cent is visible at all, and it is <b>not</b> the data.':'')+
+    ' Each curve carries its own scale, printed at the foot.';
+}
+
+/* ------------------------------------------------------- the zones */
+function paintZone(){
+  var rows=ordered();
+  if(rows.length<3){
+    $('#zTable').innerHTML='<tr><td>Zonation needs at least three samples with depths.</td></tr>';
+    var c0=$('#dendC');var g0=c0.getContext('2d');c0.width=c0.clientWidth;c0.height=60;
+    g0.fillStyle='#0A0E10';g0.fillRect(0,0,c0.width,60);
+    $('#zNarr').style.display='none';return;
+  }
+  var taxa=taxaAcross(rows,0);
+  var M=matrix(rows,taxa);
+  var con=A.coniss(M);
+  var sig=A.significantZones(con);
+  $('#zTable').innerHTML='<tr><th>Zones</th><th class="n">explains</th><th class="n">broken stick</th><th>verdict</th></tr>'+
+    sig.table.slice(0,8).map(function(r){
+      return '<tr><td>'+r.zones+'</td><td class="n">'+(100*r.explains).toFixed(1)+'%</td>'+
+        '<td class="n">'+(100*r.expected).toFixed(1)+'%</td><td>'+
+        (r.significant?'<span style="color:var(--green)">real</span>':
+                       '<span style="color:var(--ink3)">not supported</span>')+'</td></tr>';
+    }).join('')+
+    '<tr><td colspan="4" style="padding-top:8px;border:0;color:var(--gold)">The broken stick supports <b>'+
+    sig.zones+'</b> zone'+(sig.zones===1?'':'s')+'.</td></tr>';
+  if(!$('#zK').dataset.touched)$('#zK').value=Math.max(2,sig.zones);
+  drawDend(con,rows);
+  narrate(con,rows,taxa);
+}
+function drawDend(con,rows){
+  var c=$('#dendC'),W=c.clientWidth||340,DPR=Math.min(2,window.devicePixelRatio||1),H=230;
+  c.width=W*DPR;c.height=H*DPR;
+  var g=c.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);
+  g.fillStyle='#0A0E10';g.fillRect(0,0,W,H);
+  var n=con.n,padT=14,padB=20,padL=44,padR=12;
+  var Yi=function(i){return padT+(H-padT-padB)*(n>1?i/(n-1):0.5);};
+  var maxC=Math.max.apply(null,con.merges.map(function(m){return m.cost;}))||1;
+  var X=function(cost){return padL+(W-padL-padR)*Math.sqrt(cost/maxC);};
+  g.fillStyle='#69736E';g.font='9px ui-monospace,monospace';
+  rows.forEach(function(x,i){g.fillText(String(x.s.depth),4,Yi(i)+3);});
+  /* replay the merges, drawing each join */
+  var cl=[];for(var i=0;i<n;i++)cl.push({idx:[i],y:Yi(i),x:padL});
+  con.merges.forEach(function(m){
+    var a=cl[m.at],b=cl[m.at+1];
+    if(!a||!b)return;
+    var x=X(m.cost);
+    g.strokeStyle='#5CAA86';g.lineWidth=1.4;
+    g.beginPath();
+    g.moveTo(a.x,a.y);g.lineTo(x,a.y);
+    g.lineTo(x,b.y);g.lineTo(b.x,b.y);
+    g.stroke();
+    cl.splice(m.at,2,{idx:a.idx.concat(b.idx),y:(a.y+b.y)/2,x:x});
+  });
+  g.fillStyle='#69736E';g.font='8px ui-monospace,monospace';
+  g.fillText('total sum of squares within zones  →',padL,H-6);
+}
+/* the part that says WHY a boundary is a boundary */
+function narrate(con,rows,taxa){
+  var k=parseInt($('#zK').value,10)||2;
+  k=Math.max(2,Math.min(k,rows.length));
+  var bnd=A.zoneBoundaries(con,k);
+  if(!bnd.length){$('#zNarr').style.display='none';return;}
+  $('#zNarr').style.display='flex';
+  var out=bnd.map(function(b){
+    if(b<0||b>=rows.length-1)return '';
+    var below=A.pctOf(rows[b].s), above=A.pctOf(rows[b+1].s);
+    var mb={},ma={};
+    below.forEach(function(p){if(p.inSum)mb[p.name]=p.pct;});
+    above.forEach(function(p){if(p.inSum)ma[p.name]=p.pct;});
+    var keys={};Object.keys(mb).forEach(function(x){keys[x]=1;});
+    Object.keys(ma).forEach(function(x){keys[x]=1;});
+    var ch=Object.keys(keys).map(function(x){
+      return {n:x,d:(ma[x]||0)-(mb[x]||0)};
+    }).sort(function(p,q){return Math.abs(q.d)-Math.abs(p.d);}).slice(0,4);
+    var mid=((rows[b].s.depth+rows[b+1].s.depth)/2).toFixed(0);
+    return '<b style="color:var(--gold)">'+mid+' cm</b> — '+
+      ch.map(function(x){
+        return '<i>'+esc(x.n)+'</i> '+(x.d>0?'rises':'falls')+' '+Math.abs(x.d).toFixed(1)+' points';
+      }).join(', ')+'.';
+  }).filter(Boolean);
+  out.push('<br><span style="color:var(--ink3);font-size:12px">Read these as <b>relative</b> changes. '+
+    'A taxon can fall in percentage while its concentration is flat or rising, simply because '+
+    'something else increased. Only the concentration record separates the two.</span>');
+  $('#zNarrBody').innerHTML=out.join('<br><br>');
+}
+
+/* ------------------------------------------------------- the key */
+var APERT=[
+ {k:'',      l:'— choose —'},
+ {k:'inap',  l:'No aperture visible (inaperturate)'},
+ {k:'mono',  l:'One furrow (monocolpate)'},
+ {k:'monop', l:'One pore (monoporate)'},
+ {k:'tri',   l:'Three furrows (tricolpate)'},
+ {k:'tricp', l:'Three furrows each with a pore (tricolporate)'},
+ {k:'trip',  l:'Three pores (triporate)'},
+ {k:'steph', l:'Four to eight, in a ring (stephano-)'},
+ {k:'peri',  l:'Many, all over (periporate)'},
+ {k:'ves',   l:'Two air sacs (vesiculate / bisaccate)'},
+ {k:'trilete',l:'Spore, three-armed scar (trilete)'},
+ {k:'monolete',l:'Spore, single scar (monolete)'}
+];
+var SCULP=[{k:'',l:'— any —'},{k:'psilate',l:'Smooth (psilate)'},{k:'scabrate',l:'Minutely rough (scabrate)'},
+ {k:'echinate',l:'Spiny (echinate)'},{k:'reticulate',l:'Net-like (reticulate)'},
+ {k:'striate',l:'Grooved (striate)'},{k:'verrucate',l:'Warty (verrucate)'},
+ {k:'clavate',l:'Club-shaped elements (clavate)'},{k:'baculate',l:'Rod-like (baculate)'},
+ {k:'rugulate',l:'Wrinkled (rugulate)'},{k:'gemmate',l:'Bud-like (gemmate)'}];
+var KEYS=[
+ {ap:'ves',sz:[45,120],s:'Pinus, Picea, Abies, Podocarpus, Cathaya',
+  w:'Two bladders. <b>Sac size relative to the body separates the genera</b>: in <i>Pinus</i> the sacs are '+
+    'large and set at an angle; in <i>Picea</i> they are broad and the body is big; <i>Abies</i> is very large '+
+    'overall with a warty cap. <i>Podocarpus</i> is the southern-hemisphere and afromontane equivalent and is '+
+    'the one to expect in East Africa.'},
+ {ap:'inap',sz:[20,35],s:'Cupressaceae, Juniperus, Taxus, Populus',
+  w:'Often split or burst — the thin wall of Cupressaceae ruptures readily and can look like a tear rather '+
+    'than an aperture. <b>Roll the grain before you call it inaperturate</b>; a folded colpus hides easily.'},
+ {ap:'monop',sz:[22,60],s:'Poaceae — and Cerealia-type if large',
+  w:'A single pore with a thickened <b>annulus</b> is the grass family, and it is one of the most important '+
+    'grains in the record. <b>Above about 40 µm with an annulus over 8 µm, cereal-type becomes possible</b> — '+
+    'but wild grasses reach that size too, and this is the single most over-called determination in '+
+    'palynology. Measure in a stated mountant and say what you measured.'},
+ {ap:'mono',sz:[20,80],s:'Monocots, palms, Liliaceae, Cycads, Ginkgo',
+  w:'A single long furrow. In the tropics <i>Elaeis</i> (oil palm) is a monocolpate worth knowing — its rise '+
+    'is a human marker across West and Central Africa.'},
+ {ap:'tri',sz:[15,50],s:'Quercus, Acer, Salix, Ranunculaceae, many eudicots',
+  w:'Three furrows and no pores. <i>Quercus</i> is scabrate and very common; <i>Salix</i> is finely reticulate '+
+    'and under-represented because it is insect-pollinated.'},
+ {ap:'tricp',sz:[15,60],s:'Most eudicots — Fraxinus, Tilia, Ulmus, Olea, Plantago, Rumex, Asteraceae',
+  w:'The commonest configuration in the flowering plants, so <b>sculpture and size do the work here</b>, '+
+    'not the aperture. <i>Tilia</i> is large and coarsely reticulate; <i>Ulmus</i> is rugulate with a wavy '+
+    'outline; <i>Olea</i> is small and finely reticulate.'},
+ {ap:'tricp',sc:'echinate',sz:[20,45],s:'Asteraceae (Tubuliflorae), Centaurea',
+  w:'Spiny and tricolporate is the daisy family. <i>Centaurea cyanus</i> is distinctive and is an arable weed, '+
+    'so it carries a human signal.'},
+ {ap:'trip',sz:[18,40],s:'Betula, Alnus, Corylus, Carpinus, Myrica',
+  w:'Three pores at the equator. <b>This is the group that most often decides a north-temperate diagram.</b> '+
+    '<i>Betula</i> has protruding pores and a thin wall; <i>Alnus</i> usually has four or five pores with clear '+
+    'arci joining them; <i>Corylus</i> has flush pores and no arci. All three are heavily over-represented.'},
+ {ap:'steph',sz:[18,45],s:'Alnus, Ulmus, Chenopodiaceae-adjacent forms',
+  w:'Count the pores and look for <b>arci</b> — the curved thickenings running pore to pore are the Alnus '+
+    'signature and survive poor preservation.'},
+ {ap:'peri',sz:[15,40],s:'Amaranthaceae/Chenopodiaceae, Caryophyllaceae, Plantago, Urtica, Rumex',
+  w:'Pores scattered over the whole grain. <b>Count them</b>: Amaranthaceae typically has dozens of small '+
+    'even pores and a distinctly granular surface — a dry, saline or disturbed-ground signal, and in coastal '+
+    'sequences a saltmarsh one.'},
+ {ap:'trilete',sz:[20,80],s:'Ferns, Sphagnum, Selaginella, Pteridium',
+  w:'A three-armed scar. <i>Pteridium</i> (bracken) is worth separating — it follows fire and clearance, '+
+    'so it belongs with the human indicators.'},
+ {ap:'monolete',sz:[20,70],s:'Polypodiaceae, Dryopteris-type and most ferns',
+  w:'A single straight scar, usually bean-shaped in outline. Often abundant and usually kept out of the '+
+    'pollen sum, because fern spore production has nothing to do with the surrounding vegetation.'}
+];
+function paintKey(){
+  var ap=$('#kAp').value, sc=$('#kSc').value, sz=parseFloat($('#kSz').value);
+  var hits=KEYS.filter(function(k){
+    if(ap&&k.ap!==ap)return false;
+    if(sc&&k.sc&&k.sc!==sc)return false;
+    if(!isNaN(sz)&&k.sz&&(sz<k.sz[0]*0.8||sz>k.sz[1]*1.2))return false;
+    return true;
+  });
+  if(!ap){
+    $('#kOut').innerHTML='<div class="teach">Start with the <b>apertures</b>. Everything else is '+
+      'secondary, and a grain keyed on sculpture alone is a guess.</div>';return;
+  }
+  if(!hits.length){
+    $('#kOut').innerHTML='<div class="teach">Nothing in this key matches that combination. '+
+      '<b>That is worth taking seriously rather than forcing a fit</b> — check whether the grain is '+
+      'folded, whether the size was measured in a stated mountant, and whether it might be reworked '+
+      'from older rock.</div>';return;
+  }
+  $('#kOut').innerHTML=hits.map(function(k){
+    return '<div style="padding:9px 0;border-bottom:1px solid var(--line)">'+
+      '<div style="color:var(--gold);font-size:14px;margin-bottom:4px">'+esc(k.s)+'</div>'+
+      '<div class="teach" style="font-size:13px">'+k.w+'</div>'+
+      (k.sz?'<div class="hint" style="margin-top:5px">usually '+k.sz[0]+'–'+k.sz[1]+' µm</div>':'')+
+      '</div>';
+  }).join('');
+}
+
+/* ------------------------------------------------------- preparation */
+var PREP=[
+ ['Sub-sample a known volume','A displacement volume or a calibrated 1 cm³ sampler. <b>Everything downstream is per this number</b>, so record it before anything else happens.'],
+ ['Add the Lycopodium tablet','Dissolve in dilute HCl. <b>Before any step that loses material.</b> Record the batch number from the tube.'],
+ ['10% HCl','Removes carbonate. Watch for effervescence and let it finish before heating.'],
+ ['10% KOH, hot water bath','Deflocculates and removes humic acids. Sieve at about 180 µm to take out the coarse fraction, and keep the sieved residue until you are sure.'],
+ ['Heavy liquid separation (optional)','Sodium polytungstate around 2.0 g/cm³ separates organics from minerals and can replace HF entirely. <b>Prefer this route where the mineral load allows it.</b>'],
+ ['40% HF','Only if the silicate load demands it. See the warning above — this is the step that hurts people.'],
+ ['Glacial acetic acid','<b>Dehydrates the sample.</b> Skipping this is how acetolysis mixtures explode.'],
+ ['Acetolysis, 9:1 anhydride to sulphuric','Two to three minutes in a boiling water bath, no longer. It strips cellulose and darkens the exine so the sculpture reads.'],
+ ['Neutralise, stain, mount','Safranin if you stain. Silicone oil or glycerol — <b>state which</b>, because grains swell in glycerol and every published size depends on the mountant.']
+];
+
+/* ------------------------------------------------------- the ask */
+function iid(){
+  try{var k='norrie_iid',v=localStorage.getItem(k);
+    if(!v){v=(Date.now().toString(36)+Math.random().toString(36).slice(2,10));localStorage.setItem(k,v);}
+    return v;}catch(e){return 'anon';}
+}
+function contextText(){
+  var s=A.cur(),sum=A.sumOf(s),pc=A.pctOf(s);
+  var L=['Pollen sum '+sum+' grains'+(s.depth!=null?' at '+s.depth+' cm':'')+'.'];
+  L.push('Percentages of the sum:');
+  pc.filter(function(p){return p.inSum;}).forEach(function(p){
+    L.push('  '+p.name+' '+p.pct.toFixed(1)+'% (n='+p.n+')');});
+  var outs=pc.filter(function(p){return !p.inSum&&p.n>0;});
+  if(outs.length){L.push('Outside the sum:');
+    outs.forEach(function(p){L.push('  '+p.name+' '+p.pct.toFixed(1)+'% (n='+p.n+')');});}
+  var d=A.diversity(pc.filter(function(p){return p.inSum;}).map(function(p){return p.n;}));
+  if(d)L.push('Richness '+d.S+' taxa, Shannon H '+d.H.toFixed(2)+', evenness '+d.J.toFixed(2)+'.');
+  var mine=A.sumPctMap(s);
+  var best=A.BIOMES.map(function(b){return {n:b.n,d:A.scd(mine,b.a)};})
+                   .sort(function(a,b){return a.d-b.d;})[0];
+  if(best)L.push('Nearest reference assemblage: '+best.n+' (squared chord distance '+best.d.toFixed(3)+').');
+  return L.join('\n');
+}
+function ask(){
+  var q=($('#rQ').value||'').trim();
+  if(!q)return;
+  var btn=$('#rAsk');btn.disabled=true;btn.textContent='thinking…';
+  var box=$('#rAns');box.style.display='block';box.textContent='';
+  fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({id:iid(),from:'palynology',question:q,context:contextText()})})
+  .then(function(r){return r.json();})
+  .then(function(o){
+    btn.disabled=false;btn.textContent='Ask';
+    if(o.error){
+      box.innerHTML='<span style="color:var(--oxide)">'+esc(o.message||o.error)+'</span>';return;
+    }
+    box.innerHTML=esc(o.text||'').replace(/\n\n/g,'<br><br>').replace(/\n/g,'<br>');
+    if(o.left!=null)$('#rLeft').innerHTML='<b>'+o.left+'</b> of '+o.free_per_month+
+      ' written readings left this month. The counts, percentages and diversity of the current '+
+      'sample were sent with your question. <b>Nothing else leaves the phone.</b>';
+  })
+  .catch(function(){
+    btn.disabled=false;btn.textContent='Ask';
+    box.innerHTML='<span style="color:var(--oxide)">No answer came back. This one needs a signal — '+
+      'everything the instrument works out for itself still runs offline.</span>';
+  });
+}
+
+/* ------------------------------------------------------- wiring */
+function samples(){
+  var sel=$('#cSample');
+  sel.innerHTML=A.ST.samples.map(function(s,i){
+    return '<option value="'+i+'"'+(i===A.ST.cur?' selected':'')+'>'+
+      esc(s.depth!=null?(s.depth+' cm'):s.label)+'</option>';
+  }).join('');
+}
+function renderAll(){
+  samples();
+  var s=A.cur();
+  $('#cDepth').value=s.depth!=null?s.depth:'';
+  $('#kBatch').value=s.batch||10679;$('#kTabs').value=s.tabs||1;
+  $('#kVol').value=s.vol||1;$('#kRate').value=s.rate!=null?s.rate:'';
+  B.board();B.paintCount();B.paintSum();B.paintRead();B.paintConc();B.paintDiv();
+  paintDiag();paintZone();
+}
+window.__PALYRENDER=renderAll;
+
+$('#kAp').innerHTML=APERT.map(function(a){return '<option value="'+a.k+'">'+esc(a.l)+'</option>';}).join('');
+$('#kSc').innerHTML=SCULP.map(function(a){return '<option value="'+a.k+'">'+esc(a.l)+'</option>';}).join('');
+$('#kAp').onchange=paintKey;$('#kSc').onchange=paintKey;$('#kSz').oninput=paintKey;
+$('#prepSteps').innerHTML=PREP.map(function(p,i){
+  return '<div style="padding:7px 0;border-bottom:1px solid var(--line)">'+
+    '<b style="color:var(--gold)">'+(i+1)+'. '+esc(p[0])+'</b><br>'+
+    '<span style="font-size:13px">'+p[1]+'</span></div>';}).join('');
+
+$('#cSample').onchange=function(){A.ST.cur=parseInt(this.value,10)||0;A.save();renderAll();};
+$('#cDepth').oninput=function(){
+  var v=parseFloat(this.value);A.cur().depth=isNaN(v)?null:v;A.save();
+  samples();paintDiag();paintZone();B.paintCount();};
+$('#cTarget').oninput=function(){B.paintCount();};
+$('#cNew').onclick=function(){A.newSample();renderAll();};
+$('#cUndo').onclick=function(){B.undo();};
+$('#cDel').onclick=function(){
+  if(A.ST.samples.length<2)return;
+  A.ST.samples.splice(A.ST.cur,1);
+  A.ST.cur=Math.max(0,A.ST.cur-1);A.save();renderAll();};
+$('#cFind').oninput=function(){B.board();};
+$('#cShowAll').onclick=function(){window.__PALYSHOWALL=!window.__PALYSHOWALL;B.board();};
+$('#cAdd').onclick=function(){
+  var n=($('#cFind').value||'').trim();
+  if(!n)return;
+  if(!A.TAXMAP[n]){
+    var t={n:n,g:'NAP',rep:1,t:['user']};A.TAXA.push(t);A.TAXMAP[n]=t;
+  }
+  $('#cFind').value='';B.board();
+};
+['#kBatch','#kTabs','#kVol','#kRate'].forEach(function(id){$(id).oninput=function(){B.paintConc();};});
+$('#dBase').oninput=function(){B.paintDiv();};
+['#gMin','#gEx','#gOrd'].forEach(function(id){$(id).onchange=paintDiag;$(id).oninput=paintDiag;});
+$('#zK').oninput=function(){this.dataset.touched='1';paintZone();paintDiag();};
+$('#rAsk').onclick=ask;
+$('#sShare').onclick=function(){
+  var s=A.cur(),pc=A.pctOf(s);
+  var csv='taxon,group,in_sum,count,percent,base\n'+pc.map(function(p){
+    return '"'+p.name.replace(/"/g,'""')+'",'+p.g+','+(p.inSum?'yes':'no')+','+p.n+','+
+      p.pct.toFixed(2)+','+p.base;}).join('\n');
+  if(window.NSHARE)NSHARE.file('pollen-count.csv',csv,'text/csv');
+};
+$('#gShare').onclick=function(){
+  if(window.NSHARE)NSHARE.figure($('#diagC'),'pollen-diagram.png');
+};
+
+$$('#tab button').forEach(function(b){b.onclick=function(){
+  $$('#tab button').forEach(function(x){x.classList.toggle('on',x===b);});
+  ['count','sum','read','conc','div','diag','zone','key','prep'].forEach(function(t){
+    var el=$('#p-'+t);
+    if(el){el.style.display=(t===b.dataset.t)?'flex':'none';el.style.flexDirection='column';}
+  });
+  if(b.dataset.t==='div')B.paintDiv();
+  if(b.dataset.t==='diag')paintDiag();
+  if(b.dataset.t==='zone')paintZone();
+  if(b.dataset.t==='read')B.paintRead();
+  if(b.dataset.t==='key')paintKey();
+};});
+window.addEventListener('resize',function(){B.paintDiv();paintDiag();paintZone();});
+
+A.load();renderAll();paintKey();
+})();
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+<script>/*count*/(function(){try{if(localStorage.getItem("norrie.count")==="off")return;var k="norrie.iid",v=localStorage.getItem(k);if(!v){v=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+String(Math.random()).slice(2));localStorage.setItem(k,v);}setTimeout(function(){fetch("/api/ping",{method:"POST",headers:{"Content-Type":"application/json"},keepalive:true,body:JSON.stringify({id:v,p:location.pathname.slice(0,40),lang:navigator.language||"",tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||""),sa:(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)?1:0,wd:navigator.webdriver?1:0})}).catch(function(){});},1200);}catch(e){}})();</script>
+</body>
+</html>

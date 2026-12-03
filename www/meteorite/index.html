@@ -1,0 +1,981 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Is It a Meteorite? 8 Simple Tests at Home | Dr. Norrie's Geology App</title>
+<meta name="description" content="Found a strange rock? Eight tests, about ten minutes, mostly with things from your kitchen, to work out whether it fell from the sky. Free.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<script src="/common.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+  display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:21px}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:10px 15px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+main{flex:1;overflow-y:auto;padding:6px 15px 28px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:13px;display:flex;flex-direction:column;gap:10px}
+.card.q{border-color:rgba(92,170,134,.45)}
+.card.gold{border-color:rgba(217,182,90,.55);background:rgba(217,182,90,.06)}
+.card.blue{border-color:rgba(123,169,214,.4);background:rgba(123,169,214,.05)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:13px;background:var(--green);color:#08120D;font-family:var(--disp);font-size:15px;width:100%;display:block;text-align:center}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.gold{background:var(--gold);color:#17120A}
+.btn.sm{padding:10px;font-size:13.5px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ask{font-family:var(--disp);font-size:23px;line-height:1.18}
+.sub{font-size:14px;color:var(--ink2);line-height:1.5}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.pic{display:flex;flex-direction:column;background:var(--lift);border:1.5px solid var(--line);
+  border-radius:10px;overflow:hidden;text-align:left;padding:0}
+.pic:active,.pic.on{border-color:var(--green);background:rgba(92,170,134,.1)}
+.pic svg{width:100%;height:86px;display:block;background:#0A0E10}
+.pic .lbl{padding:8px 9px 10px;font-size:13.5px;line-height:1.35}
+.pic .lbl b{display:block;font-size:14px;margin-bottom:2px}
+.pic .lbl i{font-style:normal;color:var(--ink3);font-size:11.5px}
+.mtr{height:6px;background:var(--lift);border-radius:3px;overflow:hidden}
+.mtr i{display:block;height:100%;transition:width .35s}
+.rk{display:flex;flex-direction:column;gap:3px;margin-bottom:8px}
+.rk .t{display:flex;justify-content:space-between;font-size:15px;gap:8px}
+.rk .p{font-family:var(--mono);font-size:13px}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+  text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.tag.o{background:rgba(229,139,78,.16);color:var(--oxide)}
+.tag.b{background:rgba(123,169,214,.16);color:var(--blue)}
+.tag.y{background:rgba(217,182,90,.18);color:var(--gold)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+.hint{font-size:12px;color:var(--ink3);line-height:1.5}.hint b{color:var(--ink2)}
+.teach{font-size:14.5px;line-height:1.55;color:var(--ink2)}.teach b{color:var(--ink)}
+.note{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;line-height:1.45;color:var(--ink2);
+  background:var(--lift);border-radius:8px;padding:9px 10px}
+.note b{color:var(--green)}
+input{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+  font-family:var(--mono);font-size:14px;padding:9px 10px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--gold)}
+.row .v.big{font-size:16px;color:var(--ink)}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.drop{border:1.5px dashed var(--line);border-radius:10px;padding:15px;text-align:center;display:block;cursor:pointer}
+.drop:active,.drop.over{border-color:var(--green);background:rgba(92,170,134,.07)}
+canvas{width:100%;border-radius:9px;display:block;background:#0A0E10}
+.steps{display:flex;flex-direction:column;gap:8px;counter-reset:s}
+.step{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;color:var(--ink2)}
+.step::before{counter-increment:s;content:counter(s);flex:none;width:20px;height:20px;border-radius:50%;
+  background:var(--lift);color:var(--green);font-family:var(--mono);font-size:10.5px;
+  display:flex;align-items:center;justify-content:center;margin-top:2px}
+.step b{color:var(--ink)}
+.bar{display:flex;gap:4px}
+.bar i{flex:1;height:3px;border-radius:2px;background:var(--lift)}
+.bar i.on{background:var(--green)}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/meteorite/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Is It a Meteorite? 8 Simple Tests at Home | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Found a strange rock? Eight tests, about ten minutes, mostly with things from your kitchen, to work out whether it fell from the sky. Free.">
+<meta property="og:url" content="https://drnorrie.org/meteorite/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>Did it fall from the sky?</h1><span class="k" id="cnt"></span></div>
+<main>
+
+<div id="w1">
+  <div class="card gold" style="margin-bottom:11px">
+    <span class="tag y"><span class="dot"></span>you found something</span>
+    <p class="teach" style="font-size:16px;color:var(--ink)">Let's work out what it is.</p>
+    <p class="teach">Meteorites are the oldest solid objects you can hold — older than the Earth itself. They are
+    also genuinely rare, which is exactly why it is worth checking properly rather than guessing.
+    <b>Eight tests, about ten minutes, mostly with things in your kitchen.</b></p>
+    <p class="teach">Whatever the answer turns out to be, you will finish knowing what your rock actually is —
+    and every one of them has a story worth having.</p>
+  </div>
+  <div class="card">
+    <div class="k">How would you like to do this?</div>
+    <button class="btn" id="goGuide">Walk me through it, with pictures</button>
+    <button class="btn ghost sm" id="goCam">Use my camera to help me measure</button>
+    <button class="btn ghost sm" id="goFast">I know the tests — just ask me</button>
+    <p class="hint">The picture route shows you what each thing looks like before it asks. Where a real term
+    exists you will be told it, so you can use it with a geologist later.</p>
+  </div>
+</div>
+
+<!-- ===== FIND SPOT — the app does this, not the person ===== -->
+<div class="card" id="spot" style="display:none">
+  <div style="display:flex;justify-content:space-between;align-items:baseline">
+    <span class="k">Find spot — marked automatically</span><span class="k" id="spQ"></span></div>
+  <div id="spBody"><p class="hint">Getting a fix…</p></div>
+</div>
+
+  <div class="card" id="vmCard" dir="ltr" style="display:flex;border-color:rgba(217,182,90,.5)">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <span class="k" style="color:var(--gold)">Photograph it</span>
+      <span class="k" id="vmLeft"></span></div>
+    <label class="drop" for="vmFile" id="vmDrop">
+      <b style="color:var(--gold)">Photograph the whole specimen</b>
+      <div class="hint" style="margin-top:3px">the outside AND a broken face if you have one &middot;
+        put a coin or a lens cap in the shot for scale</div>
+      <input class="vh" type="file" id="vmFile" accept="image/*"></label>
+    <img id="vmPrev" style="display:none;width:100%;border-radius:9px;border:1px solid var(--line)">
+    <div id="vmOut"></div>
+  </div>
+
+  <div class="card q" id="qCard" style="display:none">
+  <div class="bar" id="bar"></div>
+  <div style="display:flex;justify-content:space-between;align-items:baseline">
+    <span class="k" id="step">Test 1 of 8</span><span class="k" id="term"></span></div>
+  <div class="ask" id="ask"></div>
+  <div class="sub" id="sub"></div>
+  <div id="doIt" style="display:none;flex-direction:column;gap:9px"></div>
+  <div class="pics" id="opts"></div>
+  <div class="g2">
+    <button class="btn ghost sm" id="skip">I can't tell — skip</button>
+    <button class="btn ghost sm" id="again">Start over</button>
+  </div>
+</div>
+
+<div class="card blue" id="fb" style="display:none">
+  <span class="tag b"><span class="dot"></span>what that told us</span>
+  <p class="teach" id="fbT"></p>
+</div>
+
+<div class="card" id="resCard" style="display:none"></div>
+
+<div class="card" id="rankCard" style="display:none">
+  <div style="display:flex;justify-content:space-between;align-items:baseline">
+    <span class="k">What it looks like so far</span><span class="k" id="ent"></span></div>
+  <div id="ranks"></div>
+</div>
+
+<div class="card" id="camCard" dir="ltr" style="display:none">
+  <span class="tag g"><span class="dot"></span>let the phone measure it</span>
+  <p class="teach">Your camera reads three things off a photograph better than your eye can. These are
+  <b>measurements to help you answer</b> — not a verdict.</p>
+  <div class="g2">
+    <button class="btn ghost sm" data-cam="streak">Read the streak colour</button>
+    <button class="btn ghost sm" data-cam="metal">Find metal flecks</button>
+    <button class="btn ghost sm" data-cam="holes">Find bubbles and holes</button>
+    <button class="btn ghost sm" id="camBack">Back to the tests</button>
+  </div>
+  <div id="camBody" style="display:none;flex-direction:column;gap:10px"></div>
+</div>
+
+<div class="card" id="denCard" style="display:none">
+  <div class="k">Weigh it properly — density settles most arguments</div>
+  <div class="steps">
+    <div class="step"><span>Weigh the rock dry on a kitchen scale.</span></div>
+    <div class="step"><span>Put a glass of water on the scale and <b>zero it</b>.</span></div>
+    <div class="step"><span>Hang the rock on a thread so it is <b>fully under the water but not touching the glass</b>.</span></div>
+    <div class="step"><span>The grams the scale gains <b>are the volume in cm³</b>.</span></div>
+  </div>
+  <div class="g2">
+    <label class="f"><span>Dry mass g</span><input id="mDry" type="number" step="0.1" inputmode="decimal"></label>
+    <label class="f"><span>Displaced g</span><input id="mDisp" type="number" step="0.1" inputmode="decimal"></label>
+  </div>
+  <button class="btn ghost sm" id="calcD">Work out the density</button>
+  <div class="row"><span class="l">Density</span><span class="v hl" id="dOut">—</span></div>
+  <div id="dRead"></div>
+</div>
+
+<p class="hint" style="text-align:center"><a href="/">← back to the instruments</a> &nbsp;·&nbsp;
+  <a href="/identify/">identify an ordinary rock</a></p>
+</main>
+
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var $$=function(s){return [].slice.call(document.querySelectorAll(s));};
+
+/* ============ drawn illustrations — every option shows what it looks like ============ */
+var SV='<svg viewBox="0 0 120 60" preserveAspectRatio="xMidYMid meet">';
+var RP='M14 44 L10 28 L22 15 L44 10 L72 12 L96 20 L108 34 L102 47 L74 52 L38 51 Z';
+function rock(fill,extra){return '<path d="'+RP+'" fill="'+fill+'" stroke="#4A555A" stroke-width="1.3"/>'+(extra||'');}
+function cap(t){return '<text x="60" y="58" text-anchor="middle" fill="#98A29C" font-size="7.5" font-family="sans-serif">'+t+'</text>';}
+var ILL={
+ vYes:SV+rock('#2B3438',
+   '<circle cx="34" cy="30" r="5.5" fill="#0A0E10"/><circle cx="52" cy="22" r="3.6" fill="#0A0E10"/>'+
+   '<circle cx="66" cy="34" r="6.5" fill="#0A0E10"/><circle cx="84" cy="26" r="4" fill="#0A0E10"/>'+
+   '<circle cx="46" cy="41" r="3" fill="#0A0E10"/><circle cx="92" cy="38" r="3.4" fill="#0A0E10"/>')+'</svg>',
+ vNo:SV+rock('#2B3438','<path d="M30 38 L52 32 M60 26 L84 31" stroke="#3B4649" stroke-width="1.1" fill="none"/>')+'</svg>',
+ vUnk:SV+rock('#232B2E','<text x="60" y="37" text-anchor="middle" fill="#69736E" font-size="17" font-family="sans-serif">?</text>')+'</svg>',
+ sRed:SV+'<rect x="8" y="6" width="104" height="42" rx="3" fill="#E8E4DA"/>'+
+   '<path d="M26 32 q18 -9 36 -2 q14 5 32 0" stroke="#9C4426" stroke-width="7" fill="none" stroke-linecap="round"/>'+cap('rust red')+'</svg>',
+ sBlk:SV+'<rect x="8" y="6" width="104" height="42" rx="3" fill="#E8E4DA"/>'+
+   '<path d="M26 32 q18 -9 36 -2 q14 5 32 0" stroke="#1B1F20" stroke-width="7" fill="none" stroke-linecap="round"/>'+cap('clear dark mark')+'</svg>',
+ sNone:SV+'<rect x="8" y="6" width="104" height="42" rx="3" fill="#E8E4DA"/>'+
+   '<path d="M26 32 q18 -9 36 -2 q14 5 32 0" stroke="#B9B4A9" stroke-width="6" fill="none" stroke-linecap="round" opacity=".5"/>'+cap('barely a trace')+'</svg>',
+ mHold:SV+rock('#2B3438')+
+   '<path d="M82 6 h9 v13 a6 6 0 0 0 12 0 V6 h9 v13 a15 15 0 0 1 -30 0 Z" fill="#E4553A"/>'+
+   '<path d="M82 19 h9 v6 h-9 z M103 19 h9 v6 h-9 z" fill="#ECE9DE"/>'+cap('holds its own weight')+'</svg>',
+ mWeak:SV+rock('#2B3438')+
+   '<g opacity=".45"><path d="M82 4 h9 v13 a6 6 0 0 0 12 0 V4 h9 v13 a15 15 0 0 1 -30 0 Z" fill="#E58B4E"/></g>'+
+   '<path d="M90 26 q7 5 14 0" stroke="#E58B4E" stroke-width="1.4" fill="none" stroke-dasharray="2 2"/>'+cap('you feel a tug')+'</svg>',
+ mNone:SV+rock('#2B3438')+
+   '<g opacity=".28"><path d="M82 4 h9 v13 a6 6 0 0 0 12 0 V4 h9 v13 a15 15 0 0 1 -30 0 Z" fill="#69736E"/></g>'+
+   '<path d="M88 28 l14 12 M102 28 l-14 12" stroke="#69736E" stroke-width="1.6"/>'+cap('nothing')+'</svg>',
+ cThin:SV+'<path d="'+RP+'" fill="#7A736A" stroke="#12181A" stroke-width="4.5"/>'+cap('thin black skin · pale inside')+'</svg>',
+ cThick:SV+'<path d="'+RP+'" fill="#8A5A32" stroke="#A86636" stroke-width="9"/>'+cap('thick rusty rind')+'</svg>',
+ cNone:SV+rock('#6E6B63')+cap('same all the way out')+'</svg>',
+ cGlass:SV+rock('#2A3B3E','<path d="M26 34 q14 -12 30 -6 q16 6 34 -4" stroke="#9FD4CE" stroke-width="2.5" fill="none" opacity=".7"/>'+
+   '<path d="M40 44 q14 -6 30 0" stroke="#C9A7D6" stroke-width="2" fill="none" opacity=".6"/>')+cap('shiny · iridescent')+'</svg>',
+ rYes:SV+rock('#3A4448',
+   '<ellipse cx="36" cy="28" rx="10" ry="7" fill="#2A3438"/><ellipse cx="34" cy="26" rx="7" ry="4.5" fill="#454F53"/>'+
+   '<ellipse cx="62" cy="34" rx="11" ry="8" fill="#2A3438"/><ellipse cx="60" cy="32" rx="8" ry="5" fill="#454F53"/>'+
+   '<ellipse cx="88" cy="29" rx="9" ry="6.5" fill="#2A3438"/><ellipse cx="86" cy="27" rx="6" ry="4" fill="#454F53"/>')+cap('thumbprints in clay')+'</svg>',
+ rNo:SV+rock('#3A4448','<path d="M28 40 q16 -8 32 -2 q14 5 28 -3" stroke="#2F393D" stroke-width="1.3" fill="none"/>')+cap('smooth or just irregular')+'</svg>',
+ rSharp:SV+rock('#3A4448',
+   '<path d="M34 26 l5 9 l-9 1 z M58 22 l6 10 l-11 1 z M80 30 l5 8 l-10 1 z" fill="#0A0E10"/>'+
+   '<circle cx="46" cy="38" r="3.5" fill="#0A0E10"/><circle cx="70" cy="40" r="3" fill="#0A0E10"/>')+cap('sharp pits or holes')+'</svg>',
+ iMetal:SV+rock('#6B655C',
+   '<circle cx="34" cy="30" r="2.4" fill="#F2F0E8"/><circle cx="52" cy="24" r="2" fill="#F2F0E8"/>'+
+   '<circle cx="64" cy="36" r="2.6" fill="#F2F0E8"/><circle cx="82" cy="28" r="2.1" fill="#F2F0E8"/>'+
+   '<circle cx="44" cy="41" r="1.8" fill="#F2F0E8"/><circle cx="92" cy="37" r="2.2" fill="#F2F0E8"/>'+
+   '<circle cx="72" cy="20" r="1.6" fill="#F2F0E8"/>')+cap('shiny like cut steel')+'</svg>',
+ iChon:SV+rock('#5E584F',
+   '<circle cx="32" cy="30" r="5" fill="#8E8578" stroke="#A79C8B" stroke-width=".8"/>'+
+   '<circle cx="46" cy="22" r="4" fill="#93897B" stroke="#A79C8B" stroke-width=".8"/>'+
+   '<circle cx="52" cy="36" r="5.5" fill="#8A8175" stroke="#A79C8B" stroke-width=".8"/>'+
+   '<circle cx="68" cy="26" r="4.6" fill="#918878" stroke="#A79C8B" stroke-width=".8"/>'+
+   '<circle cx="76" cy="38" r="5" fill="#8A8175" stroke="#A79C8B" stroke-width=".8"/>'+
+   '<circle cx="90" cy="29" r="4.2" fill="#93897B" stroke="#A79C8B" stroke-width=".8"/>'+
+   '<circle cx="40" cy="42" r="3.6" fill="#8E8578" stroke="#A79C8B" stroke-width=".8"/>')+cap('packed 1 mm beads')+'</svg>',
+ iSolid:SV+rock('#B9BCBE',
+   '<path d="M22 40 L46 16 M34 46 L62 14 M50 48 L82 18 M66 50 L96 24" stroke="#8E9497" stroke-width="1.6" fill="none"/>'+
+   '<path d="M40 14 L64 44 M60 12 L86 42 M80 16 L102 40" stroke="#8E9497" stroke-width="1.6" fill="none"/>')+cap('metal, no stone')+'</svg>',
+ iPall:SV+rock('#C3C6C8',
+   '<ellipse cx="36" cy="30" rx="7" ry="5.5" fill="#8FBB5C" transform="rotate(-18 36 30)"/>'+
+   '<ellipse cx="56" cy="24" rx="6" ry="4.6" fill="#A3C96E" transform="rotate(24 56 24)"/>'+
+   '<ellipse cx="60" cy="39" rx="8" ry="5" fill="#84B053" transform="rotate(-8 60 39)"/>'+
+   '<ellipse cx="82" cy="30" rx="7" ry="5.6" fill="#9AC266" transform="rotate(35 82 30)"/>')+cap('gems set in silver')+'</svg>',
+ iDark:SV+rock('#1E2224','<circle cx="50" cy="27" r="1.6" fill="#3A4144"/><circle cx="74" cy="33" r="1.4" fill="#3A4144"/>')+cap('sooty · soft · no metal')+'</svg>',
+ iQtz:SV+rock('#7E7666',
+   '<path d="M32 34 l7 -10 l7 10 l-7 9 z" fill="#D8DCDE" stroke="#AEB4B6" stroke-width=".8"/>'+
+   '<path d="M56 28 l8 -8 l6 11 l-9 7 z" fill="#E3E0D5" stroke="#AEB4B6" stroke-width=".8"/>'+
+   '<path d="M78 36 l9 -9 l5 10 l-8 7 z" fill="#CFD3D1" stroke="#AEB4B6" stroke-width=".8"/>')+cap('quartz · mica · feldspar')+'</svg>',
+ iUnk:SV+rock('#232B2E')+cap('not broken open yet')+'</svg>',
+ dNorm:SV+'<path d="M60 6 v8" stroke="#69736E" stroke-width="1.4"/><path d="M34 14 h52" stroke="#69736E" stroke-width="2"/>'+
+   '<path d="M40 14 v8 a20 20 0 0 0 40 0 v-8" fill="none" stroke="#69736E" stroke-width="1.4"/>'+
+   '<path d="M44 46 L42 38 L48 33 L60 31 L72 33 L78 40 L75 47 L60 49 Z" fill="#4A5458" stroke="#69736E" stroke-width="1"/>'+cap('like any other rock')+'</svg>',
+ dHeavy:SV+'<path d="M60 3 v6" stroke="#D9B65A" stroke-width="1.4"/><path d="M34 9 h52" stroke="#D9B65A" stroke-width="2"/>'+
+   '<path d="M40 9 v15 a20 20 0 0 0 40 0 v-15" fill="none" stroke="#D9B65A" stroke-width="1.6"/>'+
+   '<path d="M44 48 L42 40 L48 34 L60 32 L72 34 L78 41 L75 49 L60 51 Z" fill="#5A6468" stroke="#D9B65A" stroke-width="1.2"/>'+cap('heavier than it looks')+'</svg>',
+ dVery:SV+'<path d="M60 2 v4" stroke="#D9B65A" stroke-width="1.4"/><path d="M34 6 h52" stroke="#D9B65A" stroke-width="2.4"/>'+
+   '<path d="M40 6 v22 a20 20 0 0 0 40 0 v-22" fill="none" stroke="#D9B65A" stroke-width="2"/>'+
+   '<path d="M44 50 L42 42 L48 36 L60 34 L72 36 L78 43 L75 51 L60 53 Z" fill="#A8AEB1" stroke="#D9B65A" stroke-width="1.4"/>'+cap('like a lump of metal')+'</svg>',
+ dLight:SV+'<path d="M60 12 v8" stroke="#E4553A" stroke-width="1.4"/><path d="M34 20 h52" stroke="#E4553A" stroke-width="1.6"/>'+
+   '<path d="M40 20 v4 a20 20 0 0 0 40 0 v-4" fill="none" stroke="#E4553A" stroke-width="1.2"/>'+
+   '<path d="M46 44 L44 38 L50 34 L60 33 L70 35 L74 40 L71 46 L60 48 Z" fill="#3A4448" stroke="#E4553A" stroke-width="1"/>'+cap('lighter than it looks')+'</svg>',
+ wDesert:SV+'<rect x="4" y="32" width="112" height="22" fill="#C8A96E" opacity=".3"/>'+
+   '<path d="M4 32 q28 -5 56 0 q28 5 56 0" stroke="#C8A96E" stroke-width="1.4" fill="none"/>'+
+   '<circle cx="98" cy="14" r="7" fill="#D9B65A" opacity=".5"/>'+
+   '<path d="M46 42 L44 36 L50 32 L60 31 L70 33 L73 39 L69 44 L56 45 Z" fill="#2B3438" stroke="#69736E" stroke-width="1"/>'+cap('alone on the surface')+'</svg>',
+ wFarm:SV+'<rect x="4" y="34" width="112" height="20" fill="#5F7A4A" opacity=".32"/>'+
+   '<path d="M8 42 h104 M8 48 h104" stroke="#5F7A4A" stroke-width="1" opacity=".7"/>'+
+   '<path d="M50 40 L48 35 L54 32 L62 31 L70 33 L72 38 L68 42 L57 43 Z" fill="#2B3438" stroke="#69736E" stroke-width="1"/>'+cap('fields · moor · forest')+'</svg>',
+ wTown:SV+'<rect x="4" y="36" width="112" height="18" fill="#4A4A4A" opacity=".4"/>'+
+   '<path d="M12 36 v-12 h12 v12 M30 36 v-18 h10 v18 M46 36 v-10 h14 v10" fill="none" stroke="#8A8A8A" stroke-width="1.4"/>'+
+   '<path d="M78 36 v-20 l6 -6 l6 6 v20" fill="none" stroke="#E58B4E" stroke-width="1.6"/>'+
+   '<path d="M62 44 l-2 -4 l6 -3 l7 1 l2 4 l-4 4 z" fill="#2B3438" stroke="#69736E" stroke-width="1"/>'+cap('where metal was worked')+'</svg>',
+ wBeach:SV+'<rect x="4" y="38" width="112" height="16" fill="#8FA8B5" opacity=".28"/>'+
+   '<path d="M4 38 q14 -4 28 0 q14 4 28 0 q14 -4 28 0 q14 4 28 0" stroke="#7BA9D6" stroke-width="1.4" fill="none"/>'+
+   '<circle cx="26" cy="46" r="2.6" fill="#5A6468"/><circle cx="44" cy="49" r="3.2" fill="#6B7478"/>'+
+   '<circle cx="88" cy="50" r="3.4" fill="#6B7478"/>'+
+   '<circle cx="62" cy="46" r="4" fill="#2B3438" stroke="#69736E" stroke-width="1"/>'+cap('washed · rounded ground')+'</svg>'
+};
+
+/* ============ the tests ============ */
+var T=[
+ {id:'s',n:'Streak',term:'streak test',
+  ask:'Rub it on a tile. What colour does it leave?',
+  sub:'This one test rules out the two commonest look-alikes on earth, and it takes ten seconds.',
+  steps:['Find something <b>unglazed</b> — the rough underside of a bathroom tile is perfect. The back of a china plate works too.',
+         'Press a corner down firmly and <b>drag it across</b> about five centimetres.',
+         'Look at the colour of the mark, not of the rock. Powder that brushes away still counts.'],
+  opts:[{i:'sRed',t:'Red or red-brown',d:'like dried rust'},
+        {i:'sBlk',t:'Black or dark grey',d:'a clear dark mark'},
+        {i:'sNone',t:'Almost nothing',d:'faint grey, or no mark'}],
+  fb:['That red-brown powder is <b>hematite</b> — iron oxide. It is the mineral that makes rust red and paints half the deserts on earth their colour. Not a meteorite, but a proper ore mineral with a real story.',
+      'A black streak points to <b>magnetite</b>. It is the most magnetic mineral that occurs in nature, which is exactly why it fools people — but meteorites do not streak black.',
+      'Good — that keeps you in the running. Meteorites are too tough and too metallic to leave much powder behind.']},
+
+ {id:'v',n:'Bubbles',term:'vesicles',
+  ask:'Are there bubbles or holes in it?',
+  sub:'The strongest test there is. Meteorites formed in a vacuum with no gas dissolved in them, so they contain no bubbles — ever.',
+  steps:['Look at the outside all over, and at any broken face.',
+         'Turn it slowly under a bright light. Bubbles catch shadow.',
+         'Even a few small round holes count. Sharp angular pits from weathering do not.'],
+  opts:[{i:'vYes',t:'Yes — holes or froth',d:'round cavities, spongy, cindery'},
+        {i:'vNo',t:'No holes anywhere',d:'solid all the way through'},
+        {i:'vUnk',t:'I cannot tell',d:'not broken open yet'}],
+  fb:['Those bubbles are the answer. Gas came out of solution as it cooled — which means it cooled under an atmosphere, on this planet. <b>Almost always furnace slag</b>, and slag is genuine industrial archaeology: someone smelted metal near where you are standing.',
+      'No bubbles is a real result — it keeps every meteorite class alive and kills most of the impostors.',
+      'Fine. Come back to this if you ever break a corner off — it is the single most useful thing you can know.']},
+
+ {id:'i',n:'Inside',term:'the interior',
+  ask:'What does it look like inside?',
+  sub:'This is where meteorites are actually identified. Two things matter: bright metal, and little round beads.',
+  steps:['You do not need to cut it. <b>File a small window</b> through the crust with a metal file — a coin-sized patch is enough.',
+         'Or look at any face that is already broken.',
+         'Wet it slightly under a bright light, or magnify it with <a href="/loupe/">the Loupe</a>.'],
+  opts:[{i:'iMetal',t:'Bright metal specks',d:'shiny, scattered through stone'},
+        {i:'iChon',t:'Little round beads',d:'about 1 mm — chondrules'},
+        {i:'iSolid',t:'Solid metal throughout',d:'no stone at all'},
+        {i:'iPall',t:'Green crystals in metal',d:'gems set in silver'},
+        {i:'iDark',t:'Dark and fine, no metal',d:'sooty, soft, uniform'},
+        {i:'iQtz',t:'Ordinary crystals',d:'quartz, mica, feldspar'},
+        {i:'iUnk',t:'I cannot see inside',d:'skip for now'}],
+  fb:['<b>Bright metal specks in stone.</b> That is iron-nickel, and very few earth rocks contain free metal at all — it rusts away. This is one of the two things that actually identifies a stony meteorite.',
+      '<b>Those beads are chondrules.</b> They are frozen droplets of molten rock that condensed in the solar nebula before any planet existed — 4.567 billion years old. Nothing on Earth makes them. If you are seeing them, take this seriously.',
+      'Solid metal. Now the question is whether it is meteoritic iron-nickel or something out of a foundry — the density and the surface will tell you.',
+      'Green crystals set in metal is a <b>pallasite</b>, and there are only a few hundred known. If that is really what you have, stop handling it and telephone a museum today.',
+      'Dark, fine and soft with no metal could be a carbonaceous chondrite — rare and precious — but it is also what most ordinary dark rock looks like. The crust and the density will separate them.',
+      'Quartz, mica and feldspar are the ordinary furniture of the Earth\'s crust. <b>Meteorites contain essentially no quartz.</b> This is an earth rock — and <a href="/identify/">the identification key</a> will tell you which one.',
+      'No problem. It is worth filing a small window one day — the inside is where the answer lives.']},
+
+ {id:'c',n:'Crust',term:'fusion crust',
+  ask:'Is there a thin dark skin on the outside?',
+  sub:'In the seconds of entry the surface melts and instantly freezes into a rind less than a millimetre thick. It is the signature of a fall.',
+  steps:['Compare the outside surface against a broken edge.',
+         'The crust should be <b>very thin</b> and clearly a different colour from the inside.',
+         'Look for fine cracks in it, like glaze on old pottery — contraction cracks from cooling.'],
+  opts:[{i:'cThin',t:'Thin dark skin',d:'under a millimetre, pale inside'},
+        {i:'cThick',t:'Thick rusty rind',d:'orange-brown, layered, deep'},
+        {i:'cNone',t:'No skin at all',d:'the same all the way out'},
+        {i:'cGlass',t:'Shiny or iridescent',d:'glassy, sometimes coloured'}],
+  fb:['<b>Fusion crust.</b> That is the one feature you cannot get on Earth outside a furnace. Well spotted — it is easy to miss.',
+      'Thick rusty rind is weathering, not entry. Iron minerals oxidise from the outside in over years in the soil.',
+      'No crust rules nothing out — a meteorite that landed centuries ago will have lost it. It just means this test cannot help you.',
+      'Glassy and iridescent all over is the look of <b>slag</b>. That sheen comes from silicate glass and thin oxide films, and it is a foundry product.']},
+
+ {id:'m',n:'Magnet',term:'magnetic attraction',
+  ask:'Does a magnet stick to it?',
+  sub:'Most meteorites hold a magnet because they contain metal. So do magnetite and slag — so this can rule things in, never out.',
+  steps:['A fridge magnet is enough. A stronger one is better.',
+         'Hold it against a <b>clean, unrusted</b> surface.',
+         'Note whether it merely tugs, or actually holds its own weight.'],
+  opts:[{i:'mHold',t:'It holds firmly',d:'you can hang the magnet on it'},
+        {i:'mWeak',t:'A weak tug only',d:'you feel it, it will not hold'},
+        {i:'mNone',t:'Nothing at all',d:'no attraction'}],
+  fb:['Strong magnetism means metal or magnetite is in there. Necessary for most meteorites — but on its own it proves nothing, because magnetite is everywhere.',
+      'A weak tug is normal for stony meteorites with little metal, and for a lot of ordinary iron-bearing rock.',
+      'No attraction at all makes a chondrite or an iron very unlikely. A few achondrites are non-magnetic, but so is most of the Earth.']},
+
+ {id:'d',n:'Heft',term:'density',
+  ask:'How heavy does it feel for its size?',
+  sub:'Meteorites are dense. Pick up an ordinary stone of the same size in your other hand and compare.',
+  steps:['Hold your rock in one hand and an ordinary stone of about the same size in the other.',
+         'A stony meteorite is noticeably heavier. An iron feels absurd.',
+         'For a real number use the density calculator below — it settles it.'],
+  opts:[{i:'dNorm',t:'Ordinary',d:'like any other rock'},
+        {i:'dHeavy',t:'Noticeably heavy',d:'heavier than it looks'},
+        {i:'dVery',t:'Extremely heavy',d:'like a lump of metal'},
+        {i:'dLight',t:'Light for its size',d:'lighter than it looks'}],
+  fb:['Ordinary weight puts it in the range of common crustal rock — 2.6 to 2.9 g/cm³. Every meteorite class is heavier than that.',
+      'Heavier than it looks is a genuinely good sign. Stony meteorites run 3.2 to 3.6, where ordinary rock stops around 2.9.',
+      'That is the iron range — 7.5 to 8.0 g/cm³. Very little natural earth rock reaches it. Industrial iron does, so keep going.',
+      'Light for its size rules out every meteorite class. Slag and pumice are the usual answer, and both are full of trapped gas.']},
+
+ {id:'r',n:'Dents',term:'regmaglypts',
+  ask:'Does the surface have shallow thumbprint dents?',
+  sub:'Airflow scoops these out during entry. Geologists call them regmaglypts. They look exactly as if someone pressed a thumb into soft clay.',
+  steps:['Hold it so a lamp or the sun rakes <b>across</b> the surface, not straight at it.',
+         'Shallow dents throw long soft shadows in raking light and vanish in flat light.',
+         'They are smooth and rounded, roughly a centimetre across. Sharp pits and bubble holes are not the same thing.'],
+  opts:[{i:'rYes',t:'Soft rounded dents',d:'thumbprints in clay'},
+        {i:'rNo',t:'No dents',d:'smooth or just irregular'},
+        {i:'rSharp',t:'Sharp pits or holes',d:'angular, or round holes'}],
+  fb:['Regmaglypts are a strong sign and hard to fake. They only form when something hurtles through an atmosphere hot enough to ablate its own surface.',
+      'No dents is common and rules nothing out — plenty of meteorites are smooth, or are broken fragments.',
+      'Sharp angular pits are weathering, and round holes are bubbles. Neither is ablation.']},
+
+ {id:'w',n:'Where',term:'find context',
+  ask:'What is the ground like where you found it?',
+  sub:'Context changes the odds — not because meteorites avoid towns, but because industrial iron and slag concentrate near people. Your exact position is already recorded above.',
+  steps:['Think about the surface it was lying on.',
+         'Look around for old railway lines, foundries, mine workings, quarries, or a farm where machinery was repaired.',
+         'The app has already marked <b>where</b> — this question is only about <b>what kind of ground</b>.'],
+  opts:[{i:'wDesert',t:'Desert, dry lake or ice',d:'sitting alone on the surface'},
+        {i:'wFarm',t:'Farmland or open country',d:'fields, moor, forest'},
+        {i:'wTown',t:'Near town, rail or industry',d:'where metal was made or moved'},
+        {i:'wBeach',t:'Beach or river gravel',d:'washed and rounded ground'}],
+  fb:['That is the best possible context. A dark stone lying alone on a pale desert surface or on ice is where nearly every modern find comes from — because it is the one place a meteorite is obvious and nothing else is.',
+      'Reasonable ground. Farmland turns up genuine falls fairly often, because ploughing brings them up and people notice them.',
+      'This is where the odds shift hard. Slag, furnace bottoms, grinding balls and broken castings are everywhere people have worked metal, and they tick most of the same boxes.',
+      'River and beach gravel is a hard place to find a meteorite — anything sitting there has been tumbled and sorted out of a whole catchment, so the odds favour the ordinary.']}
+];
+
+var C=[
+['Slag / furnace waste',{v:[0],s:[1,2],m:[0,1],c:[3,2],r:[2],i:[4,5],d:[1,0],w:[2,3]},'no',
+ 'Waste from smelting metal — bubbly, glassy, often iridescent. By a wide margin the most common thing brought to museums as a meteorite.',
+ 'It is not nothing, though: <b>slag is industrial archaeology.</b> A lump of it means someone smelted metal on that ground, sometimes centuries ago, and it can often be dated and traced to a particular works.'],
+['Magnetite',{v:[1],s:[1],m:[0],c:[2],r:[1],i:[2,4],d:[1,2],w:[1,3]},'no',
+ 'Iron oxide — heavy, strongly magnetic, black streak. The magnetism is what fools people, and it fools almost everyone once.',
+ '<b>Magnetite is the most magnetic mineral in nature</b> and one of the great iron ores. It is also how geologists read the Earth\'s ancient magnetic field: grains of it lock in the direction of north at the moment the rock cooled, which is how continental drift was proved.'],
+['Hematite / ironstone',{v:[1,0],s:[0],m:[1,2],c:[1],r:[1],i:[4,5],d:[1],w:[1,3]},'no',
+ 'Iron oxide with a red-brown streak. Concretions and ironstone nodules are often beautifully rounded and satisfyingly heavy.',
+ '<b>Hematite paints the world red</b> — Mars, the deserts, red sandstone, rust. Banded ironstone is a direct record of the moment the Earth\'s oceans first filled with oxygen, about 2.4 billion years ago.'],
+['Industrial iron',{v:[1,0],s:[1],m:[0],c:[1],r:[1],i:[2],d:[2],w:[2]},'no',
+ 'Cast or worked iron — grinding balls, broken tools, foundry spill. Look for flat faces, drill holes, casting seams, or uniform orange rust.',
+ 'The clean chemical distinction is <b>nickel</b>: meteoritic iron carries 5–20% of it, and terrestrial worked iron essentially none. A nickel spot test costs very little and settles it for good.'],
+['Basalt or volcanic rock',{v:[0,1],s:[2],m:[1,2],c:[2],r:[1],i:[5,4],d:[0],w:[1,3]},'no',
+ 'Dark, dense, sometimes weakly magnetic. The commonest volcanic rock on Earth and a frequent false alarm.',
+ '<b>Basalt is the floor of every ocean on this planet</b> — and it is also what most of the Moon\'s dark patches are made of, and much of Mars. You are holding the same rock, just the local edition.'],
+['Concretion or nodule',{v:[1],s:[0,2],m:[2],c:[1],r:[1],i:[5],d:[0,1],w:[1,3]},'no',
+ 'A lump that grew in sediment around a nucleus, often startlingly round and heavy.',
+ 'Split one open and there is frequently <b>a fossil at the centre</b> — the thing the mineral grew around. Some of the best-preserved fossils ever found came out of concretions.'],
+['Ordinary chondrite',{v:[1],s:[2],m:[0,1],c:[0],r:[0,1],i:[0,1],d:[1],w:[0,1,3]},'yes',
+ 'The commonest kind of meteorite — about 86% of all observed falls. Stone with metal flecks and chondrules through it, under a thin dark crust.',
+ 'Those chondrules are <b>4.567 billion years old</b> — droplets that froze in the solar nebula before the planets existed. This rock is older than the ground you are standing on.'],
+['Carbonaceous chondrite',{v:[1],s:[2],m:[1,2],c:[0],r:[0,1],i:[4],d:[0,1],w:[0,1]},'yes',
+ 'Dark, soft, often crumbly, with little visible metal. Rare and scientifically precious.',
+ 'These carry <b>water and amino acids</b> — raw ingredients of life, delivered from space. Handle it as little as possible and let no one wash it; skin oils contaminate exactly the compounds that make it valuable.'],
+['Iron meteorite',{v:[1],s:[2,1],m:[0],c:[0,2],r:[0],i:[2],d:[2],w:[0,1,3]},'yes',
+ 'Solid iron-nickel, extremely heavy, often covered in regmaglypts.',
+ 'Cut and etched with dilute acid it reveals the <b>Widmanstätten pattern</b> — interlocking crystal bands that need roughly a million years per degree of cooling to grow. They can only form in the core of a shattered planetesimal, and they cannot be faked.'],
+['Pallasite (stony-iron)',{v:[1],s:[2],m:[0],c:[0,2],r:[0,1],i:[3],d:[2,1],w:[0,1]},'yes',
+ 'Olivine crystals suspended in iron-nickel metal. A few hundred are known in the world.',
+ 'Sliced thin and lit from behind, the olivine glows <b>translucent gold-green like stained glass</b>. It is widely held to be the most beautiful naturally occurring object there is, and it probably comes from the boundary between a small world\'s core and its mantle.'],
+['Achondrite',{v:[1],s:[2],m:[1,2],c:[0],r:[0,1],i:[4,5],d:[1],w:[0,1]},'yes',
+ 'Stone with no chondrules and little metal — from a body that melted and separated into core and crust.',
+ 'These are the hardest to spot, because <b>they look like ordinary terrestrial basalt</b> — which is the point: they came from worlds that did what Earth did. Some are pieces of Vesta, some of the Moon, and a handful are from Mars.']
+];
+
+var PRIOR=C.map(function(c){return c[2]==='no'?0.16:0.0067;});
+(function(){var s=PRIOR.reduce(function(a,b){return a+b;},0);PRIOR=PRIOR.map(function(v){return v/s;});})();
+
+var obs={},skip={};
+function lik(c,t,o){
+  var set=c[1][t.id];
+  if(!set)return 1/t.opts.length;
+  var n=t.opts.length,k=set.length;
+  var conf=(t.id==='v'||t.id==='s')?0.96:0.85;
+  return set.indexOf(o)>=0 ? conf/k : (1-conf)/Math.max(1,n-k);
+}
+function post(o){
+  var p=PRIOR.slice();
+  T.forEach(function(t){ if(o[t.id]==null)return;
+    p=p.map(function(v,i){return v*lik(C[i],t,o[t.id]);}); });
+  var s=p.reduce(function(a,b){return a+b;},0)||1;
+  return p.map(function(v){return v/s;});
+}
+function H(p){return -p.reduce(function(a,v){return a+(v>1e-12?v*Math.log2(v):0);},0);}
+function eig(t,o){
+  if(o[t.id]!=null)return null;
+  var p=post(o),h0=H(p),ex=0;
+  for(var oi=0;oi<t.opts.length;oi++){
+    var pr=0;for(var i=0;i<C.length;i++)pr+=p[i]*lik(C[i],t,oi);
+    if(pr<1e-9)continue;
+    var o2=Object.assign({},o);o2[t.id]=oi;ex+=pr*H(post(o2));
+  }
+  return h0-ex;
+}
+function nextQ(){
+  var g=T.map(function(t){return {t:t,g:eig(t,obs)};})
+    .filter(function(x){return x.g!=null&&!skip[x.t.id];});
+  g.sort(function(a,b){return b.g-a.g;});
+  return g.length?g[0].t:null;
+}
+function pMet(p){var s=0;C.forEach(function(c,i){if(c[2]==='yes')s+=p[i];});return s;}
+
+/* ================= FIND SPOT — the app marks it, the person does not =================
+   Everything below is computed on the phone. UTM and MGRS are the grid references a
+   geologist actually writes down; the map unit comes from published mapping.          */
+var SPOT=null,fixes=[],geoWatch=null;
+
+function toUTM(lat,lon){                        // WGS-84 → UTM, Karney/Snyder series
+  var a=6378137,f=1/298.257223563,k0=0.9996;
+  var e2=f*(2-f),ep2=e2/(1-e2);
+  var zone=Math.floor((lon+180)/6)+1;
+  if(lat>=56&&lat<64&&lon>=3&&lon<12)zone=32;   // Norway
+  if(lat>=72&&lat<84){                          // Svalbard
+    if(lon>=0&&lon<9)zone=31;else if(lon<21)zone=33;
+    else if(lon<33)zone=35;else if(lon<42)zone=37;}
+  var lon0=(zone-1)*6-180+3;
+  var p=lat*Math.PI/180,l=lon*Math.PI/180,l0=lon0*Math.PI/180;
+  var N=a/Math.sqrt(1-e2*Math.sin(p)*Math.sin(p));
+  var T2=Math.tan(p)*Math.tan(p),Cc=ep2*Math.cos(p)*Math.cos(p),A=Math.cos(p)*(l-l0);
+  var M=a*((1-e2/4-3*e2*e2/64-5*e2*e2*e2/256)*p
+    -(3*e2/8+3*e2*e2/32+45*e2*e2*e2/1024)*Math.sin(2*p)
+    +(15*e2*e2/256+45*e2*e2*e2/1024)*Math.sin(4*p)
+    -(35*e2*e2*e2/3072)*Math.sin(6*p));
+  var E=k0*N*(A+(1-T2+Cc)*A*A*A/6+(5-18*T2+T2*T2+72*Cc-58*ep2)*Math.pow(A,5)/120)+500000;
+  var Nn=k0*(M+N*Math.tan(p)*(A*A/2+(5-T2+9*Cc+4*Cc*Cc)*Math.pow(A,4)/24
+    +(61-58*T2+T2*T2+600*Cc-330*ep2)*Math.pow(A,6)/720));
+  if(lat<0)Nn+=10000000;
+  var band='CDEFGHJKLMNPQRSTUVWX'.charAt(Math.floor((lat+80)/8));
+  return {zone:zone,band:band,e:E,n:Nn,hemi:lat<0?'S':'N'};
+}
+function toMGRS(u){                              // 100 km square + 1 m grid reference
+  var col='ABCDEFGHJKLMNPQRSTUVWXYZ';
+  var setC=[['S','T','U','V','W','X','Y','Z'],['A','B','C','D','E','F','G','H'],['J','K','L','M','N','P','Q','R']];
+  var rows='ABCDEFGHJKLMNPQRSTUV';
+  var ci=Math.floor(u.e/100000)-1;               // 1..8 across the zone
+  var cl=setC[u.zone%3][Math.max(0,Math.min(7,ci))];
+  var ri=Math.floor(u.n/100000)%20;
+  if(u.zone%2===0)ri=(ri+5)%20;
+  var rl=rows.charAt(ri);
+  var e5=Math.floor(u.e%100000),n5=Math.floor(u.n%100000);
+  function pad(v){return ('00000'+v).slice(-5);}
+  return u.zone+u.band+' '+cl+rl+' '+pad(e5)+' '+pad(n5);
+}
+function dms(v,ns){
+  var h=v<0?ns[1]:ns[0];v=Math.abs(v);
+  var d=Math.floor(v),m=Math.floor((v-d)*60),s=((v-d)*60-m)*60;
+  return h+' '+d+'° '+('0'+m).slice(-2)+"' "+s.toFixed(2)+'"';
+}
+function startFix(){
+  if(!navigator.geolocation){
+    $('#spBody').innerHTML='<p class="hint">This device gives no position. You can still run every test — write the place down instead.</p>';
+    return;}
+  $('#spot').style.display='flex';
+  geoWatch=navigator.geolocation.watchPosition(function(pos){
+    var c=pos.coords;
+    if(c.accuracy>60)return;                     // reject obvious cell-tower fixes
+    fixes.push({lat:c.latitude,lon:c.longitude,acc:c.accuracy,alt:c.altitude,aacc:c.altitudeAccuracy,t:pos.timestamp});
+    if(fixes.length>90)fixes.shift();
+    computeSpot();
+  },function(){
+    $('#spBody').innerHTML='<p class="hint">Position not permitted. Every test still works — and you can allow location later and it will mark the spot then.</p>';
+  },{enableHighAccuracy:true,maximumAge:0,timeout:30000});
+}
+function computeSpot(){
+  /* inverse-variance weighted mean, with a temporal-correlation penalty:
+     GNSS errors are not independent second to second, so the effective sample
+     size is about n/3 and the floor is 0.5 m. Same treatment as the field notebook. */
+  var wsum=0,la=0,lo=0,al=0,alw=0;
+  fixes.forEach(function(f){
+    var w=1/Math.max(0.25,f.acc*f.acc);
+    wsum+=w;la+=f.lat*w;lo+=f.lon*w;
+    if(f.alt!=null){var aw=1/Math.max(0.25,(f.aacc||10)*(f.aacc||10));al+=f.alt*aw;alw+=aw;}
+  });
+  if(!wsum)return;
+  var lat=la/wsum,lon=lo/wsum;
+  var neff=Math.max(1,fixes.length/3);
+  var sigma=Math.max(0.5,Math.sqrt(1/wsum)*Math.sqrt(fixes.length/neff));
+  var alt=alw?al/alw:null;
+  var u=toUTM(lat,lon),g=toMGRS(u);
+  SPOT={lat:lat,lon:lon,acc:sigma,alt:alt,n:fixes.length,utm:u,mgrs:g,when:new Date().toISOString()};
+  $('#spQ').textContent='±'+sigma.toFixed(1)+' m from '+fixes.length+' fixes';
+  var altTxt=alt!=null?(window.NU?NU.both(alt,0):alt.toFixed(0)+' m'):'—';
+  $('#spBody').innerHTML=
+    '<div class="row"><span class="l">Grid reference (MGRS, 1 m)</span><span class="v big hl">'+g+'</span></div>'+
+    '<div class="row"><span class="l">UTM</span><span class="v">'+u.zone+u.band+' '+u.e.toFixed(0)+' E  '+u.n.toFixed(0)+' N</span></div>'+
+    '<div class="row"><span class="l">Latitude</span><span class="v">'+dms(lat,['N','S'])+'</span></div>'+
+    '<div class="row"><span class="l">Longitude</span><span class="v">'+dms(lon,['E','W'])+'</span></div>'+
+    '<div class="row"><span class="l">Decimal WGS-84</span><span class="v">'+lat.toFixed(6)+', '+lon.toFixed(6)+'</span></div>'+
+    '<div class="row"><span class="l">Elevation</span><span class="v">'+altTxt+'</span></div>'+
+    '<div class="row"><span class="l">Geological unit</span><span class="v" id="spGeo">looking it up…</span></div>'+
+    '<div class="row"><span class="l">Marked</span><span class="v">'+SPOT.when.replace('T',' ').slice(0,19)+' UTC</span></div>'+
+    '<div class="g2" style="margin-top:9px">'+
+      '<button class="btn ghost sm" id="spCopy">Copy the record</button>'+
+      '<button class="btn ghost sm" id="spSave">Save as a sample</button></div>'+
+    '<p class="hint">Averaged from every fix since you opened this page, weighted by each one\'s own stated accuracy. '+
+    'It keeps improving while you work — <b>stand still for a minute and it tightens</b>.</p>';
+  $('#spCopy').onclick=copySpot;$('#spSave').onclick=saveSpot;
+  if(!SPOT.geoTried&&fixes.length>=3){SPOT.geoTried=1;lookupUnit(lat,lon);}
+  else if(SPOT.unit)$('#spGeo').textContent=SPOT.unit;
+}
+function lookupUnit(lat,lon){
+  fetch('https://macrostrat.org/api/v2/geologic_units/map?lat='+lat.toFixed(5)+'&lng='+lon.toFixed(5))
+   .then(function(r){return r.json();})
+   .then(function(j){
+     var d=j&&j.success&&j.success.data&&j.success.data[0];
+     if(!d){SPOT.unit='no published mapping here';}
+     else{
+       var nm=d.name||d.strat_name||d.map_id||'unnamed unit';
+       var age=d.b_age!=null&&d.t_age!=null?(' · '+d.b_age+'–'+d.t_age+' Ma'):(d.age?' · '+d.age:'');
+       SPOT.unit=nm+age;
+       SPOT.lith=d.lith||'';
+     }
+     var el=$('#spGeo');if(el)el.textContent=SPOT.unit;
+   })
+   .catch(function(){SPOT.unit='offline — will fill in when you have signal';
+     var el=$('#spGeo');if(el)el.textContent=SPOT.unit;});
+}
+function spotText(){
+  if(!SPOT)return '';
+  return 'FIND SPOT\n'+
+   'Grid (MGRS)   '+SPOT.mgrs+'\n'+
+   'UTM           '+SPOT.utm.zone+SPOT.utm.band+' '+SPOT.utm.e.toFixed(0)+' E '+SPOT.utm.n.toFixed(0)+' N\n'+
+   'Latitude      '+dms(SPOT.lat,['N','S'])+'\n'+
+   'Longitude     '+dms(SPOT.lon,['E','W'])+'\n'+
+   'Decimal       '+SPOT.lat.toFixed(6)+', '+SPOT.lon.toFixed(6)+' (WGS-84)\n'+
+   'Elevation     '+(SPOT.alt!=null?SPOT.alt.toFixed(0)+' m':'not available')+'\n'+
+   'Accuracy      ±'+SPOT.acc.toFixed(1)+' m ('+SPOT.n+' averaged fixes)\n'+
+   'Map unit      '+(SPOT.unit||'not looked up')+'\n'+
+   'Marked        '+SPOT.when+'\n';
+}
+function copySpot(){
+  var t=spotText();
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){
+    $('#spCopy').textContent='Copied';setTimeout(function(){$('#spCopy').textContent='Copy the record';},1600);});
+}
+function saveSpot(){
+  try{
+    var k='norrie.samples',arr=JSON.parse(localStorage.getItem(k)||'[]');
+    arr.push({id:'MET-'+Date.now().toString(36).toUpperCase(),kind:'suspected meteorite',
+      spot:SPOT,tests:obs,when:SPOT.when});
+    localStorage.setItem(k,JSON.stringify(arr));
+    $('#spSave').textContent='Saved';setTimeout(function(){$('#spSave').textContent='Save as a sample';},1600);
+  }catch(e){$('#spSave').textContent='Could not save';}
+}
+
+/* ================= flow ================= */
+function render(fbText){
+  $('#w1').style.display='none';
+  $('#rankCard').style.display='flex';$('#denCard').style.display='flex';
+  if(!geoWatch)startFix();
+  var p=post(obs),pm=pMet(p);
+  var ord=p.map(function(v,i){return {i:i,v:v};}).sort(function(a,b){return b.v-a.v;});
+  var nAns=Object.keys(obs).length;
+  $('#cnt').textContent=nAns?nAns+' of 8 done':'';
+  $('#ranks').innerHTML=ord.slice(0,4).map(function(r){
+    var m=C[r.i][2]==='yes';
+    return '<div class="rk"><div class="t"><b style="color:'+(m?'var(--gold)':'var(--ink)')+'">'+C[r.i][0]+
+      '</b><span class="p">'+(r.v*100).toFixed(0)+'%</span></div><div class="mtr"><i style="width:'+
+      (r.v*100).toFixed(1)+'%;background:'+(m?'var(--gold)':'var(--ink3)')+'"></i></div></div>';}).join('');
+  $('#ent').textContent=nAns?H(p).toFixed(1)+' bits still open':'nothing ruled out yet';
+  if(fbText){$('#fb').style.display='flex';$('#fbT').innerHTML=fbText;}
+  else $('#fb').style.display='none';
+
+  var q=nextQ(),done=(ord[0].v>0.86&&nAns>=3)||!q;
+  if(done){result(ord,p,pm);return;}
+  $('#resCard').style.display='none';$('#qCard').style.display='flex';
+  $('#bar').innerHTML=T.map(function(t){return '<i class="'+(obs[t.id]!=null?'on':'')+'"></i>';}).join('');
+  $('#step').textContent='Test '+(nAns+1)+' of 8';
+  $('#term').textContent=q.term;
+  $('#ask').textContent=q.ask;
+  $('#sub').textContent=q.sub;
+  if(showSteps){$('#doIt').style.display='flex';
+    $('#doIt').innerHTML='<div class="steps">'+q.steps.map(function(s){return '<div class="step"><span>'+s+'</span></div>';}).join('')+'</div>';}
+  else $('#doIt').style.display='none';
+  $('#opts').innerHTML=q.opts.map(function(o,i){
+    return '<button class="pic" data-o="'+i+'">'+(ILL[o.i]||'')+
+      '<span class="lbl"><b>'+o.t+'</b><i>'+o.d+'</i></span></button>';}).join('');
+  $$('#opts .pic').forEach(function(b){b.onclick=function(){
+    var i=+b.dataset.o;obs[q.id]=i;render(q.fb[i]);window.scrollTo({top:0,behavior:'smooth'});};});
+  $('#skip').onclick=function(){skip[q.id]=1;render('Skipped — that one stays open.');};
+}
+function result(ord,p,pm){
+  $('#qCard').style.display='none';$('#fb').style.display='none';
+  var top=C[ord[0].i],met=top[2]==='yes';
+  if(window.NSENSE)NSENSE.noteIdentification(top[0],{pMeteorite:(pm*100).toFixed(1)+'%'});
+  if(window.NMARK)NMARK.set(top[0],{confidence:(ord[0].v*100).toFixed(0)+'%',pMeteorite:(pm*100).toFixed(1)+'%',isMeteorite:met});
+  var r=$('#resCard');r.style.display='flex';r.className='card '+(met?'gold':'blue');
+  r.innerHTML=
+    '<span class="tag '+(met?'y':'b')+'"><span class="dot"></span>'+
+      (met?'worth showing a specialist':'what you actually have')+'</span>'+
+    '<div style="font-family:var(--disp);font-size:29px;line-height:1.13;color:'+(met?'var(--gold)':'var(--ink)')+'">'+top[0]+'</div>'+
+    '<p class="teach">'+top[3]+'</p>'+
+    '<div class="note"><span>'+top[4]+'</span></div>'+
+    '<div class="row"><span class="l">Best match</span><span class="v">'+(ord[0].v*100).toFixed(0)+'%</span></div>'+
+    '<div class="row"><span class="l">Next possibility</span><span class="v">'+C[ord[1].i][0]+' · '+(ord[1].v*100).toFixed(0)+'%</span></div>'+
+    '<div class="row"><span class="l">Chance it is a meteorite of any kind</span><span class="v hl">'+(pm*100).toFixed(1)+'%</span></div>'+
+    (met
+      ? '<p class="teach"><b>No field test can confirm a meteorite</b> — that needs a polished section, a nickel measurement and oxygen isotopes. What you have done is eliminate the things it usually turns out to be, which is uncommon enough to be worth a specialist\'s time.</p>'+
+        '<div class="steps">'+
+        '<div class="step"><span><b>Do not clean, cut or polish it.</b> The crust and the fresh surface are the evidence.</span></div>'+
+        '<div class="step"><span><b>The find spot is already recorded</b> — grid reference, elevation and map unit, marked to the metre. Send it with the specimen.</span></div>'+
+        '<div class="step"><span><b>Take it to a university geology department or a natural history museum.</b> Most will look at a specimen for nothing, and the good ones enjoy it.</span></div></div>'+
+        '<button class="btn gold sm" id="pack">Prepare the record to send with it</button>'
+      : '<p class="teach">That is a real answer, and a useful one. Roughly a thousand suspected meteorites turn out to be terrestrial for every one that does not — <b>you have just learned which of the thousand yours is, and what it actually is instead.</b></p>'+
+        '<button class="btn ghost sm" onclick="location.href=\'/identify/\'">Identify it properly in the rock key</button>')+
+    '<button class="btn ghost sm" id="rst">Test another rock</button>';
+  $('#rst').onclick=reset;
+  var pk=$('#pack');
+  if(pk)pk.onclick=function(){
+    var lines=T.filter(function(t){return obs[t.id]!=null;})
+      .map(function(t){return (t.n+'            ').slice(0,14)+t.opts[obs[t.id]].t;});
+    var txt='SUSPECTED METEORITE — field record\n'+
+      'Best field match   '+top[0]+' ('+(ord[0].v*100).toFixed(0)+'%)\n'+
+      'P(meteorite)       '+(pm*100).toFixed(1)+'%  — field tests only, not confirmation\n\n'+
+      spotText()+'\nFIELD TESTS\n'+lines.join('\n')+
+      '\n\nRecorded with Dr. Norrie\'s Geologist App · drnorrie.org\n';
+    if(navigator.clipboard)navigator.clipboard.writeText(txt).then(function(){
+      pk.textContent='Copied — paste it into an email';});
+    else pk.textContent='Clipboard unavailable';
+  };
+}
+function reset(){obs={};skip={};$('#resCard').style.display='none';render();}
+var showSteps=true;
+$('#again').onclick=reset;
+$('#goGuide').onclick=function(){showSteps=true;render();};
+$('#goFast').onclick=function(){showSteps=false;render();};
+$('#goCam').onclick=function(){$('#w1').style.display='none';$('#camCard').style.display='flex';render();};
+$('#camBack').onclick=function(){$('#camCard').style.display='none';};
+
+/* ================= camera assists ================= */
+var camMode=null;
+$$('[data-cam]').forEach(function(b){b.onclick=function(){camMode=b.dataset.cam;camUI();};});
+function camUI(){
+  var body=$('#camBody');body.style.display='flex';
+  var head={
+    streak:['Read the streak colour',
+      'Rub the rock on white unglazed tile, photograph the mark <b>with some clean tile in the same shot</b>, then tap the mark. The clean tile is the white reference, so the colour is measured honestly whatever the light was.'],
+    metal:['Find metal flecks',
+      'Photograph a <b>broken or filed face</b> as close as your camera will focus, in bright even light. Metal specks are near-neutral in colour and far brighter than the stone around them — a signature a camera reads better than an eye.'],
+    holes:['Find bubbles and holes',
+      'Photograph the surface flat-on in even light. Cavities read as dark, roughly round patches. The count is a prompt to go and look — <b>you decide whether they are really bubbles.</b>']
+  }[camMode];
+  body.innerHTML='<div class="k">'+head[0]+'</div><p class="teach">'+head[1]+'</p>'+
+    '<label class="drop" for="cf"><b style="color:var(--green)">Take a photo or choose one</b>'+
+    '<div class="hint" style="margin-top:4px">camera · gallery · paste · drag and drop</div>'+
+    '<input class="vh" type="file" id="cf" accept="image/*"></label>'+
+    '<canvas id="cv" style="display:none"></canvas><div id="cOut"></div>';
+  var inp=$('#cf');
+  inp.onchange=function(){if(inp.files&&inp.files[0])loadImg(inp.files[0]);};
+  var d=body.querySelector('.drop');
+  d.ondragover=function(e){e.preventDefault();d.classList.add('over');};
+  d.ondragleave=function(){d.classList.remove('over');};
+  d.ondrop=function(e){e.preventDefault();d.classList.remove('over');
+    if(e.dataTransfer.files[0])loadImg(e.dataTransfer.files[0]);};
+}
+document.addEventListener('paste',function(e){
+  if(!camMode||$('#camCard').style.display==='none')return;
+  var it=e.clipboardData&&e.clipboardData.items;if(!it)return;
+  for(var i=0;i<it.length;i++)if(it[i].type.indexOf('image')===0){loadImg(it[i].getAsFile());break;}
+});
+var CIM=null;
+function loadImg(f){
+  var u=URL.createObjectURL(f),im=new Image();
+  im.onload=function(){
+    var cv=$('#cv');cv.style.display='block';
+    var w=Math.min(720,im.width),h=Math.round(im.height*w/im.width);
+    cv.width=w;cv.height=h;
+    var g=cv.getContext('2d');g.drawImage(im,0,0,w,h);
+    CIM=g.getImageData(0,0,w,h);URL.revokeObjectURL(u);
+    if(camMode==='streak'){
+      $('#cOut').innerHTML='<p class="teach" style="color:var(--green)">Now <b>tap the streak mark</b> on the picture.</p>';
+      cv.onclick=function(e){var b=cv.getBoundingClientRect();
+        streakAt(Math.round((e.clientX-b.left)*cv.width/b.width),
+                 Math.round((e.clientY-b.top)*cv.height/b.height));};
+    } else if(camMode==='metal')findMetal(); else findHoles();
+  };
+  im.src=u;
+}
+function patch(x,y,r){
+  var d=CIM.data,W=CIM.width,H=CIM.height,R=0,G=0,B=0,n=0;
+  for(var j=Math.max(0,y-r);j<Math.min(H,y+r);j++)
+    for(var i=Math.max(0,x-r);i<Math.min(W,x+r);i++){
+      var k=(j*W+i)*4;R+=d[k];G+=d[k+1];B+=d[k+2];n++;}
+  return n?[R/n,G/n,B/n]:[0,0,0];
+}
+function whiteRef(){
+  var W=CIM.width,H=CIM.height,best=null,bv=-1,S=12;
+  for(var j=S;j<H-S;j+=S)for(var i=S;i<W-S;i+=S){
+    var p=patch(i,j,6),mx=Math.max(p[0],p[1],p[2]),mn=Math.min(p[0],p[1],p[2]);
+    if(mx<90)continue;
+    var sat=mx>0?(mx-mn)/mx:0;if(sat>0.14)continue;
+    var v=mx-sat*260;if(v>bv){bv=v;best=p;}
+  }
+  return best||[255,255,255];
+}
+function streakAt(x,y){
+  var m=patch(x,y,7),w=whiteRef();
+  var R=m[0]/Math.max(1,w[0]),G=m[1]/Math.max(1,w[1]),B=m[2]/Math.max(1,w[2]);
+  var mx=Math.max(R,G,B),mn=Math.min(R,G,B),sat=mx>0?(mx-mn)/mx:0,val=mx,hue=0;
+  if(mx-mn>1e-4){
+    if(mx===R)hue=60*(((G-B)/(mx-mn))%6);
+    else if(mx===G)hue=60*(((B-R)/(mx-mn))+2);
+    else hue=60*(((R-G)/(mx-mn))+4);
+    if(hue<0)hue+=360;
+  }
+  var verdict,cls,opt;
+  if(val>0.80&&sat<0.10){verdict='No real mark — the tile is barely coloured at all. <b>That is the meteorite-compatible answer</b>, and it is also what most hard rock does.';cls='var(--green)';opt=2;}
+  else if(sat>=0.16&&(hue<40||hue>330)){verdict='Distinctly <b>red to red-brown</b>. That is hematite — iron oxide.';cls='var(--red)';opt=0;}
+  else if(sat<0.16&&val<0.62){verdict='Dark and near-neutral — a <b>black or dark grey streak</b>. That points to magnetite.';cls='var(--oxide)';opt=1;}
+  else if(sat>=0.16&&hue>=40&&hue<70){verdict='<b>Yellow-brown</b> — goethite or limonite, weathered iron. Also not a meteorite.';cls='var(--oxide)';opt=0;}
+  else{verdict='Faint and ambiguous. Press harder, use a cleaner patch of tile, and photograph it in daylight rather than under a bulb.';cls='var(--ink2)';opt=null;}
+  $('#cOut').innerHTML=
+    '<div class="row"><span class="l">Hue (white-balanced)</span><span class="v">'+hue.toFixed(0)+'°</span></div>'+
+    '<div class="row"><span class="l">Saturation</span><span class="v">'+sat.toFixed(2)+'</span></div>'+
+    '<div class="row"><span class="l">Lightness vs tile</span><span class="v">'+val.toFixed(2)+'</span></div>'+
+    '<p class="teach" style="margin-top:8px;color:'+cls+'">'+verdict+'</p>'+
+    '<p class="hint">Measured against the brightest neutral area in your photograph, which the tile provides. That removes the colour of the light — but it cannot remove a coloured tile, so use white.</p>'+
+    (opt!=null?'<button class="btn sm" id="useIt">Use this as my streak answer</button>':'');
+  if(opt!=null)$('#useIt').onclick=function(){obs.s=opt;$('#camCard').style.display='none';camMode=null;
+    render(T[0].fb[opt]);window.scrollTo({top:0,behavior:'smooth'});};
+}
+function findMetal(){
+  var cv=$('#cv'),g=cv.getContext('2d'),d=CIM.data,W=CIM.width,H=CIM.height;
+  var v=new Float32Array(W*H),s=new Float32Array(W*H),sum=0,i,k;
+  for(k=0,i=0;i<W*H;i++,k+=4){
+    var R=d[k],G=d[k+1],B=d[k+2],mx=Math.max(R,G,B),mn=Math.min(R,G,B);
+    v[i]=mx;s[i]=mx>0?(mx-mn)/mx:0;sum+=mx;}
+  var mean=sum/(W*H),sd=0;
+  for(i=0;i<W*H;i++)sd+=(v[i]-mean)*(v[i]-mean);
+  sd=Math.sqrt(sd/(W*H));
+  var thr=Math.min(250,mean+2.2*sd),seen=new Uint8Array(W*H),blobs=[],px=0;
+  for(i=0;i<W*H;i++){
+    if(seen[i]||v[i]<thr||s[i]>0.22)continue;
+    var st=[i],n=0,sx=0,sy=0;seen[i]=1;
+    while(st.length){
+      var q=st.pop(),qx=q%W,qy=(q/W)|0;n++;sx+=qx;sy+=qy;
+      for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){
+        var nx=qx+dx,ny=qy+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;
+        var ni=ny*W+nx;if(seen[ni]||v[ni]<thr||s[ni]>0.22)continue;
+        seen[ni]=1;st.push(ni);}
+    }
+    px+=n;
+    if(n>=4&&n<W*H*0.02)blobs.push({x:sx/n,y:sy/n,n:n});
+  }
+  g.putImageData(CIM,0,0);g.strokeStyle='#5CAA86';g.lineWidth=2;
+  blobs.slice(0,300).forEach(function(b){g.beginPath();g.arc(b.x,b.y,Math.max(5,Math.sqrt(b.n)*1.5),0,6.284);g.stroke();});
+  var pct=100*px/(W*H),msg;
+  if(blobs.length>=12&&pct>0.15)msg='<span style="color:var(--gold)">Many bright near-neutral specks.</span> That is what iron-nickel looks like in a stony meteorite. Confirm by eye — they should look like <b>cut steel, not like white mineral grains</b>. Quartz and calcite are bright too, but translucent, and they do not shine metallically.';
+  else if(blobs.length>=3)msg='A few bright specks. Could be metal, could be quartz or mica catching the light. Photograph it again with the light coming from the side — <b>metal keeps its shine as you rotate; a crystal flashes once and goes dull.</b>';
+  else msg='<span style="color:var(--ink2)">No metallic specks found.</span> If the face is weathered or dusty this test cannot work — file a fresh window and try again.';
+  $('#cOut').innerHTML=
+    '<div class="row"><span class="l">Bright neutral specks</span><span class="v hl">'+blobs.length+'</span></div>'+
+    '<div class="row"><span class="l">Area they cover</span><span class="v">'+pct.toFixed(2)+'%</span></div>'+
+    '<div class="row"><span class="l">Threshold used</span><span class="v">'+thr.toFixed(0)+' of 255</span></div>'+
+    '<p class="teach" style="margin-top:8px">'+msg+'</p>'+
+    '<p class="hint">Marked in green above. The threshold comes from this photograph\'s own brightness — 2.2 standard deviations above its mean — so it adapts to your light instead of assuming it.</p>';
+}
+function findHoles(){
+  var cv=$('#cv'),g=cv.getContext('2d'),d=CIM.data,W=CIM.width,H=CIM.height;
+  var v=new Float32Array(W*H),sum=0,i,k;
+  for(k=0,i=0;i<W*H;i++,k+=4){v[i]=d[k]*0.299+d[k+1]*0.587+d[k+2]*0.114;sum+=v[i];}
+  var mean=sum/(W*H),sd=0;
+  for(i=0;i<W*H;i++)sd+=(v[i]-mean)*(v[i]-mean);
+  sd=Math.sqrt(sd/(W*H));
+  var thr=Math.max(8,mean-1.35*sd),seen=new Uint8Array(W*H),holes=[];
+  for(i=0;i<W*H;i++){
+    if(seen[i]||v[i]>thr)continue;
+    var st=[i],n=0,x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;seen[i]=1;
+    while(st.length){
+      var q=st.pop(),qx=q%W,qy=(q/W)|0;n++;
+      if(qx<x0)x0=qx;if(qx>x1)x1=qx;if(qy<y0)y0=qy;if(qy>y1)y1=qy;
+      for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){
+        var nx=qx+dx,ny=qy+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;
+        var ni=ny*W+nx;if(seen[ni]||v[ni]>thr)continue;seen[ni]=1;st.push(ni);}
+    }
+    var bw=x1-x0+1,bh=y1-y0+1,fill=n/(bw*bh),asp=Math.min(bw,bh)/Math.max(bw,bh);
+    if(n>=25&&n<W*H*0.06&&fill>0.55&&asp>0.55)
+      holes.push({x:(x0+x1)/2,y:(y0+y1)/2,r:Math.max(bw,bh)/2});
+  }
+  g.putImageData(CIM,0,0);g.strokeStyle='#E4553A';g.lineWidth=2;
+  holes.slice(0,200).forEach(function(h){g.beginPath();g.arc(h.x,h.y,h.r+2,0,6.284);g.stroke();});
+  var msg;
+  if(holes.length>=6)msg='<span style="color:var(--red)">Many round dark cavities.</span> Go and look at the ones circled. If they really are open holes rather than dark minerals, <b>that rules out a meteorite outright</b> — and points firmly at slag or a vesicular lava.';
+  else if(holes.length>=1)msg='<span style="color:var(--oxide)">A few round dark patches.</span> Check each by eye and with a fingernail. A dark mineral grain is flush with the surface; a bubble is a hole you can feel.';
+  else msg='<span style="color:var(--green)">No round cavities found.</span> That is the meteorite-compatible answer. Photograph the other faces too — one bubble anywhere is enough to settle it.';
+  $('#cOut').innerHTML=
+    '<div class="row"><span class="l">Round dark cavities</span><span class="v hl">'+holes.length+'</span></div>'+
+    '<div class="row"><span class="l">Threshold used</span><span class="v">'+thr.toFixed(0)+' of 255</span></div>'+
+    '<p class="teach" style="margin-top:8px">'+msg+'</p>'+
+    '<p class="hint">Circled in red above. Only dark patches that are <b>roughly round and solidly filled</b> are counted — shadows in cracks are long and thin, so they are rejected. This is a prompt to look, not a conclusion.</p>';
+}
+
+/* ================= density ================= */
+$('#calcD').onclick=function(){
+  var a=parseFloat($('#mDry').value),vol=parseFloat($('#mDisp').value);
+  if(isNaN(a)||isNaN(vol)||vol<=0){$('#dRead').innerHTML='<p class="hint">Enter the dry mass, and the grams the scale gained when the rock went under the water.</p>';return;}
+  var dn=a/vol;
+  $('#dOut').textContent=dn.toFixed(2)+' g/cm³  ·  volume '+vol.toFixed(1)+' cm³';
+  var m;
+  if(dn<2.4)m='<span style="color:var(--red)">Too light for any meteorite.</span> Below 2.4 the field is pumice, slag and weathered rock.';
+  else if(dn<3.0)m='<span style="color:var(--red)">Ordinary crustal rock</span> — granite, sandstone and basalt live at 2.6–2.9. No meteorite class is this light.';
+  else if(dn<3.8)m='<span style="color:var(--gold)">In the stony meteorite range.</span> Ordinary chondrites are 3.2–3.6. Some iron-rich earth rock overlaps here, so this supports rather than proves.';
+  else if(dn<4.8)m='<span style="color:var(--oxide)">Between classes.</span> Heavier than ordinary rock, lighter than a stony-iron. Magnetite and hematite also sit near here.';
+  else if(dn<6.5)m='<span style="color:var(--gold)">Stony-iron range</span> — pallasites and mesosiderites run 4.5–6.0. Magnetite (5.2) and hematite (5.3) overlap, so check the streak.';
+  else m='<span style="color:var(--gold)">Iron meteorite range</span> — 7.5–8.0. Almost no natural earth rock reaches this. Manufactured iron does, so look hard for casting seams and machining marks.';
+  $('#dRead').innerHTML='<p class="teach" style="margin-top:6px">'+m+'</p>'+
+    '<p class="hint">Water displacement measures volume exactly, which is why this beats guessing by hand. If the rock is porous, seal it with a thin film of oil first or it will drink the water and read too dense.</p>';
+};
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){
+      if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+  <script src="/share.js"></script>
+<script src="/switcher.js"></script>
+<script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/sense.js"></script>
+<script src="/vision.js"></script>
+<script src="/comment.js"></script>
+
+<script>
+/* ---------- the camera answer ---------- */
+(function(){
+  function $(s){return document.querySelector(s);}
+  function ready(fn){ if(window.NVISION)fn(); else setTimeout(function(){ready(fn);},250); }
+  ready(function(){
+    function mode(){
+      try{ if(typeof window.mode==='string')return window.mode; }catch(e){}
+      return (location.pathname.indexOf('meteorite')>=0)?'met':'rock';
+    }
+    NVISION.status().then(function(s){
+      /* The card is already on screen. All this decides is what the corner
+         says — never whether the camera exists. */
+      if(!s.available){ $('#vmLeft').textContent='needs a connection'; return; }
+      $('#vmLeft').textContent =
+        (s.left!=null && s.left<=3) ? s.left+' photographs left this month' : '';
+    }).catch(function(){ $('#vmLeft').textContent='needs a connection'; });
+    var inp=$('#vmFile');
+    inp.onchange=function(){ if(inp.files&&inp.files[0])go(inp.files[0]); };
+    var drop=$('#vmDrop');
+    drop.ondragover=function(e){e.preventDefault();drop.classList.add('over');};
+    drop.ondragleave=function(){drop.classList.remove('over');};
+    drop.ondrop=function(e){e.preventDefault();drop.classList.remove('over');
+      if(e.dataTransfer.files[0])go(e.dataTransfer.files[0]);};
+    function go(f){
+      $('#vmOut').innerHTML='<p class="hint">Looking at it\\u2026</p>';
+      NVISION.ask(f,mode()).then(function(r){
+        if(r.preview){var p=$('#vmPrev');p.src=r.preview;p.style.display='block';}
+        $('#vmOut').innerHTML=NVISION.render(r);
+        NVISION.attachRegistry($('#vmOut'));
+        if(r.left!=null)$('#vmLeft').textContent=
+          r.left<=3 ? r.left+' photographs left this month' : '';
+        if(window.NSENSE&&r.result&&r.result.candidates&&r.result.candidates[0])
+          NSENSE.noteIdentification(r.result.candidates[0].name,{from:'photograph'});
+      }).catch(function(e){
+        if(e.allowance){
+          $('#vmOut').innerHTML='<div style="border-left:3px solid var(--oxide);padding-left:11px">'+
+            '<div style="font-size:15px">That is this month\\u2019s ten.</div>'+
+            '<p class="hint" style="margin-top:5px">'+String(e.message).replace(/[<>&]/g,'')+'</p></div>';
+          $('#vmLeft').textContent='0 left this month';
+        } else {
+          $('#vmOut').innerHTML='<p class="hint">'+String(e.message||e).replace(/[<>&]/g,'')+
+            ' \\u2014 the questions below are unaffected.</p>';
+        }
+      });
+    }
+  });
+})();
+</script>
+</body>
+</html>

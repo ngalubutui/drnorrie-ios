@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/native/capacitor.js"></script><script src="/native/norrie-native.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C1012">
+<title>Earthquake Epicentre &amp; Magnitude Calculator | Dr. Norrie's Geology App</title>
+<meta name="description" content="Distance from the S minus P interval, an epicentre from three stations, moment magnitude from a rupture, released energy, and the intensity scale as it is actually used.">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<script src="/i18n.js"></script>
+<style>
+:root{--bg:#0C1012;--surf:#151B1E;--lift:#1E272B;--line:#2A3438;
+--ink:#ECE9DE;--ink2:#98A29C;--ink3:#69736E;
+--green:#5CAA86;--oxide:#E58B4E;--blue:#7BA9D6;--red:#E4553A;--gold:#D9B65A;
+--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+--disp:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Arial Narrow",sans-serif;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;
+ display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+h1{font-family:var(--disp);font-weight:600;margin:0;font-size:20px}
+p{margin:0}a{color:var(--green)}
+.k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+#top{padding:9px 14px 5px;flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:9px}
+main{flex:1;overflow-y:auto;padding:6px 14px 96px;display:flex;flex-direction:column;gap:11px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:14px;display:flex;flex-direction:column;gap:11px}
+.card.warn{border-color:rgba(229,139,78,.55);background:rgba(229,139,78,.06)}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;color:inherit}
+.btn{border-radius:10px;padding:11px;background:var(--green);color:#08120D;font-family:var(--disp);
+ font-size:14.5px;width:100%;text-align:center;display:block}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:9px;font-size:12.5px}
+.seg{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;flex:none}
+.seg button{background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:8px 13px;
+ font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.seg button.on{background:var(--lift);border-color:var(--gold);color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{font-size:12.5px;color:var(--ink3)}
+.row .v{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hl{color:var(--gold)}.row .v.big{font-size:20px;color:var(--ink)}
+.hint{font-size:12px;color:var(--ink3);line-height:1.55}.hint b{color:var(--ink2)}
+.teach{font-size:14.5px;line-height:1.6;color:var(--ink2)}.teach b{color:var(--ink)}
+input,select,textarea{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:8px;color:var(--ink);
+ font-family:var(--mono);font-size:14px;padding:9px 10px}
+label.f{display:flex;flex-direction:column;gap:3px}
+label.f span{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-family:var(--mono)}
+.tag{display:inline-flex;gap:6px;align-items:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+ text-transform:uppercase;padding:4px 9px;border-radius:4px;align-self:flex-start}
+.tag.g{background:rgba(92,170,134,.16);color:var(--green)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--ink3);font-weight:400;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;padding:6px 5px;border-bottom:1px solid var(--line)}
+td{padding:6px 5px;border-bottom:1px solid var(--line);color:var(--ink2);vertical-align:top}
+td.n{font-family:var(--mono);white-space:nowrap;color:var(--ink)}
+.pane{display:none;flex-direction:column;gap:11px}.pane.on{display:flex}
+.bad{color:var(--red)}
+</style>
+<!--seo-->
+<link rel="canonical" href="https://drnorrie.org/seismic/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dr. Norrie's Geologist App">
+<meta property="og:title" content="Earthquake Epicentre &amp; Magnitude Calculator | Dr. Norrie&#x27;s Geology App">
+<meta property="og:description" content="Distance from the S minus P interval, an epicentre from three stations, moment magnitude from a rupture, released energy, and the intensity scale as it is actually used.">
+<meta property="og:url" content="https://drnorrie.org/seismic/">
+<meta property="og:image" content="https://drnorrie.org/icon-512.png">
+<meta name="twitter:card" content="summary">
+<!--/seo-->
+</head>
+<body>
+<div id="top"><h1>Earthquakes</h1><span class="k">seismic</span></div>
+<main>
+
+<div class="seg" id="tabs">
+  <button class="on" data-p="sp">S minus P</button>
+  <button data-p="epi">Epicentre</button>
+  <button data-p="mag">Magnitude</button>
+  <button data-p="mmi">What it felt like</button>
+</div>
+
+<!-- ============ S-P ============ -->
+<div class="pane on" id="p-sp">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>the oldest measurement in seismology</span>
+    <p class="teach">P travels faster than S, so the gap between them grows with distance. Time the
+    gap and you have the distance — <b>from a single station</b>, which is why it was the first thing
+    seismology could do and still the first thing to do with a record.</p>
+    <div class="g3">
+      <label class="f"><span>S − P, seconds</span><input id="spT" inputmode="decimal" value="24"></label>
+      <label class="f"><span>Vp, km/s</span><input id="spVp" inputmode="decimal" value="6.0"></label>
+      <label class="f"><span>Vs, km/s</span><input id="spVs" inputmode="decimal" value="3.46"></label>
+    </div>
+    <button class="btn sm" id="spGo">Distance</button>
+    <div id="spOut"></div>
+  </div>
+  <div class="card">
+    <div class="k">What the velocities mean</div>
+    <p class="hint">6.0 and 3.46 km/s are ordinary continental crust, and their ratio is √3 — the
+    value for a Poisson solid, which most crystalline rock nearly is. In sediment both fall and the
+    ratio rises, so a basin gives a longer gap for the same distance and the answer reads too far.
+    <b>This assumes direct waves through one layer</b>; beyond a few hundred kilometres the first
+    arrival has refracted through the mantle and this stops being the right sum.</p>
+  </div>
+</div>
+
+<!-- ============ EPICENTRE ============ -->
+<div class="pane" id="p-epi">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>three circles</span>
+    <p class="teach">One station gives a circle. Two give two crossings. Three settle it — and if the
+    three circles do not meet in a point, that gap is telling you something about your velocities.</p>
+    <label class="f"><span>stations — east, north, distance — one per line, any consistent unit</span>
+      <textarea id="epS" rows="4">0, 0, 152.3
+250, 40, 111.8
+120, 220, 161.2</textarea></label>
+    <button class="btn sm" id="epGo">Locate it</button>
+    <div id="epOut"></div>
+  </div>
+</div>
+
+<!-- ============ MAGNITUDE ============ -->
+<div class="pane" id="p-mag">
+  <div class="card">
+    <span class="tag g"><span class="dot"></span>moment magnitude, from the rupture itself</span>
+    <p class="teach">A magnitude read off an instrument depends on that instrument and where it stands.
+    <b>Moment magnitude does not</b>: it comes from how much rock moved, how far, over what area —
+    which is exactly what a geologist can measure in a trench or map on the ground.</p>
+    <div class="g3">
+      <label class="f"><span>rupture length, km</span><input id="mL" inputmode="decimal" value="60"></label>
+      <label class="f"><span>rupture width, km</span><input id="mW" inputmode="decimal" value="15"></label>
+      <label class="f"><span>average slip, m</span><input id="mS" inputmode="decimal" value="1.5"></label>
+    </div>
+    <label class="f"><span>rigidity μ, GPa — 30 is usual for the crust</span>
+      <input id="mMu" inputmode="decimal" value="30"></label>
+    <button class="btn sm" id="mGo">Moment and magnitude</button>
+    <div id="mOut"></div>
+  </div>
+  <div class="card">
+    <div class="k">Comparing two earthquakes</div>
+    <div class="g2">
+      <label class="f"><span>magnitude</span><input id="cA" inputmode="decimal" value="7.0"></label>
+      <label class="f"><span>and magnitude</span><input id="cB" inputmode="decimal" value="6.0"></label>
+    </div>
+    <button class="btn ghost sm" id="cGo">Compare</button>
+    <div id="cOut"></div>
+  </div>
+</div>
+
+<!-- ============ MMI ============ -->
+<div class="pane" id="p-mmi">
+  <div class="card">
+    <p class="teach">Intensity is not magnitude. One earthquake has a single magnitude and <b>as many
+    intensities as it has places</b> — and intensity is what damaged the building, so it is the number
+    that matters where somebody is standing.</p>
+    <table>
+      <tr><th>MMI</th><th>what people and buildings did</th></tr>
+      <tbody id="mmiT"></tbody>
+    </table>
+    <p class="hint">The Modified Mercalli scale is an observation, not a measurement — it is assigned
+    from what happened, which is why it can be recovered from newspapers and letters centuries after
+    the event, and why historical seismicity exists at all.</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="k">Where this goes</div>
+  <p class="hint">A rupture that reaches the surface leaves a scarp to map and a trench to log —
+  and the shaking it caused is what <a href="/geotech/">Geotechnical</a> means by a seismic
+  coefficient. Slope stability under earthquake loading is a different calculation from static,
+  and the difference is usually the failure.</p>
+</div>
+
+<p class="hint" style="text-align:center"><a href="/">← all the instruments</a></p>
+</main>
+
+<script src="/share.js"></script>
+<script src="/mark.js"></script>
+<script src="/keep.js"></script>
+<script src="/guard.js"></script>
+<script src="/switcher.js"></script>
+<script src="/comment.js"></script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var num=function(id){var v=parseFloat($(id).value);return isFinite(v)?v:NaN;};
+function row(l,v,cls){return '<div class="row"><span class="l">'+l+'</span><span class="v'+
+  (cls?' '+cls:'')+'">'+v+'</span></div>';}
+
+document.querySelectorAll('#tabs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
+    document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.p);});
+  };
+});
+
+/* ================= S MINUS P =================
+   The gap is the difference of two travel times over one distance:
+     t = d/Vs - d/Vp   ->   d = t · (Vp·Vs)/(Vp - Vs)
+   Nothing empirical in it; the only assumption is the velocities. */
+function spDistance(t,vp,vs){
+  if(!(t>=0)||!(vp>vs)||!(vs>0))return null;
+  return t*(vp*vs)/(vp-vs);
+}
+$('#spGo').onclick=function(){
+  var t=num('#spT'),vp=num('#spVp'),vs=num('#spVs');
+  var d=spDistance(t,vp,vs);
+  if(d==null){$('#spOut').innerHTML='<p class="hint">P must be faster than S, and the gap cannot be negative.</p>';return;}
+  var k=(vp*vs)/(vp-vs);
+  $('#spOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('kilometres per second of gap',k.toFixed(2)+' km/s')+
+    row('<b>distance to the epicentre</b>',d.toFixed(0)+' km','hl big')+
+    row('Vp/Vs',(vp/vs).toFixed(3)+((Math.abs(vp/vs-Math.sqrt(3))<0.03)?' — a Poisson solid':''))+
+    row('P arrives before S by',t.toFixed(1)+' s')+
+    '</div>'+(d>800?'<p class="hint bad" style="margin-top:7px">Beyond a few hundred kilometres the '+
+      'first arrival is refracted, not direct, and this sum overstates the distance. At this range '+
+      'a travel-time curve is the right tool.</p>':'');
+};
+
+/* ================= EPICENTRE =================
+   Three distances, least squares. Linearising the circle equations by
+   subtracting the first from the rest turns it into a small linear system,
+   which is exact for three consistent circles and a best fit for more. */
+function parseStations(text){
+  var out=[];
+  String(text||'').split(/\n+/).forEach(function(l){
+    var v=l.match(/-?\d+(?:\.\d+)?/g);
+    if(v&&v.length>=3)out.push({x:+v[0],y:+v[1],d:+v[2]});
+  });
+  return out;
+}
+function locate(S){
+  if(S.length<3)return null;
+  var x0=S[0].x,y0=S[0].y,d0=S[0].d;
+  var A=[],b=[];
+  for(var i=1;i<S.length;i++){
+    A.push([2*(S[i].x-x0), 2*(S[i].y-y0)]);
+    b.push(d0*d0-S[i].d*S[i].d + S[i].x*S[i].x-x0*x0 + S[i].y*S[i].y-y0*y0);
+  }
+  /* normal equations for a 2x2 system */
+  var a11=0,a12=0,a22=0,b1=0,b2=0;
+  for(var j=0;j<A.length;j++){
+    a11+=A[j][0]*A[j][0]; a12+=A[j][0]*A[j][1]; a22+=A[j][1]*A[j][1];
+    b1+=A[j][0]*b[j];     b2+=A[j][1]*b[j];
+  }
+  var det=a11*a22-a12*a12;
+  if(Math.abs(det)<1e-12)return null;          /* stations in a line */
+  var x=(b1*a22-b2*a12)/det, y=(a11*b2-a12*b1)/det;
+  var res=S.map(function(s){return Math.hypot(x-s.x,y-s.y)-s.d;});
+  var rms=Math.sqrt(res.reduce(function(a,r){return a+r*r;},0)/res.length);
+  return {x:x,y:y,residuals:res,rms:rms};
+}
+$('#epGo').onclick=function(){
+  var S=parseStations($('#epS').value), r=locate(S);
+  if(!r){$('#epOut').innerHTML='<p class="hint">Three stations at least, and they must not lie in a '+
+    'straight line — three collinear stations cannot tell which side the earthquake was on.</p>';return;}
+  $('#epOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('<b>epicentre east / north</b>',r.x.toFixed(1)+' / '+r.y.toFixed(1),'hl big')+
+    S.map(function(s,i){return row('station '+(i+1)+' misfit',
+      (r.residuals[i]>=0?'+':'')+r.residuals[i].toFixed(1)+' km');}).join('')+
+    row('rms misfit',r.rms.toFixed(2)+' km')+
+    '</div>'+(r.rms>0.05*Math.max.apply(null,S.map(function(s){return s.d;}))?
+      '<p class="hint bad" style="margin-top:7px">The circles do not meet cleanly. Either a reading '+
+      'is wrong, or the velocities are — a misfit that grows with distance is usually the velocity '+
+      'model, not the picks.</p>':'');
+};
+
+/* ================= MAGNITUDE =================
+   Seismic moment M0 = mu · A · D. Moment magnitude is defined from it:
+     Mw = (log10 M0 - 9.1) / 1.5      with M0 in newton metres
+   That is a definition, not a correlation — the only definition in this page. */
+function seismicMoment(muGPa,lenKm,widKm,slipM){
+  if(!(muGPa>0)||!(lenKm>0)||!(widKm>0)||!(slipM>0))return null;
+  var mu=muGPa*1e9, A=(lenKm*1000)*(widKm*1000);
+  return mu*A*slipM;                             /* N·m */
+}
+function momentMagnitude(M0){
+  if(!(M0>0))return null;
+  return (Math.log(M0)/Math.LN10-9.1)/1.5;
+}
+/* Energy: log10 E = 1.5 M + 4.8, E in joules (Gutenberg and Richter). */
+function radiatedEnergy(M){return Math.pow(10,1.5*M+4.8);}
+function tntTonnes(E){return E/4.184e9;}         /* a tonne of TNT is 4.184 GJ */
+
+$('#mGo').onclick=function(){
+  var M0=seismicMoment(num('#mMu'),num('#mL'),num('#mW'),num('#mS'));
+  if(M0==null){$('#mOut').innerHTML='<p class="hint">Length, width, slip and rigidity, all positive.</p>';return;}
+  var Mw=momentMagnitude(M0), E=radiatedEnergy(Mw);
+  $('#mOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('rupture area',(num('#mL')*num('#mW')).toFixed(0)+' km²')+
+    row('seismic moment M₀',M0.toExponential(3)+' N·m')+
+    row('<b>moment magnitude Mw</b>',Mw.toFixed(2),'hl big')+
+    row('radiated energy',E.toExponential(2)+' J')+
+    row('as TNT',tntTonnes(E).toExponential(2)+' tonnes')+
+    '</div><p class="hint" style="margin-top:7px">Mw = (log₁₀M₀ − 9.1)/1.5 with M₀ in newton metres, '+
+    'which is a definition rather than a fitted relation. The uncertainty is entirely in the '+
+    'rupture dimensions and the slip — and in a trench those are what you are arguing about.</p>';
+};
+
+$('#cGo').onclick=function(){
+  var a=num('#cA'),b=num('#cB');
+  if(!isFinite(a)||!isFinite(b)){$('#cOut').innerHTML='<p class="hint">Two magnitudes.</p>';return;}
+  var dm=a-b;
+  $('#cOut').innerHTML='<div class="card" style="gap:0;background:var(--lift)">'+
+    row('difference',dm.toFixed(2)+' magnitude units')+
+    row('ground motion amplitude',Math.pow(10,dm).toFixed(1)+'×')+
+    row('<b>energy released</b>',Math.pow(10,1.5*dm).toFixed(1)+'×','hl big')+
+    '</div><p class="hint" style="margin-top:7px">One magnitude unit is ten times the shaking and '+
+    'about thirty-two times the energy. It is why the step from 6 to 7 is not one step.</p>';
+};
+
+/* ================= INTENSITY ================= */
+var MMI=[
+ ['I','Not felt except by very few, under especially favourable conditions.'],
+ ['II','Felt only by a few people at rest, especially on upper floors.'],
+ ['III','Felt quite noticeably indoors, especially upstairs; standing cars may rock. Many do not recognise it as an earthquake.'],
+ ['IV','Felt indoors by many, outdoors by few. Dishes and windows disturbed; a heavy lorry striking the building.'],
+ ['V','Felt by nearly everyone; many woken. Dishes broken, unstable objects overturned, pendulum clocks stopped.'],
+ ['VI','Felt by all, many frightened. Heavy furniture moved; plaster fallen. Damage slight.'],
+ ['VII','Everybody runs outdoors. Negligible damage in well-built structures; considerable in poorly built ones.'],
+ ['VIII','Damage great in poorly built structures; chimneys, columns and walls fall. Heavy furniture overturned.'],
+ ['IX','Damage considerable even in designed structures; buildings shifted off foundations, ground cracked conspicuously.'],
+ ['X','Some well-built wooden structures destroyed; most masonry and frame structures destroyed with foundations. Rails bent.'],
+ ['XI','Few if any masonry structures remain standing. Bridges destroyed, broad fissures in the ground.'],
+ ['XII','Damage total. Lines of sight distorted; objects thrown into the air.']
+];
+$('#mmiT').innerHTML=MMI.map(function(r){
+  return '<tr><td class="n">'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('');
+</script>
+<!-- updates itself silently in the background -->
+<script>
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('/sw.js').then(function(reg){
+    reg.update();
+    setInterval(function(){reg.update();},15*60*1000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update();});
+    window.addEventListener('focus',function(){reg.update();});
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>
