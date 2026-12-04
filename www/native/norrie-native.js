@@ -113,6 +113,9 @@
         var data = r.data;
         if (data != null && typeof data !== 'string') data = JSON.stringify(data);
         var status = r.status || 200;
+        if (method === 'POST' && p.indexOf('/api/vision') === 0) {
+          try { visionAnswered(body, status, data); } catch (e) {}
+        }
         var nullBody = status === 204 || status === 205 || status === 304;
         return new Response(nullBody ? null : (data == null ? '' : data),
                             { status: status, headers: r.headers || {} });
@@ -314,4 +317,69 @@
       def(E, 'requestPermission', function () { return Promise.resolve('granted'); });
     }
   });
+
+  /* ---------- 9. identifications: Firebase Analytics + App Store rating (v1.1) ----------
+     Counted here, at the network layer, when /api/vision answers with a usable
+     reading, so it works with any bundled version of the pages. The web pages
+     (vision.js) see window.__norrieNative and leave the counting to this layer.
+       first_identification  once per install (ad conversion)
+       identification        every new photo set (re-asks with test answers on
+                             the same photographs are not counted again)
+     After the 2nd identification, at most once every 120 days, iOS is asked to
+     show its rating sheet (iOS itself also caps it at 3 times a year).
+     Without GoogleService-Info.plist the Firebase plugin does not configure
+     itself and every call below is caught: nothing breaks.                  */
+  var RATE_GAP = 120 * 864e5, lastSig = null;
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
+  function logEvent(name, params) {
+    try {
+      var clean = {};
+      if (params) for (var k in params) {
+        var v = params[k];
+        if (typeof v === 'number' || typeof v === 'string') clean[k] = typeof v === 'string' ? v.slice(0, 100) : v;
+      }
+      clean.platform = 'ios';
+      return plugin('FirebaseAnalytics').logEvent({ name: name, params: clean }).catch(function () {});
+    } catch (e) {}
+  }
+  function photoSig(body) {
+    var j = typeof body === 'string' ? JSON.parse(body) : body;
+    var d = (j && j.images && j.images[0] && j.images[0].data) || (j && j.image) || '';
+    var n = (j && j.images && j.images.length) || 1;
+    return d ? n + ':' + d.length + ':' + d.slice(d.length >> 1, (d.length >> 1) + 48) : null;
+  }
+  function visionAnswered(body, status, data) {
+    if (status !== 200 || !data) return;
+    var j = JSON.parse(data), d = j && j.result;
+    if (!d || d.usable === false) return;
+    if (!(d.plain_name || (d.candidates && d.candidates.length))) return;
+    var sig = photoSig(body);
+    if (sig && sig === lastSig) return;          /* same photographs, answers added: same identification */
+    lastSig = sig;
+    var n = (parseInt(lsGet('norrie.ev.ids'), 10) || 0) + 1;
+    lsSet('norrie.ev.ids', n);
+    if (!lsGet('norrie.ev.first')) {
+      lsSet('norrie.ev.first', Date.now());
+      logEvent('first_identification', { confidence: d.confidence_word || '' });
+    }
+    logEvent('identification', { count: n, confidence: d.confidence_word || '' });
+    maybeAskRating(n);
+  }
+  function maybeAskRating(n) {
+    if (n < 2) return;
+    var last = parseInt(lsGet('norrie.rate.last'), 10) || 0;
+    if (Date.now() - last < RATE_GAP) return;
+    lsSet('norrie.rate.last', Date.now());
+    /* let the answer appear first, then the system sheet */
+    setTimeout(function () {
+      try { plugin('InAppReview').requestReview().catch(function () {}); } catch (e) {}
+    }, 4000);
+  }
+  /* the page-side hook: any page may log its own event; on iOS it goes to Firebase */
+  window.drnorrieEvent = function (name, params) {
+    if (!name || !/^[A-Za-z][A-Za-z0-9_]{0,39}$/.test(name)) return;
+    if (name === 'identification' || name === 'first_identification') return; /* counted above */
+    logEvent(name, params);
+  };
 })();

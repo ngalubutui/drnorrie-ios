@@ -4,7 +4,7 @@ Bundle ID:      org.drnorrie.geologist
 Name on phone:  Dr. Norrie's
 Store name:     Dr. Norrie's Geologist App
 Seller:         Doc Norrie Legacy Holdings, LLC
-Version:        1.0 (build number is set by CI on every run)
+Version:        1.1 (build number is set by CI on every run; see "VERSION 1.1" at the end)
 Minimum iOS:    15.0, iPhone and iPad
 
 WHAT IS IN THIS FOLDER
@@ -232,3 +232,40 @@ left edge) and open Field notebook > MARK; open What is this rock? and answer th
 first question; open Safety for the check-in timer.
 
 Contact for review: Doc Norrie Legacy Holdings, LLC, (805) 507-9697.
+
+
+VERSION 1.1  (branch v1.1)
+==========================
+MARKETING_VERSION 1.1, CURRENT_PROJECT_VERSION 2 (CI still overrides the build
+number with its own run number).
+
+New in 1.1 (all in www/native/norrie-native.js, section 9):
+- Rating: after the 2nd photo identification, and at most once every 120 days,
+  iOS is asked for its own rating sheet (@capacitor-community/in-app-review,
+  StoreKit). iOS decides whether to show it (at most 3 times a year).
+- Analytics: Firebase Analytics (@capacitor-firebase/analytics, built WITHOUT the
+  advertising identifier: SPM trait AnalyticsWithoutAdIdSupport in
+  capacitor.config.json, so no App Tracking Transparency prompt is needed).
+  Events: first_identification (once per install), identification (each new photo
+  set), plus any page event sent through window.drnorrieEvent(name, params).
+  Counted when https://drnorrie.org/api/vision answers with a usable reading.
+
+FIREBASE CONFIG FILE (needed before analytics records anything)
+  Firebase console > the project > Add app > iOS, bundle ID org.drnorrie.geologist,
+  download GoogleService-Info.plist and put it at
+      ios/App/App/GoogleService-Info.plist
+  then commit it (it holds no secret). The build phase "Copy Firebase config if
+  present" copies it into the app. Without the file the app builds and runs
+  normally and analytics simply stays off.
+  For Google Ads: link the Firebase project to Google Ads, mark
+  first_identification as a key event in Google Analytics, import it into
+  Google Ads as an app conversion.
+
+APP PRIVACY UPDATE REQUIRED FOR 1.1
+  Firebase (Google) now collects, for Analytics, not linked, not tracking:
+  Identifiers > Device ID (the Firebase app instance ID), Usage Data > Product
+  Interaction, and Location > Coarse Location (derived by Google from the IP
+  address). Because first_identification is used to measure Google Ads campaigns,
+  check Google's "Firebase data disclosure for App Store" page and add the
+  advertising/marketing purpose it calls for to those data types. The privacy page https://drnorrie.org/privacy/
+  must name Google Firebase Analytics before 1.1 is submitted.
