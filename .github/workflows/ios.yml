@@ -1,15 +1,17 @@
 # Dr. Norrie's Geologist App - iOS build on GitHub Actions (macOS runner)
-# Alternative to codemagic.yaml. Builds, signs automatically with an App Store
-# Connect API key (Xcode cloud-managed signing), and uploads to TestFlight.
+# Builds, signs for the App Store and uploads to TestFlight. Signing uses Codemagic's
+# open-source CLI tools (codemagic-cli-tools), which create the Apple Distribution
+# certificate and the App Store provisioning profile through the App Store Connect API,
+# so no registered test device is needed.
 #
-# Repository secrets to add (Settings > Secrets and variables > Actions):
-#   APPLE_TEAM_ID        <TEAM_ID>      10-character Team ID of Doc Norrie Legacy Holdings, LLC
-#   ASC_KEY_ID           <API_KEY_ID>   App Store Connect API key ID
-#   ASC_ISSUER_ID        <ISSUER_ID>    App Store Connect API issuer ID
-#   ASC_KEY_P8           <contents of AuthKey_<API_KEY_ID>.p8, including the BEGIN/END lines>
+# Repository secrets (Settings > Secrets and variables > Actions):
+#   APPLE_TEAM_ID             10-character Team ID of Doc Norrie Legacy Holdings, LLC
+#   ASC_KEY_ID                App Store Connect API key ID
+#   ASC_ISSUER_ID             App Store Connect API issuer ID
+#   ASC_KEY_P8                contents of AuthKey_<API_KEY_ID>.p8, including the BEGIN/END lines
+#   CERTIFICATE_PRIVATE_KEY   RSA private key (PEM) used for the distribution certificate;
+#                             keep the same key so every build reuses the same certificate
 #
-# The API key must have the Admin role so Xcode can create the distribution
-# certificate and App Store profile in the cloud on the first run.
 # Run it from the Actions tab ("Run workflow") or by pushing a tag ios-v1.0.0.
 
 name: iOS TestFlight
@@ -27,6 +29,11 @@ jobs:
     env:
       BUNDLE_ID: org.drnorrie.geologist
       BUILD_NUMBER: ${{ github.run_number }}
+      APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      APP_STORE_CONNECT_KEY_IDENTIFIER: ${{ secrets.ASC_KEY_ID }}
+      APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.ASC_KEY_P8 }}
+      CERTIFICATE_PRIVATE_KEY: ${{ secrets.CERTIFICATE_PRIVATE_KEY }}
+      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
     steps:
       - uses: actions/checkout@v4
 
@@ -47,56 +54,40 @@ jobs:
       - name: Copy the bundled site into the iOS project
         run: npx cap sync ios
 
-      - name: Write the App Store Connect API key
-        env:
-          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-        run: |
-          mkdir -p "$RUNNER_TEMP/asc"
-          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc/AuthKey_${ASC_KEY_ID}.p8"
-          echo "ASC_KEY_PATH=$RUNNER_TEMP/asc/AuthKey_${ASC_KEY_ID}.p8" >> "$GITHUB_ENV"
+      - name: Install the signing tools
+        run: pip3 install --break-system-packages codemagic-cli-tools || pip3 install codemagic-cli-tools
 
-      - name: Archive (automatic signing)
-        env:
-          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-        run: |
-          xcodebuild archive \
-            -project ios/App/App.xcodeproj \
-            -scheme App \
-            -configuration Release \
-            -destination "generic/platform=iOS" \
-            -archivePath "$RUNNER_TEMP/App.xcarchive" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$ASC_KEY_PATH" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-            DEVELOPMENT_TEAM="$TEAM_ID" \
-            CODE_SIGN_STYLE=Automatic \
-            CODE_SIGN_IDENTITY="Apple Distribution" \
-            CURRENT_PROJECT_VERSION="$BUILD_NUMBER"
+      - name: Set up the signing keychain
+        run: keychain initialize
 
-      - name: Export and upload to App Store Connect (TestFlight)
-        env:
-          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      - name: Fetch or create the App Store certificate and provisioning profile
         run: |
-          sed "s/__TEAM_ID__/$TEAM_ID/" ios/ExportOptions.plist > "$RUNNER_TEMP/ExportOptions.plist"
-          xcodebuild -exportArchive \
-            -archivePath "$RUNNER_TEMP/App.xcarchive" \
-            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
-            -exportPath "$RUNNER_TEMP/export" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$ASC_KEY_PATH" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          app-store-connect fetch-signing-files "$BUNDLE_ID" \
+            --type IOS_APP_STORE \
+            --create
 
-      - name: Keep the archive log
+      - name: Add the certificate to the keychain
+        run: keychain add-certificates
+
+      - name: Apply the profile to the Xcode project
+        run: xcode-project use-profiles --project ios/App/App.xcodeproj
+
+      - name: Build and sign the .ipa
+        run: |
+          xcode-project build-ipa \
+            --project ios/App/App.xcodeproj \
+            --scheme App \
+            --archive-xcargs "DEVELOPMENT_TEAM=$TEAM_ID CURRENT_PROJECT_VERSION=$BUILD_NUMBER"
+
+      - name: Upload to App Store Connect (TestFlight)
+        run: |
+          app-store-connect publish \
+            --path "$(ls build/ios/ipa/*.ipa | head -1)"
+
+      - name: Keep the build logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: xcode-logs
-          path: ~/Library/Logs/gym
+          path: /tmp/xcodebuild_logs
           if-no-files-found: ignore
