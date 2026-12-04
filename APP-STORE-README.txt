@@ -250,13 +250,13 @@ New in 1.1 (all in www/native/norrie-native.js, section 9):
   set), plus any page event sent through window.drnorrieEvent(name, params).
   Counted when https://drnorrie.org/api/vision answers with a usable reading.
 
-FIREBASE CONFIG FILE (needed before analytics records anything)
-  Firebase console > the project > Add app > iOS, bundle ID org.drnorrie.geologist,
-  download GoogleService-Info.plist and put it at
-      ios/App/App/GoogleService-Info.plist
-  then commit it (it holds no secret). The build phase "Copy Firebase config if
-  present" copies it into the app. Without the file the app builds and runs
-  normally and analytics simply stays off.
+FIREBASE CONFIG FILE
+  ios/App/App/GoogleService-Info.plist (Firebase project dr-norrie-geologist-app,
+  bundle ID org.drnorrie.geologist) is in the project and in the App target's
+  Copy Bundle Resources. The Firebase plugin configures Firebase from it when the
+  app starts (FirebaseApp.configure() in the plugin's load()). If the file were
+  ever removed, the plugin skips configuration and the app still runs; remove the
+  reference in Xcode too, or the build stops on a missing file.
   For Google Ads: link the Firebase project to Google Ads, mark
   first_identification as a key event in Google Analytics, import it into
   Google Ads as an app conversion.
